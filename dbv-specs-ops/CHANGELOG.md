@@ -11,6 +11,9 @@ y el proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar] / [Unreleased]
 
+### Añadido
+- **Estado de Kimodo en un proyecto de la 5.9 (REQ-132, S166):** el diagnóstico de cada proyecto dice si puede generar animaciones a partir de texto con el Kimodo de Epic. Comprueba si el motor es la 5.9 y trae los plugins `Kimodo` y `AnimGenOffline`, si el `.uproject` los activa, si el editor abierto los ha cargado y si hay token de Hugging Face, ya sea en los ajustes, en `HF_TOKEN` o en la caché de `huggingface-cli`. Del token solo se mira si existe: su valor nunca sale de la comprobación. Con el editor abierto, una sonda en el propio editor sustituye a los ficheros, porque Epic no guarda en el `.ini` el token pegado en *Editor Preferences* hasta que se cierra el editor.
+
 ## [0.7.0] - 2026-11-20
 
 Versión v0.7.0: **UEFN y Verse**. La app detecta UEFN y sus proyectos, se conecta a su servidor MCP y le da a cualquier IA lo que necesita para escribir Verse que compila: un prompt de Verse con *Scene Graph* primero, la API real de tu versión sacada de los digests del proyecto y la skill de Verse de Epic, que se descarga de GitHub y no se incluye. La IA propone cambios en `.verse`, la app los escribe por el propio UEFN y compila con `BuildAll` hasta que no haya errores, prueba en una sesión de UEFN y trae recetas propias y UEFNKit para hacer copias de pruebas. Además, «Preparar» vuelve a copiar el código del plugin C++ junto a sus DLL.

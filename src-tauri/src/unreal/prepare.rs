@@ -179,6 +179,8 @@ pub struct Readiness {
     pub direct_access: Vec<super::duplicates::DirectAccess>,
     /// Convai en el proyecto, visto en los ficheros (REQ-55).
     pub convai: super::convai::ConvaiStatus,
+    /// Kimodo de Epic (animaciones a partir de texto, 5.9), visto en los ficheros (REQ-132).
+    pub kimodo: super::kimodo::KimodoStatus,
 }
 
 /// Un fichero que la preparación crea o modifica.
@@ -348,6 +350,7 @@ pub fn readiness_with_engine(uproject: &Path, source: &Path, engine: Option<Engi
     let direct_access = super::duplicates::scan(dir, mcp.port);
     let engine_ok = engine.as_ref().map(|e| (e.major, e.minor)).or(version).is_some_and(|v| v >= MIN_ENGINE);
     let convai = super::convai::status(dir, &project, engine.as_ref(), engine_ok);
+    let kimodo = super::kimodo::status(dir, &project, engine.as_ref());
     let result = Readiness {
         project,
         cpp_binaries: matching_binaries(source, engine.as_ref()).is_some(),
@@ -362,6 +365,7 @@ pub fn readiness_with_engine(uproject: &Path, source: &Path, engine: Option<Engi
         ready,
         direct_access,
         convai,
+        kimodo,
     };
     Ok(result)
 }

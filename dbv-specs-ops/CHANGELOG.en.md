@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Kimodo status for a UE 5.9 project (REQ-132, S166):** each project's diagnosis says whether it can generate animations from text with Epic's Kimodo. It checks that the engine is 5.9 and ships the `Kimodo` and `AnimGenOffline` plugins, that the `.uproject` enables them, that the open editor has loaded them, and that a Hugging Face token exists, whether in the settings, in `HF_TOKEN` or in the `huggingface-cli` cache. Only the token's presence is checked: its value never leaves the check. With the editor open, a probe inside the editor replaces the files, because Epic does not save a token pasted into *Editor Preferences* to the `.ini` until the editor closes.
+
 ## [0.7.0] - 2026-11-20
 
 Version v0.7.0: **UEFN and Verse**. The app detects UEFN and its projects, connects to its MCP server and gives any AI what it needs to write Verse that compiles: a Verse prompt that puts *Scene Graph* first, the real API of your version taken from the project's digests, and Epic's Verse skill, which is downloaded from GitHub and not bundled. The AI proposes changes to `.verse` files, the app writes them through UEFN itself and compiles with `BuildAll` until there are no errors, tests in a UEFN session, and adds its own recipes and UEFNKit for test copies. Also, "Prepare" once again copies the C++ plugin's source code along with its DLLs.

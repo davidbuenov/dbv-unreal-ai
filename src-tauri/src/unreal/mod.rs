@@ -13,6 +13,7 @@
 //   · `prepare`: diagnóstico y preparación de un proyecto (REQ-04, REQ-05).
 //   · `compact`: tope y formato compacto de lo que se devuelve a la IA (REQ-51).
 //   · `duplicates` y `convai`: accesos directos al editor y Convai en el proyecto (REQ-52, REQ-55).
+//   · `kimodo`: generar animaciones a partir de texto con el Kimodo de Epic en la 5.9 (REQ-132..REQ-134).
 //   · `code_policy` y `compile`: qué ficheros del proyecto puede cambiar la IA y cómo se compilan (REQ-22).
 //   · `commands`: frontera con el frontend.
 
@@ -26,6 +27,7 @@ pub mod discovery;
 pub mod duplicates;
 pub mod engine_choice;
 pub mod ini;
+pub mod kimodo;
 pub mod mcp_client;
 pub mod prepare;
 pub mod uefn;

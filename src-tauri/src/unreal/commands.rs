@@ -642,6 +642,27 @@ pub async fn unreal_capture_viewport(app: AppHandle, endpoint: Endpoint, annotat
     blocking(move || with_session(&app.state::<UnrealState>(), &url, |session| super::capture::capture(session, annotate, high))).await
 }
 
+/// Estado de Kimodo con el editor abierto: el de los ficheros completado con la sonda `animation.kimodo_probe`
+/// (plugins montados y token, sin su valor). Sin editor o sin toolset, se devuelve el de los ficheros. @spec REQ-132
+#[tauri::command]
+pub async fn unreal_kimodo_status(app: AppHandle, path: String, endpoint: Option<Endpoint>) -> Result<super::kimodo::KimodoStatus, UnrealError> {
+    blocking(move || {
+        let dir = Path::new(&path).parent().map(Path::to_path_buf).unwrap_or_default();
+        let project = discovery::read_uproject(Path::new(&path))?;
+        let engine = discovery::engine_of_project(&project).map(|(engine, _)| engine);
+        let offline = super::kimodo::status(&dir, &project, engine.as_ref());
+        let probed = endpoint
+            .and_then(|e| run_fixed_python(&app.state::<UnrealState>(), &e.url(), super::kimodo::PROBE_CODE).ok())
+            .and_then(|value| serde_json::from_value::<super::kimodo::KimodoProbe>(value).ok());
+        let result = match probed {
+            Some(probe) => super::kimodo::with_probe(&offline, &probe),
+            None => offline,
+        };
+        Ok(result)
+    })
+    .await
+}
+
 // ─── Preparación ─────────────────────────────────────────────────────
 
 /// Diagnóstico de un proyecto. @spec REQ-04

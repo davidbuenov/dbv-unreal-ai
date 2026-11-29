@@ -409,6 +409,7 @@ pub fn run() {
             unreal::commands::unreal_build_project,
             #[cfg(desktop)]
             unreal::commands::unreal_readiness,
+            unreal::commands::unreal_kimodo_status,
             #[cfg(desktop)]
             unreal::commands::unreal_prepare_plan,
             #[cfg(desktop)]
