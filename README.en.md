@@ -37,6 +37,7 @@
 - [Compatible Applications & Ecosystem](#ecosystem)
 - [Status](#status)
 - [How it works](#how)
+- [Animations from text (Kimodo)](#animations)
 - [Requirements](#requirements)
 - [For developers](#usage)
 - [Use it from other agents (MCP)](#mcp)
@@ -255,6 +256,27 @@ Roadmap in [`SPECIFICATIONS.md`](./dbv-specs-ops/docs/SPECIFICATIONS.md).
 3. **Conversation.** The AI discovers the editor tools (more than 280 in a prepared project), queries the scene and acts. Queries run directly; anything that modifies the project shows up in a card with the full detail and waits for your "Allow". Python is first validated against the real API of your engine version: if it uses something missing or deprecated, the AI fixes it without bothering you. Everything is kept in the action log (exportable to Markdown).
 4. **Generate.** Describe an object or choose a reference image, ask for 1 to 4 variants and accept the cost: the card gives the total from Tripo's price list and shows exactly what is sent. Every job has its console and progress; the model is downloaded into the library.
 5. **Library.** Each asset says what it is and where it comes from. A model can be **rigged**, a rig can be **animated** (up to 5 animations at once) and everything can be viewed in 3D. "Send to Unreal" imports it into `/Game/DBV/Generated` with its material and texture and places it in front of the camera, in the `DBV/Generated` Outliner folder; a character arrives as a moving Skeletal Mesh. You can import your own models and choose where the library lives.
+
+---
+
+<a name="animations"></a>
+
+## 🎬 Animations from text (Kimodo)
+
+Ask for "make Manny walk forward and wave" and the AI generates the animation with **Epic's Kimodo**, which ships as an experimental plugin in **Unreal Engine 5.9**. The animation is saved to the Library as FBX and used in any **5.8.4 or 5.9** project: 5.8.4 does not generate, it imports. The app picks the skeleton that fits and, when needed, takes it to another character (for example from Manny to a MetaHuman) with the engine's IK Retargeter.
+
+**How to set up Kimodo** (once; the Project view guides you and checks each step):
+
+1. **Request access to Llama 3.** Signed in to huggingface.co, open [Meta-Llama-3-8B-Instruct](https://huggingface.co/meta-llama/Meta-Llama-3-8B-Instruct), fill in Meta's license form and submit it. Also open [Kimodo-SOMA-RP-v1.1](https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.1) and accept NVIDIA's license if asked. The request stays **PENDING** in [your requests](https://huggingface.co/settings/gated-repos) until Meta approves it, which can take minutes to hours.
+2. **Create a token** of type **Read** in [Hugging Face → Tokens](https://huggingface.co/settings/tokens). If it is *Fine-grained*, tick "Read access to contents of all public gated repos you can access".
+3. **Give it to Kimodo:** *Edit → Editor Preferences → Plugins → Kimodo → Hugging Face Token*. If you already ran `huggingface-cli login` with the same account, you can leave it empty. **The app never asks for the token or stores it.**
+4. **Turn on "Live Updates":** in Sequencer, AnimGenOffline menu → *Options → Live Updates*. You can also tick "Prepare with Kimodo" in the Project view, which enables the plugins and writes this setting.
+
+   ![AnimGenOffline menu in Sequencer with Live Updates](docs/screenshots/kimodo-animgen-menu-live-updates.png)
+
+5. **The first time takes a while:** about 17.5 GB of text encoder is downloaded. In our test it took about 13 minutes. After that, each animation takes about 10 s and the model uses just over 1 GB of video memory (RTX 4070 Ti, 12 GB).
+
+Weight licenses: [NVIDIA Open Model License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/) and Meta's Llama 3 license. Epic's plugin downloads them with your account; the app neither includes nor redistributes them.
 
 ---
 

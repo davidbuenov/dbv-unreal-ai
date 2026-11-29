@@ -5,6 +5,9 @@
 // Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
 // =============================================================================
 
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { APP_TRANSLATIONS } from '../../src/app/translations.js';
 import { KIMODO_LINKS, kimodoCard, kimodoGuide } from '../../src/app/kimodoCard.js';
@@ -58,5 +61,24 @@ describe('Kimodo en la vista Proyecto (REQ-132)', () => {
     expect(prepare).toHaveBeenCalledOnce();
     expect(notEnabled.textContent).toMatch(/Conecta|Connect/);
     expect([...kimodoCard(ready, { connected: true, prepare }).querySelectorAll('button')]).toHaveLength(0);
+  });
+});
+
+describe('La guía de Kimodo en la documentación (REQ-132)', () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+  it('está en README ES/EN y en docs/IA ES/EN @spec REQ-132', () => {
+    for (const file of ['README.md', 'README.en.md']) {
+      const text = readFileSync(path.join(root, file), 'utf8');
+      expect(text, file).toContain(KIMODO_LINKS.llama);
+      expect(text, file).toContain(KIMODO_LINKS.tokens);
+      expect(text, file).toContain('PENDING');
+      expect(text, file).toContain('Live Updates');
+      expect(text, file).toContain('docs/screenshots/kimodo-animgen-menu-live-updates.png');
+    }
+    for (const file of ['docs/IA.md', 'docs/IA.en.md']) {
+      const text = readFileSync(path.join(root, file), 'utf8');
+      expect(text, file).toContain('unreal_generate_animation');
+      expect(text, file).toContain('unreal_import_animation');
+    }
   });
 });

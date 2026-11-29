@@ -8,6 +8,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { animationDetails, filterEntriesByTab } from '../../src/app/libraryView.js';
 import { ANIMATION_READ_ONLY, createAnimationTools, isPre59 } from '../../src/unreal/animationTools.js';
+import { animationPrompt, unrealPrompt } from '../../src/unreal/unrealTools.js';
 
 const kimodo = {
   id: 'a-1',
@@ -63,5 +64,24 @@ describe('Herramientas de animación en la conversación (REQ-137)', () => {
     expect(await imported.run({ id: 'a-1', purpose: 'probarla en Manny' })).toContain('DENIED');
     expect(run).toHaveBeenCalledTimes(1);
     expect(askApproval).toHaveBeenCalledWith(expect.objectContaining({ tool: 'unreal_import_animation', purpose: 'probarla en Manny' }));
+  });
+});
+
+describe('Guía de animaciones para la IA (REQ-137)', () => {
+  it('en la 5.9 explica cómo escribir el texto y que hay que GRABAR para revisar @spec REQ-137', () => {
+    const text = animationPrompt('5.9.0');
+    expect(text).toContain('unreal_generate_animation');
+    expect(text).toMatch(/English and in third person/);
+    expect(text).toMatch(/duration_s/);
+    expect(text).toMatch(/RECORD the viewport/);
+    expect(text).toMatch(/Never ask the user for the Hugging Face token/);
+    expect(unrealPrompt({ engineVersion: '5.9.0', agent: true })).toContain(text);
+  });
+
+  it('en la 5.8.4 dice que no se genera allí y propone importar @spec REQ-137', () => {
+    const text = animationPrompt('5.8.4');
+    expect(text).toMatch(/do not try to generate/);
+    expect(text).toContain('unreal_import_animation');
+    expect(text).not.toMatch(/use unreal_generate_animation/);
   });
 });

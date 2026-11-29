@@ -266,6 +266,23 @@ pub fn run_tool(name: &str, args: &Value, editor: &mut impl KimodoEditor, env: &
 mod tests {
     use super::*;
 
+    /// El fixture que usa la eval de animación (`scripts/eval/animationEvalTasks.mjs`) es copia exacta de las
+    /// definiciones. @spec REQ-137
+    #[test]
+    fn las_definiciones_coinciden_con_el_fixture_de_la_eval() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../tests/fixtures/animation/tool_specs.json");
+        let current = serde_json::to_string_pretty(&specs()).unwrap() + "
+";
+        if std::env::var("UPDATE_FIXTURES").is_ok() {
+            std::fs::create_dir_all(std::path::Path::new(path).parent().unwrap()).unwrap();
+            std::fs::write(path, &current).unwrap();
+        }
+        let saved = std::fs::read_to_string(path).unwrap_or_default().replace("
+", "
+");
+        assert_eq!(saved, current, "regenera tests/fixtures/animation/tool_specs.json con UPDATE_FIXTURES=1");
+    }
+
     /// Las definiciones son las cinco, con los obligatorios de cada una. @spec REQ-137
     #[test]
     fn publica_las_cinco_herramientas() {
