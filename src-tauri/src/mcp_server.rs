@@ -327,6 +327,16 @@ pub fn tool_specs() -> Vec<Value> {
             json!(["id"]),
         ),
         tool(
+            "unreal_retarget_animation",
+            "Retarget an AnimSequence of the open project to another character with the engine's IK Retargeter (automatic IK Rigs and retargeter per mesh pair, reused, in /Game/DBV/Animations/Retarget). Use it when unreal_import_animation finds no compatible skeleton, e.g. from Manny to a MetaHuman (REQ-136).",
+            json!({
+                "animation": { "type": "string", "description": "AnimSequence asset path to retarget." },
+                "target": { "type": "string", "description": "Label of the target actor (a MetaHuman uses its Body) or a Skeletal Mesh asset path." },
+                "source_mesh": { "type": "string", "description": "Optional Skeletal Mesh that uses the animation's skeleton (found automatically if omitted)." }
+            }),
+            json!(["animation", "target"]),
+        ),
+        tool(
             "unreal_generate_animation",
             "Generate a skeleton animation from English text with the Kimodo plugin of Epic (UE 5.9 only, with the Kimodo and AnimGenOffline plugins). Runs in the background as a generation job (poll generation_jobs): the first use downloads about 17.5 GB and takes around 15 minutes; later ones take seconds. The result is baked to an AnimSequence in /Game/DBV/Animations and saved to the Library as FBX. Write the text in English, third person (\"a person ...\"), one action per request, and put the length in duration_s, not in the text. Afterwards play it on the actor and RECORD the viewport to review it: single screenshots after moving the Sequencer time repeat the same pose (REQ-134).",
             json!({
@@ -768,6 +778,7 @@ impl McpServer {
             "unreal_export_animation" => self.export_animation(args)?,
             "unreal_generate_animation" => self.generate_animation(args)?,
             "unreal_import_animation" => self.import_animation(args)?,
+            "unreal_retarget_animation" => self.retarget_animation(args)?,
             "unreal_import_sound" => {
                 let path = text(args, "path");
                 let asset_name = text(args, "asset_name");
@@ -1077,6 +1088,27 @@ Thumbnails (show them as images if your client renders Markdown): {}", out.text,
         let skeleton = args.get("skeleton").and_then(Value::as_str).unwrap_or("").trim().to_string();
         let actor = args.get("actor").and_then(Value::as_str).unwrap_or("").trim().to_string();
         self.send_animation(&entry, &dbv, name.trim_matches('_'), &fbx, &skeleton, &actor)
+    }
+
+    /// `unreal_retarget_animation`: una animación del proyecto a otro personaje con el IK Retargeter. @spec REQ-136
+    fn retarget_animation(&mut self, args: &Value) -> Result<String, String> {
+        let text = |key: &str| args.get(key).and_then(Value::as_str).map(str::trim).unwrap_or("").to_string();
+        let (animation, target) = (text("animation"), text("target"));
+        if !animation.starts_with("/Game/") || target.is_empty() {
+            return Err("`animation` (an AnimSequence under /Game/) and `target` (an actor label or a Skeletal Mesh) are required.".into());
+        }
+        let payload = json!({ "animation_path": animation, "target": target, "source_mesh": text("source_mesh") });
+        let done = Self::fixed_result(&self.run_fixed(&Self::animation_code("retarget", &payload))?);
+        if done.get("success") != Some(&json!(true)) {
+            return Err(format!("Could not retarget {animation} to {target}: {}", done.get("error").and_then(Value::as_str).unwrap_or("the retarget failed in the editor")));
+        }
+        Ok(format!(
+            "Retargeted to {} on {} ({} frames) with {}. Play it on the character and record the viewport to check it.",
+            done["animation"].as_str().unwrap_or("?"),
+            done["skeleton"].as_str().unwrap_or("?"),
+            done["frames"],
+            done["retargeter"].as_str().unwrap_or("?")
+        ))
     }
 
     /// Importa un sonido a /Game/DBV/Audio como USoundWave. @spec REQ-72
@@ -3080,6 +3112,8 @@ mod tests {
                                     json!({ "success": true, "actor": "BP_Victoria_med_nrw_55", "slot": "Torso", "body_archetype": "f_med_nrw", "skeletal_mesh": "/Game/DBV/MetaHumanOutfits/SK_MockGarment", "export_dir": staging_dir.to_string_lossy(), "files": ["SK_MockGarment.fbx", "outfit_metadata.json"] })
                                 } else if code.contains("_a.list_generated_animations") {
                                     json!({ "success": true, "sections": [{ "sequence": "/Game/DBV/Animations/Sequences/LS_zz_s171.LS_zz_s171", "actor": "zz_Manny_Kimodo", "pose_generator": "/Game/DBV/Animations/Sequences/LS_zz_s171.LS_zz_s171:MovieScene_0.MovieSceneAnimationMixerTrack_0.AnimGenOfflineGeneratorSection_0.KimodoPoseGenerator_0", "start_frame": 0, "end_frame": 150 }], "animations": ["/Game/DBV/Animations/zz_S171_JumpArms"] })
+                                } else if code.contains("_a.retarget") {
+                                    json!({ "success": true, "animation": "/Game/DBV/Animations/Saltos_f_med_nrw_body", "skeleton": "/Game/MetaHumans/Common/Female/Medium/NormalWeight/Body/metahuman_base_skel", "frames": 150, "retargeter": "/Game/DBV/Animations/Retarget/RTG_SKM_Quinn_Simple_to_f_med_nrw_body" })
                                 } else if code.contains("_a.import_animation") {
                                     json!({ "success": true, "animation": "/Game/DBV/Animations/Saltos", "skeleton": "/Game/Characters/Mannequins/Meshes/SK_Mannequin.SK_Mannequin", "frames": 150, "root_motion": true, "note": "20 bones of the animation are not in this skeleton and were dropped" })
                                 } else if code.contains("_a.export_animation") {
@@ -3868,6 +3902,12 @@ mod tests {
         assert!(text.contains("SK_Mannequin") && text.contains("150 frames") && text.contains("20 bones"), "{text}");
         let sent = rpc(&mut s, "tools/call", json!({ "name": "library_send_to_unreal", "arguments": { "id": entry.id } }));
         assert_eq!(sent["result"]["isError"], false, "{sent}");
+        // Y a un MetaHuman con el IK Retargeter (REQ-136).
+        let bad = rpc(&mut s, "tools/call", json!({ "name": "unreal_retarget_animation", "arguments": { "animation": "Saltos" } }));
+        assert_eq!(bad["result"]["isError"], true, "{bad}");
+        let moved = rpc(&mut s, "tools/call", json!({ "name": "unreal_retarget_animation", "arguments": { "animation": "/Game/DBV/Animations/Saltos", "target": "BP_Victoria" } }));
+        let text = moved["result"]["content"][0]["text"].as_str().unwrap();
+        assert!(text.contains("metahuman_base_skel") && text.contains("RTG_SKM_Quinn_Simple_to_f_med_nrw_body"), "{text}");
     }
 
     /// Editor UEFN simulado: responde `list_toolsets` con lo grabado en UEFN 43.10 (spike P-14) y apunta cualquier

@@ -303,6 +303,99 @@ def import_animation(source_file: str, skeleton: str = "", folder_path: str = AN
     return result
 
 
+#: IK Rig y retargeters que crea la app, reutilizados por pareja de mallas (REQ-136).
+RETARGET_FOLDER = f"{ANIMATIONS_FOLDER}/Retarget"
+
+
+def _mesh_of(target: str) -> Any:
+    """Skeletal Mesh de ``target``: una ruta de asset o la etiqueta de un actor (en un MetaHuman, su componente ``Body``)."""
+    asset = unreal.load_asset(target) if target.startswith("/") else None
+    actor = None if asset is not None else _find_actor(target)
+    components = actor.get_components_by_class(unreal.SkeletalMeshComponent) if actor is not None else []
+    body = next((c for c in components if c.get_name() == "Body"), components[0] if components else None)
+    mesh = asset if isinstance(asset, unreal.SkeletalMesh) else (body.get_skeletal_mesh_asset() if body is not None else None)
+    return mesh
+
+
+def _mesh_for_skeleton(skeleton: Any) -> Any:
+    """El primer Skeletal Mesh del proyecto que use ``skeleton`` (la malla de vista previa no está en Python en 5.8)."""
+    mesh = None
+    registry = unreal.AssetRegistryHelpers.get_asset_registry()
+    for data in registry.get_assets_by_path("/Game", recursive=True) if skeleton is not None else []:
+        if str(data.asset_class_path.asset_name) == "SkeletalMesh":
+            candidate = unreal.load_asset(str(data.package_name))
+            if candidate is not None and candidate.get_editor_property("skeleton") == skeleton:
+                mesh = candidate
+                break
+    return mesh
+
+
+def _ik_rig_for(mesh: Any) -> Any:
+    """IK Rig automático de una malla (definición de retarget + FBIK), creado una vez en ``RETARGET_FOLDER``. @spec REQ-136"""
+    name = f"IK_{mesh.get_name()}"
+    path = f"{RETARGET_FOLDER}/{name}"
+    rig = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
+    if rig is None:
+        rig = unreal.IKRigDefinitionFactory.create_new_ik_rig_asset(RETARGET_FOLDER, name)
+        controller = unreal.IKRigController.get_controller(rig)
+        controller.set_skeletal_mesh(mesh)
+        controller.apply_auto_generated_retarget_definition()
+        controller.apply_auto_fbik()
+        unreal.EditorAssetLibrary.save_loaded_asset(rig)
+    return rig
+
+
+def _retargeter_for(source_mesh: Any, target_mesh: Any) -> Any:
+    """Retargeter automático de una pareja de mallas, creado una vez (P-39: ops por defecto, cadenas por nombre parecido)."""
+    name = f"RTG_{source_mesh.get_name()}_to_{target_mesh.get_name()}"
+    path = f"{RETARGET_FOLDER}/{name}"
+    retargeter = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
+    if retargeter is None:
+        source_rig, target_rig = _ik_rig_for(source_mesh), _ik_rig_for(target_mesh)
+        retargeter = unreal.AssetToolsHelpers.get_asset_tools().create_asset(name, RETARGET_FOLDER, unreal.IKRetargeter, unreal.IKRetargetFactory())
+        controller = unreal.IKRetargeterController.get_controller(retargeter)
+        source, target = unreal.RetargetSourceOrTarget.SOURCE, unreal.RetargetSourceOrTarget.TARGET
+        controller.set_ik_rig(source, source_rig)
+        controller.set_ik_rig(target, target_rig)
+        controller.add_default_ops()
+        controller.assign_ik_rig_to_all_ops(source, source_rig)
+        controller.assign_ik_rig_to_all_ops(target, target_rig)
+        controller.auto_map_chains(unreal.AutoMapChainType.FUZZY, True)
+        controller.auto_align_all_bones(target)
+        unreal.EditorAssetLibrary.save_loaded_asset(retargeter)
+    return retargeter
+
+
+def retarget(animation_path: str, target: str, source_mesh: str = "") -> dict[str, Any]:
+    """Lleva una animación a otro personaje con el IK Retargeter del motor (P-39), solo con API pública. @spec REQ-136
+
+    ``target`` es la etiqueta de un actor (un MetaHuman usa su ``Body``) o un Skeletal Mesh. La malla de origen sale
+    del esqueleto de la animación si no se indica. El resultado va junto al original con el sufijo ``_<malla>``.
+    """
+    animation = unreal.load_asset(animation_path)
+    if not isinstance(animation, unreal.AnimSequence):
+        return {"success": False, "error": f"not an AnimSequence: {animation_path}"}
+    source = unreal.load_asset(source_mesh) if source_mesh else _mesh_for_skeleton(animation.get_editor_property("skeleton"))
+    destination = _mesh_of(target)
+    if source is None or destination is None:
+        return {"success": False, "error": f"no skeletal mesh for the {'source skeleton' if source is None else 'target ' + target}"}
+    if not unreal.EditorAssetLibrary.does_directory_exist(RETARGET_FOLDER):
+        unreal.EditorAssetLibrary.make_directory(RETARGET_FOLDER)
+    retargeter = _retargeter_for(source, destination)
+    folder = animation.get_path_name().rsplit("/", 1)[0]
+    found = unreal.IKRetargetBatchOperation.duplicate_and_retarget([unreal.EditorAssetLibrary.find_asset_data(animation.get_path_name())], source, destination, retargeter, "", "", "", f"_{destination.get_name()}", folder, False, False, True)
+    created = [str(d.package_name) for d in found if isinstance(unreal.load_asset(str(d.package_name)), unreal.AnimSequence)]
+    result: dict[str, Any] = {"success": bool(created), "animations": created, "retargeter": retargeter.get_path_name(), "source_mesh": source.get_path_name(), "target_mesh": destination.get_path_name()}
+    if created:
+        retargeted = unreal.load_asset(created[0])
+        retargeted.set_editor_property("enable_root_motion", bool(animation.get_editor_property("enable_root_motion")))
+        unreal.EditorAssetLibrary.save_loaded_asset(retargeted)
+        result.update({"animation": created[0], "frames": int(unreal.AnimationLibrary.get_num_frames(retargeted)), "skeleton": retargeted.get_editor_property("skeleton").get_path_name()})
+    else:
+        result["error"] = "the IK Retargeter produced no animation: the engine could not map this character automatically"
+    return result
+
+
 def describe_animation(animation: Any) -> dict[str, Any]:
     """Lo que hace falta para volver a importar una animación en otro proyecto o motor. @spec REQ-133, REQ-135"""
     library = unreal.AnimationLibrary

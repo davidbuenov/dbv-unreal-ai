@@ -477,5 +477,86 @@ class ImportAnimationTests(unittest.TestCase):
         self.assertTrue(done["success"], done)
 
 
+class RetargetTests(unittest.TestCase):
+    """@spec REQ-136"""
+
+    def _unreal(self, existing: set[str]) -> types.ModuleType:
+        mod = fake_unreal({})
+        created: list[str] = []
+
+        class SkeletalMesh:
+            def __init__(self, name: str) -> None:
+                self.name = name
+
+            def get_name(self) -> str:
+                return self.name
+
+            def get_path_name(self) -> str:
+                return f"/Game/M/{self.name}.{self.name}"
+
+        class AnimSequence:
+            def __init__(self) -> None:
+                self.props = {"skeleton": "SK_Manny", "enable_root_motion": True}
+
+            def get_editor_property(self, name: str) -> Any:
+                return self.props[name] if name != "skeleton" else types.SimpleNamespace(get_path_name=lambda: "/Game/MH/metahuman_base_skel")
+
+            def set_editor_property(self, name: str, value: Any) -> None:
+                self.props[name] = value
+
+            def get_path_name(self) -> str:
+                return "/Game/DBV/Animations/Walk.Walk"
+
+        body = SkeletalMesh("f_med_nrw_body")
+        components = [types.SimpleNamespace(get_name=lambda: "Face", get_skeletal_mesh_asset=lambda: SkeletalMesh("face")),
+                      types.SimpleNamespace(get_name=lambda: "Body", get_skeletal_mesh_asset=lambda: body)]
+        actor = types.SimpleNamespace(get_actor_label=lambda: "BP_Victoria", get_components_by_class=lambda cls: components)
+        anim, result_anim = AnimSequence(), AnimSequence()
+        assets = {"/Game/DBV/Animations/Walk": anim, "/Game/M/SKM_Manny": SkeletalMesh("SKM_Manny"), "/Game/DBV/Animations/Walk_f_med_nrw_body": result_anim}
+        controller = types.SimpleNamespace(**{n: (lambda *a, **k: None) for n in ("set_skeletal_mesh", "apply_auto_generated_retarget_definition", "apply_auto_fbik", "set_ik_rig", "add_default_ops", "assign_ik_rig_to_all_ops", "auto_map_chains", "auto_align_all_bones")})
+        mod.SkeletalMesh = SkeletalMesh
+        mod.AnimSequence = AnimSequence
+        mod.SkeletalMeshComponent = object
+        mod.EditorActorSubsystem = object
+        mod.get_editor_subsystem = lambda cls: types.SimpleNamespace(get_all_level_actors=lambda: [actor])
+        mod.load_asset = lambda path: assets.get(path) or (types.SimpleNamespace(get_path_name=lambda: path) if path in existing else None)
+        mod.EditorAssetLibrary = types.SimpleNamespace(does_asset_exist=lambda p: p in existing, does_directory_exist=lambda p: True, make_directory=lambda p: None,
+                                                       save_loaded_asset=lambda a: True, find_asset_data=lambda p: p)
+        mod.IKRigDefinitionFactory = types.SimpleNamespace(create_new_ik_rig_asset=lambda folder, name: created.append(name) or name)
+        mod.IKRigController = types.SimpleNamespace(get_controller=lambda rig: controller)
+        mod.IKRetargeterController = types.SimpleNamespace(get_controller=lambda rtg: controller)
+        mod.IKRetargeter = object
+        mod.IKRetargetFactory = lambda: None
+        mod.RetargetSourceOrTarget = types.SimpleNamespace(SOURCE="s", TARGET="t")
+        mod.AutoMapChainType = types.SimpleNamespace(FUZZY="fuzzy")
+        mod.AssetToolsHelpers = types.SimpleNamespace(get_asset_tools=lambda: types.SimpleNamespace(create_asset=lambda name, *a: created.append(name) or types.SimpleNamespace(get_path_name=lambda: f"/Game/DBV/Animations/Retarget/{name}")))
+        mod.IKRetargetBatchOperation = types.SimpleNamespace(duplicate_and_retarget=lambda *a: [types.SimpleNamespace(package_name="/Game/DBV/Animations/Walk_f_med_nrw_body")])
+        mod.AnimationLibrary = types.SimpleNamespace(get_num_frames=lambda a: 150)
+        mod.created = created
+        mod.result_anim = result_anim
+        return mod
+
+    def test_crea_rigs_y_retargeter_una_vez_y_usa_el_body_del_metahuman(self) -> None:
+        mod = self._unreal(existing=set())
+        anim = load_animation(mod)
+        done = anim.retarget("/Game/DBV/Animations/Walk", "BP_Victoria", source_mesh="/Game/M/SKM_Manny")
+        self.assertTrue(done["success"], done)
+        self.assertEqual(done["target_mesh"], "/Game/M/f_med_nrw_body.f_med_nrw_body")
+        self.assertEqual(mod.created, ["IK_SKM_Manny", "IK_f_med_nrw_body", "RTG_SKM_Manny_to_f_med_nrw_body"])
+        self.assertEqual((done["frames"], mod.result_anim.props["enable_root_motion"]), (150, True))
+
+    def test_reutiliza_el_retargeter_que_ya_existe(self) -> None:
+        mod = self._unreal(existing={"/Game/DBV/Animations/Retarget/RTG_SKM_Manny_to_f_med_nrw_body"})
+        anim = load_animation(mod)
+        self.assertTrue(anim.retarget("/Game/DBV/Animations/Walk", "BP_Victoria", source_mesh="/Game/M/SKM_Manny")["success"])
+        self.assertEqual(mod.created, [])
+
+    def test_sin_personaje_destino_lo_dice(self) -> None:
+        anim = load_animation(self._unreal(existing=set()))
+        done = anim.retarget("/Game/DBV/Animations/Walk", "Nadie", source_mesh="/Game/M/SKM_Manny")
+        self.assertFalse(done["success"])
+        self.assertIn("target Nadie", done["error"])
+
+
 if __name__ == "__main__":
     unittest.main()

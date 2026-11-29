@@ -1036,6 +1036,7 @@ S171 va pronto porque comprueba en vivo la resolución (1), que es el punto más
 - **S173 lee el log por MCP (`ConsoleToolset.LogsToolset.GetLogEntries`), filtrando por marca de tiempo**, y no con `LogCursor` sobre el fichero: el fichero tarda en volcarse (lección 5 de S171). La evidencia 8 (`_2.log`) deja de importar.
 - **S173 quita la ralentización en segundo plano** (`UnrealCanvas.ThrottleInBackground`) durante la generación. No estaba en el plan; sin ella, la generación automática tardaba de 55 a más de 160 s en arrancar.
 - **S174 va dentro de S173:** `classify` y `redact` en `kimodo.rs`, con sus tests.
+- **S176 no crea una entrada en la Biblioteca:** la animación retargeteada se queda en el proyecto, junto al original. Para guardarla en la Biblioteca se usa `unreal_export_animation`. `run_batch_retarget` no se usa: `duplicate_and_retarget` funciona en la 5.8.4 (P-39) y evita rellenar su struct desde Python.
 
 ### Rollback
 
