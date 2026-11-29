@@ -165,6 +165,23 @@ export function createProjectView(host, deps) {
     );
   }
 
+  /**
+   * El servidor MCP del editor no pudo abrir su puerto en el último arranque: otro editor ya lo usaba (REQ-135). Se
+   * ofrece preparar el proyecto con el primer puerto libre; «Preparar» pide cerrar el editor antes de aplicar.
+   */
+  function portTakenBanner(readiness, usePort) {
+    const taken = readiness?.mcpPortTaken;
+    return taken
+      ? el(
+          'div',
+          { className: 'card banner banner--warning', attrs: { role: 'status' } },
+          el('strong', { text: t('project.portTaken.title', { port: String(taken) }) }),
+          el('p', { text: t('project.portTaken.why', { port: String(taken), next: String(readiness.proposedPort) }) }),
+          button(t('project.portTaken.use', { port: String(readiness.proposedPort) }), usePort, 'btn-primary'),
+        )
+      : null;
+  }
+
   async function showPlan(variant, port, kimodo = false) {
     const plan = await api.unrealPreparePlan(selected, variant, port, kimodo);
     if (!plan.ok) return deps.toast(plan.error.message, 'error');
@@ -456,6 +473,7 @@ export function createProjectView(host, deps) {
       el('div', { className: 'row' }, el('h3', { text: `${project.name} · ${t('project.readiness')}` }), el('span', { className: 'spacer' }), button(t('project.copyDiagnostics'), () => copyDiagnostics(project, editor), 'btn-ghost')),
       readiness.ready ? el('p', { className: 'check-ok', text: t('project.ready') }) : null,
       renderChecks(readiness),
+      portTakenBanner(readiness, () => showPlan(variant.value, readiness.proposedPort)),
       extraSteps(editor),
       engineChoice(readiness),
       el(

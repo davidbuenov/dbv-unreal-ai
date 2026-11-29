@@ -169,6 +169,9 @@ pub struct Readiness {
     pub cpp_plugin: String,
     pub mcp: McpSettings,
     pub proposed_port: u16,
+    /// En el último arranque del editor, su servidor MCP no pudo abrir este puerto porque ya lo usaba otro editor
+    /// (los dos en el 8000 al tener la 5.9 y la 5.8.4 abiertas). `proposed_port` es entonces el primero libre. @spec REQ-135
+    pub mcp_port_taken: Option<u16>,
     pub checks: Vec<Check>,
     /// Versión del toolset instalada en el proyecto, si lo está.
     pub toolset_installed: Option<String>,
@@ -346,7 +349,8 @@ pub fn readiness_with_engine(uproject: &Path, source: &Path, engine: Option<Engi
         detail: installed.clone().unwrap_or_default(),
     });
     let ready = checks.iter().all(|c| c.ok);
-    let proposed_port = propose_free_port(&mcp, discovery::editor_open_for(uproject));
+    let mcp_port_taken = mcp_bind_failure(dir);
+    let proposed_port = if mcp_port_taken.is_some() { first_free_port() } else { propose_free_port(&mcp, discovery::editor_open_for(uproject)) };
     let direct_access = super::duplicates::scan(dir, mcp.port);
     let engine_ok = engine.as_ref().map(|e| (e.major, e.minor)).or(version).is_some_and(|v| v >= MIN_ENGINE);
     let convai = super::convai::status(dir, &project, engine.as_ref(), engine_ok);
@@ -359,6 +363,7 @@ pub fn readiness_with_engine(uproject: &Path, source: &Path, engine: Option<Engi
         engine_source: None,
         mcp,
         proposed_port,
+        mcp_port_taken,
         checks,
         toolset_installed: installed,
         toolset_bundled: bundled,
@@ -385,6 +390,37 @@ pub fn propose_free_port(mcp: &McpSettings, own_editor_open: bool) -> u16 {
         candidate = port;
     }
     candidate
+}
+
+/// El primer puerto libre desde el 8000.
+fn first_free_port() -> u16 {
+    let mut port = discovery::DEFAULT_MCP_PORT;
+    while port < 65535 && discovery::port_listening(port) {
+        port += 1;
+    }
+    port
+}
+
+/// Si en el último arranque del editor (el `.log` más reciente de `Saved/Logs` con el nombre del proyecto) el servidor
+/// MCP no pudo abrir su puerto, ese puerto. Visto el 2026-11-29: «Starting MCP server on port 8000» seguido de
+/// «HttpListener unable to bind to 127.0.0.1:8000». Solo cuenta el último «Starting MCP server». @spec REQ-135
+pub fn mcp_bind_failure(project_dir: &Path) -> Option<u16> {
+    let logs = project_dir.join("Saved").join("Logs");
+    let newest = std::fs::read_dir(&logs)
+        .ok()?
+        .flatten()
+        .filter(|e| e.file_name().to_string_lossy().ends_with(".log") && !e.file_name().to_string_lossy().starts_with("cef"))
+        .max_by_key(|e| e.metadata().and_then(|m| m.modified()).ok())?;
+    let text = String::from_utf8_lossy(&std::fs::read(newest.path()).ok()?).into_owned();
+    bind_failure_in(&text)
+}
+
+/// [`mcp_bind_failure`] sobre el texto de un log.
+pub fn bind_failure_in(log: &str) -> Option<u16> {
+    let start = log.rfind("Starting MCP server on port ")?;
+    let tail = &log[start..];
+    let port: u16 = tail["Starting MCP server on port ".len()..].split(|c: char| !c.is_ascii_digit()).next()?.parse().ok()?;
+    tail.contains(&format!("unable to bind to 127.0.0.1:{port}")).then_some(port)
 }
 
 // ─── Plan ────────────────────────────────────────────────────────────
@@ -1061,6 +1097,23 @@ mod tests {
         std::fs::write(&path, uproject).unwrap();
         assert!(!ids(Some(engine.clone())).iter().any(|id| id.contains("GeometryScripting") || id.contains("ChaosCloth") || id.contains("PythonFoundation")));
         assert!(plan_with_engine(&path, &source(), Variant::Python, None, Some(&engine)).unwrap().changes.iter().all(|c| !c.relative.ends_with("Demo.uproject")));
+    }
+
+    /// El choque de puertos visto el 2026-11-29 en `DBVMCPFirst` con la 5.9 abierta; un arranque posterior que sí abrió
+    /// el puerto lo anula. @spec REQ-135
+    #[test]
+    fn detecta_en_el_log_el_puerto_mcp_ocupado() {
+        let clash = "[2026.11.29-19.37.44:487][  0]LogModelContextProtocol: Starting MCP server on port 8000 (override with -ModelContextProtocolPort=N).\n[2026.11.29-19.37.44:487][  0]LogHttpListener: Error: HttpListener unable to bind to 127.0.0.1:8000\n";
+        assert_eq!(bind_failure_in(clash), Some(8000));
+        let later = format!("{clash}[2026.11.29-19.42.36:121][438]LogModelContextProtocol: Starting MCP server on port 8001 (override with -ModelContextProtocolPort=N).\n");
+        assert_eq!(bind_failure_in(&later), None);
+        assert_eq!(bind_failure_in("nada"), None);
+        let dir = tempfile::tempdir().unwrap();
+        let logs = dir.path().join("Saved/Logs");
+        std::fs::create_dir_all(&logs).unwrap();
+        std::fs::write(logs.join("cef3.log"), "Starting MCP server on port 9 unable to bind to 127.0.0.1:9").unwrap();
+        std::fs::write(logs.join("Demo.log"), clash).unwrap();
+        assert_eq!(mcp_bind_failure(dir.path()), Some(8000));
     }
 
     /// Con la opción de Kimodo y un motor 5.9 que los trae: plugins y «Live Updates»; sin la opción, en la 5.8 o sin
