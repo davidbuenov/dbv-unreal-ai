@@ -1032,6 +1032,11 @@ Ningún eje está en `low`: se puede pasar a `/build` cuando el usuario lo aprue
 
 S171 va pronto porque comprueba en vivo la resolución (1), que es el punto más débil del diseño.
 
+*Desviaciones en `/build` (2026-11-29):*
+- **S173 lee el log por MCP (`ConsoleToolset.LogsToolset.GetLogEntries`), filtrando por marca de tiempo**, y no con `LogCursor` sobre el fichero: el fichero tarda en volcarse (lección 5 de S171). La evidencia 8 (`_2.log`) deja de importar.
+- **S173 quita la ralentización en segundo plano** (`UnrealCanvas.ThrottleInBackground`) durante la generación. No estaba en el plan; sin ella, la generación automática tardaba de 55 a más de 160 s en arrancar.
+- **S174 va dentro de S173:** `classify` y `redact` en `kimodo.rs`, con sus tests.
+
 ### Rollback
 
 Un commit por rebanada.

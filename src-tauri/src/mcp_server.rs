@@ -317,6 +317,20 @@ pub fn tool_specs() -> Vec<Value> {
             json!([]),
         ),
         tool(
+            "unreal_generate_animation",
+            "Generate a skeleton animation from English text with the Kimodo plugin of Epic (UE 5.9 only, with the Kimodo and AnimGenOffline plugins). Runs in the background as a generation job (poll generation_jobs): the first use downloads about 17.5 GB and takes around 15 minutes; later ones take seconds. The result is baked to an AnimSequence in /Game/DBV/Animations and saved to the Library as FBX. Write the text in English, third person (\"a person ...\"), one action per request, and put the length in duration_s, not in the text. Afterwards play it on the actor and RECORD the viewport to review it: single screenshots after moving the Sequencer time repeat the same pose (REQ-134).",
+            json!({
+                "actor": { "type": "string", "description": "Label of a skeletal mesh actor in the open level (Manny, a MetaHuman...)." },
+                "prompt": { "type": "string", "description": "English text sent to the model exactly as written, e.g. \"A person walks forward and waves with the right hand.\"" },
+                "user_text": { "type": "string", "description": "The user's original request in their language, if different (kept in the Library metadata)." },
+                "name": { "type": "string", "description": "Asset and Library name (letters, digits, underscores)." },
+                "duration_s": { "type": "number", "description": "Length in seconds, 1-20 (default 5)." },
+                "seed": { "type": "integer", "description": "Seed; change it to get another take of the same text." },
+                "root_motion": { "type": "boolean", "description": "true (default): the travel goes into the root bone; false: in place." }
+            }),
+            json!(["actor", "prompt"]),
+        ),
+        tool(
             "unreal_export_animation",
             "Export an AnimSequence of the open project to the DBV Unreal AI Library as FBX plus animation_metadata.json (skeleton, bones, fps, frames, root motion), so it can be imported into any UE 5.8.4 or 5.9 project (REQ-133).",
             json!({
@@ -742,6 +756,7 @@ impl McpServer {
             "unreal_export_outfit" => self.export_tailored_outfit(args)?,
             "unreal_list_generated_animations" => self.list_generated_animations(args)?,
             "unreal_export_animation" => self.export_animation(args)?,
+            "unreal_generate_animation" => self.generate_animation(args)?,
             "unreal_import_sound" => {
                 let path = text(args, "path");
                 let asset_name = text(args, "asset_name");
@@ -1813,6 +1828,41 @@ result = _a.{function}(**_p)
             found["sections"][index]["variations"] = settings.get("numVariations").cloned().unwrap_or(Value::Null);
         }
         Ok(found.to_string())
+    }
+
+    /// Lanza una generación con el Kimodo de Epic en segundo plano, tras comprobar en el editor los plugins y el token
+    /// (sin su valor). @spec REQ-134, REQ-132
+    fn generate_animation(&mut self, args: &Value) -> Result<String, String> {
+        let text = |key: &str| args.get(key).and_then(Value::as_str).map(str::trim).filter(|v| !v.is_empty()).map(str::to_string);
+        let (Some(actor), Some(prompt)) = (text("actor"), text("prompt")) else {
+            return Err("`actor` (a skeletal mesh actor of the level) and `prompt` (English text) are required.".into());
+        };
+        let probe: crate::unreal::kimodo::KimodoProbe = serde_json::from_value(Self::fixed_result(&self.run_fixed(crate::unreal::kimodo::PROBE_CODE)?)).unwrap_or_default();
+        let mounted = crate::unreal::kimodo::PLUGINS.iter().all(|p| probe.mounted.get(*p).copied().unwrap_or(false));
+        if !mounted {
+            return Err("This editor cannot generate: it needs UE 5.9 with the Kimodo and AnimGenOffline plugins enabled and the editor restarted. In UE 5.8.4, import animations from the Library instead.".into());
+        }
+        if !probe.token_present {
+            return Err("Kimodo has no Hugging Face token: follow «How to set up Kimodo» in the app (request access to meta-llama/Meta-Llama-3-8B-Instruct, create a Read token, paste it in Editor Preferences → Plugins → Kimodo). Never ask the user to paste the token in the chat.".into());
+        }
+        let name: String = text("name")
+            .unwrap_or_else(|| format!("Kimodo_{}", now_secs()))
+            .chars()
+            .map(|c| if c.is_ascii_alphanumeric() || c == '_' { c } else { '_' })
+            .collect();
+        let request = crate::unreal::kimodo::GenerateRequest {
+            actor: actor.clone(),
+            prompt,
+            user_text: text("user_text"),
+            name,
+            duration_s: args.get("duration_s").and_then(Value::as_f64).unwrap_or(5.0).clamp(1.0, 20.0),
+            seed: args.get("seed").and_then(Value::as_i64).unwrap_or_else(|| i64::try_from(now_secs() % 10_000).unwrap_or(7)),
+            root_motion: args.get("root_motion").and_then(Value::as_bool).unwrap_or(true),
+        };
+        let id = crate::unreal::kimodo::start_job(&self.config.unreal_url, request, JobBoard::new(&self.config.data_dir), self.config.library.clone(), "agent", std::sync::Arc::new(|_| {}))?;
+        Ok(format!(
+            "Started Kimodo job {id} for {actor}. Poll generation_jobs until it is done (the first use downloads about 17.5 GB, around 15 minutes; later ones take seconds). Then play the AnimSequence on the actor and record the viewport to check it before telling the user it is good."
+        ))
     }
 
     /// Exporta un `AnimSequence` a FBX + metadatos y lo guarda en la biblioteca. @spec REQ-133
@@ -3709,6 +3759,23 @@ mod tests {
         let list_res = rpc(&mut s, "tools/call", json!({ "name": "library_list", "arguments": {} }));
         let list_text = list_res["result"]["content"][0]["text"].as_str().unwrap();
         assert!(list_text.contains("Top Victoria"), "{list_text}");
+    }
+
+    /// Sin los plugins montados (un editor 5.8.4) no se lanza nada y se propone importar desde la biblioteca; sin
+    /// `actor` o `prompt`, tampoco. @spec REQ-134
+    #[test]
+    fn generar_animacion_se_niega_sin_kimodo_en_el_editor() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut s = server(dir.path());
+        let (url, _calls) = fake_editor();
+        s.config.unreal_url = url;
+        let missing = rpc(&mut s, "tools/call", json!({ "name": "unreal_generate_animation", "arguments": { "actor": "Manny" } }));
+        assert_eq!(missing["result"]["isError"], true, "{missing}");
+        let refused = rpc(&mut s, "tools/call", json!({ "name": "unreal_generate_animation", "arguments": { "actor": "Manny", "prompt": "A person waves." } }));
+        assert_eq!(refused["result"]["isError"], true, "{refused}");
+        let text = refused["result"]["content"][0]["text"].as_str().unwrap();
+        assert!(text.contains("UE 5.9") && text.contains("import animations from the Library"), "{text}");
+        assert!(JobBoard::new(&s.config.data_dir).list().is_empty(), "no job is started");
     }
 
     /// Listar devuelve cada sección con el texto del generador (leído con ObjectToolset), y exportar guarda en la

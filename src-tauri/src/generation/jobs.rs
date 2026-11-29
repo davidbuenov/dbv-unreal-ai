@@ -88,7 +88,13 @@ pub struct JobRecord {
 impl JobRecord {
     /// Servicio del trabajo, por su endpoint (las operaciones de World Labs van a `/marble/…`).
     pub fn service(&self) -> &'static str {
-        if self.endpoint.starts_with("/marble/") { "worldlabs" } else { "tripo" }
+        if self.endpoint.starts_with("/marble/") {
+            "worldlabs"
+        } else if self.endpoint.starts_with("kimodo://") {
+            "kimodo"
+        } else {
+            "tripo"
+        }
     }
 
     pub fn is_active(&self) -> bool {
