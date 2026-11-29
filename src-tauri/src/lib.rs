@@ -479,6 +479,7 @@ pub fn run() {
             generation::commands::library_import_url,
             #[cfg(desktop)]
             generation::commands::library_save_outfit_from_unreal,
+            generation::commands::library_save_animation_from_unreal,
             #[cfg(desktop)]
             generation::commands::library_rename,
             #[cfg(desktop)]

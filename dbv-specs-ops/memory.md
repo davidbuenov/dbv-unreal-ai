@@ -150,6 +150,7 @@
 
 ## ⚠️ Lecciones Aprendidas / Errores Evitados
 
+- **[2026-11-29] Vitest en Windows depende de la letra de unidad.** Desde un shell en `d:\` (Git Bash entra como `/d/...`), los 54 ficheros fallan con «Cannot read properties of undefined (reading 'config')» sin ejecutar ningún test: Vite carga dos copias de `vitest` (`d:` y `D:`). Se ejecuta desde `D:\Programacion\…` (PowerShell con `Set-Location "D:\…"`). No es un fallo de los tests.
 - **[2026-11-29] Kimodo de Epic por script, visto en vivo en `PruebaUnreal59` (S171, REQ-134):**
   1. **Las funciones `*_async` de Epic terminan entre dos llamadas síncronas.** Basta con guardar el resultado y preguntar en la siguiente llamada: nuestro `run_python` (síncrono y con transacción) sirve.
   2. **Las marcas no son uniformes:** en `MovieSceneAnimMixerSectionAsyncResult`, `is_complete` es una propiedad booleana, `is_canceled` es un método y `error` es un texto. Se leen con `_flag`, que admite las dos formas.

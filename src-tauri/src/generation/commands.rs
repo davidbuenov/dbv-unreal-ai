@@ -565,6 +565,16 @@ pub async fn library_save_outfit_from_unreal(
     outcome
 }
 
+/// Guarda en la biblioteca una animación exportada del editor (carpeta con FBX y `animation_metadata.json`). @spec REQ-133
+#[tauri::command]
+pub async fn library_save_animation_from_unreal(app: AppHandle, staging_dir: String, name: Option<String>) -> Result<crate::library::LibraryEntry, UnrealError> {
+    let library = library(&app)?;
+    let path = PathBuf::from(staging_dir);
+    tauri::async_runtime::spawn_blocking(move || library.import_animation(&path, name.as_deref()))
+        .await
+        .map_err(|error| UnrealError::Io(error.to_string()))?
+}
+
 /// @spec REQ-28
 #[tauri::command]
 pub fn library_rename(app: AppHandle, id: String, name: String) -> Result<crate::library::LibraryEntry, UnrealError> {

@@ -309,6 +309,26 @@ pub fn tool_specs() -> Vec<Value> {
             json!(["actor_label"]),
         ),
         tool(
+            "unreal_list_generated_animations",
+            "List the skeleton animations generated from text with Epic's Kimodo in the open UE 5.9 project: every \"Generated Animation\" section of its Level Sequences (actor, frame range, the text sent to the model, seed, variations) and the AnimSequences in /Game/DBV/Animations (REQ-133).",
+            json!({
+                "root": { "type": "string", "description": "Content folder to search for Level Sequences (default: /Game)." }
+            }),
+            json!([]),
+        ),
+        tool(
+            "unreal_export_animation",
+            "Export an AnimSequence of the open project to the DBV Unreal AI Library as FBX plus animation_metadata.json (skeleton, bones, fps, frames, root motion), so it can be imported into any UE 5.8.4 or 5.9 project (REQ-133).",
+            json!({
+                "asset_path": { "type": "string", "description": "AnimSequence asset path, e.g. /Game/DBV/Animations/Walk_Wave." },
+                "name": { "type": "string", "description": "Optional name for the Library entry." },
+                "prompt": { "type": "string", "description": "The exact English text that was sent to the model, if known." },
+                "user_text": { "type": "string", "description": "The user's original request, in their language, if different." },
+                "seed": { "type": "integer", "description": "Seed used, if known." }
+            }),
+            json!(["asset_path"]),
+        ),
+        tool(
             "unreal_playtest",
             "Run an autonomous Play-In-Editor (PIE) playtest: starts PIE, drives the PlayerPawn across Slate ticks (forward/backward/left/right/jump), measures start/end location, distance moved, whether it fell out of the world, average FPS and recent Warning/Error log entries, captures the PIE viewport screenshot, and always stops PIE.",
             json!({
@@ -720,6 +740,8 @@ impl McpServer {
             "unreal_dress_metahuman" => self.dress_metahuman(args)?,
             "unreal_validate_metahuman_outfit" => self.validate_metahuman_outfit(args)?,
             "unreal_export_outfit" => self.export_tailored_outfit(args)?,
+            "unreal_list_generated_animations" => self.list_generated_animations(args)?,
+            "unreal_export_animation" => self.export_animation(args)?,
             "unreal_import_sound" => {
                 let path = text(args, "path");
                 let asset_name = text(args, "asset_name");
@@ -1734,6 +1756,97 @@ Thumbnails (show them as images if your client renders Markdown): {}", out.text,
         Ok(format!(
             "Successfully exported tailored garment '{}' (archetype: {}) from {}'s {} slot and saved to Library (id: {}).",
             entry.name, archetype, actor_label, slot, entry.id
+        ))
+    }
+
+    /// Resultado de una función del toolset ejecutada con `run_fixed`: `result`, o el JSON impreso en `stdout`.
+    fn fixed_result(ran: &Value) -> Value {
+        ran.get("result")
+            .filter(|v| !v.is_null())
+            .cloned()
+            .or_else(|| ran.get("stdout").and_then(Value::as_str).and_then(|s| serde_json::from_str(s.trim()).ok()))
+            .unwrap_or(Value::Null)
+    }
+
+    /// Código fijo que llama a `dbv_unreal_ai.animation.<function>(**payload)` con la carga en hexadecimal.
+    fn animation_code(function: &str, payload: &Value) -> String {
+        let hex = Self::hex_json(payload);
+        format!("import json
+import dbv_unreal_ai.animation as _a
+_p = json.loads(bytes.fromhex(\"{hex}\").decode('utf-8'))
+result = _a.{function}(**_p)
+")
+    }
+
+    /// Texto, semilla y variaciones de un `KimodoPoseGenerator` (Python no lo ve: P-38 a). Sin ObjectToolset, nada.
+    fn generator_settings(&mut self, pose_generator: &str) -> Value {
+        let read = self.editor(|s| {
+            s.call_toolset_tool(
+                "EditorToolset.ObjectToolset",
+                "GetProperties",
+                json!({ "instance": { "refPath": pose_generator }, "properties": ["animDescriptionOverride", "randomSeed", "numVariations"] }),
+                Duration::from_secs(20),
+            )
+        });
+        let value = read.ok().and_then(|r| r.value).unwrap_or(Value::Null);
+        match value {
+            Value::String(text) => serde_json::from_str(&text).unwrap_or(Value::Null),
+            other => other,
+        }
+    }
+
+    /// Secciones generadas con Kimodo y animaciones de la app, con el texto de cada sección. @spec REQ-133
+    fn list_generated_animations(&mut self, args: &Value) -> Result<String, String> {
+        let root = args.get("root").and_then(Value::as_str).map(str::trim).filter(|r| r.starts_with("/Game")).unwrap_or("/Game");
+        let mut found = Self::fixed_result(&self.run_fixed(&Self::animation_code("list_generated_animations", &json!({ "root": root })))?);
+        if found.get("success") != Some(&json!(true)) {
+            return Err(format!("Could not list the generated animations: {}", found.get("error").and_then(Value::as_str).unwrap_or("unknown error")));
+        }
+        let generators: Vec<String> = found["sections"]
+            .as_array()
+            .map(|all| all.iter().filter_map(|s| s.get("pose_generator").and_then(Value::as_str).map(str::to_string)).collect())
+            .unwrap_or_default();
+        for (index, generator) in generators.iter().enumerate() {
+            let settings = self.generator_settings(generator);
+            found["sections"][index]["prompt"] = settings.get("animDescriptionOverride").cloned().unwrap_or(Value::Null);
+            found["sections"][index]["seed"] = settings.get("randomSeed").cloned().unwrap_or(Value::Null);
+            found["sections"][index]["variations"] = settings.get("numVariations").cloned().unwrap_or(Value::Null);
+        }
+        Ok(found.to_string())
+    }
+
+    /// Exporta un `AnimSequence` a FBX + metadatos y lo guarda en la biblioteca. @spec REQ-133
+    fn export_animation(&mut self, args: &Value) -> Result<String, String> {
+        let asset_path = args.get("asset_path").and_then(Value::as_str).map(str::trim).unwrap_or_default();
+        if !asset_path.starts_with("/Game/") {
+            return Err("`asset_path` must be an AnimSequence under /Game/ (see unreal_list_generated_animations).".into());
+        }
+        let name = args.get("name").and_then(Value::as_str).map(str::trim).filter(|n| !n.is_empty());
+        let mut extra = serde_json::Map::new();
+        for key in ["prompt", "user_text", "seed"] {
+            if let Some(value) = args.get(key).filter(|v| !v.is_null()) {
+                extra.insert(key.into(), value.clone());
+            }
+        }
+        if let Some(n) = name {
+            extra.insert("name".into(), json!(n));
+        }
+        let staging = std::env::temp_dir().join(format!("dbv_animation_export_{}", now_secs()));
+        let payload = json!({ "asset_path": asset_path, "out_dir": staging.to_string_lossy(), "extra": Value::Object(extra) });
+        let done = Self::fixed_result(&self.run_fixed(&Self::animation_code("export_animation", &payload))?);
+        if done.get("success") != Some(&json!(true)) {
+            return Err(format!("Could not export {asset_path}: {}", done.get("error").and_then(Value::as_str).unwrap_or("export failed in the editor")));
+        }
+        let entry = self.config.library.import_animation(&staging, name).map_err(|e| format!("Failed to save the animation in the Library: {e}"))?;
+        let _ = std::fs::remove_dir_all(&staging);
+        Ok(format!(
+            "Exported {asset_path} to the Library as '{}' (id: {}): FBX with {} frames at {} fps, skeleton {}, root motion {}.",
+            entry.name,
+            entry.id,
+            entry.parameters["frames"],
+            entry.parameters["fps"],
+            entry.parameters["skeleton_name"].as_str().unwrap_or("?"),
+            entry.parameters["root_motion"]
         ))
     }
 
@@ -2858,6 +2971,20 @@ mod tests {
                                     let _ = std::fs::write(staging_dir.join("SK_MockGarment.fbx"), b"FBX fake data");
                                     let _ = std::fs::write(staging_dir.join("outfit_metadata.json"), r#"{"name":"Mock Garment","slot":"Torso","body_archetype":"f_med_nrw"}"#);
                                     json!({ "success": true, "actor": "BP_Victoria_med_nrw_55", "slot": "Torso", "body_archetype": "f_med_nrw", "skeletal_mesh": "/Game/DBV/MetaHumanOutfits/SK_MockGarment", "export_dir": staging_dir.to_string_lossy(), "files": ["SK_MockGarment.fbx", "outfit_metadata.json"] })
+                                } else if code.contains("_a.list_generated_animations") {
+                                    json!({ "success": true, "sections": [{ "sequence": "/Game/DBV/Animations/Sequences/LS_zz_s171.LS_zz_s171", "actor": "zz_Manny_Kimodo", "pose_generator": "/Game/DBV/Animations/Sequences/LS_zz_s171.LS_zz_s171:MovieScene_0.MovieSceneAnimationMixerTrack_0.AnimGenOfflineGeneratorSection_0.KimodoPoseGenerator_0", "start_frame": 0, "end_frame": 150 }], "animations": ["/Game/DBV/Animations/zz_S171_JumpArms"] })
+                                } else if code.contains("_a.export_animation") {
+                                    let hex_start = code.find("bytes.fromhex(\"").map(|i| i + 15).unwrap_or(0);
+                                    let hex = &code[hex_start..];
+                                    let hex = &hex[..hex.find('"').unwrap_or(0)];
+                                    let bytes: Vec<u8> = (0..hex.len()).step_by(2).filter_map(|i| u8::from_str_radix(&hex[i..i + 2], 16).ok()).collect();
+                                    let payload: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+                                    let out = PathBuf::from(payload["out_dir"].as_str().unwrap_or("."));
+                                    let _ = std::fs::create_dir_all(&out);
+                                    let _ = std::fs::write(out.join("zz_S171_JumpArms.fbx"), b"FBX fake anim");
+                                    let meta = json!({ "fbx": "zz_S171_JumpArms.fbx", "skeleton_name": "SK_Mannequin", "frames": 150, "fps": 30, "root_motion": true, "prompt": payload["extra"]["prompt"], "name": payload["extra"]["name"] });
+                                    let _ = std::fs::write(out.join("animation_metadata.json"), meta.to_string());
+                                    json!({ "success": true, "fbx": out.join("zz_S171_JumpArms.fbx").to_string_lossy(), "metadata": meta })
                                 } else if code.contains("read_pie_playtest_telemetry") {
                                     json!({ "pawn_spawned": true, "pawn_class": "BP_ThirdPersonCharacter_C", "start_location": [0.0, 0.0, 91.7], "end_location": [618.0, 0.0, 101.6], "distance_moved_cm": 618.0, "fell_out_of_world": false, "avg_fps": 60.0, "frames": 300, "actions_executed": ["forward", "jump"] })
                                 } else {
@@ -2878,6 +3005,8 @@ mod tests {
                             (_, "import_model") => reply(json!({ "returnValue": json!({ "success": true, "primary": "/Game/DBV/Generated/Isla_Collider", "kind": "static", "animations": [] }).to_string() }).to_string()),
                             (_, "place_asset") => reply(json!({ "returnValue": json!({ "success": true, "actor": "Isla_Collider" }).to_string() }).to_string()),
                             (_, "get_project_info") => reply(json!({ "returnValue": json!({ "project_dir": "D:/P/Demo/" }).to_string() }).to_string()),
+                            // Respuesta grabada en `PruebaUnreal59` (5.9) el 2026-11-29: GetProperties devuelve un JSON en texto.
+                            (_, "GetProperties") => reply(json!({ "returnValue": r#"{"animDescriptionOverride":"A person jumps forward twice and then raises both arms.","randomSeed":22,"numVariations":1}"# }).to_string()),
                             (_, "StartPIE") => reply(json!({ "success": true }).to_string()),
                             (_, "StopPIE") => reply(json!({ "success": true }).to_string()),
                             (_, "CaptureViewport") => reply(json!({ "image": { "mimeType": "image/png", "data": png }, "cameraLocation": { "x": 0.0, "y": -500.0, "z": 300.0 }, "cameraFOV": 90 }).to_string()),
@@ -3580,6 +3709,32 @@ mod tests {
         let list_res = rpc(&mut s, "tools/call", json!({ "name": "library_list", "arguments": {} }));
         let list_text = list_res["result"]["content"][0]["text"].as_str().unwrap();
         assert!(list_text.contains("Top Victoria"), "{list_text}");
+    }
+
+    /// Listar devuelve cada sección con el texto del generador (leído con ObjectToolset), y exportar guarda en la
+    /// biblioteca el FBX con sus metadatos. @spec REQ-133
+    #[test]
+    fn lista_animaciones_generadas_y_exporta_a_la_biblioteca() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut s = server(dir.path());
+        let (url, calls) = fake_editor();
+        s.config.unreal_url = url;
+        let listed = rpc(&mut s, "tools/call", json!({ "name": "unreal_list_generated_animations", "arguments": {} }));
+        assert_eq!(listed["result"]["isError"], false, "{listed}");
+        let text = listed["result"]["content"][0]["text"].as_str().unwrap();
+        let found: Value = serde_json::from_str(text).unwrap();
+        assert_eq!(found["sections"][0]["prompt"], "A person jumps forward twice and then raises both arms.");
+        assert_eq!((found["sections"][0]["seed"].as_u64(), found["sections"][0]["variations"].as_u64()), (Some(22), Some(1)));
+        assert!(calls.lock().unwrap().iter().any(|(tool, args)| tool == "GetProperties" && args["properties"][0] == "animDescriptionOverride"));
+        let wrong = rpc(&mut s, "tools/call", json!({ "name": "unreal_export_animation", "arguments": { "asset_path": "C:/x.fbx" } }));
+        assert_eq!(wrong["result"]["isError"], true, "{wrong}");
+        let exported = rpc(&mut s, "tools/call", json!({ "name": "unreal_export_animation", "arguments": { "asset_path": "/Game/DBV/Animations/zz_S171_JumpArms", "name": "Saltos", "prompt": "A person jumps forward twice and then raises both arms." } }));
+        assert_eq!(exported["result"]["isError"], false, "{exported}");
+        let message = exported["result"]["content"][0]["text"].as_str().unwrap();
+        assert!(message.contains("'Saltos'") && message.contains("150 frames at 30 fps") && message.contains("SK_Mannequin"), "{message}");
+        let entries = s.config.library.list();
+        let entry = entries.iter().find(|e| e.name == "Saltos").expect("animation in the Library");
+        assert_eq!((entry.kind.as_str(), entry.prompt.as_str()), ("animation", "A person jumps forward twice and then raises both arms."));
     }
 
     /// Editor UEFN simulado: responde `list_toolsets` con lo grabado en UEFN 43.10 (spike P-14) y apunta cualquier

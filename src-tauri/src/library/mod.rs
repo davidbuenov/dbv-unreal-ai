@@ -105,6 +105,8 @@ pub struct LibraryEntry {
 
 /// Extensiones de modelo que Unreal importa.
 pub const MODEL_EXTENSIONS: [&str; 5] = ["glb", "gltf", "fbx", "obj", "usdz"];
+/// Metadatos que acompañan al FBX de una animación exportada del editor (REQ-133).
+pub const ANIMATION_METADATA: &str = "animation_metadata.json";
 /// Extensiones de Gaussian Splatting (mundos/escenarios 3D).
 pub const SPLAT_EXTENSIONS: [&str; 2] = ["spz", "ply"];
 /// Imágenes que se pueden guardar como referencia (y subir a Tripo).
@@ -721,6 +723,60 @@ impl Library {
             dir.display(),
             entry.files.len()
         ));
+        Ok(entry)
+    }
+
+    /// Importa una animación exportada del editor: una carpeta con su FBX y `animation_metadata.json` (REQ-133).
+    /// El texto que se envió al modelo queda como `prompt` y el resto de metadatos en `parameters`; la importación en
+    /// otro proyecto los necesita (esqueleto, huesos, fps, root motion: REQ-135). @spec REQ-133
+    pub fn import_animation(&self, staging_dir: &Path, name: Option<&str>) -> Result<LibraryEntry, UnrealError> {
+        let meta_path = staging_dir.join(ANIMATION_METADATA);
+        if !meta_path.is_file() {
+            return Err(UnrealError::NotFound(format!("the folder has no {ANIMATION_METADATA}: {}", staging_dir.display())));
+        }
+        let text = std::fs::read_to_string(&meta_path).map_err(|e| io_error(&meta_path, &e))?;
+        let meta: Value = serde_json::from_str(&text).map_err(|error| UnrealError::Format(format!("{ANIMATION_METADATA}: {error}")))?;
+        let fbx = meta.get("fbx").and_then(Value::as_str).map(|f| staging_dir.join(f)).filter(|p| p.is_file());
+        let Some(fbx) = fbx else {
+            return Err(UnrealError::NotFound(format!("{ANIMATION_METADATA} names no FBX next to it: {}", staging_dir.display())));
+        };
+        let entry_name = name
+            .map(str::trim)
+            .filter(|n| !n.is_empty())
+            .map(str::to_string)
+            .or_else(|| meta.get("name").and_then(Value::as_str).map(str::to_string))
+            .unwrap_or_else(|| name_from_file(&fbx));
+        let (id, dir) = self.new_entry_dir(&entry_name)?;
+        let mut files = Vec::new();
+        let mut thumbnail = None;
+        for entry in std::fs::read_dir(staging_dir).map_err(|e| io_error(staging_dir, &e))?.flatten() {
+            let path = entry.path();
+            let file = entry.file_name().to_string_lossy().to_string();
+            if path.is_file() && std::fs::copy(&path, dir.join(&file)).is_ok() {
+                if IMAGE_EXTENSIONS.contains(&extension(&path).as_str()) && thumbnail.is_none() {
+                    thumbnail = Some(file.clone());
+                }
+                files.push(file);
+            }
+        }
+        let entry = LibraryEntry {
+            id,
+            name: entry_name,
+            provider: meta.get("provider").and_then(Value::as_str).unwrap_or("kimodo").into(),
+            kind: "animation".into(),
+            prompt: meta.get("prompt").and_then(Value::as_str).unwrap_or_default().into(),
+            parameters: meta,
+            task_id: String::new(),
+            created_at: now_secs(),
+            credits: None,
+            files,
+            thumbnail,
+            sent_to: vec![],
+            parent: None,
+            output: Value::Null,
+        };
+        self.add(entry.clone())?;
+        crate::logging::info(&format!("library import animation {} -> {}", staging_dir.display(), dir.display()));
         Ok(entry)
     }
 
@@ -1496,6 +1552,35 @@ mod tests {
         let code = epic_splat_code(r"C:\Users\u\DBV Unreal AI\Library\scene.ply", r#"Iglesia "vieja"_Splat"#);
         assert!(code.contains(r#"editor.load_splat_epic("C:\\Users\\u\\DBV Unreal AI\\Library\\scene.ply", "Iglesia \"vieja\"_Splat")"#), "{code}");
         assert!(code.starts_with("import json\nfrom dbv_unreal_ai import editor\nresult = "), "{code}");
+    }
+
+    /// Animación del editor: FBX, metadatos y miniatura; el texto enviado al modelo es el `prompt`. @spec REQ-133
+    #[test]
+    fn importa_animacion_exportada_con_sus_metadatos() {
+        let dir = tempfile::tempdir().unwrap();
+        let staging = dir.path().join("staging");
+        std::fs::create_dir_all(&staging).unwrap();
+        std::fs::write(staging.join("zz_Walk.fbx"), b"FBX fake anim").unwrap();
+        std::fs::write(staging.join("thumb.png"), b"png").unwrap();
+        std::fs::write(staging.join(ANIMATION_METADATA), serde_json::json!({
+            "fbx": "zz_Walk.fbx", "prompt": "A person walks forward and waves with the right hand.", "seed": 9,
+            "skeleton_name": "SK_Mannequin", "bones": ["root", "pelvis"], "frames": 150, "fps": 30, "root_motion": true,
+            "model": "Kimodo-SOMA-RP-v1.1", "engine_version": "5.9.0"
+        }).to_string()).unwrap();
+        let library = Library::new(dir.path().join("library"));
+        let entry = library.import_animation(&staging, Some("Saludo andando")).unwrap();
+        assert_eq!((entry.kind.as_str(), entry.provider.as_str(), entry.name.as_str()), ("animation", "kimodo", "Saludo andando"));
+        assert_eq!(entry.prompt, "A person walks forward and waves with the right hand.");
+        assert_eq!((entry.parameters["fps"].as_u64(), entry.parameters["root_motion"].as_bool()), (Some(30), Some(true)));
+        assert_eq!(entry.thumbnail.as_deref(), Some("thumb.png"));
+        assert!(entry.files.contains(&"zz_Walk.fbx".to_string()) && entry.files.contains(&ANIMATION_METADATA.to_string()));
+        // Sin metadatos, o con metadatos que no nombran un FBX al lado, no se importa nada.
+        let bare = dir.path().join("bare");
+        std::fs::create_dir_all(&bare).unwrap();
+        std::fs::write(bare.join("x.fbx"), b"fbx").unwrap();
+        assert!(matches!(library.import_animation(&bare, None), Err(UnrealError::NotFound(_))));
+        std::fs::write(bare.join(ANIMATION_METADATA), r#"{"fbx": "otro.fbx"}"#).unwrap();
+        assert!(matches!(library.import_animation(&bare, None), Err(UnrealError::NotFound(_))));
     }
 
     /// @spec REQ-100
