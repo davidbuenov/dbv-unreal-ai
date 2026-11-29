@@ -636,3 +636,10 @@ label { display: grid; gap: 4px; font-size: 12px; font-weight: 500; color: var(-
 /* Errores de BuildAll en la tarjeta de Verse (REQ-127). */
 .verse-errors { margin: 4px 0; padding-left: 18px; font-size: 12px; }
 .verse-errors a { color: var(--status-error); }
+
+/* Captura de la guía «Cómo configurar Kimodo» (REQ-132). */
+.guide-shot {
+  max-width: min(100%, 460px);
+  border-radius: 6px;
+  border: 1px solid var(--border, #444);
+}

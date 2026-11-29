@@ -15,6 +15,7 @@ import { lineOps } from '../ai/diff.js';
 import * as api from './backend.js';
 import { baseName, button, dirName, el } from './dom.js';
 import { convaiCard, convaiLive, directAccessBanner, hasConvaiToolsets } from './convaiCard.js';
+import { kimodoCard } from './kimodoCard.js';
 import { isDbvToolset } from '../unreal/unrealTools.js';
 import { shortVersion, versionMismatch } from '../unreal/engineVersion.js';
 import { uefnDiagnosticCard, uefnKitCard, uefnSection, validKitName } from '../unreal/uefn.js';
@@ -164,8 +165,8 @@ export function createProjectView(host, deps) {
     );
   }
 
-  async function showPlan(variant, port) {
-    const plan = await api.unrealPreparePlan(selected, variant, port);
+  async function showPlan(variant, port, kimodo = false) {
+    const plan = await api.unrealPreparePlan(selected, variant, port, kimodo);
     if (!plan.ok) return deps.toast(plan.error.message, 'error');
     const changes = plan.value.changes;
     const body = changes.length
@@ -190,7 +191,7 @@ export function createProjectView(host, deps) {
           ? button(
               t('project.apply'),
               async () => {
-                const applied = await api.unrealPrepareApply(selected, variant, port);
+                const applied = await api.unrealPrepareApply(selected, variant, port, kimodo);
                 deps.closeModal();
                 if (!applied.ok) return deps.toast(applied.error.message, 'error');
                 try {
@@ -382,6 +383,10 @@ export function createProjectView(host, deps) {
       const connection = deps.state.connection;
       const connected = connection?.status === 'online' && String(connection.projectPath ?? '').toLowerCase() === selected.toLowerCase();
       sections.push(convaiCard(readiness.convai, readiness.convai?.cited || readiness.convai?.version ? await convaiLive(api, connected ? connection.endpoint : null) : null));
+      // Kimodo (REQ-132): con el proyecto conectado, la sonda del editor dice si los plugins están cargados y si hay token.
+      const live = connected && readiness.kimodo?.state !== 'not_ue59' ? await api.unrealKimodoStatus(selected, connection.endpoint) : null;
+      const kimodo = live?.ok ? live.value : readiness.kimodo;
+      sections.push(kimodoCard(kimodo, { connected, prepare: () => showPlan(readiness.cppBinaries ? 'cpp' : 'python', readiness.proposedPort ?? readiness.mcp?.port ?? null, true) }));
     }
     if (selected) sections.push(await memoryCard(selected));
     host.replaceChildren(...sections.filter(Boolean));

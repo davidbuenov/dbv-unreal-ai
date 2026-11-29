@@ -560,8 +560,16 @@ pub fn plan(
     variant: Variant,
     port: Option<u16>,
 ) -> Result<PreparePlan, UnrealError> {
+    plan_options(uproject, source, variant, port, false)
+}
+
+/// [`plan`] con la opción de Kimodo (REQ-132): con `kimodo`, y solo si el motor es la 5.9 y los trae, activa
+/// `Kimodo` y `AnimGenOffline` y deja «Live Updates» de AnimGenOffline activado en el `.ini` de usuario. Es opcional
+/// porque los plugins son experimentales y Kimodo arrastra `PythonMLPackages`. «Preparar» exige el editor cerrado,
+/// así que el `.ini` no lo pisa el editor al salir.
+pub fn plan_options(uproject: &Path, source: &Path, variant: Variant, port: Option<u16>, kimodo: bool) -> Result<PreparePlan, UnrealError> {
     let engine = engine_of(&discovery::read_uproject(uproject)?);
-    plan_with_engine(uproject, source, variant, port, engine.as_ref())
+    plan_full(uproject, source, variant, port, engine.as_ref(), kimodo)
 }
 
 /// Igual que [`plan`] con el motor ya resuelto: los plugins para vestir se piden solo si ese motor los trae (REQ-87).
@@ -572,6 +580,28 @@ pub fn plan_with_engine(
     port: Option<u16>,
     engine: Option<&EngineInstall>,
 ) -> Result<PreparePlan, UnrealError> {
+    plan_full(uproject, source, variant, port, engine, false)
+}
+
+/// Plugins de Kimodo que pide «Preparar» con la opción de Kimodo: ninguno si el motor no es la 5.9 o no los trae.
+/// @spec REQ-132
+fn kimodo_plugins(engine: Option<&EngineInstall>, kimodo: bool) -> Vec<&'static str> {
+    let present = engine
+        .filter(|e| kimodo && (e.major, e.minor) >= (5, 9))
+        .map(|e| engine_plugins_present(Path::new(&e.root), &super::kimodo::PLUGINS))
+        .unwrap_or_default();
+    if present.len() == super::kimodo::PLUGINS.len() { present } else { Vec::new() }
+}
+
+/// El plan completo. @spec REQ-05, REQ-132
+fn plan_full(
+    uproject: &Path,
+    source: &Path,
+    variant: Variant,
+    port: Option<u16>,
+    engine: Option<&EngineInstall>,
+    kimodo: bool,
+) -> Result<PreparePlan, UnrealError> {
     let dir = project_dir(uproject);
     let mut changes = Vec::new();
     // 1. Plugins del `.uproject`.
@@ -580,6 +610,8 @@ pub fn plan_with_engine(
     let mut wanted = required_plugins(project.has_cpp, &engine_plugins(engine));
     wanted.extend_from_slice(variant.plugins());
     wanted.extend(disabled_fab_plugins(&project));
+    let kimodo = kimodo_plugins(engine, kimodo);
+    wanted.extend_from_slice(&kimodo);
     let after = enable_plugins(&before, &wanted)?;
     if after != before {
         changes.push(FileChange {
@@ -603,6 +635,9 @@ pub fn plan_with_engine(
     );
     if let Some(port) = port {
         text = ini::set(&text, section, "ServerPortNumber", &port.to_string());
+    }
+    if !kimodo.is_empty() {
+        text = ini::set(&text, super::kimodo::LIVE_UPDATES_SECTION, super::kimodo::LIVE_UPDATES_KEY, "True");
     }
     if current.as_deref() != Some(text.as_str()) {
         changes.push(FileChange {
@@ -1026,6 +1061,32 @@ mod tests {
         std::fs::write(&path, uproject).unwrap();
         assert!(!ids(Some(engine.clone())).iter().any(|id| id.contains("GeometryScripting") || id.contains("ChaosCloth") || id.contains("PythonFoundation")));
         assert!(plan_with_engine(&path, &source(), Variant::Python, None, Some(&engine)).unwrap().changes.iter().all(|c| !c.relative.ends_with("Demo.uproject")));
+    }
+
+    /// Con la opción de Kimodo y un motor 5.9 que los trae: plugins y «Live Updates»; sin la opción, en la 5.8 o sin
+    /// los plugins en el motor, nada. @spec REQ-132
+    #[test]
+    fn preparar_activa_kimodo_y_live_updates_solo_si_se_pide_y_el_motor_los_trae() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("Demo").join("Demo.uproject");
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, r#"{ "FileVersion": 3, "EngineAssociation": "5.9", "Plugins": [] }"#).unwrap();
+        let root = dir.path().join("UE_5.9");
+        for name in ["Kimodo", "AnimGenOffline"] {
+            let p = root.join("Engine/Plugins/Experimental/Animation").join(name);
+            std::fs::create_dir_all(&p).unwrap();
+            std::fs::write(p.join(format!("{name}.uplugin")), "{}").unwrap();
+        }
+        let engine = |minor: u32| EngineInstall { version: format!("5.{minor}.0"), major: 5, minor, patch: 0, root: root.to_string_lossy().to_string(), editor: String::new(), editor_exists: true };
+        let uproject_after = |plan: &PreparePlan| plan.changes.iter().find(|c| c.relative.ends_with("Demo.uproject")).map(|c| c.after.clone()).unwrap_or_default();
+        let ini_after = |plan: &PreparePlan| plan.changes.iter().find(|c| c.relative.ends_with("EditorPerProjectUserSettings.ini")).map(|c| c.after.clone()).unwrap_or_default();
+        let with = plan_full(&path, &source(), Variant::Python, None, Some(&engine(9)), true).unwrap();
+        assert!(uproject_after(&with).contains("\"Kimodo\"") && uproject_after(&with).contains("\"AnimGenOffline\""));
+        assert!(ini_after(&with).contains("[/Script/AnimGenOffline.AnimGenOfflineEditorUserState]\nbLiveUpdateEnabled=True"), "{}", ini_after(&with));
+        let without = plan_full(&path, &source(), Variant::Python, None, Some(&engine(9)), false).unwrap();
+        assert!(!uproject_after(&without).contains("Kimodo") && !ini_after(&without).contains("AnimGenOffline"));
+        let ue58 = plan_full(&path, &source(), Variant::Python, None, Some(&engine(8)), true).unwrap();
+        assert!(!uproject_after(&ue58).contains("Kimodo"));
     }
 
     /// Sin el plugin en el motor no se pide nada (un `.uproject` con un plugin que no existe hace saltar un aviso al

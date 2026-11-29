@@ -673,8 +673,8 @@ pub async fn unreal_readiness(path: String) -> Result<Readiness, UnrealError> {
 
 /// Cambios que haría «Preparar» (con su diff), sin escribir nada. @spec REQ-05
 #[tauri::command]
-pub async fn unreal_prepare_plan(path: String, variant: Option<String>, port: Option<u16>) -> Result<PreparePlan, UnrealError> {
-    blocking(move || prepare::plan(Path::new(&path), &prepare::toolset_source()?, prepare::Variant::parse(variant.as_deref()), port)).await
+pub async fn unreal_prepare_plan(path: String, variant: Option<String>, port: Option<u16>, kimodo: Option<bool>) -> Result<PreparePlan, UnrealError> {
+    blocking(move || prepare::plan_options(Path::new(&path), &prepare::toolset_source()?, prepare::Variant::parse(variant.as_deref()), port, kimodo.unwrap_or(false))).await
 }
 
 /// ¿Es `a` la misma ruta que `b`? (sin distinguir mayúsculas ni el tipo de barra, como en Windows).
@@ -695,12 +695,12 @@ fn ensure_closed(path: &str) -> Result<(), UnrealError> {
 
 /// Aplica el plan con copia de seguridad previa; devuelve el id de la copia. @spec REQ-05
 #[tauri::command]
-pub async fn unreal_prepare_apply(app: AppHandle, path: String, variant: Option<String>, port: Option<u16>) -> Result<String, UnrealError> {
+pub async fn unreal_prepare_apply(app: AppHandle, path: String, variant: Option<String>, port: Option<u16>, kimodo: Option<bool>) -> Result<String, UnrealError> {
     let backups = data_dir(&app)?.join("backups");
     blocking(move || {
         ensure_closed(&path)?;
         let project = Path::new(&path);
-        let plan = prepare::plan(project, &prepare::toolset_source()?, prepare::Variant::parse(variant.as_deref()), port)?;
+        let plan = prepare::plan_options(project, &prepare::toolset_source()?, prepare::Variant::parse(variant.as_deref()), port, kimodo.unwrap_or(false))?;
         prepare::apply(project, &plan, &backups)
     })
     .await

@@ -76,8 +76,10 @@ export const guidesToolSpec = () => call('guides_tool_spec');
 export const appMcpReadOnlyTools = () => call('app_mcp_read_only_tools');
 export const unrealCallTool = (endpoint, toolset, tool, args, timeoutSecs) => call('unreal_call_tool', { endpoint, toolset, tool, arguments: args ?? {}, timeoutSecs: timeoutSecs ?? null });
 export const unrealReadiness = (path) => call('unreal_readiness', { path });
-export const unrealPreparePlan = (path, variant, port) => call('unreal_prepare_plan', { path, variant, port: port ?? null });
-export const unrealPrepareApply = (path, variant, port) => call('unreal_prepare_apply', { path, variant, port: port ?? null });
+export const unrealPreparePlan = (path, variant, port, kimodo = false) => call('unreal_prepare_plan', { path, variant, port: port ?? null, kimodo });
+export const unrealPrepareApply = (path, variant, port, kimodo = false) => call('unreal_prepare_apply', { path, variant, port: port ?? null, kimodo });
+/** Estado de Kimodo; con `endpoint`, completado con la sonda del editor (REQ-132). */
+export const unrealKimodoStatus = (path, endpoint) => call('unreal_kimodo_status', { path, endpoint: endpoint ?? null });
 export const unrealPrepareRevert = (path, backup) => call('unreal_prepare_revert', { path, backup });
 export const unrealCaptureViewport = (endpoint, annotate, detail = 'normal') => call('unreal_capture_viewport', { endpoint, annotate: Boolean(annotate), detail });
 export const unrealGetUndoCount = async (endpoint) => {
