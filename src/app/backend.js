@@ -23,6 +23,9 @@ export const uefnSkillStatus = (path) => call('uefn_skill_status', { path });
 export const uefnSkillInstall = (path, scope) => call('uefn_skill_install', { path, scope });
 export const uefnSkillUpdate = (path) => call('uefn_skill_update', { path });
 export const uefnVerseSpecs = () => call('uefn_verse_specs');
+/** Herramientas de animación (Kimodo, REQ-133..REQ-137). */
+export const animationToolSpecs = () => call('animation_tool_specs');
+export const animationToolRun = (endpoint, name, args) => call('animation_tool_run', { endpoint, name, args });
 export const uefnVerseRun = (name, args, project) => call('uefn_verse_run', { name, args, project });
 export const uefnBuildVerse = (endpoint, project) => call('uefn_build_verse', { endpoint, project });
 export const uefnSessionSpecs = () => call('uefn_session_specs');

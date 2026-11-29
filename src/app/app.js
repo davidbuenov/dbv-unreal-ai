@@ -16,6 +16,7 @@ import { createApprovalCard } from '../unreal/approvalCard.js';
 import { AUTONOMY_LEVELS, autonomyDecision, createPermissionMemory, loadAutonomy, requestKind, saveAutonomy } from '../unreal/permissions.js';
 import { createUnrealTools, describeCapture, pythonNudge, unrealPrompt } from '../unreal/unrealTools.js';
 import { createFabTools } from '../unreal/fabTools.js';
+import { createAnimationTools } from '../unreal/animationTools.js';
 import { createSessionTools, createVerseTools, toolsForUefn, uefnPrompt } from '../unreal/uefn.js';
 import { fabCardStrip } from './fabCards.js';
 import { createFabView } from './fabView.js';
@@ -250,6 +251,7 @@ export function start() {
   let recipeSpecs = [];
   let sessionSpecs = [];
   let fabSpecs = [];
+  let animationSpecs = [];
   // Guías de Unreal sin red (REQ-25): la herramienta de Rust, como en el MCP propio.
   let guidesSpec = null;
   // Consultas del servidor MCP de la app: un agente no pide permiso para ellas (REQ-12).
@@ -663,7 +665,11 @@ export function start() {
             } : null,
           })),
         });
-        const all = [...unreal, ...generation, ...memory, ...zones, ...convai, ...recipes, ...guides, ...fab];
+        // Animaciones a partir de texto (REQ-133..REQ-137): necesitan nuestro toolset en el editor, así que no van con UEFN.
+        const animation = state.connection?.status === 'online' && !state.connection?.uefn
+          ? createAnimationTools({ specs: animationSpecs, engineVersion: state.connection.engineVersion, run: (name, args) => api.animationToolRun(state.connection.endpoint, name, args), askApproval, onAction: log.add })
+          : [];
+        const all = [...unreal, ...generation, ...memory, ...zones, ...convai, ...recipes, ...guides, ...fab, ...animation];
         // Con UEFN: las herramientas de la app que valen allí (REQ-123) y las de Verse (REQ-125).
         const verse = state.connection?.uefn ? createVerseTools({ specs: verseSpecs, run: (name, args) => api.uefnVerseRun(name, args, state.connection?.projectPath ?? null) }) : [];
         if (state.connection?.uefn && state.connection?.status === 'online') {
@@ -717,8 +723,9 @@ export function start() {
 
   function loadAi() {
     if (!aiLoading) {
-      aiLoading = Promise.all([import('../ai/entry.js'), import('../ai/markdown.js'), api.generationToolSpecs(), api.memoryToolSpecs(), projectMemory.refresh(), api.zonesToolSpecs(), api.convaiCharactersSpec(), api.recipesToolSpecs(), api.guidesToolSpec(), api.appMcpReadOnlyTools(), api.sessionsToolSpecs(), api.fabToolSpecs(), api.uefnToolPolicy(), api.uefnVerseSpecs(), api.uefnSessionSpecs(), api.uefnRecipesSpecs()])
-        .then(([entry, markdown, specs, memory, , zones, characters, recipes, guides, readOnly, sessions, fab, uefn, verse, uefnSession, uefnRecipes]) => {
+      aiLoading = Promise.all([import('../ai/entry.js'), import('../ai/markdown.js'), api.generationToolSpecs(), api.memoryToolSpecs(), projectMemory.refresh(), api.zonesToolSpecs(), api.convaiCharactersSpec(), api.recipesToolSpecs(), api.guidesToolSpec(), api.appMcpReadOnlyTools(), api.sessionsToolSpecs(), api.fabToolSpecs(), api.uefnToolPolicy(), api.uefnVerseSpecs(), api.uefnSessionSpecs(), api.uefnRecipesSpecs(), api.animationToolSpecs()])
+        .then(([entry, markdown, specs, memory, , zones, characters, recipes, guides, readOnly, sessions, fab, uefn, verse, uefnSession, uefnRecipes, animationTools]) => {
+          animationSpecs = animationTools?.ok && Array.isArray(animationTools.value) ? animationTools.value : [];
           uefnRecipeSpecs = uefnRecipes?.ok && Array.isArray(uefnRecipes.value) ? uefnRecipes.value : [];
           uefnSessionSpecs = uefnSession?.ok && Array.isArray(uefnSession.value) ? uefnSession.value : [];
           uefnPolicy = uefn?.ok ? uefn.value : null;

@@ -28,6 +28,7 @@ pub mod duplicates;
 pub mod engine_choice;
 pub mod ini;
 pub mod kimodo;
+pub mod animation_tools;
 pub mod mcp_client;
 pub mod prepare;
 pub mod uefn;

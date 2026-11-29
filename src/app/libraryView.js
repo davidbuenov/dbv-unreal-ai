@@ -34,6 +34,23 @@ export function filterEntries(entries, query) {
 }
 
 /** Filtra entradas por pestaña activa: 'all' (todas), 'objects' (modelos, rigs, animaciones, imágenes), o 'worlds' (splats, mundos). */
+/**
+ * Línea de detalles de una animación de Kimodo (REQ-137): duración, esqueleto, motor de origen, semilla y modelo.
+ * `null` si la entrada no trae los metadatos de Kimodo.
+ */
+export function animationDetails(entry) {
+  const p = entry?.kind === 'animation' ? entry.parameters ?? {} : {};
+  const seconds = Number(p.duration_s) || (p.frames && p.fps ? p.frames / p.fps : 0);
+  const parts = [
+    seconds ? `${Math.round(seconds * 10) / 10} s` : null,
+    p.skeleton_name ?? null,
+    p.engine_version ? `UE ${String(p.engine_version).split('-')[0]}` : null,
+    p.seed !== undefined && p.seed !== null ? `seed ${p.seed}` : null,
+    p.model ?? null,
+  ].filter(Boolean);
+  return p.fps || p.model ? parts.join(' · ') : null;
+}
+
 export function filterEntriesByTab(entries, tab) {
   let filtered = entries;
   if (tab === 'objects') {
@@ -42,6 +59,8 @@ export function filterEntriesByTab(entries, tab) {
     filtered = entries.filter((e) => e.kind === 'world' || e.kind === 'splat');
   } else if (tab === 'sounds') {
     filtered = entries.filter((e) => e.kind === 'sound');
+  } else if (tab === 'animations') {
+    filtered = entries.filter((e) => e.kind === 'animation');
   }
   return filtered;
 }
@@ -177,6 +196,22 @@ export function createLibraryView(host, deps) {
    * A quién vestir (REQ-83): la app no elige nunca por su cuenta. Con uno solo sale ya elegido; con varios hay que
    * elegir; sin ninguno solo se importa la prenda. Devuelve la etiqueta, `''` para solo importar o `null` si se cancela.
    */
+  /** Elegir el esqueleto de destino cuando varios valen igual. `null` si se cancela. @spec REQ-135 */
+  function chooseSkeleton(candidates) {
+    return new Promise((resolve) => {
+      const pick = (value) => {
+        deps.closeModal();
+        resolve(value);
+      };
+      deps.openModal([
+        el('h3', { text: t('lib.chooseSkeleton') }),
+        el('p', { className: 'hint', text: t('lib.chooseSkeletonWhy') }),
+        el('div', { className: 'stack' }, candidates.map((path) => button(path, () => pick(path), 'btn-ghost mono'))),
+        el('div', { className: 'modal-actions' }, button(t('gen.cancel'), () => pick(null))),
+      ]);
+    });
+  }
+
   function chooseMetahuman(entry, found) {
     return new Promise((resolve) => {
       let settled = false;
@@ -228,7 +263,16 @@ export function createLibraryView(host, deps) {
       }
     }
     statusLine.textContent = t('lib.sending');
-    const result = await sendToUnreal({ backend: sendBackend(connection) }, entry, { project: connection.projectPath, metahuman });
+    let result = await sendToUnreal({ backend: sendBackend(connection) }, entry, { project: connection.projectPath, metahuman });
+    // Varios esqueletos valen igual para una animación de Kimodo: se pregunta cuál (REQ-135).
+    if (!result.ok && result.error === 'chooseSkeleton' && result.choose?.length) {
+      const skeleton = await chooseSkeleton(result.choose);
+      if (skeleton === null) {
+        statusLine.textContent = '';
+        return null;
+      }
+      result = await sendToUnreal({ backend: sendBackend(connection) }, entry, { project: connection.projectPath, skeleton });
+    }
     let extra = '';
     if (result.ok && result.equippedSlot) {
       extra = ` · ${t('lib.sentEquipped', { actor: result.actor ?? metahuman, slot: result.equippedSlot })}`;
@@ -385,6 +429,8 @@ export function createLibraryView(host, deps) {
         el('div', { className: 'asset-name', text: entry.name }),
         el('div', { className: 'asset-meta', text: `${kind}${garmentKindOf(entry) ? ` (${t(`gen.garmentKind.${garmentKindOf(entry)}`)})` : ''} · ${entry.provider} · ${date}${entry.credits ? ` · ${t('lib.credits', { n: String(entry.credits) })}` : ''}` }),
         parent ? el('div', { className: 'asset-meta', text: t('lib.from', { name: parent.name }) }) : null,
+        animationDetails(entry) ? el('div', { className: 'asset-meta', text: animationDetails(entry) }) : null,
+        animationDetails(entry) && entry.prompt ? el('div', { className: 'asset-meta asset-prompt', text: `“${entry.prompt}”` }) : null,
         isFab ? el('div', { className: 'asset-meta' }, el('span', { className: 'fab-pill fab-pill--ok', text: 'Fab' }), ' ', t('lib.fabReference')) : null,
         isFab && entry.sentTo?.length ? el('div', { className: 'asset-meta', text: t('lib.fabInstalledIn', { n: String(new Set(entry.sentTo.map((s) => s.project)).size) }) }) : null,
         audioPlayer,
@@ -394,6 +440,12 @@ export function createLibraryView(host, deps) {
         'div',
         { className: 'asset-actions' },
         canSend ? button(t('lib.send'), () => send(entry, statusLine), 'btn-primary') : null,
+        animationDetails(entry) && entry.prompt
+          ? button(t('lib.copyText'), async () => {
+              await navigator.clipboard?.writeText?.(entry.prompt);
+              deps.toast(t('lib.copiedText'));
+            }, 'btn-ghost')
+          : null,
         isFab ? button(t('lib.fabInstall'), () => installFab(entry, statusLine), 'btn-primary') : null,
         fabUrl ? button(t('fab.view'), () => openExternalUrl(fabUrl), 'btn-ghost') : null,
         viewableFile(entry)
@@ -518,6 +570,7 @@ export function createLibraryView(host, deps) {
       objectsBtn.setAttribute('aria-pressed', String(currentTab === 'objects'));
       worldsBtn.setAttribute('aria-pressed', String(currentTab === 'worlds'));
       soundsBtn.setAttribute('aria-pressed', String(currentTab === 'sounds'));
+      animationsBtn.setAttribute('aria-pressed', String(currentTab === 'animations'));
     };
     const switchTab = (tab) => {
       currentTab = tab;
@@ -528,7 +581,8 @@ export function createLibraryView(host, deps) {
     const objectsBtn = button(t('lib.tabObjects'), () => switchTab('objects'), 'segmented-btn', { 'aria-pressed': String(currentTab === 'objects') });
     const worldsBtn = button(t('lib.tabWorlds'), () => switchTab('worlds'), 'segmented-btn', { 'aria-pressed': String(currentTab === 'worlds') });
     const soundsBtn = button(t('lib.tabSounds'), () => switchTab('sounds'), 'segmented-btn', { 'aria-pressed': String(currentTab === 'sounds') });
-    return el('div', { className: 'segmented' }, allBtn, objectsBtn, worldsBtn, soundsBtn);
+    const animationsBtn = button(t('lib.tabAnimations'), () => switchTab('animations'), 'segmented-btn', { 'aria-pressed': String(currentTab === 'animations') });
+    return el('div', { className: 'segmented' }, allBtn, objectsBtn, animationsBtn, worldsBtn, soundsBtn);
   }
 
   async function paint() {
@@ -536,7 +590,7 @@ export function createLibraryView(host, deps) {
     const shown = filterEntries(tabEntries, search.value);
     grid.replaceChildren(...(await Promise.all(shown.map(card))));
     if (!shown.length) {
-      const emptyKey = currentTab === 'objects' ? 'lib.emptyObjects' : currentTab === 'worlds' ? 'lib.emptyWorlds' : currentTab === 'sounds' ? 'lib.emptySounds' : 'lib.empty';
+      const emptyKey = currentTab === 'objects' ? 'lib.emptyObjects' : currentTab === 'worlds' ? 'lib.emptyWorlds' : currentTab === 'sounds' ? 'lib.emptySounds' : currentTab === 'animations' ? 'lib.emptyAnimations' : 'lib.empty';
       grid.replaceChildren(el('p', { className: 'empty', text: t(emptyKey) }));
     }
   }

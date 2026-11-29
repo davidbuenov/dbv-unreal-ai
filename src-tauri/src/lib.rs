@@ -480,6 +480,8 @@ pub fn run() {
             #[cfg(desktop)]
             generation::commands::library_save_outfit_from_unreal,
             generation::commands::library_save_animation_from_unreal,
+            generation::commands::animation_tool_specs,
+            generation::commands::animation_tool_run,
             #[cfg(desktop)]
             generation::commands::library_rename,
             #[cfg(desktop)]

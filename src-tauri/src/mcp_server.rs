@@ -143,7 +143,8 @@ const fn schema_object() -> &'static str {
 /// Herramientas que solo consultan (REQ-12): se publican con `readOnlyHint` y, cuando un agente de la conversación
 /// pide permiso para usarlas, la app lo concede sola. Lo que modifica, ejecuta Python o gasta créditos sigue
 /// preguntando (pedido por el usuario el 2026-11-01: las aprobaciones de simples consultas eran muy pesadas).
-pub const READ_ONLY_TOOLS: [&str; 28] = [
+pub const READ_ONLY_TOOLS: [&str; 29] = [
+    "unreal_list_generated_animations",
     "unreal_list_toolsets",
     "unreal_describe_toolset",
     "unreal_capture_viewport",
@@ -309,60 +310,6 @@ pub fn tool_specs() -> Vec<Value> {
             json!(["actor_label"]),
         ),
         tool(
-            "unreal_list_generated_animations",
-            "List the skeleton animations generated from text with Epic's Kimodo in the open UE 5.9 project: every \"Generated Animation\" section of its Level Sequences (actor, frame range, the text sent to the model, seed, variations) and the AnimSequences in /Game/DBV/Animations (REQ-133).",
-            json!({
-                "root": { "type": "string", "description": "Content folder to search for Level Sequences (default: /Game)." }
-            }),
-            json!([]),
-        ),
-        tool(
-            "unreal_import_animation",
-            "Import a Kimodo animation from the DBV Unreal AI Library (FBX + metadata) into the open UE 5.8.4 or 5.9 project, on an existing skeleton, and optionally play it on an actor. Without `skeleton`, the one that fits the animation's bones is chosen; if several fit, they are returned to ask the user; if none fits, retarget it (REQ-135).",
-            json!({
-                "id": { "type": "string", "description": "Library id of the animation (library_list)." },
-                "skeleton": { "type": "string", "description": "Optional Skeleton asset path, e.g. /Game/Characters/Mannequins/Meshes/SK_Mannequin." },
-                "actor": { "type": "string", "description": "Optional skeletal mesh actor label to play it on." }
-            }),
-            json!(["id"]),
-        ),
-        tool(
-            "unreal_retarget_animation",
-            "Retarget an AnimSequence of the open project to another character with the engine's IK Retargeter (automatic IK Rigs and retargeter per mesh pair, reused, in /Game/DBV/Animations/Retarget). Use it when unreal_import_animation finds no compatible skeleton, e.g. from Manny to a MetaHuman (REQ-136).",
-            json!({
-                "animation": { "type": "string", "description": "AnimSequence asset path to retarget." },
-                "target": { "type": "string", "description": "Label of the target actor (a MetaHuman uses its Body) or a Skeletal Mesh asset path." },
-                "source_mesh": { "type": "string", "description": "Optional Skeletal Mesh that uses the animation's skeleton (found automatically if omitted)." }
-            }),
-            json!(["animation", "target"]),
-        ),
-        tool(
-            "unreal_generate_animation",
-            "Generate a skeleton animation from English text with the Kimodo plugin of Epic (UE 5.9 only, with the Kimodo and AnimGenOffline plugins). Runs in the background as a generation job (poll generation_jobs): the first use downloads about 17.5 GB and takes around 15 minutes; later ones take seconds. The result is baked to an AnimSequence in /Game/DBV/Animations and saved to the Library as FBX. Write the text in English, third person (\"a person ...\"), one action per request, and put the length in duration_s, not in the text. Afterwards play it on the actor and RECORD the viewport to review it: single screenshots after moving the Sequencer time repeat the same pose (REQ-134).",
-            json!({
-                "actor": { "type": "string", "description": "Label of a skeletal mesh actor in the open level (Manny, a MetaHuman...)." },
-                "prompt": { "type": "string", "description": "English text sent to the model exactly as written, e.g. \"A person walks forward and waves with the right hand.\"" },
-                "user_text": { "type": "string", "description": "The user's original request in their language, if different (kept in the Library metadata)." },
-                "name": { "type": "string", "description": "Asset and Library name (letters, digits, underscores)." },
-                "duration_s": { "type": "number", "description": "Length in seconds, 1-20 (default 5)." },
-                "seed": { "type": "integer", "description": "Seed; change it to get another take of the same text." },
-                "root_motion": { "type": "boolean", "description": "true (default): the travel goes into the root bone; false: in place." }
-            }),
-            json!(["actor", "prompt"]),
-        ),
-        tool(
-            "unreal_export_animation",
-            "Export an AnimSequence of the open project to the DBV Unreal AI Library as FBX plus animation_metadata.json (skeleton, bones, fps, frames, root motion), so it can be imported into any UE 5.8.4 or 5.9 project (REQ-133).",
-            json!({
-                "asset_path": { "type": "string", "description": "AnimSequence asset path, e.g. /Game/DBV/Animations/Walk_Wave." },
-                "name": { "type": "string", "description": "Optional name for the Library entry." },
-                "prompt": { "type": "string", "description": "The exact English text that was sent to the model, if known." },
-                "user_text": { "type": "string", "description": "The user's original request, in their language, if different." },
-                "seed": { "type": "integer", "description": "Seed used, if known." }
-            }),
-            json!(["asset_path"]),
-        ),
-        tool(
             "unreal_playtest",
             "Run an autonomous Play-In-Editor (PIE) playtest: starts PIE, drives the PlayerPawn across Slate ticks (forward/backward/left/right/jump), measures start/end location, distance moved, whether it fell out of the world, average FPS and recent Warning/Error log entries, captures the PIE viewport screenshot, and always stops PIE.",
             json!({
@@ -399,6 +346,7 @@ pub fn tool_specs() -> Vec<Value> {
     specs.extend(sessions::specs());
     // Fab (REQ-105): la misma definición que el asistente integrado.
     specs.extend(crate::fab::tools::specs());
+    specs.extend(crate::unreal::animation_tools::specs());
     // Anotación estándar de MCP: algunos agentes ya no preguntan por lo que solo consulta.
     for spec in &mut specs {
         let read_only = spec["name"]
@@ -774,11 +722,7 @@ impl McpServer {
             "unreal_dress_metahuman" => self.dress_metahuman(args)?,
             "unreal_validate_metahuman_outfit" => self.validate_metahuman_outfit(args)?,
             "unreal_export_outfit" => self.export_tailored_outfit(args)?,
-            "unreal_list_generated_animations" => self.list_generated_animations(args)?,
-            "unreal_export_animation" => self.export_animation(args)?,
-            "unreal_generate_animation" => self.generate_animation(args)?,
-            "unreal_import_animation" => self.import_animation(args)?,
-            "unreal_retarget_animation" => self.retarget_animation(args)?,
+            name if crate::unreal::animation_tools::TOOL_NAMES.contains(&name) => self.animation_tool(name, args)?,
             "unreal_import_sound" => {
                 let path = text(args, "path");
                 let asset_name = text(args, "asset_name");
@@ -1039,76 +983,23 @@ Thumbnails (show them as images if your client renders Markdown): {}", out.text,
             crate::library::SendPlan::Splat { splat, collider } => self.send_splat(&entry, &dbv, &name, &splat, collider.as_deref(), place),
             crate::library::SendPlan::Model { model } => self.send_model(&entry, &dbv, &name, &model, place, metahuman),
             crate::library::SendPlan::Sound { sound } => self.send_sound(&entry, &dbv, &name, &sound),
-            crate::library::SendPlan::Animation { fbx } => self.send_animation(&entry, &dbv, &name, &fbx, "", ""),
+            crate::library::SendPlan::Animation { .. } => self.animation_tool("unreal_import_animation", &json!({ "id": entry.id })),
             crate::library::SendPlan::Nothing => Err("the asset has no model (.glb, .gltf, .fbx, .obj), audio (.wav) or Gaussian Splat (.spz, .ply) file".to_string()),
         };
         result
     }
 
-    /// Importa una animación de la biblioteca (FBX + metadatos) sobre un esqueleto del proyecto y, si se pide, la
-    /// reproduce en un actor. Sin esqueleto, lo elige la lista de huesos; si duda, devuelve los candidatos. @spec REQ-135
-    fn send_animation(&mut self, entry: &crate::library::LibraryEntry, dbv: &str, name: &str, fbx: &str, skeleton: &str, actor: &str) -> Result<String, String> {
-        let path = self.config.library.file_path(&entry.id, fbx).map_err(|e| e.to_string())?;
-        let payload = json!({ "source_file": path.to_string_lossy(), "skeleton": skeleton, "asset_name": name });
-        let done = Self::fixed_result(&self.run_fixed(&Self::animation_code("import_animation", &payload))?);
-        if done.get("success") != Some(&json!(true)) {
-            let choose = done.get("choose").map(Value::to_string).unwrap_or_default();
-            let closest = done.get("closest").map(Value::to_string).unwrap_or_default();
-            return Err(format!("{} {choose} {closest}", done.get("error").and_then(Value::as_str).unwrap_or("the import failed")).trim().to_string());
-        }
-        let animation = done["animation"].as_str().unwrap_or_default().to_string();
-        let played = if actor.is_empty() {
-            String::new()
-        } else {
-            let play = self.editor(|s| s.call_toolset_tool(dbv, "play_animation", json!({ "actor_label": actor, "animation_path": animation, "looping": true }), Duration::from_secs(60)));
-            match play {
-                Ok(r) if !r.is_error && !r.text.contains("\"success\": false") => format!(" Playing on {actor}."),
-                Ok(r) => format!(" Could not play it on {actor}: {}", r.text),
-                Err(e) => format!(" Could not play it on {actor}: {e}"),
-            }
+    /// Herramientas de animación (REQ-133..REQ-136): el mismo código que la ventana, con una sesión MCP propia.
+    fn animation_tool(&mut self, name: &str, args: &Value) -> Result<String, String> {
+        let mut editor = crate::unreal::kimodo::SessionEditor::connect(&self.config.unreal_url)?;
+        let env = crate::unreal::animation_tools::AnimationEnv {
+            url: self.config.unreal_url.clone(),
+            library: self.config.library.clone(),
+            board: JobBoard::new(&self.config.data_dir),
+            hook: std::sync::Arc::new(|_| {}),
+            source: "agent".into(),
         };
-        let note = done.get("note").and_then(Value::as_str).map(|n| format!(" Note: {n}.")).unwrap_or_default();
-        Ok(format!(
-            "Imported {animation} on {} ({} frames, root motion {}).{note}{played}",
-            done["skeleton"].as_str().unwrap_or("?"),
-            done["frames"],
-            done["root_motion"]
-        ))
-    }
-
-    /// `unreal_import_animation`: una animación de la biblioteca sobre un esqueleto, con el actor donde verla. @spec REQ-135
-    fn import_animation(&mut self, args: &Value) -> Result<String, String> {
-        let id = args.get("id").and_then(Value::as_str).map(str::trim).unwrap_or_default();
-        let entry = self.config.library.get(id).ok_or_else(|| format!("no library asset with id {id} (see library_list)"))?;
-        let crate::library::SendPlan::Animation { fbx } = crate::library::send_plan(&entry) else {
-            return Err(format!("{id} is not a Kimodo animation (FBX + animation_metadata.json): use library_send_to_unreal"));
-        };
-        let dbv = self.dbv_toolset().map_err(|e| e.to_string())?.ok_or("the DBV Unreal AI toolset is not installed: prepare the project in the app")?;
-        let name: String = entry.name.chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }).collect();
-        let skeleton = args.get("skeleton").and_then(Value::as_str).unwrap_or("").trim().to_string();
-        let actor = args.get("actor").and_then(Value::as_str).unwrap_or("").trim().to_string();
-        self.send_animation(&entry, &dbv, name.trim_matches('_'), &fbx, &skeleton, &actor)
-    }
-
-    /// `unreal_retarget_animation`: una animación del proyecto a otro personaje con el IK Retargeter. @spec REQ-136
-    fn retarget_animation(&mut self, args: &Value) -> Result<String, String> {
-        let text = |key: &str| args.get(key).and_then(Value::as_str).map(str::trim).unwrap_or("").to_string();
-        let (animation, target) = (text("animation"), text("target"));
-        if !animation.starts_with("/Game/") || target.is_empty() {
-            return Err("`animation` (an AnimSequence under /Game/) and `target` (an actor label or a Skeletal Mesh) are required.".into());
-        }
-        let payload = json!({ "animation_path": animation, "target": target, "source_mesh": text("source_mesh") });
-        let done = Self::fixed_result(&self.run_fixed(&Self::animation_code("retarget", &payload))?);
-        if done.get("success") != Some(&json!(true)) {
-            return Err(format!("Could not retarget {animation} to {target}: {}", done.get("error").and_then(Value::as_str).unwrap_or("the retarget failed in the editor")));
-        }
-        Ok(format!(
-            "Retargeted to {} on {} ({} frames) with {}. Play it on the character and record the viewport to check it.",
-            done["animation"].as_str().unwrap_or("?"),
-            done["skeleton"].as_str().unwrap_or("?"),
-            done["frames"],
-            done["retargeter"].as_str().unwrap_or("?")
-        ))
+        crate::unreal::animation_tools::run_tool(name, args, &mut editor, &env)
     }
 
     /// Importa un sonido a /Game/DBV/Audio como USoundWave. @spec REQ-72
@@ -1860,132 +1751,6 @@ Thumbnails (show them as images if your client renders Markdown): {}", out.text,
         Ok(format!(
             "Successfully exported tailored garment '{}' (archetype: {}) from {}'s {} slot and saved to Library (id: {}).",
             entry.name, archetype, actor_label, slot, entry.id
-        ))
-    }
-
-    /// Resultado de una función del toolset ejecutada con `run_fixed`: `result`, o el JSON impreso en `stdout`.
-    fn fixed_result(ran: &Value) -> Value {
-        ran.get("result")
-            .filter(|v| !v.is_null())
-            .cloned()
-            .or_else(|| ran.get("stdout").and_then(Value::as_str).and_then(|s| serde_json::from_str(s.trim()).ok()))
-            .unwrap_or(Value::Null)
-    }
-
-    /// Código fijo que llama a `dbv_unreal_ai.animation.<function>(**payload)` con la carga en hexadecimal.
-    fn animation_code(function: &str, payload: &Value) -> String {
-        let hex = Self::hex_json(payload);
-        format!("import json
-import dbv_unreal_ai.animation as _a
-_p = json.loads(bytes.fromhex(\"{hex}\").decode('utf-8'))
-result = _a.{function}(**_p)
-")
-    }
-
-    /// Texto, semilla y variaciones de un `KimodoPoseGenerator` (Python no lo ve: P-38 a). Sin ObjectToolset, nada.
-    fn generator_settings(&mut self, pose_generator: &str) -> Value {
-        let read = self.editor(|s| {
-            s.call_toolset_tool(
-                "EditorToolset.ObjectToolset",
-                "GetProperties",
-                json!({ "instance": { "refPath": pose_generator }, "properties": ["animDescriptionOverride", "randomSeed", "numVariations"] }),
-                Duration::from_secs(20),
-            )
-        });
-        let value = read.ok().and_then(|r| r.value).unwrap_or(Value::Null);
-        match value {
-            Value::String(text) => serde_json::from_str(&text).unwrap_or(Value::Null),
-            other => other,
-        }
-    }
-
-    /// Secciones generadas con Kimodo y animaciones de la app, con el texto de cada sección. @spec REQ-133
-    fn list_generated_animations(&mut self, args: &Value) -> Result<String, String> {
-        let root = args.get("root").and_then(Value::as_str).map(str::trim).filter(|r| r.starts_with("/Game")).unwrap_or("/Game");
-        let mut found = Self::fixed_result(&self.run_fixed(&Self::animation_code("list_generated_animations", &json!({ "root": root })))?);
-        if found.get("success") != Some(&json!(true)) {
-            return Err(format!("Could not list the generated animations: {}", found.get("error").and_then(Value::as_str).unwrap_or("unknown error")));
-        }
-        let generators: Vec<String> = found["sections"]
-            .as_array()
-            .map(|all| all.iter().filter_map(|s| s.get("pose_generator").and_then(Value::as_str).map(str::to_string)).collect())
-            .unwrap_or_default();
-        for (index, generator) in generators.iter().enumerate() {
-            let settings = self.generator_settings(generator);
-            found["sections"][index]["prompt"] = settings.get("animDescriptionOverride").cloned().unwrap_or(Value::Null);
-            found["sections"][index]["seed"] = settings.get("randomSeed").cloned().unwrap_or(Value::Null);
-            found["sections"][index]["variations"] = settings.get("numVariations").cloned().unwrap_or(Value::Null);
-        }
-        Ok(found.to_string())
-    }
-
-    /// Lanza una generación con el Kimodo de Epic en segundo plano, tras comprobar en el editor los plugins y el token
-    /// (sin su valor). @spec REQ-134, REQ-132
-    fn generate_animation(&mut self, args: &Value) -> Result<String, String> {
-        let text = |key: &str| args.get(key).and_then(Value::as_str).map(str::trim).filter(|v| !v.is_empty()).map(str::to_string);
-        let (Some(actor), Some(prompt)) = (text("actor"), text("prompt")) else {
-            return Err("`actor` (a skeletal mesh actor of the level) and `prompt` (English text) are required.".into());
-        };
-        let probe: crate::unreal::kimodo::KimodoProbe = serde_json::from_value(Self::fixed_result(&self.run_fixed(crate::unreal::kimodo::PROBE_CODE)?)).unwrap_or_default();
-        let mounted = crate::unreal::kimodo::PLUGINS.iter().all(|p| probe.mounted.get(*p).copied().unwrap_or(false));
-        if !mounted {
-            return Err("This editor cannot generate: it needs UE 5.9 with the Kimodo and AnimGenOffline plugins enabled and the editor restarted. In UE 5.8.4, import animations from the Library instead.".into());
-        }
-        if !probe.token_present {
-            return Err("Kimodo has no Hugging Face token: follow «How to set up Kimodo» in the app (request access to meta-llama/Meta-Llama-3-8B-Instruct, create a Read token, paste it in Editor Preferences → Plugins → Kimodo). Never ask the user to paste the token in the chat.".into());
-        }
-        let name: String = text("name")
-            .unwrap_or_else(|| format!("Kimodo_{}", now_secs()))
-            .chars()
-            .map(|c| if c.is_ascii_alphanumeric() || c == '_' { c } else { '_' })
-            .collect();
-        let request = crate::unreal::kimodo::GenerateRequest {
-            actor: actor.clone(),
-            prompt,
-            user_text: text("user_text"),
-            name,
-            duration_s: args.get("duration_s").and_then(Value::as_f64).unwrap_or(5.0).clamp(1.0, 20.0),
-            seed: args.get("seed").and_then(Value::as_i64).unwrap_or_else(|| i64::try_from(now_secs() % 10_000).unwrap_or(7)),
-            root_motion: args.get("root_motion").and_then(Value::as_bool).unwrap_or(true),
-        };
-        let id = crate::unreal::kimodo::start_job(&self.config.unreal_url, request, JobBoard::new(&self.config.data_dir), self.config.library.clone(), "agent", std::sync::Arc::new(|_| {}))?;
-        Ok(format!(
-            "Started Kimodo job {id} for {actor}. Poll generation_jobs until it is done (the first use downloads about 17.5 GB, around 15 minutes; later ones take seconds). Then play the AnimSequence on the actor and record the viewport to check it before telling the user it is good."
-        ))
-    }
-
-    /// Exporta un `AnimSequence` a FBX + metadatos y lo guarda en la biblioteca. @spec REQ-133
-    fn export_animation(&mut self, args: &Value) -> Result<String, String> {
-        let asset_path = args.get("asset_path").and_then(Value::as_str).map(str::trim).unwrap_or_default();
-        if !asset_path.starts_with("/Game/") {
-            return Err("`asset_path` must be an AnimSequence under /Game/ (see unreal_list_generated_animations).".into());
-        }
-        let name = args.get("name").and_then(Value::as_str).map(str::trim).filter(|n| !n.is_empty());
-        let mut extra = serde_json::Map::new();
-        for key in ["prompt", "user_text", "seed"] {
-            if let Some(value) = args.get(key).filter(|v| !v.is_null()) {
-                extra.insert(key.into(), value.clone());
-            }
-        }
-        if let Some(n) = name {
-            extra.insert("name".into(), json!(n));
-        }
-        let staging = std::env::temp_dir().join(format!("dbv_animation_export_{}", now_secs()));
-        let payload = json!({ "asset_path": asset_path, "out_dir": staging.to_string_lossy(), "extra": Value::Object(extra) });
-        let done = Self::fixed_result(&self.run_fixed(&Self::animation_code("export_animation", &payload))?);
-        if done.get("success") != Some(&json!(true)) {
-            return Err(format!("Could not export {asset_path}: {}", done.get("error").and_then(Value::as_str).unwrap_or("export failed in the editor")));
-        }
-        let entry = self.config.library.import_animation(&staging, name).map_err(|e| format!("Failed to save the animation in the Library: {e}"))?;
-        let _ = std::fs::remove_dir_all(&staging);
-        Ok(format!(
-            "Exported {asset_path} to the Library as '{}' (id: {}): FBX with {} frames at {} fps, skeleton {}, root motion {}.",
-            entry.name,
-            entry.id,
-            entry.parameters["frames"],
-            entry.parameters["fps"],
-            entry.parameters["skeleton_name"].as_str().unwrap_or("?"),
-            entry.parameters["root_motion"]
         ))
     }
 

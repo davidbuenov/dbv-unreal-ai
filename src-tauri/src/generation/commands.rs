@@ -331,6 +331,35 @@ fn job_context(app: &AppHandle, state: &GenerationState, key: String) -> Result<
     Ok(context)
 }
 
+/// Definiciones de las herramientas de animación para la conversación de la ventana (REQ-133..REQ-137).
+#[tauri::command]
+pub fn animation_tool_specs() -> Vec<serde_json::Value> {
+    crate::unreal::animation_tools::specs()
+}
+
+/// Ejecuta una herramienta de animación contra el editor de `endpoint`: el mismo código que el `--mcp`. La
+/// generación avisa a la ventana como un trabajo de Tripo (`generation-progress`). @spec REQ-133..REQ-136
+#[tauri::command]
+pub async fn animation_tool_run(app: AppHandle, endpoint: crate::unreal::commands::Endpoint, name: String, args: serde_json::Value) -> Result<String, UnrealError> {
+    let emitter = app.clone();
+    let env = crate::unreal::animation_tools::AnimationEnv {
+        url: endpoint.url(),
+        library: library(&app)?,
+        board: board(&app)?,
+        hook: Arc::new(move |record: &JobRecord| {
+            let _ = emitter.emit("generation-progress", progress_of(&emitter, record));
+        }),
+        source: "app".into(),
+    };
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut editor = crate::unreal::kimodo::SessionEditor::connect(&env.url)?;
+        crate::unreal::animation_tools::run_tool(&name, &args, &mut editor, &env)
+    })
+    .await
+    .map_err(|error| UnrealError::Io(error.to_string()))?
+    .map_err(UnrealError::Protocol)
+}
+
 /// Catálogo de operaciones de Tripo (para `tripo_operations` del asistente integrado). @spec REQ-33
 #[tauri::command]
 pub fn generation_operations(operation: Option<String>) -> Result<String, UnrealError> {
