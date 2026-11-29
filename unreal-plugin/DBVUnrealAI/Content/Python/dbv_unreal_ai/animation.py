@@ -68,6 +68,156 @@ def list_generated_animations(root: str = "/Game") -> dict[str, Any]:
     return result
 
 
+#: Operaciones asíncronas de Epic en curso, por id de trabajo. Las funciones ``*_async`` solo avanzan cuando el editor
+#: hace tick, es decir, ENTRE dos llamadas de ``run_python`` (que es síncrono): se guardan aquí, con una referencia
+#: fuerte para que no se recojan, y ``step`` pregunta por ellas (Architect Review del plan §22, resolución 1).
+_PENDING: dict[str, dict[str, Any]] = {}
+
+
+def _find_actor(label: str) -> Any:
+    """Actor del nivel con esa etiqueta, o ``None``."""
+    actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()
+    return next((a for a in actors if a.get_actor_label() == label), None)
+
+
+def _unique_asset_name(folder: str, base: str) -> str:
+    """``base``, o ``base_2``, ``_3``… si ya existe en ``folder``."""
+    candidate, n = base, 2
+    while unreal.EditorAssetLibrary.does_asset_exist(f"{folder}/{candidate}"):
+        candidate, n = f"{base}_{n}", n + 1
+    return candidate
+
+
+def _generator_section(track: Any) -> Any:
+    """La sección «Generated Animation» de una pista de Animation Mixer, o ``None``."""
+    section_class = getattr(unreal, "AnimGenOfflineGeneratorSection", None)
+    sections = track.get_sections() if section_class is not None else []
+    return next((s for s in sections if isinstance(s, section_class)), None)
+
+
+def create_generation(actor_label: str, name: str, frames: int = 150) -> dict[str, Any]:
+    """Crea la secuencia de trabajo y lanza la creación de la sección de Kimodo; no espera. @spec REQ-134
+
+    Camino de P-38 (b): la pista ``MovieSceneAnimationMixerTrack`` va en la vinculación del ACTOR; en la del componente
+    suelto, Epic no encuentra el actor («Cannot find actor»). La secuencia es propia de la app: no toca las del usuario.
+    """
+    actor = _find_actor(actor_label)
+    if actor is None or actor.get_component_by_class(unreal.SkeletalMeshComponent) is None:
+        return {"success": False, "error": f"no skeletal mesh actor labelled {actor_label}"}
+    if getattr(unreal, "AnimGenOfflineMixerExtensions", None) is None:
+        return {"success": False, "error": "the AnimGenOffline and Kimodo plugins are not loaded in this editor"}
+    folder = f"{ANIMATIONS_FOLDER}/Sequences"
+    if not unreal.EditorAssetLibrary.does_directory_exist(folder):
+        unreal.EditorAssetLibrary.make_directory(folder)
+    sequence = unreal.AssetToolsHelpers.get_asset_tools().create_asset(_unique_asset_name(folder, f"LS_{name}"), folder, unreal.LevelSequence, unreal.LevelSequenceFactoryNew())
+    sequence.set_playback_start(0)
+    sequence.set_playback_end(int(frames))
+    track = sequence.add_possessable(actor).add_track(unreal.MovieSceneAnimationMixerTrack)
+    pending = unreal.AnimGenOfflineMixerExtensions.add_generated_animation_section_async(track, 0, 0, None)
+    job = f"{sequence.get_name()}-{len(_PENDING) + 1}"
+    _PENDING[job] = {"kind": "section", "async": pending, "sequence": sequence.get_path_name(), "track": track.get_path_name()}
+    result = {"success": True, "job": job, "sequence": sequence.get_path_name(), "track": track.get_path_name(), "actor": actor_label}
+    return result
+
+
+def bake_start(track_path: str, actor_label: str, name: str) -> dict[str, Any]:
+    """Lanza el horneado de la pista en un ``AnimSequence`` nuevo del esqueleto del actor; no espera. @spec REQ-134
+
+    ``bake_to_anim_sequence_async`` deja la animación EN EL SITIO: el avance va en el transform del actor (P-38 c).
+    Para root motion, al acabar se llama a ``write_root_motion``.
+    """
+    track = unreal.load_object(None, track_path)
+    actor = _find_actor(actor_label)
+    component = actor.get_component_by_class(unreal.SkeletalMeshComponent) if actor is not None else None
+    if track is None or component is None:
+        return {"success": False, "error": f"track {track_path} or actor {actor_label} not found"}
+    factory = unreal.AnimSequenceFactory()
+    factory.set_editor_property("target_skeleton", component.get_skeletal_mesh_asset().get_editor_property("skeleton"))
+    animation = unreal.AssetToolsHelpers.get_asset_tools().create_asset(_unique_asset_name(ANIMATIONS_FOLDER, name), ANIMATIONS_FOLDER, unreal.AnimSequence, factory)
+    pending = unreal.MovieSceneAnimMixerBakeExtensions.bake_to_anim_sequence_async(track, animation, None)
+    job = f"{animation.get_name()}-bake"
+    _PENDING[job] = {"kind": "bake", "async": pending, "animation": animation.get_path_name()}
+    result = {"success": True, "job": job, "animation": animation.get_path_name()}
+    return result
+
+
+def _flag(pending: Any, name: str) -> bool:
+    """Lee una marca de un resultado asíncrono de Epic, sea propiedad o método.
+
+    Visto en vivo (5.9, P-38 / S171): en ``MovieSceneAnimMixerSectionAsyncResult``, ``is_complete`` es una propiedad
+    booleana e ``is_canceled`` un método.
+    """
+    value = getattr(pending, name, False)
+    return bool(value() if callable(value) else value)
+
+
+def step(job: str) -> dict[str, Any]:
+    """Estado de una operación de ``create_generation`` o ``bake_start``. Al acabar, se olvida. @spec REQ-134
+
+    Al terminar la sección, abre la secuencia en Sequencer: la generación automática de Epic solo actúa sobre
+    secciones de una secuencia abierta (P-38 b).
+    """
+    entry = _PENDING.get(job)
+    if entry is None:
+        return {"success": False, "error": f"unknown job {job}"}
+    pending = entry["async"]
+    canceled = _flag(pending, "is_canceled")
+    failure = str(getattr(pending, "error", "") or "")
+    done = _flag(pending, "is_complete") or canceled
+    result: dict[str, Any] = {"success": not canceled and not failure, "job": job, "kind": entry["kind"], "done": done}
+    if done and not canceled and entry["kind"] == "section":
+        section = _generator_section(unreal.load_object(None, entry["track"]))
+        generator = section.get_editor_property("pose_generator") if section is not None else None
+        unreal.LevelSequenceEditorBlueprintLibrary.open_level_sequence(unreal.load_asset(entry["sequence"]))
+        result.update({"sequence": entry["sequence"], "track": entry["track"], "section": section.get_path_name() if section else None, "pose_generator": generator.get_path_name() if generator else None})
+    if done and not canceled and entry["kind"] == "bake":
+        unreal.EditorAssetLibrary.save_asset(entry["animation"])
+        result["animation"] = entry["animation"]
+    if canceled or failure:
+        result["error"] = failure or "the editor canceled the operation"
+    if done:
+        _PENDING.pop(job, None)
+    return result
+
+
+def write_root_motion(sequence_path: str, actor_label: str, animation_path: str) -> dict[str, Any]:
+    """Escribe en el hueso ``root`` el avance del actor en Sequencer y activa el root motion. @spec REQ-134
+
+    El transform del actor de cada frame, relativo al primero, pasa a ``root`` con ``set_bone_track_keys`` (API
+    pública; P-38: 688 cm en 150 frames). Se mueve el tiempo de Sequencer para leerlo, así que antes se guarda la
+    secuencia abierta y su tiempo, y al acabar se restauran (Architect Review, resolución 3).
+    """
+    editor = unreal.LevelSequenceEditorBlueprintLibrary
+    sequence = unreal.load_asset(sequence_path)
+    actor = _find_actor(actor_label)
+    animation = unreal.load_asset(animation_path)
+    if sequence is None or actor is None or not isinstance(animation, unreal.AnimSequence):
+        return {"success": False, "error": "sequence, actor or animation not found"}
+    previous = editor.get_current_level_sequence()
+    previous_time = editor.get_current_time()
+    if previous is None or previous.get_path_name() != sequence.get_path_name():
+        editor.open_level_sequence(sequence)
+    frames = int(unreal.AnimationLibrary.get_num_frames(animation))
+    editor.set_current_time(0)
+    inverse_start = actor.get_actor_transform().inverse()
+    positions, rotations, scales = [], [], []
+    for frame in range(frames + 1):
+        editor.set_current_time(frame)
+        relative = actor.get_actor_transform() * inverse_start
+        positions.append(relative.translation)
+        rotations.append(relative.rotation)
+        scales.append(unreal.Vector(1.0, 1.0, 1.0))
+    animation.get_editor_property("controller").set_bone_track_keys("root", positions, rotations, scales, True)
+    animation.set_editor_property("enable_root_motion", True)
+    unreal.EditorAssetLibrary.save_loaded_asset(animation)
+    if previous is not None and previous.get_path_name() != sequence.get_path_name():
+        editor.open_level_sequence(previous)
+    editor.set_current_time(previous_time)
+    end = positions[-1]
+    result = {"success": True, "animation": animation_path, "keys": len(positions), "end_cm": [round(end.x, 1), round(end.y, 1), round(end.z, 1)]}
+    return result
+
+
 def describe_animation(animation: Any) -> dict[str, Any]:
     """Lo que hace falta para volver a importar una animación en otro proyecto o motor. @spec REQ-133, REQ-135"""
     library = unreal.AnimationLibrary

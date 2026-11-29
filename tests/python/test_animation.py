@@ -223,5 +223,157 @@ class LibraryExportTests(unittest.TestCase):
         self.assertIn("not an AnimSequence", done["error"])
 
 
+class _Vec:
+    def __init__(self, x: float, y: float, z: float) -> None:
+        self.x, self.y, self.z = x, y, z
+
+
+class _Transform:
+    """Solo traslación: basta para comprobar que la raíz es relativa al frame 0."""
+
+    def __init__(self, y: float) -> None:
+        self.translation = _Vec(0.0, y, 0.0)
+        self.rotation = "quat"
+
+    def inverse(self) -> "_Transform":
+        return _Transform(-self.translation.y)
+
+    def __mul__(self, other: "_Transform") -> "_Transform":
+        return _Transform(self.translation.y + other.translation.y)
+
+
+def fake_generation_unreal() -> types.ModuleType:
+    """`unreal` con un actor que avanza 10 cm por frame en Sequencer y resultados asíncronos que acaban a la segunda."""
+    mod = fake_library_unreal(Path("."))
+    state = {"time": 0, "open": "user_sequence", "keys": None, "root_motion": False, "saved": []}
+
+    class Async:
+        def __init__(self) -> None:
+            self.polls = 0
+            self.error = ""
+
+        @property
+        def is_complete(self) -> bool:
+            self.polls += 1
+            return self.polls > 1
+
+        def is_canceled(self) -> bool:
+            return False
+
+    class Component:
+        def get_skeletal_mesh_asset(self) -> Any:
+            return types.SimpleNamespace(get_editor_property=lambda n: "SK_Mannequin")
+
+    class Actor:
+        def get_actor_label(self) -> str:
+            return "zz_Manny"
+
+        def get_component_by_class(self, cls: Any) -> Any:
+            return Component()
+
+        def get_actor_transform(self) -> _Transform:
+            return _Transform(100.0 + 10.0 * state["time"])
+
+    track = types.SimpleNamespace(get_path_name=lambda: "/Game/DBV/Animations/Sequences/LS_zz.LS_zz:MovieScene_0.Track_0", get_sections=lambda: [mod.AnimGenOfflineGeneratorSection("/Game/S.S:Section_0")])
+    sequence = types.SimpleNamespace(
+        get_path_name=lambda: "/Game/DBV/Animations/Sequences/LS_zz.LS_zz", get_name=lambda: "LS_zz",
+        set_playback_start=lambda f: None, set_playback_end=lambda f: None,
+        add_possessable=lambda actor: types.SimpleNamespace(add_track=lambda cls: track))
+    user_sequence = types.SimpleNamespace(get_path_name=lambda: "user_sequence")
+
+    class Controller:
+        def set_bone_track_keys(self, bone: str, positions: list, rotations: list, scales: list, transact: bool) -> None:
+            state["keys"] = (bone, [p.y for p in positions], len(rotations), len(scales))
+
+    class Anim(mod.AnimSequence):
+        def get_editor_property(self, name: str) -> Any:
+            return Controller() if name == "controller" else super().get_editor_property(name)
+
+        def set_editor_property(self, name: str, value: Any) -> None:
+            state["root_motion"] = value
+
+    animation = Anim("/Game/DBV/Animations/zz_Walk.zz_Walk")
+
+    class Editor:
+        @staticmethod
+        def get_current_level_sequence() -> Any:
+            return {"user_sequence": user_sequence, "ours": sequence}[state["open"]]
+
+        @staticmethod
+        def get_current_time() -> int:
+            return state["time"]
+
+        @staticmethod
+        def set_current_time(frame: int) -> None:
+            state["time"] = frame
+
+        @staticmethod
+        def open_level_sequence(seq: Any) -> None:
+            state["open"] = "ours" if seq is sequence else "user_sequence"
+
+    mod.state = state
+    mod.Actor = Actor
+    mod.SkeletalMeshComponent = object
+    mod.MovieSceneAnimationMixerTrack = object
+    mod.LevelSequence = object
+    mod.LevelSequenceFactoryNew = lambda: None
+    mod.AnimSequenceFactory = lambda: types.SimpleNamespace(set_editor_property=lambda n, v: None)
+    mod.AnimGenOfflineMixerExtensions = types.SimpleNamespace(add_generated_animation_section_async=lambda *a: Async())
+    mod.MovieSceneAnimMixerBakeExtensions = types.SimpleNamespace(bake_to_anim_sequence_async=lambda *a: Async())
+    mod.LevelSequenceEditorBlueprintLibrary = Editor
+    mod.Vector = _Vec
+    mod.EditorActorSubsystem = object
+    mod.get_editor_subsystem = lambda cls: types.SimpleNamespace(get_all_level_actors=lambda: [Actor()])
+    mod.EditorAssetLibrary = types.SimpleNamespace(does_directory_exist=lambda p: True, make_directory=lambda p: None,
+                                                   does_asset_exist=lambda p: False, save_asset=lambda p: state["saved"].append(p),
+                                                   save_loaded_asset=lambda a: state["saved"].append(a.get_path_name()))
+    mod.AssetToolsHelpers = types.SimpleNamespace(get_asset_tools=lambda: types.SimpleNamespace(create_asset=lambda name, folder, cls, factory: sequence if name.startswith("LS_") else animation))
+    mod.load_object = lambda outer, path: track
+    mod.load_asset = lambda path: {"/Game/DBV/Animations/Sequences/LS_zz.LS_zz": sequence, "/Game/DBV/Animations/Sequences/LS_zz": sequence}.get(path, animation)
+    mod.AnimationLibrary.get_num_frames = staticmethod(lambda anim: 4)
+    return mod
+
+
+class GenerationStepTests(unittest.TestCase):
+    """@spec REQ-134"""
+
+    def setUp(self) -> None:
+        self.unreal = fake_generation_unreal()
+        self.anim = load_animation(self.unreal)
+
+    def test_la_seccion_acaba_entre_llamadas_y_abre_la_secuencia(self) -> None:
+        created = self.anim.create_generation("zz_Manny", "zz", 150)
+        self.assertTrue(created["success"])
+        first = self.anim.step(created["job"])
+        self.assertFalse(first["done"])
+        self.assertEqual(self.unreal.state["open"], "user_sequence")
+        second = self.anim.step(created["job"])
+        self.assertTrue(second["done"] and second["success"])
+        self.assertTrue(second["pose_generator"].endswith(".KimodoPoseGenerator_0"))
+        self.assertEqual(self.unreal.state["open"], "ours")
+        self.assertFalse(self.anim.step(created["job"])["success"])
+
+    def test_sin_actor_o_sin_plugins_no_crea_nada(self) -> None:
+        self.assertIn("no skeletal mesh actor", self.anim.create_generation("nadie", "zz")["error"])
+        del self.unreal.AnimGenOfflineMixerExtensions
+        self.assertIn("plugins are not loaded", self.anim.create_generation("zz_Manny", "zz")["error"])
+
+    def test_el_horneado_guarda_la_animacion_al_acabar(self) -> None:
+        started = self.anim.bake_start("/track", "zz_Manny", "zz_Walk")
+        self.anim.step(started["job"])
+        done = self.anim.step(started["job"])
+        self.assertEqual((done["done"], done["animation"]), (True, "/Game/DBV/Animations/zz_Walk.zz_Walk"))
+        self.assertIn("/Game/DBV/Animations/zz_Walk.zz_Walk", self.unreal.state["saved"])
+
+    def test_root_motion_relativo_al_frame_0_y_restaura_sequencer_del_usuario(self) -> None:
+        self.unreal.state["time"] = 37
+        written = self.anim.write_root_motion("/Game/DBV/Animations/Sequences/LS_zz", "zz_Manny", "/Game/DBV/Animations/zz_Walk")
+        bone, ys, rotations, scales = self.unreal.state["keys"]
+        self.assertEqual((bone, ys, rotations, scales), ("root", [0.0, 10.0, 20.0, 30.0, 40.0], 5, 5))
+        self.assertEqual((written["keys"], written["end_cm"]), (5, [0.0, 40.0, 0.0]))
+        self.assertTrue(self.unreal.state["root_motion"])
+        self.assertEqual((self.unreal.state["open"], self.unreal.state["time"]), ("user_sequence", 37))
+
+
 if __name__ == "__main__":
     unittest.main()
