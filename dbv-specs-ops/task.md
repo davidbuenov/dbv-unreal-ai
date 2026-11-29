@@ -21,7 +21,13 @@
       - Soporte para ficheros binarios (`.uasset`) en `prepare.rs` sin errores UTF-8.
       - Corrección de firma en `setup_cloth_for_character` (`dest_folder`) e importación automática de mallas de tela en `pipeline.py`.
       - Plugin sincronizado a `D:\Programacion\Unreal\DBVMCPFirst\Plugins\DBVUnrealAI` y `Plugins\DBVUnrealAICpp`.
-* **RETOMAR AQUÍ PRIMERO (2026-11-20, noche) — v0.7.0 publicada en local (`/ship`, tag `v0.7.0`, sin push):**
+* **RETOMAR AQUÍ PRIMERO (2026-11-29) — v0.8.0 = animaciones a partir de texto, `/spec` hecho:**
+  - **Spec:** §3.27, REQ-132..REQ-137, riesgos R-64..R-68, preguntas P-38 y P-39, y ADR-V080-001 en `memory.md`. El vídeo queda fuera.
+  - **Siguiente:**
+    1. ~~P-38~~ **cerrada el 2026-11-29**: la IA genera por script, el horneado y el root motion funcionan con API pública, el viaje por FBX a la 5.8.4 conserva la animación y el nivel 2 entra. Quedan como restos de la prueba `zz_kimodo_test*` y `zz_Kimodo_WalkWave*` en `PruebaUnreal59`, y `zz_P38/` y `zz_Manny_P38` en `DBVMCPFirst`.
+    2. ~~P-39~~ **cerrada el 2026-11-29**: el retarget automático de Manny a MetaHuman funciona por Python en la 5.8.4 (`zz_P39/`, actor `zz_MH_P39`).
+    3. ~~`/plan`~~ **hecho el 2026-11-29**: `implementation_plan.md` §22, rebanadas **S166..S179**, confianza `medium` en casos límite y concurrencia y `high` en seguridad. **Falta la aprobación del usuario** para pasar a `/build` S166.
+* **(Anterior, 2026-11-20, noche) — v0.7.0 publicada en local (`/ship`, tag `v0.7.0`, sin push):**
   - **Entregado:** UEFN y Verse (REQ-122..REQ-131) y el arreglo de REQ-121: «Preparar» copia siempre `Source/` del plugin C++ junto a las DLL (con la instalación de la Store el proyecto se quedaba sin el código; lo vio el usuario en otros equipos).
   - **Store:** MSIX `src-tauri/target/msix/dbv-unreal-ai_0.7.0.0.msixbundle` (9,41 MB), fichas ES/EN/ZH y `MICROSOFT_STORE.md` §13 listos. **Riesgos:** política 10.2.2 por UEFNKit descargado y ejecutado (explicado en las notas de certificación; plan B en §13), y UEFNKit con el MSIX instalado sin probar (virtualización de `%APPDATA%`).
   - **Siguiente:** `git push` y `git push origin v0.7.0` (los hace el usuario), Release de GitHub, subir el MSIX a Partner Center y probar UEFNKit con la app de la Store.

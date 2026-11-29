@@ -22,6 +22,14 @@
 
 ## 🏗️ Log de Decisiones Técnicas (ADR Ligero)
 
+- **2026-11-29 - ADR-V080-001 · Animaciones a partir de texto con el Kimodo de Epic en la 5.9, no con un servicio propio (REQ-132..REQ-137):** el estudio del usuario (`docs/estudio-animacion-esqueletos.typ`) proponía `dbv-motion-service` (Kimodo de NVIDIA en un proceso Python aparte, en el PC o en el Mac mini). Se descartó por tres hechos comprobados en el disco:
+  1. La UE 5.9 Preview trae los plugins experimentales `Kimodo` y `AnimGenOffline`, con texto, tramos, trayectoria, poses, de 1 a 8 variaciones, retarget y exportación a `AnimSequence`.
+  2. Su configuración por defecto (codificador NF4 en la CPU) está pensada para la RTX 4070 Ti de 12 GB, donde los 17 GB del estudio no caben.
+  3. La 5.9 final puede salir pronto, y algo propio dependiente de detalles internos se perdería.
+
+  Decisión del usuario: se genera solo en la 5.9; las animaciones pasan a la biblioteca en FBX con `animation_metadata.json` y se importan en la 5.8.4 o en la 5.9. El nivel 1 (el usuario genera en Sequencer) entra siempre; el nivel 2 (la IA genera) solo si P-38 encuentra un camino público. El token de Hugging Face se queda en los ajustes de Epic. El vídeo se aplaza.
+
+  Lección: antes de diseñar algo propio, buscar en `Engine/Plugins/Experimental` de la 5.9 instalada, porque ni la memoria ni la spec de la v0.6.0 mencionaban Kimodo, solo «AnimGen».
 - **2026-11-19 - ADR-V070-001 · UEFN y Verse en la v0.7.0, a partir de los repositorios de Epic (REQ-122..REQ-131; retira REQ-78 y REQ-79):** estudio de los 5 repositorios de Magnus Enebakk (`docs/UEFN_VERSE_STUDY.md`). UEFN trae su propio MCP (`127.0.0.1:8000/mcp`, `VerseToolset.BuildAll`, sesiones, `LogVerse`), así que no hace falta plugin nuestro en UEFN. La IA aprende Verse con un prompt propio corto más la skill de Epic, descargada en la máquina del usuario y servida a cualquier IA con `verse_reference`. Se compila en bucle cerrado con `BuildAll` (5 intentos), con Scene Graph primero y sin `creative_device` para la jugabilidad.
   - *Decisiones del usuario:* todo en la v0.7.0, incluida la prueba en sesión; `verse-skill` y `UEFNKit` **no tienen licencia**, así que no se incluyen ni se copian (el usuario habla con Magnus) y se descargan de GitHub; UEFNKit se integra en modo sin menús con `-Json`; lo que depende del spike P-14 lleva la marca **[P-14]** y se construye después.
   - *Corrección:* `ARCHITECTURE.md` describía como hecho un soporte de UEFN que no existe en el código.

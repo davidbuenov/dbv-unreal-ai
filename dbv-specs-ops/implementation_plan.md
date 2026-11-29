@@ -857,3 +857,184 @@ Ningún eje está en `low`: se puede pasar a `/build` cuando el usuario apruebe.
 ### Rollback
 
 Un commit por rebanada. Todo lo nuevo vive en `unreal/uefn/` y solo se activa con un proyecto UEFN: revertir una rebanada deja UE 5.8.4 y 5.9 como en la v0.6.2. S152 cambia `running_editors`, que también usa UE; su test comprueba que los editores de UE se siguen viendo con su proyecto, y revertirla devuelve el comportamiento actual. S159 añade `verse` a las extensiones sin tocar la lista de carpetas saltadas.
+
+---
+
+## 22. Plan v0.8.0 — Animaciones de esqueleto a partir de texto con el Kimodo de Epic (`REQ-132..REQ-137`)
+
+```yaml
+version: 0.8.0
+requirements: [REQ-132, REQ-133, REQ-134, REQ-135, REQ-136, REQ-137]
+dependencies:
+  - UE 5.9 con los plugins experimentales Kimodo y AnimGenOffline (solo para generar)
+  - Token de Hugging Face con acceso a meta-llama/Meta-Llama-3-8B-Instruct (lo gestiona Epic)
+  - UE 5.8.4 o 5.9 para importar y retargetear (IKRig y la API Python de IK Retargeter)
+risks: [R-63, R-64, R-65, R-66, R-67, R-68]
+rollback_strategy: >
+  Un commit por rebanada. Todo lo nuevo vive en un módulo Rust nuevo (unreal/kimodo.rs), en uno Python nuevo
+  (dbv_unreal_ai/animation.py) y en herramientas con prefijo propio. La generación solo se activa con un
+  proyecto 5.9 que tenga los plugins. Revertir cualquier rebanada deja la 5.8.4 y la 5.9 como en la v0.7.0.
+  Lo único que toca código común es el puerto MCP por proyecto (S168), con su test de no regresión.
+```
+
+> **Modo:** Orquestador.
+> - **Rust:** un módulo nuevo `unreal/kimodo.rs`, más `prepare.rs`, `ini.rs`, `mcp_server.rs`, `library/mod.rs`, `generation/jobs.rs` y `commands.rs`.
+> - **Python del toolset:** `animation.py`, nuevo.
+> - **JS:** `libraryView.js`, `unrealTools.js`, `projectView.js`, `sendToUnreal.js`, ayuda y traducciones.
+> - **Documentación y evals.**
+>
+> **Aprobación:** pendiente.
+> **Origen:** `/spec` del 2026-11-29 (§3.27), y P-38 y P-39 resueltas en vivo el mismo día: `PruebaUnreal59` (5.9) y `DBVMCPFirst` (5.8.4).
+
+### Evidencias (2026-11-29)
+
+1. **P-38 (b):** la generación se lanza por script en este orden:
+   1. una Level Sequence con `MovieSceneAnimationMixerTrack` **en la vinculación del actor**;
+   2. `AnimGenOfflineMixerExtensions.add_generated_animation_section_async`;
+   3. `LevelSequenceEditorBlueprintLibrary.open_level_sequence`;
+   4. con la secuencia ya abierta, `EditorToolset.ObjectToolset.SetProperties` sobre el `KimodoPoseGenerator` (clase no expuesta a Python).
+
+   Hace falta **Live Updates** activado (`bLiveUpdateEnabled`, `UPROPERTY(Config)` protegido).
+2. **P-38 (c) y root motion:**
+   - `MovieSceneAnimMixerBakeExtensions.bake_to_anim_sequence_async(track, anim)` hornea, pero en el sitio.
+   - Leer `get_actor_transform` en cada frame con `set_current_time` y escribirlo con `anim.controller.set_bone_track_keys('root', …)` da el root motion (688 cm en 150 frames).
+3. **P-38 (d) y (g):** la generación tarda unos 10 s, ocupa unos 1,1 GB de VRAM y el modelo va a 30 fps. La primera vez descarga unos 17,5 GB, que tardaron unos 13 minutos.
+4. **P-38 (e):** el FBX (`AssetExportTask` + `AnimSequenceExporterFBX`) se importa en la 5.8.4 con `FbxImportUI` (`skeleton`, `FBXIT_ANIMATION`) igual frame a frame, **salvo `enable_root_motion`**, que se pierde.
+5. **P-39:** en la 5.8.4, `IKRigController.apply_auto_generated_retarget_definition` + `apply_auto_fbik`, `IKRetargeterController.add_default_ops` / `auto_map_chains(FUZZY)` / `auto_align_all_bones`, e `IKRetargetBatchOperation.duplicate_and_retarget` llevan la animación de Manny al cuerpo de MetaHuman.
+6. **Nuestro `run_python` es síncrono y corre dentro de una transacción** (`editor.py:50`, `analysis.run_code`). En P-38 se usó el `execute_python` de Epic, que admite `await`. Las funciones `*_async` de Epic solo terminan cuando el editor hace tick, es decir, entre dos llamadas.
+7. **Piezas que ya existen:**
+   - `mcp_client.rs:285` `call_toolset_tool`, que llama a herramientas de Epic con su propio tiempo máximo;
+   - `uefn/server.rs:116` `LogCursor` / `read_new`, para leer las líneas nuevas de un log;
+   - `ini.rs` `set`, que ya escribe `ServerPortNumber`;
+   - el tipo `animation` de la biblioteca (`library/mod.rs:439-575`);
+   - la ruta de `unreal_import_sound`, que va del C++ a `run_python` con la carga en hexadecimal (`mcp_server.rs:723-750`) y no obliga a recompilar el plugin C++.
+8. **Log del editor:** el log activo no siempre es `<Proyecto>.log`. En P-38 era `PruebaUnreal59_2.log`, mientras `PruebaUnreal59.log` era el de una sesión anterior.
+9. **Dos editores a la vez:** `DBVMCPFirst` registró «HttpListener unable to bind to 127.0.0.1:8000» con la 5.9 abierta.
+
+### Architect Review
+
+```xml
+<architect_review>
+  <builder>
+    Orquestación en Rust (unreal/kimodo.rs): un trabajo de generation_jobs (proveedor kimodo, coste 0) que avanza
+    por pasos, con el patrón de dress_metahuman_start/step (REQ-88):
+    (1) animation.create_generation(actor, ...) por run_python: crea la secuencia y la vinculación del actor,
+        añade la pista, lanza add_generated_animation_section_async y guarda el resultado asíncrono con un id;
+    (2) animation.step(id): comprueba is_complete() y, cuando acaba, abre la secuencia;
+    (3) desde Rust, call_toolset_tool("EditorToolset.ObjectToolset", "SetProperties", ...) con el texto y los
+        parámetros;
+    (4) seguimiento del log de AnimGenOffline/Kimodo con LogCursor ("[Kimodo] Generation complete", errores,
+        descargas con su progreso);
+    (5) animation.bake_start / step, con el root motion escrito en root si se pide;
+    (6) animation.export_fbx + animation_metadata.json y alta en la biblioteca.
+    Importar (animation.import_animation) y retargetear (animation.retarget) son funciones síncronas de Python.
+    Ninguna rebanada toca el C++: todo va por la ruta de run_python en hexadecimal.
+  </builder>
+  <adversary>
+    (1) Las funciones *_async no terminan dentro de run_python. La evidencia 6 dice que nuestro run_python es
+        síncrono y va en una transacción. Si el paso 1 espera a que acabe add_generated_animation_section_async,
+        se bloquea, porque el editor no hace tick dentro de la llamada. Si no espera, el objeto del resultado
+        puede recogerse como basura entre llamadas.
+    (2) "Live Updates" es global por usuario. Activarlo hace que también se regeneren solas las secciones del
+        usuario en otras secuencias en cuanto las toque. Además, escribirlo en EditorPerProjectUserSettings.ini
+        con el editor abierto no sirve: el editor reescribe el fichero al cerrarse.
+    (3) set_current_time mueve el tiempo de Sequencer que tiene abierto el usuario para leer el transform del
+        actor, y una edición del usuario en esa sección durante la generación la cancela o la relanza.
+    (4) El log "del proyecto" no tiene nombre fijo (evidencia 8). Leer <Proyecto>.log daría líneas viejas y un
+        falso "Generation complete".
+    (5) El token. REQ-132 dice "sin leer nunca su valor", pero bool(hugging_face_token) lo carga en memoria de
+        Python. Y si alguna línea del log de Epic llegara a contener un hf_..., la app la copiaría a la consola
+        del trabajo (REQ-27) y a la conversación.
+    (6) REQ-135, "un puerto MCP propio y estable" por proyecto, cambia prepare.rs, que usan todos los proyectos.
+        Un proyecto ya preparado en el 8000 cambiaría de puerto y la conexión guardada dejaría de valer.
+  </adversary>
+  <evidence>
+    SPECIFICATIONS.md §3.27:
+    - REQ-132: "sin leer nunca su valor", "Activar Live Updates... 'Preparar' puede dejarlo escrito en
+      EditorPerProjectUserSettings.ini con el editor cerrado", "Nunca pide el token por la conversación ni lo
+      guarda";
+    - REQ-134: "Una generación a la vez por editor", "la petición exacta en su consola", "Prohibido: llamar a
+      código privado de Epic", "reproduce la animación... y la mira en varias capturas";
+    - REQ-135: "un puerto MCP propio y estable (ModelContextProtocolPort)".
+    Código: editor.py:50 (run_python -> analysis.run_code(code, unreal, _transaction)); mcp_server.rs:723-750;
+    mcp_client.rs:285; uefn/server.rs:116-137; ini.rs:91-108.
+    P-38 en vivo: "Failed to sample the initial actor transform" con la vinculación del componente, y el error
+    de Hugging Face con el acceso pendiente. Las capturas tras set_current_time repiten la pose.
+  </evidence>
+  <builder>
+    Resolución:
+    (1) Resultados asíncronos. Los pasos 1 y 5 no esperan: guardan el objeto del resultado en un diccionario
+        del módulo (_PENDING[id]), y una referencia fuerte de Python evita que se recoja. step(id) comprueba
+        is_complete() / is_canceled() / error, y Rust lo llama cada 1-2 s, lo que deja hacer tick al editor. La
+        transacción de run_python solo envuelve la creación de assets. Si en S171 se ve que la transacción
+        interfiere con el resultado asíncrono, se usa add_generated_animation_section_async como herramienta MCP
+        de Epic (AnimGenOffline.AnimGenOfflineMixerExtensions, AICallable y registrada en el MCP, visto en el log
+        de P-38), que el servidor espera de forma nativa.
+    (2) Live Updates. La app no lo activa sin decirlo. En la guía (paso 4) y en la tarjeta de estado explica el
+        efecto global. "Preparar" solo lo escribe en el .ini con el editor cerrado y con la casilla explícita
+        "Activar Live Updates de AnimGenOffline". Con el editor abierto, pide el clic y lo comprueba con un
+        intento: si tras SetProperties no aparece "[Kimodo] Description" en el log en 10 s, el trabajo dice
+        "Live Updates parece desactivado" y enseña la captura.
+    (3) Sequencer del usuario. La generación usa su propia secuencia (/Game/DBV/Animations/Sequences/<nombre>) y
+        no toca las del usuario. Antes de mover el tiempo se guarda el tiempo y la secuencia abierta, y al
+        terminar se restauran. Mientras el trabajo está en marcha, la tarjeta pide no editar la sección. Una
+        línea "Generation was cancelled" en el log marca el trabajo como cancelado y no como fallido. Candado de
+        un trabajo por editor, con la clave del proyecto y el puerto.
+    (4) Log. Se lee el .log de Saved/Logs modificado más recientemente cuyo nombre empiece por el del proyecto,
+        con un LogCursor creado ANTES de lanzar la generación, de modo que solo cuentan las líneas nuevas. Test
+        con dos logs falsos (X.log antiguo y X_2.log activo).
+    (5) Token. La comprobación devuelve solo {"present": bool}: el valor no sale de la función, no se registra y
+        no viaja por el MCP. El texto de REQ-132 se precisa en S166 a "sin devolver, registrar ni mostrar nunca
+        su valor". Las líneas del log pasan por un filtro (hf_[A-Za-z0-9]{8,} -> hf_***) antes de ir a la
+        consola o a la conversación, con su test.
+    (6) Puerto. No se reasigna el puerto de un proyecto ya preparado que tenga ServerPortNumber escrito. Solo se
+        asigna el primer puerto libre de 8000..8005 no usado por otro proyecto preparado conocido, y solo al
+        preparar un proyecto nuevo o al pulsar "Asignar otro puerto" tras detectar "unable to bind". Test de no
+        regresión: un proyecto preparado en el 8000 sigue en el 8000.
+  </builder>
+  <confidence_score edge_cases="medium" security="high" concurrency="medium" />
+</architect_review>
+```
+
+*Por qué estas notas:*
+
+- **edge_cases (medium):** solo se han probado Manny y un cuerpo común de MetaHuman. Ni personajes de Tripo con rig `unreal` ni MetaHumans con ropa por huesos. Además, la API experimental puede cambiar en la 5.9 final (R-64).
+- **security (high):** el token nunca sale del editor ni se guarda, el log se filtra, no hay código privado de Epic y no se descarga nada desde la app.
+- **concurrency (medium):** un solo trabajo por editor con candado, pero la generación automática de Epic con retardo y las ediciones del usuario en Sequencer no se pueden impedir, solo detectar.
+
+Ningún eje está en `low`: se puede pasar a `/build` cuando el usuario lo apruebe.
+
+### Rebanadas
+
+| # | Req. | Qué | Ficheros | Test |
+| --- | --- | --- | --- | --- |
+| S166 | REQ-132 | `unreal/kimodo.rs`: estado del proyecto. Comprueba el motor (`engine_plugins_present` con `Kimodo` y `AnimGenOffline`), el `.uproject`, los plugins montados (sonda por MCP) y la presencia del token (`present` de los ajustes, `HF_TOKEN` o el fichero de caché, sin leer su valor). Devuelve `no_59 / sin_plugins / sin_activar / reiniciar / sin_token / listo` | `unreal/kimodo.rs`, `commands.rs`, `animation.py` (`kimodo_status`) | Rust: motor falso con y sin plugins, `.uproject` falso y respuestas grabadas de P-38; Python: `present` es booleano |
+| S167 | REQ-132 | «Preparar» ofrece activar `Kimodo` y `AnimGenOffline` (solo 5.9 y si el motor los trae), y «Revertir» los quita. Casilla «Activar Live Updates» que escribe `[/Script/AnimGenOffline.AnimGenOfflineEditorUserState] bLiveUpdateEnabled=True` solo con el editor cerrado | `prepare.rs`, `ini.rs`, vista de proyecto | Rust: el `.uproject` conserva el orden y el resto; el `.ini` no se escribe con el editor abierto |
+| S168 | REQ-135 | Puerto MCP por proyecto: se asigna al preparar un proyecto nuevo y no se toca el de uno ya preparado. Detecta «unable to bind» en el log y ofrece «Asignar otro puerto» | `prepare.rs`, `ini.rs`, `discovery.rs` / diagnóstico | Rust: no regresión (sigue en el 8000), el segundo proyecto pasa al 8001, el log con «unable to bind» |
+| S169 | REQ-132 | Tarjeta de estado de Kimodo y guía «Cómo configurar Kimodo»: 5 pasos, enlaces que se abren en el navegador, la captura de `docs/screenshots/kimodo-animgen-menu-live-updates.png`, los avisos de descarga, VRAM (REQ-99) y licencias. Traducciones ES/EN/ZH | `projectView.js`, `helpContent.js`, `translations*.js` | Vitest: la guía sale cuando falta el token o el acceso; enlaces correctos |
+| S170 | REQ-133 | `animation.py`: `list_generated_animations` (secciones `AnimGenOfflineGeneratorSection` de las Level Sequences y `AnimSequence` de `/Game/DBV/Animations`) y `export_animation`: FBX (`AnimSequenceExporterFBX`), `animation_metadata.json` (texto, semilla, variación, esqueleto con la lista de huesos, 30 fps, frames, root motion, motor, modelo) y miniatura | `animation.py`, `editor.py` (exponer) | Python con `unreal` simulado, y uno que llama a la función real de los metadatos (lección de REQ-100) |
+| S171 | REQ-133, REQ-134 | `animation.py`: `create_generation` (secuencia, vinculación del actor, pista y sección asíncrona en `_PENDING`), `step`, `bake_start` (`bake_to_anim_sequence_async` sobre un `AnimSequence` vacío del esqueleto del actor) y `write_root_motion` (`set_current_time` + `get_actor_transform` relativo al frame 0 → `controller.set_bone_track_keys('root')` + `enable_root_motion`), restaurando el tiempo y la secuencia abierta del usuario | `animation.py` | Python simulado: 151 claves, la raíz relativa al frame 0 y la restauración del tiempo. En vivo en `PruebaUnreal59` (comprobación de la resolución 1) |
+| S172 | REQ-133 | `Library::import_animation` (carpeta con FBX y `animation_metadata.json`, `kind: animation`, `provider: kimodo`), comando `library_save_animation_from_unreal`, y herramientas MCP `unreal_list_generated_animations` y `unreal_export_animation` por la ruta de `run_python` en hexadecimal | `library/mod.rs`, `commands.rs`, `mcp_server.rs` | Rust: FBX falso con su JSON; herramienta con el editor simulado |
+| S173 | REQ-134 | `kimodo.rs`: trabajo de generación por pasos. `SetProperties` por `call_toolset_tool`, `LogCursor` sobre el log activo (evidencia 8) creado antes de lanzar, progreso de la descarga, «Generation complete», «Generation was cancelled», horneado, root motion, exportación y biblioteca. Candado de un trabajo por editor. Herramienta `unreal_generate_animation` | `unreal/kimodo.rs`, `generation/jobs.rs`, `mcp_server.rs` | Rust con un MCP falso y logs grabados de P-38 en `tests/fixtures/unreal-mcp/ue-5.9-kimodo/`: éxito, cancelación, segundo trabajo rechazado y log `_2` |
+| S174 | REQ-134, REQ-132 | Errores del log → paso de la guía: token incorrecto, acceso pendiente («does not have access to the gated text encoder repo»), Live Updates desactivado (sin `[Kimodo] Description` en 10 s), plugins sin montar. Filtro `hf_***` en todas las líneas que salen del log | `unreal/kimodo.rs` | Rust: un caso por error y una línea con `hf_abc…` filtrada |
+| S175 | REQ-135 | `animation.import_animation(fichero, esqueleto)`: `FbxImportUI` (`import_mesh=False`, `FBXIT_ANIMATION`, `skeleton`), propuesta de esqueleto por lista de huesos (uno / varios / ninguno) y `enable_root_motion` repuesto desde los metadatos. `unreal_import_animation` y «Enviar a Unreal» para el tipo `animation` | `animation.py`, `mcp_server.rs`, `sendToUnreal.js` | Python: elección del esqueleto; Rust y Vitest de la herramienta y del envío |
+| S176 | REQ-136 | `animation.retarget(anim, malla_origen, malla_destino)`: IK Rig automáticos y un retargeter por pareja de mallas en `/Game/DBV/Animations/Retarget/`, reutilizados; `run_batch_retarget` si su struct se puede rellenar, y si no `duplicate_and_retarget` con un aviso; en la biblioteca, `parent` = el original | `animation.py`, `mcp_server.rs`, `library/mod.rs` | Python simulado; en vivo, Manny → MetaHuman en `DBVMCPFirst` |
+| S177 | REQ-137 | Pestaña o filtro «Animaciones» en la biblioteca: miniatura, texto, duración, esqueleto, motor, semilla y modelo, con «Enviar a Unreal» y «Copiar texto». Herramientas en `unrealTools.js` y en `--mcp`; en la 5.8.4 no se ofrece `unreal_generate_animation` | `libraryView.js`, `unrealTools.js`, `mcp_server.rs`, traducciones | Vitest: tarjeta, filtro y herramientas según el motor |
+| S178 | REQ-137 | Guía para la IA en el prompt (textos en inglés y en tercera persona, una acción por tramo, la duración en los parámetros, «en la 5.8.4 se importa», revisar **grabando** la reproducción con `SceneCaptureToolset.RecordViewport` y no con capturas tras `set_current_time`). `docs/IA.md` / `IA.en.md` y README ES/EN con la guía de Kimodo. Eval `scripts/eval/animation-eval.mjs` con las tres métricas de seguridad de §8 | `src/ai/` (prompt), `docs/`, `README*.md`, `scripts/eval/` | Vitest del prompt; la propia eval, con el resultado en §8 |
+| S179 | todas | Validación en vivo: generar desde la conversación en `PruebaUnreal59`, guardar en la biblioteca, importar en `DBVMCPFirst` y retargetear a MetaHuman. Borrar los restos `zz_` de P-38 y P-39 cuando el usuario lo diga | — | Matriz en `walkthrough.md` |
+
+**Orden:**
+1. **S166 → S170 → S171 → S172:** con esto el nivel 1 ya funciona de punta a punta.
+2. **S173 → S174:** el nivel 2.
+3. **S175 → S176:** importar y retargetear, que no dependen de la 5.9 y se pueden hacer en paralelo con el paso 2.
+4. **S167, S168 y S169:** preparación, puerto y guía.
+5. **S177 y S178**, y por último **S179**.
+
+S171 va pronto porque comprueba en vivo la resolución (1), que es el punto más débil del diseño.
+
+### Rollback
+
+Un commit por rebanada.
+- `kimodo.rs` y `animation.py` son nuevos; revertirlos quita la función sin tocar lo demás.
+- S167 añade plugins solo a proyectos 5.9 con el motor que los trae, y «Revertir» ya los quita.
+- S168 es la única rebanada que cambia un comportamiento común (el puerto). Su test de no regresión garantiza que un proyecto ya preparado no cambia de puerto; si algo falla, revertir S168 devuelve el puerto fijo de la v0.7.0.

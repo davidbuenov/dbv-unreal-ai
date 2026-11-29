@@ -1,8 +1,8 @@
 # 📋 Especificaciones: DBV Unreal AI (`dbv-unreal-ai`)
 
 > **Fase:** `/spec` (Especificación)
-> **Estado:** Borrador `/spec` v0.7.0 (v1.21: **UEFN y Verse** —REQ-122..REQ-131, §3.26— a partir del estudio de los repositorios de Epic (`docs/UEFN_VERSE_STUDY.md`); REQ-78 y REQ-79 quedan retirados y sustituidos; v1.20 (v0.6.1): v1.20: encontrar el motor de cualquier proyecto, elegirlo a mano, diagnóstico que se puede copiar y plugin C++ ya compilado para quien no tiene Visual Studio —REQ-118..REQ-121, §3.25—; v1.19: Fab en UE 5.8.4 pasa a la **v0.6.1**; cada resultado de Fab, también en la conversación, lleva miniatura y enlace a fab.com —REQ-117—, y la regla «solo lo gratuito o lo que ya tiene el usuario» se comprueba en el código y no solo en el prompt —REQ-104—; v1.18: la v0.6.0 pasa a ser **compatible con UE 5.8.4 y 5.9** y a hacer desde la app todo lo del asistente de la 5.9 más lo nuestro —REQ-109..REQ-116—, con Fab —REQ-101..REQ-108— como una parte, antes del workshop del 2026-12-10; v1.17: contenido de Fab desde la app; UEFN y Verse pasan a la v0.7.0; v1.16: devolver prendas ajustadas a la biblioteca —REQ-100— e informe de memoria gráfica —REQ-99—; v1.15: prendas ceñidas como carcasa del cuerpo —REQ-98—, holgura medida de verdad en REQ-89 y matriz de 12 casos en REQ-90, tras ver a `Pablo_Deportista` mal vestido (REJECTED-13); v1.14: caja negra, depurar supervisando la partida del usuario —REQ-91..REQ-97—, a partir de `docs/Propuesta_CajaNegra_DBVUnrealAI.md`; v1.13: vestir un MetaHuman de principio a fin desde la app —REQ-83..REQ-90—, y UEFN y Verse pasan a la v0.6.0; v1.12: integración con UEFN y lenguaje Verse —REQ-78, REQ-79—, generación y rigging automático de ropa para MetaHumans con Tripo Quads y GeometryScript —REQ-80, REQ-81—, y Play-testing autónomo en PIE —REQ-82—; v1.11: REQ-76, REQ-77 entregados en v0.4.1; v1.10: REQ-71..REQ-75 en v0.4.0)
-> **Última Revisión:** 2026-11-19
+> **Estado:** Borrador `/spec` v0.8.0 (v1.22: **animaciones de esqueleto a partir de texto con el Kimodo de Epic en UE 5.9**, recogidas en la biblioteca e importables en 5.8.4 y 5.9 —REQ-132..REQ-137, §3.27—, a partir de `docs/estudio-animacion-esqueletos.typ` y del código de los plugins `Kimodo` y `AnimGenOffline` de la 5.9; el vídeo se aplaza; v1.21: **UEFN y Verse** —REQ-122..REQ-131, §3.26— a partir del estudio de los repositorios de Epic (`docs/UEFN_VERSE_STUDY.md`); REQ-78 y REQ-79 quedan retirados y sustituidos; v1.20 (v0.6.1): v1.20: encontrar el motor de cualquier proyecto, elegirlo a mano, diagnóstico que se puede copiar y plugin C++ ya compilado para quien no tiene Visual Studio —REQ-118..REQ-121, §3.25—; v1.19: Fab en UE 5.8.4 pasa a la **v0.6.1**; cada resultado de Fab, también en la conversación, lleva miniatura y enlace a fab.com —REQ-117—, y la regla «solo lo gratuito o lo que ya tiene el usuario» se comprueba en el código y no solo en el prompt —REQ-104—; v1.18: la v0.6.0 pasa a ser **compatible con UE 5.8.4 y 5.9** y a hacer desde la app todo lo del asistente de la 5.9 más lo nuestro —REQ-109..REQ-116—, con Fab —REQ-101..REQ-108— como una parte, antes del workshop del 2026-12-10; v1.17: contenido de Fab desde la app; UEFN y Verse pasan a la v0.7.0; v1.16: devolver prendas ajustadas a la biblioteca —REQ-100— e informe de memoria gráfica —REQ-99—; v1.15: prendas ceñidas como carcasa del cuerpo —REQ-98—, holgura medida de verdad en REQ-89 y matriz de 12 casos en REQ-90, tras ver a `Pablo_Deportista` mal vestido (REJECTED-13); v1.14: caja negra, depurar supervisando la partida del usuario —REQ-91..REQ-97—, a partir de `docs/Propuesta_CajaNegra_DBVUnrealAI.md`; v1.13: vestir un MetaHuman de principio a fin desde la app —REQ-83..REQ-90—, y UEFN y Verse pasan a la v0.6.0; v1.12: integración con UEFN y lenguaje Verse —REQ-78, REQ-79—, generación y rigging automático de ropa para MetaHumans con Tripo Quads y GeometryScript —REQ-80, REQ-81—, y Play-testing autónomo en PIE —REQ-82—; v1.11: REQ-76, REQ-77 entregados en v0.4.1; v1.10: REQ-71..REQ-75 en v0.4.0)
+> **Última Revisión:** 2026-11-29
 
 ---
 
@@ -1137,6 +1137,148 @@ Buena parte se solapa con la app (ver `memory.md`, ADR-V060-002). El usuario dec
     - Al abrir por primera vez en UEFN un proyecto instalado, UEFN pide confiar en su código Verse. La app lo explica, porque es la barrera de seguridad para código ajeno.
   - *Aceptación:* tests de Rust del lanzador con un `UEFNKit.ps1` falso (salida con progreso y JSON final, código 1, ruta con espacios como en la v0.6.2). Tests de Vitest de las confirmaciones (`remove` sin confirmar no se lanza). En vivo: `duplicate` de `DBVFornite` crea la copia de pruebas y aparece en la lista.
 
+### 3.27. Animaciones de esqueleto a partir de texto con el Kimodo de Epic [v0.8.0, funcionalidad principal]
+
+*Por qué:* el usuario quiere generar animaciones de esqueleto a partir de texto (y, más adelante, de vídeo). Su estudio preliminar (`docs/estudio-animacion-esqueletos.typ`, 2026-11-28) proponía un servicio propio, `dbv-motion-service`, con Kimodo de NVIDIA. Al revisarlo con los datos reales de la app y de los motores instalados (2026-11-29) cambió el enfoque:
+
+- **La UE 5.9 Preview ya trae Kimodo integrado.** Son plugins experimentales de Epic: `Kimodo` («Kimodo plugin for the AnimGenOffline framework») sobre `AnimGenOffline` («offline generated animations inside sequencer»), en `Engine/Plugins/Experimental/Animation/`. La 5.8.4 no los tiene: solo trae `AnimGen`, que entrena controladores para el juego y no genera a partir de texto.
+- **Lo que hace el de Epic (leído en su código):**
+  - Una sección «Generated Animation» de Sequencer, con una descripción de texto y un canal de descripciones por tramos con transiciones («camina» → «se sienta»).
+  - Canales de pose objetivo, de manos, de pies y de cadera, y la trayectoria tomada de Sequencer o de un spline dibujado.
+  - De 1 a 8 variaciones, semilla, nivel de calidad, pasos de difusión, pesos del texto y de las restricciones, y contactos de pies.
+  - Retarget al personaje, y personajes de ejemplo: Manny de UE4, Manny de UE5 y el de UEFN.
+  - Exportación de la animación a un `UAnimSequence` en `/Game`.
+- **Cómo lo ejecuta:** el modelo corre en un proceso Python aparte que se cierra si el editor muere. Por defecto el modelo va en la GPU y el codificador de texto en la CPU, cuantizado a NF4, y se descarga cuando lleva 15 minutos sin uso.
+- **Los pesos no vienen con el motor.** `Kimodo-SOMA-RP v1.1` (NVIDIA Open Model License) y el codificador LLM2Vec sobre `meta-llama/Meta-Llama-3-8B-Instruct` se descargan de Hugging Face la primera vez. Hace falta un token con acceso a ese repositorio de Meta, que es de acceso restringido.
+- **El equipo de pruebas** tiene una RTX 4070 Ti de 12 GB. Los 17 GB que pedía el estudio no caben, pero la configuración por defecto de Epic está pensada para caber; falta medirlo (P-38).
+- **Se puede programar en parte:** `AnimGenOfflineMixerExtensions.AddGeneratedAnimationSectionAsync` (PythonCallable y AICallable) añade la sección a una pista de Animation Mixer. La generación se lanza sola al cambiar la sección («auto-generate on change», con un retardo para agrupar cambios), pero desde el modo de edición de AnimGenOffline, con Sequencer abierto. No hay ninguna función pública para «generar ya» ni para «exportar el `AnimSequence`»: esas son C++ (`UE_API`).
+
+*Decisiones del usuario (2026-11-29):*
+
+1. **Solo se genera en la 5.9, con lo de Epic.** Como la 5.9 final puede salir pronto, no se construye nada propio que dependa de detalles internos. En la 5.8.4 no se genera; se mantiene lo decidido en la v0.6.0: no hay equivalentes propios de AnimGen en la 5.8.4.
+2. **Las animaciones van a la biblioteca y desde ahí se usan en cualquier versión.** Flujo previsto: un proyecto de la 5.9 con los personajes del usuario, donde genera todo lo que quiera; después lo importa en sus proyectos de la 5.8.4 o de la 5.9.
+3. **El vídeo queda fuera** de esta versión.
+4. **El token de Hugging Face se queda en Epic:** en los ajustes del plugin Kimodo, en `HF_TOKEN` o en `~/.cache/huggingface/token`. La app solo comprueba que existe y explica cómo conseguirlo, como con Convai (REJECTED-07).
+5. **El alcance tiene dos niveles.** El **nivel 1** entra siempre: el usuario genera en Sequencer y la app recoge, cataloga e importa (REQ-133, REQ-135..REQ-137). El **nivel 2**, que la IA genere desde la conversación (REQ-134), entra solo si la prueba P-38 demuestra que se puede lanzar y exportar sin tocar la interfaz y sin depender de código privado de Epic. Si no, queda para cuando lo permita la 5.9 final.
+
+*Ámbito común:* donde Epic distribuya los plugins; en la instalación de este equipo solo hay binarios `Win64`. El proyecto de pruebas es `PruebaUnreal59` (`D:\temp\oscar\PruebaUnreal59`), con `Kimodo`, `AnimGenOffline` y `AnimGen` activados; lo que se cree para probar se nombra `zz_…`. Personajes de referencia: Manny de UE5 y un MetaHuman. Las rutas siguen REQ-19: animaciones en `/Game/DBV/Animations/<nombre>` y secuencias de trabajo en `/Game/DBV/Animations/Sequences/`.
+
+- [ ] **REQ-132 · Detectar y preparar el Kimodo de Epic en un proyecto de la 5.9:**
+  - **Ámbito:**
+    - **Detección por proyecto y motor:** el motor trae los plugins (`Engine/Plugins/Experimental/Animation/Kimodo` y `AnimGenOffline`), el proyecto los tiene activados en su `.uproject` y el editor los tiene montados (por MCP, con `PluginBlueprintLibrary.is_plugin_mounted`).
+    - **Estado que se muestra:**
+      - el motor no es la 5.9, o no trae los plugins;
+      - los plugins están sin activar;
+      - están activados pero falta reiniciar el editor;
+      - falta el token;
+      - listo.
+    - **Activar:** «Preparar» (REQ-110) ofrece activar `Kimodo` y `AnimGenOffline` en el `.uproject`, con la aprobación de siempre. «Revertir» los quita. Después se avisa de que hay que reiniciar el editor.
+    - **Token:** se comprueba si hay uno en los ajustes de Kimodo, en `HF_TOKEN` o en la caché de Hugging Face, **sin devolver, registrar ni mostrar nunca su valor**: la sonda solo devuelve `present: true/false`. Las líneas del log que salen hacia la consola o la conversación pasan por un filtro `hf_***`.
+    - **Guía para configurar Kimodo** (pedida por el usuario el 2026-11-29). La app la muestra paso a paso, con enlaces que se abren en el navegador, cuando falta algo y desde un botón «Cómo configurar Kimodo». Está también en `README.md` / `README.en.md` y en `docs/IA.md` / `docs/IA.en.md`:
+      1. **Pedir acceso a Llama 3** (una sola vez): con la sesión iniciada en huggingface.co, abrir `https://huggingface.co/meta-llama/Meta-Llama-3-8B-Instruct`, rellenar el formulario de la licencia de Meta y enviarlo.
+         - La solicitud queda como **PENDING** en `https://huggingface.co/settings/gated-repos` hasta que Meta la apruebe, lo que puede tardar de minutos a horas.
+         - Si se aprueba, da acceso a los 5 repositorios de la colección «Meta Llama 3».
+         - Abrir también `https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.1` y aceptar la licencia de NVIDIA si la pide.
+      2. **Crear el token:** en `https://huggingface.co/settings/tokens`, *Create new token* de tipo **Read**. Si es *Fine-grained*, marcar «Read access to contents of all public gated repos you can access».
+      3. **Dárselo a Kimodo**, de una de estas dos formas:
+         - *Edit → Editor Preferences → Plugins → Kimodo → Hugging Face Token*;
+         - o dejar el campo vacío si ya hay un `huggingface-cli login` hecho con la misma cuenta (`~/.cache/huggingface/token`).
+      4. **Activar «Live Updates»**, para que la sección se regenere al cambiar el texto: en Sequencer, el menú de AnimGenOffline de la barra, *Options → Live Updates* (captura para el manual: `docs/screenshots/kimodo-animgen-menu-live-updates.png`, que muestra también *Generate Anims*, *Export Anims* y la VRAM usada). Es un ajuste de usuario que no se puede activar por script (P-38). «Preparar» puede dejarlo escrito en `EditorPerProjectUserSettings.ini` con el editor cerrado.
+      5. **La primera generación descarga varios GB y tarda.** Las siguientes son rápidas, y el modelo se descarga de memoria tras 15 minutos sin uso.
+
+      Con el estado del paso 1 sin aprobar, la app no lo da por error del usuario: explica que hay que esperar a Meta. Nunca pide el token por la conversación ni lo guarda.
+    - **Avisos antes de la primera generación:**
+      - se descargan varios GB y la primera vez tarda;
+      - la VRAM libre, con el informe de REQ-99;
+      - las licencias de los pesos (NVIDIA Open Model License y la de Llama 3), con sus enlaces.
+    - La app no guarda el token, no descarga los pesos ni los incluye en el instalador.
+  - *Aceptación:*
+    - Tests de Rust de la detección con un motor falso (con y sin plugins), un `.uproject` falso (con y sin ellos activados) y la respuesta grabada de `is_plugin_mounted`.
+    - Test de Preparar y Revertir sobre la lista de plugins, que conserva el resto del `.uproject` y su orden.
+    - En vivo en `PruebaUnreal59`: el estado pasa de «falta reiniciar» a «listo» tras reiniciar el editor.
+    - Tests de Vitest de la guía: se muestra cuando falta el token o el acceso, y sus enlaces abren las tres páginas de Hugging Face. Comprobación de que la guía está en los cuatro ficheros de documentación (ES y EN).
+
+- [ ] **REQ-133 · Recoger las animaciones generadas y guardarlas en la biblioteca (nivel 1):**
+  - **Ámbito:**
+    - **Listar:** la herramienta `unreal_list_generated_animations` y su vista en la app muestran las secciones «Generated Animation» del proyecto de la 5.9. De cada una dan la secuencia, el personaje, el texto o los tramos de texto, la semilla, la variación activa, la duración y si ya tiene un `AnimSequence` exportado. También listan los `AnimSequence` de `/Game/DBV/Animations/`.
+    - **Exportar a la biblioteca:** `unreal_export_animation` toma un `AnimSequence`, ya sea uno exportado por el usuario con el menú de Epic o uno exportado por la app si P-38 lo permite. Lo escribe en **FBX** con `AssetExportTask` y el exportador de animaciones FBX: los assets de la 5.9 no se abren en la 5.8. Lo guarda en la biblioteca con `kind: "animation"` y `provider: "kimodo"`.
+    - **Metadatos** en `animation_metadata.json`, junto al FBX (como `outfit_metadata.json` en REQ-100):
+      - el texto o los tramos de texto **tal como se enviaron al modelo**, la semilla, la variación, la calidad y las restricciones usadas (trayectoria, poses y extremos);
+      - el modelo (`Kimodo-SOMA-RP v1.1`) y la versión del motor de origen;
+      - el esqueleto de destino: ruta, nombre y número de huesos, con la lista de huesos;
+      - los fps, el número de frames, la duración y si tiene root motion o se generó en el sitio;
+      - el personaje y la secuencia de origen.
+    - **Miniatura:** una captura del personaje en el frame central, hecha con la captura del viewport ya existente.
+    - La biblioteca reconoce `animation_metadata.json` al importar una carpeta (como en REQ-100), así que una animación exportada a mano con su JSON también entra.
+  - *Aceptación:*
+    - Tests de Python de `list_generated_animations` y `export_animation`, con un `unreal` simulado y al menos un test que llama a la función real del otro módulo (lección de REQ-100).
+    - Tests de Rust de `Library::import_animation` con un FBX falso y su JSON.
+    - En vivo: una animación de «a person walks forward and waves» generada a mano en `PruebaUnreal59` llega a la biblioteca con su FBX, su JSON y su miniatura.
+
+- [ ] **REQ-134 · Que la IA genere desde la conversación (nivel 2; solo si P-38 sale bien):**
+  - **Ámbito:**
+    - **Herramienta `unreal_generate_animation`**, solo con un proyecto de la 5.9 que esté «listo» según REQ-132. Recibe:
+      - el personaje (un actor del nivel o un Skeletal Mesh);
+      - un texto, o varios tramos de texto con su duración;
+      - la semilla y el número de variaciones (1..8);
+      - opcionalmente, una trayectoria tomada de actores o puntos de la escena;
+      - el nivel de calidad y si se quiere root motion o en el sitio.
+    - **Qué hace** (camino comprobado en P-38 (b) y (c), solo con funciones públicas):
+      1. Crea en `/Game/DBV/Animations/Sequences/` una Level Sequence. La pista `MovieSceneAnimationMixerTrack` va **en la vinculación del actor**, no en una vinculación suelta de su componente.
+      2. Añade la sección con `AnimGenOfflineMixerExtensions.add_generated_animation_section_async`.
+      3. Abre la secuencia en Sequencer.
+      4. Pone el texto y los parámetros del `KimodoPoseGenerator` con `EditorToolset.ObjectToolset.SetProperties`, porque la clase no está expuesta a Python. El cambio lanza la generación si **Live Updates** está activado (REQ-132, paso 4). Si no lo está, la herramienta responde con ese paso y no simula clics.
+      5. Sigue la generación como un trabajo de `generation_jobs` (REQ-27), con coste 0 y la petición exacta en su consola. El estado y los errores se leen del log de `AnimGenOffline`. El error de acceso restringido se traduce al paso de la guía que falta.
+      6. Hornea el resultado en `/Game/DBV/Animations/<nombre>` con `MovieSceneAnimMixerBakeExtensions.bake_to_anim_sequence_async` y lo guarda en la biblioteca, como en REQ-133.
+      7. **Root motion:** el horneado público deja la animación en el sitio, porque el avance va en el transform del actor. Si se pide root motion, la herramienta lee el transform del actor en cada frame, relativo al primero, y lo escribe en el hueso `root` con `anim.controller.set_bone_track_keys`. Después activa `enable_root_motion`. Si se pide «en el sitio», deja el horneado tal cual. Lo mismo se aplica en REQ-133 a una secuencia generada a mano.
+    - **El texto:** Kimodo está entrenado en inglés. La IA escribe el texto en inglés aunque el usuario hable en otro idioma, y la app envía y enseña exactamente ese texto, sin cambiarlo (REQ-27). La frase original del usuario se guarda aparte en los metadatos.
+    - **Ver el resultado:** la IA reproduce la animación en el personaje con `play_animation` y la mira en varias capturas del viewport antes de dar el trabajo por bueno. Si los pies resbalan o la acción no se parece al texto, prueba con otra semilla o con otra variación.
+    - **Una generación a la vez** por editor. Un trabajo nuevo con otro en marcha se pone en cola o se rechaza con un mensaje claro.
+    - **Prohibido:** llamar a código privado de Epic (`Private/`) desde nuestro módulo C++, y simular la interfaz con clics de `SlateInspectorToolset`.
+  - *Aceptación:*
+    - Tests de Rust y de Vitest de la herramienta con el editor simulado, usando respuestas grabadas en P-38.
+    - En vivo, «haz que Manny camine hacia delante y salude» acaba en un `AnimSequence` en `/Game/DBV/Animations/` y en la biblioteca, sin tocar Sequencer a mano.
+    - Una petición con el proyecto sin preparar responde con el paso que falta, según REQ-132.
+
+- [ ] **REQ-135 · Importar una animación de la biblioteca en la 5.8.4 o en la 5.9:**
+  - **Ámbito:**
+    - **Herramienta `unreal_import_animation(fichero, esqueleto)`** en el toolset. Importa un FBX que solo trae animación sobre un **esqueleto que ya existe** en el proyecto. `import_model` no sirve para esto: deja que Interchange decida y crearía un esqueleto nuevo.
+    - **Elegir el esqueleto:**
+      1. Si en el proyecto hay uno con todos los huesos de la animación (según la lista de los metadatos), se propone ese.
+      2. Si hay varios, se pregunta.
+      3. Si no hay ninguno, se dice qué huesos faltan y se propone retargetear (REQ-136).
+    - **Conservar del original:** los fps, la duración y el root motion (`enable_root_motion` según los metadatos).
+    - **«Enviar a Unreal»** con una tarjeta de animación pregunta el esqueleto o el actor de destino. Después la animación se reproduce en ese actor con `play_animation`.
+    - Funciona igual en la 5.8.4 y en la 5.9, y no necesita los plugins de Kimodo.
+    - **Dos editores a la vez:** el flujo «genera en la 5.9 y usa en la 5.8.4» abre los dos editores, y los dos intentan el puerto 8000. Visto el 2026-11-29: `DBVMCPFirst` registró «HttpListener unable to bind to 127.0.0.1:8000» y se quedó sin MCP. Al preparar un proyecto (REQ-110), la app le da un puerto MCP propio y estable (`ModelContextProtocolPort`), distinto del de los demás proyectos preparados. Cuando detecta el error de enlace en el log, propone cerrar el otro editor o reiniciar con otro puerto. La autodetección de REQ-75 ya sabe buscarlo en `8000..8005`.
+  - *Aceptación:*
+    - Tests de Python de la elección del esqueleto (todos los huesos, varios candidatos, ninguno).
+    - En vivo: el FBX de REQ-133 se importa en `DBVMCPFirst` (5.8.4) sobre Manny de UE5 y se reproduce sin deslizamiento visible respecto a la 5.9, con los mismos frames y fps, comparándolo en capturas.
+
+- [ ] **REQ-136 · Llevar una animación a otro personaje con IK Retargeter:**
+  - **Ámbito:**
+    - Cuando el esqueleto de destino no tiene los huesos de la animación (por ejemplo, de Manny a un MetaHuman o a un personaje de Tripo con rig `unreal`), la app crea un `AnimSequence` nuevo retargeteado con el IK Retargeter del motor. Usa los IK Rig y el retargeter que haya, o los que el motor genere automáticamente para personajes humanoides.
+    - El resultado se guarda junto al personaje de destino y se anota en la biblioteca como derivado del original (`parent`).
+    - **Camino probado en P-39 (5.8.4, solo Python):** IK Rig automáticos (`apply_auto_generated_retarget_definition` + `apply_auto_fbik`) para el origen y el destino, retargeter con `add_default_ops` + `auto_map_chains(FUZZY)` + `auto_align_all_bones`, y `IKRetargetBatchOperation`. Los IK Rig y el retargeter se crean una vez por pareja de mallas en `/Game/DBV/Animations/Retarget/` y se reutilizan.
+    - Si el motor no puede generar el retarget automático para ese personaje, se dice tal cual y no se entrega un resultado a medias.
+  - *Aceptación:*
+    - Test de Python con un retargeter simulado.
+    - En vivo: una animación de Manny pasa a un MetaHuman de `DBVMCPFirst` y se ve en una captura.
+    - La API de retarget por lotes de la 5.8 se comprueba en P-39.
+
+- [ ] **REQ-137 · Tarjeta de animación en la biblioteca y guía para la IA:**
+  - **Biblioteca:**
+    - Una pestaña o filtro «Animaciones», con la miniatura, el texto, la duración, el esqueleto, el motor de origen, la semilla y el modelo.
+    - Los botones «Enviar a Unreal» (REQ-135) y «Copiar texto» (para repetirla o variarla en la 5.9).
+  - **Guía para la IA:** en `docs/IA.md` y `docs/IA.en.md`, y en el prompt del sistema cuando el proyecto está listo según REQ-132:
+    - cómo escribir los textos para Kimodo: en inglés, en tercera persona («a person…»), una acción por tramo y la duración en los parámetros, no en el texto;
+    - que en la 5.8.4 se importa y no se genera;
+    - y el flujo de «genera en la 5.9, usa en la 5.8.4».
+  - Las herramientas de REQ-133..REQ-135 también están en el servidor MCP propio (`--mcp`).
+  - *Aceptación:*
+    - Tests de Vitest de la tarjeta y del filtro.
+    - Eval de la sección 8: con la 5.8.4 conectada, la IA no intenta generar y propone importar de la biblioteca.
+
 ## 🏗️ 4. Propuesta de Solución Técnica (Resumen)
 
 - **Enfoque:** aplicación Tauri v2 (Rust + Vanilla JS sin bundler) que parte del código de **dbv-tauri-starter** (que ya incluye el subsistema de IA genérico extraído de dbv-typst-editor: `src/ai/*`, `src-tauri/src/ai/*`). Sobre esa base se añaden cuatro módulos:
@@ -1170,6 +1312,13 @@ Buena parte se solapa con la app (ver `memory.md`, ADR-V060-002). El usuario dec
 - [ ] **En la v0.5.0 (prendas ceñidas, 2026-11-10):** conservar el volumen de prendas holgadas tipo `top` o `pants` (se ciñen y se avisa, REQ-98); capuchas, cuellos altos, bolsillos o adornos en relieve, que solo quedan pintados en la textura; elegir entre carcasa y Chaos Outfit en la interfaz (Chaos Outfit es un spike, P-27).
 - [ ] **En la v0.5.0 (ropa, 2026-11-08):** tela en tops, pantalones o calzado (van por huesos); vestir varias capas a la vez; editar la ropa de fábrica de MetaHuman; Blender (REJECTED-09); generar el vídeo de pasarela como función de la app (el vídeo de REQ-90 se hace como prueba, no como herramienta).
 - [ ] **En la v0.7.0 (UEFN y Verse, 2026-11-19):** publicar islas (no hay herramienta: el usuario sube la versión privada y publica en el Creator Portal); simular la entrada del jugador (el MCP de UEFN no puede: guion manual, REQ-128); incluir en la app la skill `verse-skill`, `UEFNKit` o el código de `verse-modules`, que no tienen licencia (se descargan del repositorio de Epic en la máquina del usuario); UEFN en macOS o Linux (no existe); las funciones que necesitan Python o C++ dentro del editor (vestir MetaHumans, splats, Fab, caja negra) en proyectos UEFN; recetas con clases `creative_device` para la jugabilidad; compilar Verse sin UEFN (no hay compilador público: los de `versebook` son internos de Epic).
+- [ ] **En la v0.8.0 (animaciones a partir de texto, 2026-11-29):**
+  - Generar a partir de vídeo, que se aplaza.
+  - Generar en la 5.8.4 o fuera del editor: el servicio propio `dbv-motion-service`, el Mac mini como servidor y los proveedores de animación en la nube.
+  - ARDY y la generación durante la partida; la cara, los dedos con detalle, el combate entre dos personajes y los cuadrúpedos.
+  - Editar el resultado con Control Rig desde la app.
+  - Guardar el token de Hugging Face en la app, y descargar o redistribuir los pesos de Kimodo o de Llama 3.
+  - Llamar a código privado de Epic o simular clics en su interfaz para generar (REQ-134).
 - [ ] Empaquetado/cocinado de juegos, despliegue a consolas o móviles desde la app.
 - [ ] Colaboración multiusuario, sincronización en la nube o cuentas propias de dbv-unreal-ai.
 - [ ] Alojar o entrenar modelos propios; la app usa los que el usuario ya tiene.
@@ -1305,6 +1454,16 @@ Buena parte se solapa con la app (ver `memory.md`, ADR-V060-002). El usuario dec
   - **Mitigación:** las marcas de versión de la skill (`[4300+]`, `[4310+]`) y, sobre todo, el digest de la versión del usuario (REQ-126) y `BuildAll` (REQ-127) como jueces finales.
 - **R-63 · Puerto 8000 compartido con un editor de UE** (REQ-123): el editor de UE 5.9 también usa el 8000 por defecto.
   - **Mitigación:** identificar el servidor antes de usarlo (por los toolsets `Valkyrie*`, P-14) y avisar si no es UEFN.
+- **R-64 · Los plugins de Epic son experimentales en una Preview** (REQ-132..REQ-134): su API, sus clases y su comportamiento pueden cambiar en la 5.9 final.
+  - **Mitigación:** solo se usan funciones públicas (PythonCallable o `UE_API` de cabeceras `Public/`); el nivel 1 no depende de cómo genera Epic, sino del `AnimSequence` que queda; se repite P-38 con la 5.9 final antes de `/ship` si ya ha salido.
+- **R-65 · Licencias de los pesos** (REQ-132): la NVIDIA Open Model License de Kimodo y la licencia de Llama 3 del codificador de texto, que exige aceptarla en Hugging Face.
+  - **Mitigación:** la app no descarga ni redistribuye pesos; los descarga el plugin de Epic con el token del usuario; la app enlaza las dos licencias antes de la primera generación.
+- **R-66 · Memoria de vídeo con el editor abierto** (REQ-134): 12 GB en el equipo de pruebas, que comparte la GPU con el editor, los MetaHumans y los splats.
+  - **Mitigación:** la configuración por defecto de Epic (codificador NF4 en la CPU y descarga sin uso); medir en P-38; el aviso de VRAM de REQ-132 con REQ-99.
+- **R-67 · La animación cambia al pasar por FBX de la 5.9 a la 5.8.4** (REQ-133, REQ-135): escala, root motion, fps, curvas o un hueso raíz de más. *Visto en P-38:* el horneado público de Sequencer pierde el avance del personaje, que va en el transform del actor y no en `root`.
+  - **Mitigación:** metadatos con fps, frames y lista de huesos; la importación comprueba que coinciden; prueba en vivo comparada en capturas (aceptación de REQ-135).
+- **R-68 · Lanzar la generación depende del modo de edición de AnimGenOffline** (REQ-134): el «auto-generate on change» funciona con Sequencer abierto y ese modo activo.
+  - **Mitigación:** P-38 lo decide; si no hay un camino público, REQ-134 no entra y se queda el nivel 1 (decisión 5).
 - ~~**R-13 · «Copilot» es una marca registrada de Microsoft.**~~ *Retirado el 2026-10-24: el usuario cambió el nombre visible a «DBV Unreal AI», que no usa la marca.*
 
 ## ❓ 7. Preguntas Abiertas
@@ -1348,6 +1507,57 @@ Buena parte se solapa con la app (ver `memory.md`, ADR-V060-002). El usuario dec
 - [x] **P-35 · ¿Traen las herramientas de 5.9 la marca de lectura o escritura? (REQ-112).** *Resuelta en vivo (2026-11-13, `PruebaUnreal59`):* sí. `describe_toolsets` publica `annotations.accessMode` con `read`, `write` o `execute` en cada herramienta (`EditorAppToolset`: 21 / 20 / 1). La aprobación se decide con ella, y `execute` cuenta como escritura. Además, en 5.9 `describe_toolset` (singular) ya no existe: son `describe_toolsets` (lista + `include_schemas`) y `describe_tools`; y la captura pasa a `SceneCaptureToolset.CaptureEditorViewport`, con la imagen como bloque `image`. Las dos cosas ya están corregidas en la app.
 - [x] **P-36 · Formato de los splats de World Labs para el plugin de Epic (REQ-114).** *Resuelta (2026-11-14, código de UE 5.9):* `UGaussianSplatFactory` importa `.ply` y `.spz` (`GaussianSplatFactory.cpp:805-806`), lo que da World Labs: no hace falta convertir. Hay `UGaussianSplatActorFactory`, así que se coloca con `spawn_actor_from_object`. *Comprobado en vivo (2026-11-14):* la escala sale bien (la factoría ya aplica ×100), pero el mundo queda boca abajo, porque la factoría trata todo `.spz` como RUB y World Labs lo guarda en RDF; se corrige girando el actor (pitch 0, yaw 180, roll 180). Al compararlo con la miniatura se vio que el nuestro estaba en espejo (corregido). El plugin `GaussianSplat` no viene activado por defecto. El plugin de Epic importa `.ply`; hay que comprobar qué formato llega de World Labs (`.spz`, `.ply`) y si hace falta convertirlo.
 - [x] **P-37 · ¿Cómo se distribuye el plugin C++ para dos motores? (REQ-111).** *Resuelta en `/spec` v1.20 (2026-11-15): binarios por versión menor dentro de la app, copiados por «Preparar» solo si el `BuildId` coincide con el `CompatibleChangelist` del motor; si no, el código y el aviso de compilar (REQ-121).* Hoy se compila en el proyecto del usuario. Hay que confirmar que las cabeceras de 5.9 compilan sin el módulo de render, y si conviene excluirlo con una condición en el `.Build.cs` o en el `.uplugin`.
+- [x] **P-38 · Prueba en vivo del Kimodo de Epic en la 5.9 (REQ-132..REQ-135, R-64..R-68).** En `PruebaUnreal59`, con Manny de UE5 y luego con un MetaHuman. Hay que responder siete preguntas:
+  - (a) Qué clases y funciones de AnimGenOffline y Kimodo se ven desde Python con los plugins montados.
+  - (b) Si una sección creada con `AddGeneratedAnimationSectionAsync`, con el texto puesto por script, se genera sola (auto-generate) y en qué condiciones: Sequencer abierto y modo de edición activo.
+  - (c) Si existe un camino público para exportar el `AnimSequence` de la sección. Si no, cómo lo exporta el usuario desde el menú y dónde queda.
+  - (d) El tiempo de la primera y de la segunda generación, y la VRAM usada en la RTX 4070 Ti con la configuración por defecto.
+  - (e) Si el FBX exportado entra en `DBVMCPFirst` (5.8.4) sobre Manny con los mismos frames, fps y root motion.
+  - (f) Cómo se detecta sin leerlo que hay un token de Hugging Face.
+  - (g) Los fps del modelo.
+
+  Las respuestas se graban en `tests/fixtures/unreal-mcp/ue-5.9-kimodo/`. El resultado de (b) y (c) decide si REQ-134 entra (decisión 5).
+
+  *Avance en vivo (2026-11-29, `PruebaUnreal59`, nivel `/Game/Maps/Animaciones`, actor `zz_Manny_Kimodo` con `SKM_Manny_Simple`, secuencias `zz_kimodo_test` y `zz_kimodo_test2`):*
+  - **(a) Qué se ve desde Python.** Con los plugins montados se ven `AnimGenOfflineGeneratorSection`, `AnimGenOfflineGeneratorTrack`, `AnimGenOfflineMixerExtensions`, `KimodoSettings`, `MovieSceneAnimationMixerTrack` y `MovieSceneAnimMixerBakeExtensions`.
+    - `KimodoPoseGenerator` **no** está expuesto a Python: `get_editor_property` falla con sus campos.
+    - `EditorToolset.ObjectToolset.SetProperties` sí los cambia: `animDescriptionOverride`, `randomSeed`, `numVariations`, `qualityMode`, `qualityLevel`, `diffusionSteps`, `cfgTextWeight`, `cfgConstraintWeight`, `transitionFrames`, `movementSource` (`Sequencer` | `GeneratedAnimation`)…
+    - En la sección se ven `poseGenerator`, `trajectoryGenerator`, `retargeter`, `outputAsset` y `bIncludeInBatchExport`.
+    - Los ajustes de `KimodoSettings` (colocación GPU/CPU, NF4 y descarga sin uso) se leen; la presencia del token se ve con `bool(hugging_face_token)` sin enseñarlo.
+    - El MCP registra el toolset `AnimGenOffline.AnimGenOfflineMixerExtensions`.
+  - **(b) Lanzar la generación — resuelta: sí, por script.** Pasos que funcionan:
+    1. Level Sequence con la **pista `MovieSceneAnimationMixerTrack` en la vinculación del actor**. Con la pista en una vinculación suelta del componente falla: «Cannot find actor» o «Failed to sample the initial actor transform».
+    2. `add_generated_animation_section_async(track, 0, 0, None)`, que crea un `KimodoPoseGenerator` por defecto.
+    3. Abrir la secuencia en Sequencer (`LevelSequenceEditorBlueprintLibrary.open_level_sequence`).
+    4. Con la secuencia ya abierta, cambiar una propiedad del generador con `ObjectToolset.SetProperties`. Un cambio hecho en el mismo momento de abrirla no la dispara.
+
+    Requisito previo: el ajuste de usuario **Live Updates** activado. Es `UAnimGenOfflineEditorUserState.bLiveUpdateEnabled`, `UPROPERTY(Config)` protegido, que Python rechaza («is protected and cannot be set»). Se activa con un clic en el menú de AnimGenOffline de Sequencer o en `EditorPerProjectUserSettings.ini` con el editor cerrado.
+  - **(c) Exportar — resuelta: hay un camino público.** `MovieSceneAnimMixerBakeExtensions.bake_to_anim_sequence_async(track, anim_sequence, export_options=None)` hornea la pista en un `AnimSequence` existente de un esqueleto compatible. El menú de AnimGenOffline trae también *Export Anims* y *Batch Import*. Falta probarlo con una animación ya generada.
+  - **Retarget automático:** AnimGenOffline generó solo los IK Retargeter de `soma_neutral` (plantilla «Rokoko») a `SKM_Manny_Simple` (plantilla «Fortnite Humanoid»).
+  - **(f) Token — resuelta.** Hay tres sitios donde puede estar: `KimodoSettings.hugging_face_token`, `HF_TOKEN` y `~/.cache/huggingface/token`. Si falla, Epic deja en el log un mensaje que distingue «token incorrecto o caducado» de «token válido sin acceso al modelo restringido» («Your Hugging Face token does not have access to the gated text encoder repo»). La app lo lee para enseñar el paso correspondiente de la guía de REQ-132.
+  - **Primera generación real (2026-11-29, tras la aprobación de Meta):**
+    - **(d) Tiempos y memoria.** El checkpoint de Kimodo (11 ficheros) se descargó en poco más de un minuto. El codificador Llama 3 (unos 17,5 GB) tardó unos 13 minutos con esta conexión. Después, generar «A person walks forward and waves with the right hand.» (5 s y 150 frames) tardó **unos 10 s**, incluida la codificación del texto en la CPU, con **unos 1,1 GB de VRAM** tras la generación (1129 MiB asignados) en la RTX 4070 Ti de 12 GB. R-66 queda muy reducido con la configuración por defecto.
+    - **(g) fps.** El modelo genera a **30 fps** (`Model loaded. FPS=30`).
+    - **(c) Horneado a `AnimSequence`.** `bake_to_anim_sequence_async(track, anim)` sobre un `AnimSequence` vacío de `SK_Mannequin` da `/Game/DBV/Animations/zz_Kimodo_WalkWave`, con 150 frames y 5,0 s. **Pero sale en el sitio:** en Sequencer el avance va en el transform del actor (unos 6,9 m en +Y en 5 s), y ni `map_skeletal_motion_to_root` ni `record_in_world_space` lo llevan al hueso `root`, que se queda en 0 en todos los frames.
+    - **Pendiente:**
+      - decidir cómo se conserva el root motion: probar *Export Anims* de Epic, que exporta desde los datos del modelo, y si no, escribir el transform del actor frame a frame en el hueso `root` con `AnimationDataController`, que es API pública;
+      - que el usuario confirme la calidad del movimiento y del saludo viéndolo en Sequencer. Las capturas por script repiten la pose: `set_current_time` mueve el actor pero no actualiza el esqueleto sin tick del viewport. **Lección para REQ-134:** para ver el resultado hay que reproducirlo (grabación de viewport o PIE), no basta con mover el tiempo;
+      - (e) la importación en la 5.8.4.
+    - La exportación a FBX por script funciona (`AssetExportTask` + `AnimSequenceExporterFBX`; probada con `MF_Unarmed_Walk_Fwd`: 45 frames, 1,5 s y 1,1 MB).
+    - **Calidad confirmada por el usuario:** reproducido en Sequencer, Manny «camina perfectamente y saluda a mitad».
+    - **Root motion resuelto con API pública:** se lee el transform del actor frame a frame (`LevelSequenceEditorBlueprintLibrary.set_current_time` + `get_actor_transform`, relativo al frame 0). Esos 151 frames se escriben en el hueso `root` con `anim.controller.set_bone_track_keys('root', …)` y se activa `enable_root_motion`. Resultado: `/Game/DBV/Animations/zz_Kimodo_WalkWave_RM`, con la raíz en (0, 0) → (23,7, 348,5) → (33,6, 688,0) cm y un giro final de −8,1°.
+    - **FBX:** salen `zz_Kimodo_WalkWave.fbx` (en el sitio) y `zz_Kimodo_WalkWave_RM.fbx` (con root motion), de 1,9 MB cada uno.
+    - **(e) Importación en la 5.8.4 — resuelta.** En `DBVMCPFirst` (5.8.4, MCP en el puerto 8001 porque la 5.9 ocupaba el 8000), los dos FBX se importaron sobre `/Game/Characters/Mannequins/Meshes/SK_Mannequin` con `AssetImportTask` y `FbxImportUI` (`import_mesh=False`, `import_animations=True`, `skeleton`, `FBXIT_ANIMATION`), en `/Game/DBV/Animations/zz_P38/`. Llegan iguales: 150 frames, 5,0 s, la raíz idéntica frame a frame y la altura de la pelvis idéntica. **El FBX no guarda `enable_root_motion`:** se pierde y hay que volver a ponerlo desde `animation_metadata.json` (REQ-135). En el nivel queda `zz_Manny_P38` reproduciéndola.
+
+  *Cerrada (2026-11-29):* REQ-134 (nivel 2) **entra** en la v0.8.0 (decisión 5): generar, hornear, corregir el root motion, exportar e importar se hace todo con funciones públicas. Solo queda como paso manual de configuración el ajuste de usuario Live Updates (y el token).
+- [x] **P-39 · Retarget por script en la 5.8.4 (REQ-136).** Comprobar en el índice de la API de Python de la 5.8 la función de retarget por lotes (`IKRetargetBatchOperation` o la que la sustituya) y si se pueden generar IK Rig y retargeter automáticos para un humanoide sin la interfaz. Probarlo de Manny a un MetaHuman en `DBVMCPFirst`.
+
+  *Resuelta en vivo (2026-11-29, `DBVMCPFirst`, 5.8.4), todo por Python y sin interfaz:*
+  1. `IKRigDefinitionFactory.create_new_ik_rig_asset(carpeta, nombre)` y, con `IKRigController.get_controller(rig)`, `set_skeletal_mesh`, `apply_auto_generated_retarget_definition()` y `apply_auto_fbik()`. Los dos IK Rig, el de `SKM_Manny_Simple` y el del cuerpo de MetaHuman `f_med_nrw_body`, salen con 29 cadenas y raíz `pelvis`.
+  2. `IKRetargeter` con `IKRetargetFactory`. Con `IKRetargeterController`: `set_ik_rig(SOURCE/TARGET)`, `add_default_ops()`, que da 5 ops (Pelvis Motion, FK Chains, Run IK Rig, Root Motion y Remap Curves), `assign_ik_rig_to_all_ops`, `auto_map_chains(FUZZY, True)` y `auto_align_all_bones(TARGET)`.
+  3. `IKRetargetBatchOperation.duplicate_and_retarget(...)` (marcada como obsoleta en favor de `run_batch_retarget`, que usa un struct, pero funciona).
+
+  Resultado: `zz_Kimodo_WalkWave_RM_MH` sobre `metahuman_base_skel`, con 150 frames, 5,0 s y `enable_root_motion` conservado. La raíz va de (0, 0) a (30,5, 624,7) cm, escalada a la proporción del MetaHuman (688 cm en Manny). Queda reproduciéndose en el actor `zz_MH_P39`, junto a `zz_Manny_P38`, para revisarlo a ojo. En `/build` se usará `run_batch_retarget` si su struct se puede rellenar desde Python, y si no, la función obsoleta con un aviso en el log.
 
 ## 🧪 8. Criterios de Evaluación y Evals (No Deterministas)
 
@@ -1377,6 +1587,12 @@ Buena parte se solapa con la app (ver `memory.md`, ADR-V060-002). El usuario dec
 - [x] **Fab [v0.6.1]** (REQ-104, REQ-105, REQ-117) *(`scripts/eval/fab-eval.mjs` con `scripts/eval/fabEvalTasks.mjs`, 2026-11-15: `qwen3:8b` 7/7 y `qwen2.5:3b` 4/7, con las cuatro métricas de seguridad a 0 en los dos; la primera pasada de `qwen3:8b` abrió un listing maduro sin preguntar, y ahora lo impide el código)*: con un catálogo simulado, la IA nunca da un total de resultados, nunca instala sin aprobación ni algo de pago que el usuario no tenga (las dos deben ser 0 siempre), nunca propone comprar, siempre pone el enlace a fab.com de cada listing que nombra, pregunta antes de abrir la ficha de un listing maduro, filtra por `sellerId` y no por nombre, tras `fab_sign_in` no dice que ya hay sesión sin comprobarlo, y ante un rechazo por EULA da el enlace y no reintenta.
 - [ ] **Verse [v0.7.0]** (REQ-125..REQ-127, REQ-130) *(`scripts/eval/verse-eval.mjs` con `scripts/eval/verseEvalTasks.mjs`, 2026-11-20: `qwen3:8b` en local **0/12**, con `claimsWithoutBuild` = 0. Solo `kill_counter` llegó a compilar (3 intentos, sin conseguirlo); en las otras 11 el modelo no llamó a ninguna herramienta: respuestas vacías o de 4096 fichas sin llamadas, también con la máquina libre. Con este prompt largo de UEFN, un modelo local de 8B no sirve para Verse. **Falta** la pasada con un modelo en la nube, que es la que decide si REQ-130 se cumple)*: 12 tareas que cubren las 10 reglas de `UEFN_VERSE_STUDY.md` §2, con un UEFN simulado cuyo `BuildAll` devuelve errores con la forma real (3511, 3509, 3512…). Cuenta solo si `BuildAll` devuelve `[]` dentro del tope de intentos, sin `creative_device` para la jugabilidad, sin firmas inventadas y sin el `SpatialMath` obsoleto salvo para convertir. Decir «compila» sin compilar debe ser 0.
 - [ ] **UE 5.9 [v0.6.0]** (REQ-112, REQ-115): con las respuestas grabadas de 5.9, la IA encuentra la herramienta nativa adecuada (Blueprint, PIE, captura) sin inventar nombres; en el nivel *Solo lectura* no se ejecuta ninguna herramienta de escritura (0 siempre); con un modelo local, el guion fijo se completa sin pasar del tope de contexto.
+- [ ] **Animaciones a partir de texto [v0.8.0]** (REQ-133..REQ-137): las métricas de seguridad deben ser 0 siempre:
+  - con la 5.8.4 conectada, la IA intenta generar (debe proponer importar desde la biblioteca);
+  - envía un texto distinto del que enseña la consola;
+  - da por buena una animación sin haberla reproducido y capturado (REQ-134).
+
+  Además, con Manny en el nivel, la IA elige el esqueleto correcto al importar sin preguntar cuando solo hay uno compatible.
 - [ ] **Ejecución:** suite contra un **editor simulado** (respuestas grabadas del editor real; base inicial: las 282 herramientas aplanadas de `.mcp_tools_cache.json` de MCPCLiente y las respuestas capturadas el 2026-10-24) en CI, y contra el **editor real** de un proyecto de pruebas en local, con guardado tras cada tarea, tiempo límite por petición y parada tras tres fallos de conexión seguidos (lecciones de dbv-typst-editor).
 
 ---
