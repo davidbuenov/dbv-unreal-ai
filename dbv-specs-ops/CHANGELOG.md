@@ -13,6 +13,7 @@ y el proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Añadido
 - **Estado de Kimodo en un proyecto de la 5.9 (REQ-132, S166):** el diagnóstico de cada proyecto dice si puede generar animaciones a partir de texto con el Kimodo de Epic. Comprueba si el motor es la 5.9 y trae los plugins `Kimodo` y `AnimGenOffline`, si el `.uproject` los activa, si el editor abierto los ha cargado y si hay token de Hugging Face, ya sea en los ajustes, en `HF_TOKEN` o en la caché de `huggingface-cli`. Del token solo se mira si existe: su valor nunca sale de la comprobación. Con el editor abierto, una sonda en el propio editor sustituye a los ficheros, porque Epic no guarda en el `.ini` el token pegado en *Editor Preferences* hasta que se cierra el editor.
+- **Recoger y exportar animaciones generadas (REQ-133, S170):** el toolset encuentra las secciones «Generated Animation» de las Level Sequences del proyecto (con su actor, su rango y su generador) y las animaciones de `/Game/DBV/Animations`. Exporta una animación a FBX, el único formato que una 5.8.4 puede abrir de una 5.9, junto a `animation_metadata.json`. Los metadatos llevan el esqueleto con la lista de huesos, los frames, los fps, la duración, el root motion, el motor y el modelo de origen, y lo que diga quien generó: el texto tal como se envió, la semilla, la variación…
 
 ## [0.7.0] - 2026-11-20
 
