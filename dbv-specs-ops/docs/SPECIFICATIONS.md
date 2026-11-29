@@ -1244,9 +1244,10 @@ Buena parte se solapa con la app (ver `memory.md`, ADR-V060-002). El usuario dec
   - **Ámbito:**
     - **Herramienta `unreal_import_animation(fichero, esqueleto)`** en el toolset. Importa un FBX que solo trae animación sobre un **esqueleto que ya existe** en el proyecto. `import_model` no sirve para esto: deja que Interchange decida y crearía un esqueleto nuevo.
     - **Elegir el esqueleto:**
-      1. Si en el proyecto hay uno con todos los huesos de la animación (según la lista de los metadatos), se propone ese.
-      2. Si hay varios, se pregunta.
-      3. Si no hay ninguno, se dice qué huesos faltan y se propone retargetear (REQ-136).
+      1. Es compatible el que tiene `root` y `pelvis` y no le falta más del 15 % de los huesos de la animación (lista de los metadatos). *Visto en S175:* el Manny de la 5.9 tiene 20 huesos correctivos más que el de la 5.8 (`calf_correctiveroot_l`…). Importar descarta esas pistas y la animación se ve igual, así que exigir todos los huesos rechazaría el caso principal.
+      2. Si uno es el que menos huesos echa en falta, se usa ese y se avisa de los huesos descartados.
+      3. Si hay varios empatados, se pregunta.
+      4. Si no hay ninguno compatible, se dice qué huesos faltan y se propone retargetear (REQ-136).
     - **Conservar del original:** los fps, la duración y el root motion (`enable_root_motion` según los metadatos).
     - **«Enviar a Unreal»** con una tarjeta de animación pregunta el esqueleto o el actor de destino. Después la animación se reproduce en ese actor con `play_animation`.
     - Funciona igual en la 5.8.4 y en la 5.9, y no necesita los plugins de Kimodo.

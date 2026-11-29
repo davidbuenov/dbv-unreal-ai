@@ -317,6 +317,16 @@ pub fn tool_specs() -> Vec<Value> {
             json!([]),
         ),
         tool(
+            "unreal_import_animation",
+            "Import a Kimodo animation from the DBV Unreal AI Library (FBX + metadata) into the open UE 5.8.4 or 5.9 project, on an existing skeleton, and optionally play it on an actor. Without `skeleton`, the one that fits the animation's bones is chosen; if several fit, they are returned to ask the user; if none fits, retarget it (REQ-135).",
+            json!({
+                "id": { "type": "string", "description": "Library id of the animation (library_list)." },
+                "skeleton": { "type": "string", "description": "Optional Skeleton asset path, e.g. /Game/Characters/Mannequins/Meshes/SK_Mannequin." },
+                "actor": { "type": "string", "description": "Optional skeletal mesh actor label to play it on." }
+            }),
+            json!(["id"]),
+        ),
+        tool(
             "unreal_generate_animation",
             "Generate a skeleton animation from English text with the Kimodo plugin of Epic (UE 5.9 only, with the Kimodo and AnimGenOffline plugins). Runs in the background as a generation job (poll generation_jobs): the first use downloads about 17.5 GB and takes around 15 minutes; later ones take seconds. The result is baked to an AnimSequence in /Game/DBV/Animations and saved to the Library as FBX. Write the text in English, third person (\"a person ...\"), one action per request, and put the length in duration_s, not in the text. Afterwards play it on the actor and RECORD the viewport to review it: single screenshots after moving the Sequencer time repeat the same pose (REQ-134).",
             json!({
@@ -757,6 +767,7 @@ impl McpServer {
             "unreal_list_generated_animations" => self.list_generated_animations(args)?,
             "unreal_export_animation" => self.export_animation(args)?,
             "unreal_generate_animation" => self.generate_animation(args)?,
+            "unreal_import_animation" => self.import_animation(args)?,
             "unreal_import_sound" => {
                 let path = text(args, "path");
                 let asset_name = text(args, "asset_name");
@@ -1017,9 +1028,55 @@ Thumbnails (show them as images if your client renders Markdown): {}", out.text,
             crate::library::SendPlan::Splat { splat, collider } => self.send_splat(&entry, &dbv, &name, &splat, collider.as_deref(), place),
             crate::library::SendPlan::Model { model } => self.send_model(&entry, &dbv, &name, &model, place, metahuman),
             crate::library::SendPlan::Sound { sound } => self.send_sound(&entry, &dbv, &name, &sound),
+            crate::library::SendPlan::Animation { fbx } => self.send_animation(&entry, &dbv, &name, &fbx, "", ""),
             crate::library::SendPlan::Nothing => Err("the asset has no model (.glb, .gltf, .fbx, .obj), audio (.wav) or Gaussian Splat (.spz, .ply) file".to_string()),
         };
         result
+    }
+
+    /// Importa una animación de la biblioteca (FBX + metadatos) sobre un esqueleto del proyecto y, si se pide, la
+    /// reproduce en un actor. Sin esqueleto, lo elige la lista de huesos; si duda, devuelve los candidatos. @spec REQ-135
+    fn send_animation(&mut self, entry: &crate::library::LibraryEntry, dbv: &str, name: &str, fbx: &str, skeleton: &str, actor: &str) -> Result<String, String> {
+        let path = self.config.library.file_path(&entry.id, fbx).map_err(|e| e.to_string())?;
+        let payload = json!({ "source_file": path.to_string_lossy(), "skeleton": skeleton, "asset_name": name });
+        let done = Self::fixed_result(&self.run_fixed(&Self::animation_code("import_animation", &payload))?);
+        if done.get("success") != Some(&json!(true)) {
+            let choose = done.get("choose").map(Value::to_string).unwrap_or_default();
+            let closest = done.get("closest").map(Value::to_string).unwrap_or_default();
+            return Err(format!("{} {choose} {closest}", done.get("error").and_then(Value::as_str).unwrap_or("the import failed")).trim().to_string());
+        }
+        let animation = done["animation"].as_str().unwrap_or_default().to_string();
+        let played = if actor.is_empty() {
+            String::new()
+        } else {
+            let play = self.editor(|s| s.call_toolset_tool(dbv, "play_animation", json!({ "actor_label": actor, "animation_path": animation, "looping": true }), Duration::from_secs(60)));
+            match play {
+                Ok(r) if !r.is_error && !r.text.contains("\"success\": false") => format!(" Playing on {actor}."),
+                Ok(r) => format!(" Could not play it on {actor}: {}", r.text),
+                Err(e) => format!(" Could not play it on {actor}: {e}"),
+            }
+        };
+        let note = done.get("note").and_then(Value::as_str).map(|n| format!(" Note: {n}.")).unwrap_or_default();
+        Ok(format!(
+            "Imported {animation} on {} ({} frames, root motion {}).{note}{played}",
+            done["skeleton"].as_str().unwrap_or("?"),
+            done["frames"],
+            done["root_motion"]
+        ))
+    }
+
+    /// `unreal_import_animation`: una animación de la biblioteca sobre un esqueleto, con el actor donde verla. @spec REQ-135
+    fn import_animation(&mut self, args: &Value) -> Result<String, String> {
+        let id = args.get("id").and_then(Value::as_str).map(str::trim).unwrap_or_default();
+        let entry = self.config.library.get(id).ok_or_else(|| format!("no library asset with id {id} (see library_list)"))?;
+        let crate::library::SendPlan::Animation { fbx } = crate::library::send_plan(&entry) else {
+            return Err(format!("{id} is not a Kimodo animation (FBX + animation_metadata.json): use library_send_to_unreal"));
+        };
+        let dbv = self.dbv_toolset().map_err(|e| e.to_string())?.ok_or("the DBV Unreal AI toolset is not installed: prepare the project in the app")?;
+        let name: String = entry.name.chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }).collect();
+        let skeleton = args.get("skeleton").and_then(Value::as_str).unwrap_or("").trim().to_string();
+        let actor = args.get("actor").and_then(Value::as_str).unwrap_or("").trim().to_string();
+        self.send_animation(&entry, &dbv, name.trim_matches('_'), &fbx, &skeleton, &actor)
     }
 
     /// Importa un sonido a /Game/DBV/Audio como USoundWave. @spec REQ-72
@@ -3023,6 +3080,8 @@ mod tests {
                                     json!({ "success": true, "actor": "BP_Victoria_med_nrw_55", "slot": "Torso", "body_archetype": "f_med_nrw", "skeletal_mesh": "/Game/DBV/MetaHumanOutfits/SK_MockGarment", "export_dir": staging_dir.to_string_lossy(), "files": ["SK_MockGarment.fbx", "outfit_metadata.json"] })
                                 } else if code.contains("_a.list_generated_animations") {
                                     json!({ "success": true, "sections": [{ "sequence": "/Game/DBV/Animations/Sequences/LS_zz_s171.LS_zz_s171", "actor": "zz_Manny_Kimodo", "pose_generator": "/Game/DBV/Animations/Sequences/LS_zz_s171.LS_zz_s171:MovieScene_0.MovieSceneAnimationMixerTrack_0.AnimGenOfflineGeneratorSection_0.KimodoPoseGenerator_0", "start_frame": 0, "end_frame": 150 }], "animations": ["/Game/DBV/Animations/zz_S171_JumpArms"] })
+                                } else if code.contains("_a.import_animation") {
+                                    json!({ "success": true, "animation": "/Game/DBV/Animations/Saltos", "skeleton": "/Game/Characters/Mannequins/Meshes/SK_Mannequin.SK_Mannequin", "frames": 150, "root_motion": true, "note": "20 bones of the animation are not in this skeleton and were dropped" })
                                 } else if code.contains("_a.export_animation") {
                                     let hex_start = code.find("bytes.fromhex(\"").map(|i| i + 15).unwrap_or(0);
                                     let hex = &code[hex_start..];
@@ -3802,6 +3861,13 @@ mod tests {
         let entries = s.config.library.list();
         let entry = entries.iter().find(|e| e.name == "Saltos").expect("animation in the Library");
         assert_eq!((entry.kind.as_str(), entry.prompt.as_str()), ("animation", "A person jumps forward twice and then raises both arms."));
+        // Y de la biblioteca a otro proyecto: importar sobre el esqueleto elegido por los huesos (REQ-135).
+        let imported = rpc(&mut s, "tools/call", json!({ "name": "unreal_import_animation", "arguments": { "id": entry.id } }));
+        assert_eq!(imported["result"]["isError"], false, "{imported}");
+        let text = imported["result"]["content"][0]["text"].as_str().unwrap();
+        assert!(text.contains("SK_Mannequin") && text.contains("150 frames") && text.contains("20 bones"), "{text}");
+        let sent = rpc(&mut s, "tools/call", json!({ "name": "library_send_to_unreal", "arguments": { "id": entry.id } }));
+        assert_eq!(sent["result"]["isError"], false, "{sent}");
     }
 
     /// Editor UEFN simulado: responde `list_toolsets` con lo grabado en UEFN 43.10 (spike P-14) y apunta cualquier

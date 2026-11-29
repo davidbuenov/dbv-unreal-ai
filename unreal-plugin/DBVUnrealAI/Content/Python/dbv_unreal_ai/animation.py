@@ -218,6 +218,91 @@ def write_root_motion(sequence_path: str, actor_label: str, animation_path: str)
     return result
 
 
+def _skeleton_bones(skeleton: Any) -> set[str]:
+    """Nombres de los huesos de un ``Skeleton`` (pose de referencia)."""
+    pose = unreal.AnimPoseExtensions.get_reference_pose(skeleton)
+    return {str(name) for name in unreal.AnimPoseExtensions.get_bone_names(pose)}
+
+
+#: Huesos que un esqueleto compatible tiene que tener sí o sí.
+CORE_BONES = ("root", "pelvis")
+#: Proporción de huesos de la animación que puede faltar a un esqueleto compatible. El Manny de la 5.9 tiene 20
+#: huesos correctivos más que el de la 5.8 (``calf_correctiveroot_l``…): importar descarta esas pistas y la animación
+#: se ve igual (P-38 e, S175).
+MAX_MISSING_RATIO = 0.15
+
+
+def skeleton_candidates(bones: list[str], root: str = "/Game") -> list[dict[str, Any]]:
+    """Esqueletos del proyecto ordenados por los huesos de la animación que les faltan, con si son compatibles. @spec REQ-135"""
+    registry = unreal.AssetRegistryHelpers.get_asset_registry()
+    wanted = set(bones)
+    found: list[dict[str, Any]] = []
+    for data in registry.get_assets_by_path(root, recursive=True):
+        if str(data.asset_class_path.asset_name) == "Skeleton":
+            skeleton = unreal.load_asset(str(data.package_name))
+            have = _skeleton_bones(skeleton) if skeleton is not None else set()
+            missing = sorted(wanted - have)
+            compatible = bool(wanted) and all(b in have for b in CORE_BONES) and len(missing) <= MAX_MISSING_RATIO * len(wanted)
+            found.append({"skeleton": str(data.package_name), "compatible": compatible, "missing": len(missing), "missing_sample": missing[:5]})
+    return sorted(found, key=lambda c: (not c["compatible"], c["missing"], c["skeleton"]))
+
+
+def import_animation(source_file: str, skeleton: str = "", folder_path: str = ANIMATIONS_FOLDER, asset_name: str = "") -> dict[str, Any]:
+    """Importa un FBX que solo trae animación sobre un esqueleto que YA existe en el proyecto. @spec REQ-135
+
+    Sin ``skeleton``, se elige con la lista de huesos de ``animation_metadata.json`` (junto al FBX): si un solo
+    esqueleto los tiene todos, ese; si hay varios, se devuelven para que el usuario elija; si ninguno, se dice qué
+    falta (retarget, REQ-136). El FBX no guarda ``enable_root_motion`` (P-38 e): se repone desde los metadatos.
+    """
+    source = Path(source_file)
+    metadata_file = source.parent / METADATA_FILE
+    metadata = json.loads(metadata_file.read_text(encoding="utf-8")) if metadata_file.is_file() else {}
+    if not source.is_file():
+        return {"success": False, "error": f"file not found: {source_file}"}
+    if not folder_path.startswith("/Game/"):
+        return {"success": False, "error": "folder_path must be under /Game/"}
+    candidates = [] if skeleton else skeleton_candidates(list(metadata.get("bones") or []))
+    compatible = [c for c in candidates if c["compatible"]]
+    best = [c["skeleton"] for c in compatible if c["missing"] == compatible[0]["missing"]] if compatible else []
+    if not skeleton and len(best) != 1:
+        reason = "several skeletons fit this animation equally: choose one" if best else "no skeleton of the project fits this animation: retarget it to your character (unreal_retarget_animation)"
+        return {"success": False, "error": reason, "choose": best, "closest": candidates[:3]}
+    chosen = next((c for c in candidates if c["skeleton"] == (skeleton or best[0])), None)
+    target = unreal.load_asset(skeleton or best[0])
+    if not isinstance(target, unreal.Skeleton):
+        return {"success": False, "error": f"not a Skeleton: {skeleton}"}
+    if not unreal.EditorAssetLibrary.does_directory_exist(folder_path):
+        unreal.EditorAssetLibrary.make_directory(folder_path)
+    options = unreal.FbxImportUI()
+    options.set_editor_property("import_mesh", False)
+    options.set_editor_property("import_as_skeletal", True)
+    options.set_editor_property("import_animations", True)
+    options.set_editor_property("skeleton", target)
+    options.set_editor_property("mesh_type_to_import", unreal.FBXImportType.FBXIT_ANIMATION)
+    name = _unique_asset_name(folder_path, asset_name.strip() or source.stem)
+    task = unreal.AssetImportTask()
+    task.filename = str(source)
+    task.destination_path = folder_path
+    task.destination_name = name
+    task.automated = True
+    task.save = True
+    task.options = options
+    unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
+    animations = [p for p in (str(x) for x in task.get_editor_property("imported_object_paths")) if isinstance(unreal.load_asset(p), unreal.AnimSequence)]
+    result: dict[str, Any] = {"success": bool(animations), "skeleton": target.get_path_name(), "animations": animations}
+    if chosen is not None and chosen["missing"]:
+        result["note"] = f"{chosen['missing']} bones of the animation are not in this skeleton and were dropped (e.g. {', '.join(chosen['missing_sample'])})"
+    if animations:
+        animation = unreal.load_asset(animations[0])
+        root_motion = bool(metadata.get("root_motion", False))
+        animation.set_editor_property("enable_root_motion", root_motion)
+        unreal.EditorAssetLibrary.save_loaded_asset(animation)
+        result.update({"animation": animations[0], "frames": int(unreal.AnimationLibrary.get_num_frames(animation)), "root_motion": root_motion, "expected_frames": metadata.get("frames")})
+    else:
+        result["error"] = "the FBX import produced no animation"
+    return result
+
+
 def describe_animation(animation: Any) -> dict[str, Any]:
     """Lo que hace falta para volver a importar una animación en otro proyecto o motor. @spec REQ-133, REQ-135"""
     library = unreal.AnimationLibrary

@@ -375,5 +375,107 @@ class GenerationStepTests(unittest.TestCase):
         self.assertEqual((self.unreal.state["open"], self.unreal.state["time"]), ("user_sequence", 37))
 
 
+MANNY_58 = ["root", "pelvis", "spine_01", "hand_r", "foot_l", "foot_r", "head", "neck_01"]
+CORRECTIVE = ["calf_correctiveroot_l"]
+
+
+def fake_import_unreal(skeletons: dict[str, list[str]]) -> types.ModuleType:
+    """`unreal` con esqueletos (nombre → huesos) y una importación FBX que crea un `AnimSequence` de 150 frames."""
+    mod = fake_unreal({"Kimodo": False, "AnimGenOffline": False})
+
+    class Skeleton:
+        def __init__(self, path: str) -> None:
+            self.path = path
+
+        def get_path_name(self) -> str:
+            return self.path + "." + self.path.rsplit("/", 1)[-1]
+
+    class AnimSequence:
+        def __init__(self) -> None:
+            self.props: dict[str, Any] = {}
+
+        def set_editor_property(self, name: str, value: Any) -> None:
+            self.props[name] = value
+
+    imported = AnimSequence()
+
+    class Data:
+        def __init__(self, package: str) -> None:
+            self.package_name = package
+            self.asset_class_path = types.SimpleNamespace(asset_name="Skeleton")
+
+    class Options:
+        def __init__(self) -> None:
+            self.props: dict[str, Any] = {}
+
+        def set_editor_property(self, name: str, value: Any) -> None:
+            self.props[name] = value
+
+    class Task:
+        def get_editor_property(self, name: str) -> list[str]:
+            return ["/Game/DBV/Animations/Walk.Walk"]
+
+    objects: dict[str, Any] = {path: Skeleton(path) for path in skeletons}
+    objects["/Game/DBV/Animations/Walk.Walk"] = imported
+    mod.Skeleton = Skeleton
+    mod.AnimSequence = AnimSequence
+    mod.imported = imported
+    mod.tasks = []
+    mod.FbxImportUI = Options
+    mod.FBXImportType = types.SimpleNamespace(FBXIT_ANIMATION="anim")
+    mod.AssetImportTask = Task
+    mod.AssetToolsHelpers = types.SimpleNamespace(get_asset_tools=lambda: types.SimpleNamespace(import_asset_tasks=lambda tasks: mod.tasks.extend(tasks)))
+    mod.AssetRegistryHelpers = types.SimpleNamespace(get_asset_registry=lambda: types.SimpleNamespace(get_assets_by_path=lambda root, recursive=True: [Data(p) for p in skeletons]))
+    mod.AnimPoseExtensions = types.SimpleNamespace(get_reference_pose=lambda skeleton: skeleton, get_bone_names=lambda pose: skeletons[pose.path])
+    mod.load_asset = lambda path: objects.get(path)
+    mod.EditorAssetLibrary = types.SimpleNamespace(does_directory_exist=lambda p: True, make_directory=lambda p: None, does_asset_exist=lambda p: False, save_loaded_asset=lambda a: True)
+    mod.AnimationLibrary = types.SimpleNamespace(get_num_frames=lambda a: 150)
+    return mod
+
+
+class ImportAnimationTests(unittest.TestCase):
+    """@spec REQ-135"""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.fbx = Path(self.tmp.name) / "Walk.fbx"
+        self.fbx.write_bytes(b"FBX")
+        (Path(self.tmp.name) / "animation_metadata.json").write_text(json.dumps({"bones": MANNY_58 + CORRECTIVE, "frames": 150, "root_motion": True}), encoding="utf-8")
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def test_elige_el_esqueleto_que_menos_huesos_echa_en_falta_y_repone_el_root_motion(self) -> None:
+        mod = fake_import_unreal({"/Game/Characters/Mannequins/Meshes/SK_Mannequin": MANNY_58, "/Game/Other/SK_Dog": ["root", "spine"]})
+        anim = load_animation(mod)
+        done = anim.import_animation(str(self.fbx))
+        self.assertTrue(done["success"], done)
+        self.assertTrue(done["skeleton"].startswith("/Game/Characters/Mannequins/Meshes/SK_Mannequin"))
+        self.assertIn("1 bones of the animation are not in this skeleton", done["note"])
+        self.assertEqual((done["frames"], done["root_motion"]), (150, True))
+        self.assertIs(mod.imported.props["enable_root_motion"], True)
+        options = mod.tasks[0].options.props
+        self.assertEqual((options["import_mesh"], options["mesh_type_to_import"]), (False, "anim"))
+
+    def test_con_dos_esqueletos_iguales_pregunta(self) -> None:
+        anim = load_animation(fake_import_unreal({"/Game/A/SK_A": MANNY_58, "/Game/B/SK_B": MANNY_58}))
+        done = anim.import_animation(str(self.fbx))
+        self.assertFalse(done["success"])
+        self.assertEqual(sorted(done["choose"]), ["/Game/A/SK_A", "/Game/B/SK_B"])
+
+    def test_sin_esqueleto_compatible_propone_retargetear(self) -> None:
+        anim = load_animation(fake_import_unreal({"/Game/MetaHumans/metahuman_base_skel": ["root", "pelvis", "spine_01_mh"]}))
+        done = anim.import_animation(str(self.fbx))
+        self.assertFalse(done["success"])
+        self.assertIn("retarget", done["error"])
+        self.assertEqual(done["closest"][0]["compatible"], False)
+
+    def test_con_esqueleto_indicado_no_busca(self) -> None:
+        mod = fake_import_unreal({"/Game/A/SK_A": ["root"]})
+        anim = load_animation(mod)
+        done = anim.import_animation(str(self.fbx), skeleton="/Game/A/SK_A")
+        self.assertTrue(done["success"], done)
+
+
 if __name__ == "__main__":
     unittest.main()

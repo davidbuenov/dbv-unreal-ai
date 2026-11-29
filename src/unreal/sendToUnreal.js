@@ -104,6 +104,23 @@ export function dressMetahumanCode(actorLabel, garmentSource, garmentKind = 'top
   return `import json\nimport dbv_unreal_ai.editor as _e\n_p = json.loads(bytes.fromhex("${hex}").decode("utf-8"))\nresult = _e.dress_metahuman(actor_label=_p["actor_label"], garment_source=_p["garment_source"], garment_kind=_p.get("garment_kind", "top"), garment_cut=_p.get("garment_cut"), scale_multiplier=float(_p.get("scale_multiplier", 1.05)), z_offset=float(_p.get("z_offset", 0.0)))\n`;
 }
 
+/**
+ * Código fijo para importar una animación de Kimodo de la biblioteca (FBX + `animation_metadata.json`) sobre un
+ * esqueleto del proyecto; sin `skeleton`, lo elige la lista de huesos. @spec REQ-135
+ */
+export function importAnimationCode(sourceFile, skeleton = '', name = '') {
+  const hex = Array.from(
+    new TextEncoder().encode(JSON.stringify({ source_file: String(sourceFile ?? ''), skeleton: String(skeleton ?? ''), asset_name: String(name ?? '') })),
+    (b) => b.toString(16).padStart(2, '0'),
+  ).join('');
+  return `import json\nimport dbv_unreal_ai.animation as _a\n_p = json.loads(bytes.fromhex("${hex}").decode("utf-8"))\nresult = _a.import_animation(**_p)\n`;
+}
+
+/** ¿Es una animación de Kimodo (FBX solo de animación con sus metadatos)? @spec REQ-135 */
+export function isKimodoAnimation(entry) {
+  return entry?.kind === 'animation' && Boolean(entry.files?.includes('animation_metadata.json'));
+}
+
 /** Código fijo para validar una prenda equipada en un MetaHuman. @spec REQ-89 */
 export function validateMetahumanOutfitCode(actorLabel, garmentKind = 'top', runPie = false, captureAngles = true) {
   const hex = Array.from(
@@ -173,7 +190,7 @@ export async function listMetahumans(backend) {
 /** Espera para cargar un Gaussian Splat: un .ply de 3DGS pasa con facilidad de 2 GB (igual que el MCP propio). @spec REQ-54 */
 const SPLAT_TIMEOUT_SECONDS = 600;
 
-export async function sendToUnreal(deps, entry, { project, place = true, folder: requestedFolder, metahuman = '' }) {
+export async function sendToUnreal(deps, entry, { project, place = true, folder: requestedFolder, metahuman = '', skeleton = '' }) {
   const { backend } = deps;
   const folder = requestedFolder ?? (entry.parameters?.garment_slot ? OUTFITS_FOLDER : GENERATED_FOLDER);
   const listed = await backend.listToolsets();
@@ -253,6 +270,20 @@ export async function sendToUnreal(deps, entry, { project, place = true, folder:
       } else {
         await backend.libraryRecordSent(entry.id, project, report.primary);
         outcome = { ok: true, assetPath: report.primary, actor: null, kind: 'sound', animations: [], playing: null };
+      }
+    }
+  } else if (isKimodoAnimation(entry) && modelFile) {
+    const fbxPath = await backend.libraryFilePath(entry.id, modelFile);
+    if (!fbxPath.ok) {
+      outcome = { ok: false, error: fbxPath.error.message };
+    } else {
+      const ran = await backend.callTool(dbv, 'run_python', { code: importAnimationCode(fbxPath.value, skeleton, assetName(entry.name)) }, 300);
+      const report = ran.ok ? parse(ran.value)?.result ?? null : null;
+      if (report?.success && report.animation) {
+        await backend.libraryRecordSent(entry.id, project, report.animation);
+        outcome = { ok: true, assetPath: report.animation, actor: null, kind: 'animation', animations: [report.animation], playing: null, skeleton: report.skeleton, ...(report.note ? { note: report.note } : {}) };
+      } else {
+        outcome = { ok: false, error: report?.choose?.length ? 'chooseSkeleton' : (report?.error ?? (ran.ok ? ran.value.text : ran.error.message)), choose: report?.choose ?? [], closest: report?.closest ?? [] };
       }
     }
   } else if (!modelFile) {

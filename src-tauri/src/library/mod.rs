@@ -1153,10 +1153,13 @@ pub enum SendPlan {
     Splat { splat: String, collider: Option<String> },
     Model { model: String },
     Sound { sound: String },
+    /// FBX solo de animación con `animation_metadata.json` (Kimodo, REQ-135): se importa sobre un esqueleto existente.
+    Animation { fbx: String },
     Nothing,
 }
 
-/// Elige qué enviar de una entrada. @spec REQ-54, REQ-72
+/// Elige qué enviar de una entrada. Una animación de Kimodo (FBX + metadatos) va antes que un modelo: su FBX no trae
+/// malla. @spec REQ-54, REQ-72, REQ-135
 pub fn send_plan(entry: &LibraryEntry) -> SendPlan {
     let with_ext = |exts: &[&str]| entry.files.iter().find(|f| f.rsplit_once('.').is_some_and(|(_, e)| exts.iter().any(|x| e.eq_ignore_ascii_case(x)))).cloned();
     let splat = with_ext(&["spz", "ply"]);
@@ -1164,6 +1167,10 @@ pub fn send_plan(entry: &LibraryEntry) -> SendPlan {
     let sound = with_ext(&["wav", "mp3", "ogg"]);
     let is_world = entry.kind == "world" || splat.is_some();
     let is_sound = entry.kind == "sound" || sound.is_some();
+    let animation_fbx = (entry.kind == "animation" && entry.files.iter().any(|f| f == ANIMATION_METADATA)).then(|| with_ext(&["fbx"])).flatten();
+    if let Some(fbx) = animation_fbx {
+        return SendPlan::Animation { fbx };
+    }
     match (is_world, is_sound, splat, model, sound) {
         (true, _, Some(splat), collider, _) => SendPlan::Splat { splat, collider },
         (_, _, _, Some(model), _) => SendPlan::Model { model },
@@ -1552,6 +1559,16 @@ mod tests {
         let code = epic_splat_code(r"C:\Users\u\DBV Unreal AI\Library\scene.ply", r#"Iglesia "vieja"_Splat"#);
         assert!(code.contains(r#"editor.load_splat_epic("C:\\Users\\u\\DBV Unreal AI\\Library\\scene.ply", "Iglesia \"vieja\"_Splat")"#), "{code}");
         assert!(code.starts_with("import json\nfrom dbv_unreal_ai import editor\nresult = "), "{code}");
+    }
+
+    /// Una animación de Kimodo (FBX + metadatos) se envía como animación, no como modelo; la de Tripo (GLB) sigue
+    /// como modelo. @spec REQ-135
+    #[test]
+    fn el_plan_de_envio_distingue_animaciones_de_kimodo() {
+        let mut entry = LibraryEntry { id: "a".into(), name: "a".into(), provider: "kimodo".into(), kind: "animation".into(), prompt: String::new(), parameters: Value::Null, task_id: String::new(), created_at: 0, credits: None, files: vec!["Walk.fbx".into(), ANIMATION_METADATA.into()], thumbnail: None, sent_to: vec![], parent: None, output: Value::Null };
+        assert_eq!(send_plan(&entry), SendPlan::Animation { fbx: "Walk.fbx".into() });
+        entry.files = vec!["animation.glb".into()];
+        assert_eq!(send_plan(&entry), SendPlan::Model { model: "animation.glb".into() });
     }
 
     /// Animación del editor: FBX, metadatos y miniatura; el texto enviado al modelo es el `prompt`. @spec REQ-133

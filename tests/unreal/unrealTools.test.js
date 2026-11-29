@@ -8,7 +8,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { classifyTool, createPermissionMemory, firstWord } from '../../src/unreal/permissions.js';
 import { createUnrealTools, describeCapture, formatResult, isDbvToolset, pythonNudge, resolveToolset, unrealPrompt } from '../../src/unreal/unrealTools.js';
-import { sendToUnreal } from '../../src/unreal/sendToUnreal.js';
+import { isKimodoAnimation, sendToUnreal } from '../../src/unreal/sendToUnreal.js';
 import { formArgs } from '../../src/app/generateView.js';
 
 const TOOLSETS = [
@@ -355,6 +355,24 @@ describe('MetaHumans y playtest autónomo (REQ-80, REQ-81, REQ-82)', () => {
       { project: 'D:/P/Demo.uproject', place: true, metahuman: 'BP_Victoria' },
     );
     expect(sent).toMatchObject({ ok: true, actor: 'BP_Victoria', kind: 'metahuman_garment', equippedSlot: 'Torso' });
+  });
+
+  it('una animación de Kimodo se importa con import_animation y avisa de los huesos descartados; con empate pide elegir @spec REQ-135', async () => {
+    let reply = { success: true, animation: '/Game/DBV/Animations/Saludo', skeleton: '/Game/Characters/Mannequins/Meshes/SK_Mannequin.SK_Mannequin', frames: 150, root_motion: true, note: '20 bones of the animation are not in this skeleton and were dropped' };
+    const backend = fakeBackend({ responses: { run_python: () => ({ text: '', isError: false, value: { success: true, result: reply } }) } });
+    backend.libraryFilePath = vi.fn(async () => ({ ok: true, value: 'C:/lib/a/Saludo.fbx' }));
+    backend.libraryRecordSent = vi.fn(async () => ({ ok: true }));
+    const entry = { id: 'a-1', name: 'Saludo', kind: 'animation', provider: 'kimodo', files: ['Saludo.fbx', 'animation_metadata.json'], parameters: {} };
+    const sent = await sendToUnreal({ backend }, entry, { project: 'D:/P/Demo.uproject' });
+    expect(sent).toMatchObject({ ok: true, kind: 'animation', assetPath: '/Game/DBV/Animations/Saludo', note: expect.stringContaining('20 bones') });
+    const code = backend.calls.find((c) => c.tool === 'run_python').args.code;
+    expect(code).toContain('_a.import_animation(**_p)');
+    expect(backend.calls.some((c) => c.tool === 'import_model')).toBe(false);
+    reply = { success: false, error: 'several skeletons fit this animation equally: choose one', choose: ['/Game/A/SK_A', '/Game/B/SK_B'] };
+    const tied = await sendToUnreal({ backend }, entry, { project: 'D:/P/Demo.uproject' });
+    expect(tied).toMatchObject({ ok: false, error: 'chooseSkeleton', choose: ['/Game/A/SK_A', '/Game/B/SK_B'] });
+    // Una animación de Tripo (GLB con malla, sin metadatos de Kimodo) sigue por import_model.
+    expect(isKimodoAnimation({ kind: 'animation', files: ['animation.glb'] })).toBe(false);
   });
 
   it('unreal_equip_metahuman_outfit sin destino no pide permiso ni ejecuta nada y manda listar @spec REQ-83', async () => {
