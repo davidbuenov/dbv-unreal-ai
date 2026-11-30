@@ -21,12 +21,31 @@
       - Soporte para ficheros binarios (`.uasset`) en `prepare.rs` sin errores UTF-8.
       - Corrección de firma en `setup_cloth_for_character` (`dest_folder`) e importación automática de mallas de tela en `pipeline.py`.
       - Plugin sincronizado a `D:\Programacion\Unreal\DBVMCPFirst\Plugins\DBVUnrealAI` y `Plugins\DBVUnrealAICpp`.
-* **RETOMAR AQUÍ PRIMERO (2026-11-29) — v0.8.0 = animaciones a partir de texto, `/spec` hecho:**
-  - **Spec:** §3.27, REQ-132..REQ-137, riesgos R-64..R-68, preguntas P-38 y P-39, y ADR-V080-001 en `memory.md`. El vídeo queda fuera.
-  - **Siguiente:**
-    1. ~~P-38~~ **cerrada el 2026-11-29**: la IA genera por script, el horneado y el root motion funcionan con API pública, el viaje por FBX a la 5.8.4 conserva la animación y el nivel 2 entra. Quedan como restos de la prueba `zz_kimodo_test*` y `zz_Kimodo_WalkWave*` en `PruebaUnreal59`, y `zz_P38/` y `zz_Manny_P38` en `DBVMCPFirst`.
-    2. ~~P-39~~ **cerrada el 2026-11-29**: el retarget automático de Manny a MetaHuman funciona por Python en la 5.8.4 (`zz_P39/`, actor `zz_MH_P39`).
-    3. ~~`/plan`~~ **hecho el 2026-11-29**: `implementation_plan.md` §22, rebanadas **S166..S179**, confianza `medium` en casos límite y concurrencia y `high` en seguridad. **Falta la aprobación del usuario** para pasar a `/build` S166.
+* **RETOMAR AQUÍ PRIMERO (2026-11-30) — v0.8.0 (animaciones a partir de texto con el Kimodo de Epic): `/build` HECHO, falta `/test`, `/code-simplify` y `/ship`.**
+  - **Rama `v0.8.0`** (no se ha hecho push). Un commit por rebanada: S166 `fbb4666`, S170 `0e35cc9`, S171 `f4d3c3c`, S172 `0f94700`, S173+S174 `5846b7a`, S175 `2fa1765`, S176 `87eb296`, S167+S169 `fec63a5`, S168 `d5ac6dd`, S177 `a1bf510` y S178 `d2814ca`. Spec en §3.27, REQ-132..REQ-137; plan en `implementation_plan.md` §22, con sus desviaciones anotadas al final del plan.
+  - **Pruebas:** Rust 475 (más 1 `#[ignore]` en vivo: `cargo test --lib generacion_en_vivo -- --ignored`), Vitest 548 y Python 17 (`tests/python/test_animation.py`). `dbv-lint` y clippy limpios. **Vitest se ejecuta desde `D:\` en mayúscula** (PowerShell `Set-Location "D:\…"`); desde Git Bash fallan los 54 ficheros (lección en `memory.md`).
+  - **S179, validación en vivo (2026-11-29), con el binario real `--mcp`** (driver en el scratchpad, `s179_drive.py`):
+    1. `unreal_generate_animation` en `PruebaUnreal59` (5.9, puerto 8000) → trabajo `done` en **27 s** y en la Biblioteca con el id `zz_s179_jumps-1795985660688`.
+    2. `unreal_import_animation` en `DBVMCPFirst` (5.8.4, puerto 8001) → elige solo `SK_Mannequin`, con 120 frames y root motion, avisa de 20 huesos correctivos descartados y se reproduce en `zz_Manny_P38`.
+    3. `unreal_retarget_animation` → `zz_S179_Jumps_f_med_nrw_body` sobre `metahuman_base_skel`, reutilizando el retargeter. Se reproduce en `zz_MH_P39`.
+
+    Además: el orquestador de Rust de punta a punta en 9,6 s (test ignorado) y `UnrealCanvas.ThrottleInBackground` restaurado a `true`.
+  - **Lo más importante aprendido** (detalle en `memory.md`, «Lecciones» del 2026-11-29):
+    - las funciones `*_async` de Epic terminan entre llamadas síncronas;
+    - **con el editor en segundo plano la generación automática tarda de 55 a más de 160 s en arrancar**; se arregla con `UnrealCanvas.ThrottleInBackground=false` durante la generación;
+    - «running a slow task» se reintenta;
+    - el Manny de la 5.9 tiene 20 huesos correctivos más que el de la 5.8;
+    - el horneado público deja la animación en el sitio, y el root motion se escribe desde el transform del actor.
+  - **Falta:**
+    1. **Pruebas a mano en la app** con `npm run tauri dev`: vista Proyecto (sección Kimodo, guía, «Preparar con Kimodo», aviso de puerto ocupado), pestaña «Animaciones» de la Biblioteca con «Enviar a Unreal» y «Copiar texto», y generar desde la conversación de la ventana. Nada de la interfaz se ha visto todavía en la app real; solo hay tests de Vitest.
+    2. Ejecutar la eval `node scripts/eval/animation-eval.mjs -- --model qwen3:8b` con Ollama en marcha (pendiente en §8).
+    3. `/test` (revisar que cada REQ-132..REQ-137 tenga test con `@spec`), `/code-simplify` y `/ship` (versión 0.8.0, README «Estado», notas, walkthrough).
+  - **Restos de prueba que el usuario quiere conservar** (no borrar):
+    - `PruebaUnreal59`: `/Game/DBV/Animations/**` (`zz_*`, `LS_zz_*`), el actor `zz_Manny_Kimodo` y el nivel `/Game/Maps/Animaciones`;
+    - `DBVMCPFirst`: `/Game/DBV/Animations/zz_P38/`, `/Game/DBV/Animations/Retarget/`, `zz_S179_*` y los actores `zz_Manny_P38` y `zz_MH_P39`. Su puerto MCP está en el 8001;
+    - Biblioteca de la app: `zz_S179_Jumps`.
+
+    En los dos proyectos, `Plugins/DBVUnrealAI/Content/Python/dbv_unreal_ai/animation.py` se copió a mano para las pruebas; «Preparar» lo instalará bien.
 * **(Anterior, 2026-11-20, noche) — v0.7.0 publicada en local (`/ship`, tag `v0.7.0`, sin push):**
   - **Entregado:** UEFN y Verse (REQ-122..REQ-131) y el arreglo de REQ-121: «Preparar» copia siempre `Source/` del plugin C++ junto a las DLL (con la instalación de la Store el proyecto se quedaba sin el código; lo vio el usuario en otros equipos).
   - **Store:** MSIX `src-tauri/target/msix/dbv-unreal-ai_0.7.0.0.msixbundle` (9,41 MB), fichas ES/EN/ZH y `MICROSOFT_STORE.md` §13 listos. **Riesgos:** política 10.2.2 por UEFNKit descargado y ejecutado (explicado en las notas de certificación; plan B en §13), y UEFNKit con el MSIX instalado sin probar (virtualización de `%APPDATA%`).
