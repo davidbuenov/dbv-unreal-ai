@@ -980,7 +980,7 @@ mod tests {
                 "{expected} debería fallar: {failing:?}"
             );
         }
-        assert_eq!(report.toolset_bundled, "0.6.1");
+        assert_eq!(report.toolset_bundled, "0.8.0");
     }
 
     /// @spec REQ-04, REQ-05
@@ -1156,8 +1156,7 @@ mod tests {
 
         let mut mine: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
         mine["Plugins"].as_array_mut().unwrap().push(json!({ "Name": "GeometryScripting", "Enabled": false, "TargetAllowList": ["Editor", "Game"] }));
-        let mine = unreal_json(&mine, "
-").unwrap();
+        let mine = unreal_json(&mine, "\n").unwrap();
         std::fs::write(&path, mine).unwrap();
         let value: Value = serde_json::from_str(&wanted(Some(&only_geometry))).unwrap();
         let entry = value["Plugins"].as_array().unwrap().iter().find(|p| p["Name"] == "GeometryScripting").unwrap().clone();
@@ -1176,8 +1175,7 @@ mod tests {
 
         let mut mine: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
         mine["Plugins"].as_array_mut().unwrap().push(json!({ "Name": "Fab", "Enabled": false }));
-        std::fs::write(&path, unreal_json(&mine, "
-").unwrap()).unwrap();
+        std::fs::write(&path, unreal_json(&mine, "\n").unwrap()).unwrap();
         assert!(!ok(&path, "plugin:Fab"), "desactivado a mano: el diagnóstico lo dice");
         let value: Value = serde_json::from_str(&uproject_after(&path)).unwrap();
         let fab = value["Plugins"].as_array().unwrap().iter().find(|p| p["Name"] == "Fab").unwrap().clone();

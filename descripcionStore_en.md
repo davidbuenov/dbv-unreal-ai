@@ -6,7 +6,7 @@
 
 ## Description *
 
-(3862 / 10000)
+(4104 / 10000)
 
 ```text
 DBV Unreal AI is a native artificial intelligence copilot for Unreal Engine 5.8 and 5.9, and for UEFN with Verse: lightweight, fast, local-first, and privacy-respecting — with no forced subscriptions, no ads, and no tracking telemetry.
@@ -18,6 +18,7 @@ All core interactions with your engine run 100% locally on your machine. The AI 
 Key Features:
 • Bidirectional native communication with Unreal Engine 5.8 and 5.9 via MCP HTTP (port 8000)
 • UEFN and Verse: the AI writes Verse with the real API of your version, the app compiles it with BuildAll and each error goes back to the AI until it compiles; tests in a UEFN session, Scene Graph recipes and test copies with UEFNKit
+• Text-to-animation with Epic's Kimodo in Unreal Engine 5.9: the AI generates the animation, bakes it with its root motion and saves it to the Library; it is then imported into 5.8.4 or 5.9 and moved to another character, MetaHumans included
 • Fab content on Unreal Engine 5.8.4 and 5.9: search and look at each product with its thumbnail and link before installing it; only free or already owned products compatible with your editor, Quixel Megascans included
 • Black box: record the game without touching the project, mark moments with a key and analyse with data to debug failures that only happen while playing
 • Dress MetaHumans from the app with a deterministic tool: dresses with cloth (Chaos Cloth) fitted to the body, shirts and trousers fitted while keeping their material, and garments saved to the Library to reuse them
@@ -48,15 +49,15 @@ Key Features:
 
 ## What's new in this version
 
-(825 / 1500)
+(850 / 1500)
 
 ```text
-v0.7.0: UEFN and Verse
-• The app finds UEFN, its version and your projects, and connects to its MCP server with 7-step diagnostics. "Open UEFN" starts it through the Epic Games Launcher.
-• The AI writes Verse with any model: its own prompt with Scene Graph first, the real API of your version taken from the project's digests, and Epic's Verse skill, installed from GitHub.
-• Verse changes are written through UEFN and compiled with BuildAll; each error goes back to the AI with its file and line until it compiles, with your approval on every attempt.
-• Test in a UEFN session and read the Verse output; four UEFN recipes and UEFNKit to make a test copy, install an Epic sample or export your project.
-• Fixed: "Prepare" always copies the C++ plugin's source code along with its DLLs (it was missing with the Store install).
+v0.8.0: text-to-animation with Epic's Kimodo
+• In an Unreal Engine 5.9 project with Kimodo, ask the AI "make Manny walk and wave": it writes the text, generates the animation in the background, bakes it with its root motion and saves it to the Library as FBX.
+• Use those animations in 5.8.4 or 5.9: "Send to Unreal" imports them onto a skeleton that already exists, chosen by its bones, and the AI moves them to another character (a MetaHuman too) with the engine's IK Retargeter.
+• Kimodo in the Project view: state of the plugins and the token, the step-by-step "How to set up Kimodo" guide and "Prepare with Kimodo". The token is pasted only in the editor; the app never asks for it.
+• "Animations" tab in the Library, with the text sent and "Copy text".
+• In 5.8.4 the app does not let it generate and explains how to do it in 5.9 and import it.
 ```
 
 ---
@@ -135,13 +136,13 @@ Persistent, file-based project memory and planning
 Parallel detection for multiple Unreal Engine instances
 ```
 
-**13.** (47 / 200)
+**13.** (50 / 200)
 
 ```text
-Interactive Help Center with global F1 shortcut
+Text-to-animation with Kimodo in Unreal Engine 5.9
 ```
 
-**14.** (56 / 200)
+**14.** (65 / 200)
 
 ```text
 UEFN and Verse: the AI writes, compiles and tests your Verse code
@@ -223,7 +224,7 @@ Model Context Protocol
 Gaussian Splatting
 ```
 
-**7.** (16 / 40)
+**7.** (10 / 40)
 
 ```text
 UEFN Verse
@@ -233,17 +234,17 @@ UEFN Verse
 
 ## Short description (up to 270 characters) *
 
-(232 / 270)
+(242 / 270)
 
 ```text
-Native AI copilot for Unreal Engine 5.8, 5.9 and UEFN with Verse. Connects via MCP HTTP to assist with 3D scene creation, world building, and animated asset generation, prioritizing local execution, open standards, and user privacy.
+Native AI copilot for Unreal Engine 5.8, 5.9 and UEFN with Verse. Connects via MCP HTTP to assist with 3D scene creation, world building, and characters and animations from text, prioritizing local execution, open standards, and user privacy.
 ```
 
 ---
 
 ## Notes for certification
 
-(5074)
+(5848)
 
 ```text
 The application communicates locally with the Unreal Engine 5.8 or 5.9 editor via a local Model Context Protocol HTTP server on localhost (port 8000).
@@ -267,4 +268,5 @@ Artificial Intelligence features are 100% optional and disabled by default:
 - Epic's Verse skill (optional): only when the user presses "Install", the app downloads Epic's public Verse skill (documentation in Markdown) from github.com/magnusenebakk-epic/verse-skill into the user's project (.claude/skills/verse) or user folder, with git or as a zip. It is not bundled with the app and it is documentation for the AI, not code the app runs.
 - UEFNKit (optional): only when the user asks to copy, install a sample, export or delete a UEFN project, the app downloads Epic's UEFNKit PowerShell script from github.com/magnusenebakk-epic/UEFNKit, pinned to a reviewed version (2.4.0, commit 431cf6c), checks its SHA-256 before saving and running it, and runs it with PowerShell on the user's UEFN projects. Deleting a project always needs a confirmation dialog. A changed script is never run.
 - "Prepare project" now always copies the C++ plugin's source code along with its DLLs.
+- Kimodo animations (optional, Unreal Engine 5.9): generation is done by Epic's Kimodo plugin inside the user's own editor, on their machine. The model is downloaded by Epic's plugin itself from Hugging Face with a token the user pastes in the editor preferences; the app never asks for, stores or shows that token (it only checks whether one exists) and hides any token that appears in the log before showing it. While generating, the app sets the editor to full speed in the background (console variable UnrealCanvas.ThrottleInBackground) and restores it when done. The animation is saved as FBX in the app's library. "Prepare with Kimodo", when the user accepts it, enables Epic's two plugins in the .uproject and an editor option in their user .ini; "Revert" undoes it.
 ```

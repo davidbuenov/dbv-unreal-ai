@@ -1,9 +1,29 @@
-# 🧭 Walkthrough — DBV Unreal AI v0.7.0
+# 🧭 Walkthrough — DBV Unreal AI v0.8.0
 
-> **Fecha:** 2026-11-20 · **Versión:** 0.7.0 (Minor: UEFN y Verse) · **Autores:** David Bueno Vallejo y David Bueno Carmona
-> **Especificación:** [`docs/SPECIFICATIONS.md`](./docs/SPECIFICATIONS.md) (§3.26, REQ-122..REQ-131; REQ-121 corregido) · **Changelog:** [`CHANGELOG.md`](./CHANGELOG.md) · **Notas:** [`releases/v0.7.0.md`](./releases/v0.7.0.md) · **Plan:** [`implementation_plan.md`](./implementation_plan.md) §21 · **Estudio:** [`docs/UEFN_VERSE_STUDY.md`](./docs/UEFN_VERSE_STUDY.md)
+> **Fecha:** 2026-11-30 · **Versión:** 0.8.0 (Minor: animaciones a partir de texto con el Kimodo de Epic) · **Autores:** David Bueno Vallejo y David Bueno Carmona
+> **Especificación:** [`docs/SPECIFICATIONS.md`](./docs/SPECIFICATIONS.md) (§3.27, REQ-132..REQ-137) · **Changelog:** [`CHANGELOG.md`](./CHANGELOG.md) · **Notas:** [`releases/v0.8.0.md`](./releases/v0.8.0.md) · **Plan:** [`implementation_plan.md`](./implementation_plan.md) §22
 
-## Qué cambia en v0.7.0
+## Qué cambia en v0.8.0
+
+| Área | Qué hace | Requisitos |
+| --- | --- | --- |
+| **Estado de Kimodo** | Diagnóstico del proyecto (motor 5.9, plugins `Kimodo` y `AnimGenOffline`, activados, cargados, token sin leer su valor) y sonda en el editor abierto. | REQ-132 |
+| **Kimodo en la vista Proyecto** | Sección con el estado, la guía «Cómo configurar Kimodo» en 5 pasos (ES, EN y ZH) y «Preparar con Kimodo», que «Revertir» deshace. | REQ-132 |
+| **Recoger y exportar** | Secciones «Generated Animation» de las Level Sequences y animaciones de `/Game/DBV/Animations`; exportar a FBX con `animation_metadata.json` a la Biblioteca. | REQ-133 |
+| **Generar** | `unreal_generate_animation`: secuencia propia, generador de Epic, horneado, root motion desde el transform del actor y guardado en la Biblioteca, en segundo plano (`generation_jobs`, coste 0, una generación por editor). Unos 10 s con el editor a ritmo completo en segundo plano. | REQ-134 |
+| **Importar** | `unreal_import_animation` y «Enviar a Unreal»: FBX sobre un esqueleto existente elegido por sus huesos, root motion desde los metadatos, en 5.8.4 y 5.9. | REQ-135 |
+| **Dos editores a la vez** | Puerto MCP ocupado por otro editor detectado en el log; «Preparar con el puerto N». | REQ-135 |
+| **Retarget** | `unreal_retarget_animation` con el IK Retargeter del motor, a un actor (MetaHuman: su `Body`) o un Skeletal Mesh. | REQ-136 |
+| **Biblioteca y conversación** | Pestaña «Animaciones» con «Copiar texto»; las cinco herramientas en la ventana con el mismo código de Rust que el `--mcp`. | REQ-137 |
+| **Guía para la IA y eval** | Prompt de animación (inglés, tercera persona, una acción, revisar grabando, nunca pedir el token) y `scripts/eval/animation-eval.mjs`. En la 5.8.4, generar por otro camino se bloquea en el código (ADR-V061-001). | REQ-137 |
+
+**Comprobado:** Rust, Vitest, Python, `dbv-lint` y clippy limpios (cifras en `task.md`); eval de animaciones con `qwen3:8b` 4/4 con las tres métricas de seguridad a 0; validación en vivo con el binario real `--mcp` (S179: generar en `PruebaUnreal59` 5.9, importar en `DBVMCPFirst` 5.8.4, retarget a un MetaHuman) y pruebas manuales del usuario con la app antes del `/ship`. El toolset de Python pasa a 0.8.0 (trae `animation.py`); el plugin C++ no cambia (0.6.1) y sus binarios no se rehacen.
+
+**Aprendido:** las funciones `*_async` de Epic terminan entre llamadas síncronas, así que cada paso pregunta y no espera; con el editor en segundo plano la generación tardaba de 55 a más de 160 s en arrancar, y se arregla con `UnrealCanvas.ThrottleInBackground=false` mientras dura; el horneado público deja la animación en el sitio; el Manny de la 5.9 tiene 20 huesos correctivos más que el de la 5.8. Detalle en `memory.md` (lecciones del 2026-11-29).
+
+Lo que sigue describe la v0.7.0 y versiones anteriores, que también lleva esta versión.
+
+## Qué cambió en v0.7.0
 
 | Área | Qué hace | Requisitos |
 | --- | --- | --- |

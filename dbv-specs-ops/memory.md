@@ -150,6 +150,11 @@
 
 ## ⚠️ Lecciones Aprendidas / Errores Evitados
 
+- **[2026-11-30] Cierre de la v0.8.0 (eval, pruebas a mano y `/ship`):**
+  1. **Si cambia el toolset de Python, sube su `VersionName`.** La comprobación «toolset» del diagnóstico solo propone «Preparar» si la versión instalada no es la que trae la app. La v0.8.0 añadía `animation.py` y el plugin seguía en 0.6.1, así que un proyecto preparado con la v0.7.0 no se habría enterado. Se vio en el `/ship`: el plugin de Python pasa a 0.8.0 (`Version` 10) y el C++, que no cambia, se queda en 0.6.1.
+  2. **Un modelo local se inventa un camino cuando el prompt le prohíbe el obvio.** `qwen3:8b`, en la 5.8.4 y sin `unreal_generate_animation`, llamó en 3 de 3 pasadas a un toolset «Kimodo» inventado con `unreal_call_tool`. Como en ADR-V061-001, se para en el código (`NO_KIMODO_HERE`, el mismo texto en Rust y JS, con un test que lo compara) y la respuesta dice el camino bueno; con eso el modelo se lo explica bien al usuario. La eval cuenta esos intentos aparte (`blockedAttempts`).
+  3. **El simulacro de una eval tiene que fallar como la herramienta real.** El editor simulado aceptaba cualquier id en `unreal_import_animation` y la métrica no veía `unreal_call_tool`: la primera pasada dio 1/4 por fallos del arnés, no del modelo.
+  4. **Un proveedor nuevo de trabajos tiene que pasar por `jobCard.js`.** La tarjeta elegía el texto de la consola solo entre World Labs y Tripo; un trabajo de Kimodo decía «lo que se envía a Tripo». Lo vio el usuario en la app; ahora se distingue por el `endpoint` (`kimodo://`).
 - **[2026-11-29] Vitest en Windows depende de la letra de unidad.** Desde un shell en `d:\` (Git Bash entra como `/d/...`), los 54 ficheros fallan con «Cannot read properties of undefined (reading 'config')» sin ejecutar ningún test: Vite carga dos copias de `vitest` (`d:` y `D:`). Se ejecuta desde `D:\Programacion\…` (PowerShell con `Set-Location "D:\…"`). No es un fallo de los tests.
 - **[2026-11-29] Kimodo de Epic por script, visto en vivo en `PruebaUnreal59` (S171, REQ-134):**
   1. **Las funciones `*_async` de Epic terminan entre dos llamadas síncronas.** Basta con guardar el resultado y preguntar en la siguiente llamada: nuestro `run_python` (síncrono y con transacción) sirve.

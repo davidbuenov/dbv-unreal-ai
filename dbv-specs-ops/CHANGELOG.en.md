@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-11-30
+
+Version v0.8.0: **text-to-animation with Epic's Kimodo**. In a UE 5.9 project with Kimodo, any AI generates an animation from a sentence, bakes it with its root motion and saves it to the Library as FBX with its metadata. From there it is imported into a 5.8.4 or 5.9 project onto an existing skeleton, or moved to another character (a MetaHuman too) with the engine's IK Retargeter. In 5.8.4 the app does not let it generate and explains how to do it in 5.9 and import it.
+
 ### Added
 - **Kimodo status for a UE 5.9 project (REQ-132, S166):** each project's diagnosis says whether it can generate animations from text with Epic's Kimodo. It checks that the engine is 5.9 and ships the `Kimodo` and `AnimGenOffline` plugins, that the `.uproject` enables them, that the open editor has loaded them, and that a Hugging Face token exists, whether in the settings, in `HF_TOKEN` or in the `huggingface-cli` cache. Only the token's presence is checked: its value never leaves the check. With the editor open, a probe inside the editor replaces the files, because Epic does not save a token pasted into *Editor Preferences* to the `.ini` until the editor closes.
 - **Collecting and exporting generated animations (REQ-133, S170):** the toolset finds the "Generated Animation" sections in the project's Level Sequences (with their actor, range and generator) and the animations in `/Game/DBV/Animations`. It exports an animation to FBX, the only format a 5.8.4 can open from a 5.9, along with `animation_metadata.json`. The metadata holds the skeleton with its bone list, the frames, fps, duration, root motion, the source engine and model, and whatever the generator provides: the text exactly as sent, the seed, the variation…
@@ -23,6 +27,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Two editors at once without a port clash (REQ-135, S168):** with a 5.9 project and a 5.8.4 one open, both try port 8000 and the second ends up without MCP. The diagnosis detects it in the project's last log (the start that says «unable to bind») and the Project view offers «Prepare with port N», with the first free port. An already prepared project does not change port unless asked.
 - **Animations in the Library and in the app's conversation (REQ-137, S177):** the Library has an «Animations» tab. Kimodo animations show duration, skeleton, source engine, seed, model and the text sent, with «Copy text» to repeat or vary it in 5.9. When sending one to Unreal, if several skeletons fit equally, the app asks which. The window's own AI has the same five tools as agents, with the same Rust code (`unreal/animation_tools.rs`). Listing needs no approval and the rest does. With a 5.8.4 editor, generating is not offered.
 - **Animation guidance for the AI, documentation and eval (REQ-137, REQ-132, S178).** The prompt teaches any AI how to write text for Kimodo: in English, in third person, one action per request and the length in `duration_s`. It also asks it to review by **recording** the playback, because single screenshots repeat the pose, and never to ask for the token. On 5.8.4, it tells it to import instead of generating. The README (ES and EN) has the «Animations from text (Kimodo)» section with the setup guide and the screenshot, and `docs/IA.md` / `IA.en.md` explain the tools. There is a new eval, `scripts/eval/animation-eval.mjs`, with 4 tasks and three metrics that must be 0: generating on 5.8.4, asking for the token and calling an animation good without recording it. Its judges are tested with a scripted model.
+
+### Changed
+- **The Unreal toolset moves to version 0.8.0** (it ships `dbv_unreal_ai/animation.py`): the diagnosis proposes "Prepare" again in projects prepared with an earlier version. The C++ plugin does not change (0.6.1).
+
+### Fixed
+- **An animation's console no longer says "what is sent to Tripo" (REQ-134):** the job card only told World Labs apart from Tripo. A Kimodo job now says "what is sent to Kimodo in the Unreal editor" (es, en and zh).
+- **More faithful animation eval (REQ-134, REQ-135, REQ-137, `/test`):** running it with `qwen3:8b` showed three flaws in the harness itself. The simulated editor accepted any id in `unreal_import_animation`, while the real tool fails with "no library asset with id …" when given the name: the mock now fails the same way. The "generate in 5.8.4" metric did not count an invented Kimodo toolset called through `unreal_call_tool`: it does now. And "record the viewport to make sure it looks good" counted as approving the animation: it no longer does, because it proposes checking it. Each case has its test with the scripted model.
+- **Root motion without leaving Sequencer changed (REQ-134, `/code-simplify`):** if something failed while writing the root motion, the user was left with our sequence open and the time moved. Their sequence and time are now always restored, and root motion is not enabled on a half-written animation.
+- **Exporting an animation leaves no temporary folders (REQ-133, `/code-simplify`):** if the export or saving to the Library failed, the temporary folder stayed on disk; and two exports in the same second (the window and an agent) could share it. It is now always removed and its name is unique.
+- **Without Kimodo, generating is blocked in code (REQ-134, REQ-137, ADR-V061-001):** in the eval, `qwen3:8b` tried to generate in 5.8.4 with an invented "Kimodo" toolset in 3 out of 3 runs, even though the prompt forbids it. The app now stops it before it reaches the editor, in the window and in `--mcp`: a `unreal_call_tool` to Kimodo or AnimGenOffline that the editor does not have, or a `unreal_run_python` that uses them without the plugins loaded, returns the steps that do work (generate in a 5.9 project with Kimodo, which is saved to the Library on its own, and import it with "Send to Unreal" or `unreal_import_animation`). The eval counts those attempts separately (`blockedAttempts`) and the "generate in 5.8.4" metric measures what reaches the editor. The README (ES and EN) explains the "generate in 5.9, use in 5.8.4" flow.
+- **Clearer 5.8.4 prompt (REQ-137, `/test`):** with a 5.8.4 editor, the AI prompt now says there is no Kimodo or AnimGenOffline toolset to call and no Python for it (the model invented `KimodoAnimationToolset.GenerateAnimation`), and that `unreal_import_animation` takes the id from `library_list`, not the name.
+
+### Known
+- Kimodo is experimental and only exists in UE 5.9: the animation quality depends heavily on the text. One action per request, in English and in the third person, gives the best results.
+- The animation eval was run with `qwen3:8b` (4/4); it has not been measured with cloud models.
 
 ## [0.7.0] - 2026-11-20
 
@@ -517,7 +536,12 @@ First release: connection to Unreal 5.8 through MCP, project preparation, conver
 - **[Important]** A job id could clash between the window and an agent's `--mcp` if both launched in the same millisecond; it now carries the process id.
 - Review nits (3): early `return`s outside guard clauses in `tools::build`, `resolve_source` and `uploadable`.
 
-[Unreleased]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.6.2...HEAD
+[Unreleased]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.7.0...v0.8.0
+[0.7.0]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.6.2...v0.7.0
+[0.6.2]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.6.1...v0.6.2
+[0.6.1]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.6.0...v0.6.1
+[0.6.0]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.4.0...v0.4.1

@@ -5,9 +5,9 @@
 **[🇪🇸 Español](./README.md) · 🇬🇧 English**
 
 [![Website](https://img.shields.io/badge/Website-davidbuenov.github.io%2Fdbv--unreal--ai-0969da?style=flat&logo=googlechrome&logoColor=white)](https://davidbuenov.github.io/dbv-unreal-ai/en/)
-[![Releases v0.7.0](https://img.shields.io/badge/Releases-v0.7.0-2ea44f?style=flat&logo=github&logoColor=white)](https://github.com/davidbuenov/dbv-unreal-ai/releases)
+[![Releases v0.8.0](https://img.shields.io/badge/Releases-v0.8.0-2ea44f?style=flat&logo=github&logoColor=white)](https://github.com/davidbuenov/dbv-unreal-ai/releases)
 [![Microsoft Store](https://img.shields.io/badge/Microsoft_Store-9N5LS7ZKGTH5-0078D7?style=flat&logo=windows&logoColor=white)](https://apps.microsoft.com/detail/9n5ls7zkgth5?hl=en-EN&gl=EN)
-[![status](https://img.shields.io/badge/status-stable_%7C_v0.7.0-brightgreen?style=flat)](https://github.com/davidbuenov/dbv-unreal-ai/releases/tag/v0.7.0)
+[![status](https://img.shields.io/badge/status-stable_%7C_v0.8.0-brightgreen?style=flat)](https://github.com/davidbuenov/dbv-unreal-ai/releases/tag/v0.8.0)
 [![License MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat)](./LICENSE)
 [![Windows](https://img.shields.io/badge/Windows-10_%2F_11_(Microsoft_Store)-0078D7?style=flat&logo=windows&logoColor=white)](https://apps.microsoft.com/detail/9n5ls7zkgth5?hl=en-EN&gl=EN)
 [![macOS](https://img.shields.io/badge/macOS-Universal_(.dmg)-000000?style=flat&logo=apple&logoColor=white)](https://github.com/davidbuenov/dbv-unreal-ai/releases/latest)
@@ -21,7 +21,7 @@
 [![Three.js](https://img.shields.io/badge/Three.js-3D_Viewer-000000?style=flat&logo=threedotjs&logoColor=white)](https://threejs.org)
 [![framework](https://img.shields.io/badge/framework-dbv--specs--ops-24292e?style=flat&logo=github&logoColor=white)](https://github.com/davidbuenov/dbv-specs-ops)
 
-> Native AI copilot for Unreal Engine 5.8 and 5.9, and for UEFN with Verse: connect any AI (local or cloud) to your open project, prepare it when needed and generate assets with Tripo and World Labs straight into the editor.
+> Native AI copilot for Unreal Engine 5.8 and 5.9, and for UEFN with Verse: connect any AI (local or cloud) to your open project, prepare it when needed and generate assets with Tripo and World Labs, and text-to-animation with Kimodo, straight into the editor.
 >
 > 🌐 **Official website:** https://davidbuenov.github.io/dbv-unreal-ai/en/
 
@@ -148,6 +148,14 @@ These channels are not available yet; they will arrive in an upcoming version. I
 
 ## 🚧 Status
 
+**v0.8.0** (2026-11-30). **Text-to-animation with Epic's Kimodo** (REQ-132..REQ-137):
+
+- **Generate from a sentence in UE 5.9:** ask the AI "make Manny walk and wave". It writes the text for Kimodo in English, runs it in the background, bakes the animation with its root motion and saves it to the Library as FBX with its metadata. The cycle takes about 10 seconds.
+- **Use it in 5.8.4 or 5.9:** "Send to Unreal" or the AI import it onto a skeleton that already exists, chosen by its bones, and move it to another character (a MetaHuman too) with the engine's IK Retargeter.
+- **Kimodo in the Project view:** state of the plugins, the token (never its value) and "Live Updates", the "How to set up Kimodo" guide and "Prepare with Kimodo". In 5.8.4 the app does not let it generate and explains how to do it in 5.9 and import it.
+- **"Animations" tab in the Library**, with the text sent and "Copy text" to repeat or vary it.
+- **Update the toolset:** it moves to version 0.8.0; in projects already prepared, the diagnosis proposes "Prepare" again.
+
 **v0.7.0** (2026-11-20). **UEFN and Verse** (REQ-122..REQ-131):
 
 - **UEFN in the Project view:** the app finds UEFN, its real version (even when the Launcher lags behind after a patch) and your `.uefnproject` projects, with the one open in the editor first. With UEFN closed, "Open UEFN" starts it through the Epic Games Launcher. The app **never reads UEFN's command line**, which carries your Epic access code.
@@ -265,6 +273,14 @@ Roadmap in [`SPECIFICATIONS.md`](./dbv-specs-ops/docs/SPECIFICATIONS.md).
 
 Ask for "make Manny walk forward and wave" and the AI generates the animation with **Epic's Kimodo**, which ships as an experimental plugin in **Unreal Engine 5.9**. The animation is saved to the Library as FBX and used in any **5.8.4 or 5.9** project: 5.8.4 does not generate, it imports. The app picks the skeleton that fits and, when needed, takes it to another character (for example from Manny to a MetaHuman) with the engine's IK Retargeter.
 
+**Generate in 5.9, use in 5.8.4** (recommended if your project is on 5.8.4):
+
+1. Open a **5.9** project prepared with Kimodo and ask the AI for the animation (or make it in Sequencer).
+2. The app saves it on its own to the **Library**, "Animations" tab, as FBX with its data (text, seed, skeleton, frames…).
+3. Open your **5.8.4** project and click **"Send to Unreal"** on that animation, or ask the AI to import it. If no skeleton fits, the app takes it to your character with the IK Retargeter.
+
+In 5.8.4 the app does not let anyone generate: if the AI tries another way, the call never reaches the editor and the AI explains these steps to you.
+
 **How to set up Kimodo** (once; the Project view guides you and checks each step):
 
 1. **Request access to Llama 3.** Signed in to huggingface.co, open [Meta-Llama-3-8B-Instruct](https://huggingface.co/meta-llama/Meta-Llama-3-8B-Instruct), fill in Meta's license form and submit it. Also open [Kimodo-SOMA-RP-v1.1](https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.1) and accept NVIDIA's license if asked. The request stays **PENDING** in [your requests](https://huggingface.co/settings/gated-repos) until Meta approves it, which can take minutes to hours.
@@ -285,6 +301,7 @@ Weight licenses: [NVIDIA Open Model License](https://www.nvidia.com/en-us/agreem
 ## 🧰 Requirements
 
 - **Unreal Engine 5.8** (installed with the Epic launcher or built from source).
+- Optional, to generate animations from text: **Unreal Engine 5.9** with Epic's Kimodo and AnimGenOffline plugins and a [Hugging Face](https://huggingface.co) Read token with access to Llama 3 (see "How to set up Kimodo").
 - Optional: **UEFN** (Unreal Editor for Fortnite) on Windows, with its MCP server turned on in *Edit → Editor Preferences → Agentic Workflows → Model Context Protocol*.
 - For development (not needed to use the [Releases](#install) installers): [Rust](https://rustup.rs) (stable), Node.js 20+ and the Tauri v2 system dependencies (WebView2 on Windows, WebKitGTK on Linux). Python 3.10+ for the toolset tests.
 - Optional: an AI (Ollama/LM Studio, an API key or a subscription agent) and a [Tripo](https://www.tripo3d.ai) API key to generate models. Keys are stored in the system credential store, never in files.
@@ -390,6 +407,7 @@ Each version's release notes are in two files, [`dbv-specs-ops/releases/vX.Y.Z.e
 
 - **Victor Osuna**, for testing: he tried v0.6.1 as soon as it reached the Microsoft Store and found the two problems that v0.6.2 solves.
 - **Epic Games**, for Magnus Enebakk's [Verse skill](https://github.com/magnusenebakk-epic/verse-skill) and for [UEFNKit](https://github.com/magnusenebakk-epic/UEFNKit): the app downloads them from their repositories and does not bundle them.
+- **Epic Games**, for Kimodo and the AnimGenOffline plugin in UE 5.9, which the app uses from the editor itself to generate animations from text.
 
 ---
 

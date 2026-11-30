@@ -6,7 +6,7 @@
 
 ## 描述 / Description *
 
-(1824 / 10000)
+(1933 / 10000)
 
 ```text
 DBV Unreal AI 是一款面向 Unreal Engine 5.8、5.9 以及 UEFN（Verse）的原生 AI 助手：轻量、快速、默认在本地运行，并尊重你的隐私——没有强制订阅、没有广告，也没有侵入性的遥测。
@@ -18,6 +18,7 @@ DBV Unreal AI 是一款面向 Unreal Engine 5.8、5.9 以及 UEFN（Verse）的�
 主要功能：
 • 通过 MCP HTTP（端口 8000）与 Unreal Engine 5.8 和 5.9 原生双向通信
 • UEFN 与 Verse：AI 依据你所用版本的真实 API 编写 Verse，应用用 BuildAll 编译，每个错误都返回给 AI 直到编译通过；可在 UEFN 会话中测试，提供 Scene Graph 配方，并可用 UEFNKit 制作测试副本
+• 在 Unreal Engine 5.9 中使用 Epic 的 Kimodo 从文本生成动画：AI 生成动画、烘焙根运动并保存到资源库；之后可导入 5.8.4 或 5.9，并转到其他角色（包括 MetaHuman）
 • Unreal Engine 5.8.4 和 5.9 中的 Fab 内容：安装前可查看每个产品的缩略图和链接；只安装免费或已拥有且与你的编辑器兼容的内容，包括 Quixel Megascans
 • 黑匣子：在不修改项目的情况下记录游戏，用按键标记时刻，并用数据分析，以调试只在游玩时出现的问题
 • 在应用中用确定性工具为 MetaHuman 穿衣：贴合身体的布料连衣裙（Chaos Cloth）、保留材质的贴身衬衫和裤子，以及可保存到资源库以便重复使用的服装
@@ -48,15 +49,15 @@ DBV Unreal AI 是一款面向 Unreal Engine 5.8、5.9 以及 UEFN（Verse）的�
 
 ## 此版本的新增功能 / What's new in this version
 
-(400 / 1500)
+(377 / 1500)
 
 ```text
-v0.7.0：UEFN 与 Verse
-• 应用可找到 UEFN、其版本和你的项目，并通过 7 步诊断连接到它的 MCP 服务器。“打开 UEFN”会通过 Epic Games 启动器启动它。
-• AI 可用任何模型编写 Verse：专用提示词（Scene Graph 优先）、从项目 digest 中获取的你所用版本的真实 API，以及从 GitHub 安装的 Epic Verse 技能。
-• Verse 修改通过 UEFN 写入并用 BuildAll 编译；每个错误连同文件和行号返回给 AI，直到编译通过，每次尝试都需要你批准。
-• 在 UEFN 会话中测试并读取 Verse 输出；四个 UEFN 配方，以及用于制作测试副本、安装 Epic 示例或导出项目的 UEFNKit。
-• 已修复：“准备”现在总会把 C++ 插件的源代码与其 DLL 一起复制（Store 安装版之前缺少源代码）。
+v0.8.0：使用 Epic 的 Kimodo 从文本生成动画
+• 在装有 Kimodo 的 Unreal Engine 5.9 项目中，让 AI“让 Manny 向前走并挥手”：它会编写文本、在后台生成动画、烘焙根运动，并以 FBX 保存到资源库。
+• 在 5.8.4 或 5.9 中使用这些动画：“发送到 Unreal”会按骨骼选择项目中已有的骨架并导入；AI 还可用引擎的 IK Retargeter 把动画转到其他角色（包括 MetaHuman）。
+• 项目视图中的 Kimodo：插件和令牌状态、分步的“如何配置 Kimodo”指南，以及“使用 Kimodo 准备”。令牌只粘贴到编辑器中，应用从不索要。
+• 资源库新增“动画”标签页，显示发送的文本并可“复制文本”。
+• 在 5.8.4 中应用不允许生成，并说明如何在 5.9 中生成后导入。
 ```
 
 ---
@@ -135,13 +136,13 @@ AI 助手支持本地、订阅和云端 API 三种方式
 支持多个 Unreal 实例同时运行
 ```
 
-**13.** (16 / 200)
+**13.** (37 / 200)
 
 ```text
-内置帮助中心，按 F1 即可打开
+在 Unreal Engine 5.9 中用 Kimodo 从文本生成动画
 ```
 
-**14.** (32 / 200)
+**14.** (35 / 200)
 
 ```text
 UEFN 与 Verse：AI 编写、编译并测试你的 Verse 代码
@@ -223,7 +224,7 @@ Model Context Protocol
 Gaussian Splatting
 ```
 
-**7.** (4 / 40)
+**7.** (10 / 40)
 
 ```text
 UEFN Verse
@@ -233,8 +234,8 @@ UEFN Verse
 
 ## 简短描述 / Short description (hasta 270 caracteres) *
 
-(113 / 270)
+(112 / 270)
 
 ```text
-面向 Unreal Engine 5.8、5.9 和 UEFN（Verse）的原生 AI 助手。通过 MCP HTTP 连接编辑器，协助创建和修改 3D 场景，生成照片级真实感世界和带动画的角色，默认在本地运行并尊重你的隐私。
+面向 Unreal Engine 5.8、5.9 和 UEFN（Verse）的原生 AI 助手。通过 MCP HTTP 连接编辑器，协助创建和修改 3D 场景，生成世界、角色以及基于文本的动画，默认在本地运行并尊重你的隐私。
 ```

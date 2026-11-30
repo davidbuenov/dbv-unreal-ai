@@ -254,3 +254,32 @@ Todo va en bloques de código con su recuento de caracteres, recalculado.
 3. **Notas para la certificación:** pegar las de `descripcionStore_en.md` (un solo campo por envío).
 4. **Capturas (recomendado):** una de la vista Proyecto con un proyecto UEFN y otra de la tarjeta «Verse» con un error corregido.
 5. **Enviar a certificación.**
+
+## 14. Envío de la v0.8.0 (2026-11-30)
+
+> ⚠️ **REQ-90 sigue abierto** (la matriz de ropa con la app instalada). Esta versión trae **animaciones a partir de texto con el Kimodo de Epic** (UE 5.9) e importarlas en la 5.8.4 o la 5.9.
+
+**Paquete:** `src-tauri/target/msix/dbv-unreal-ai_0.8.0.0.msixbundle` (9,58 MB, generado con `npm run tauri:windows:build`). Identidad comprobada en el `AppxManifest.xml` del `.msix`: `davidbuenov.DBVUnrealAI`, `CN=13EE2A5D-F49E-48C9-8873-941069B15D63`, `Version="0.8.0.0"`, `x64`; capacidades sin cambios (`runFullTrust`, `internetClient`) y alias `dbv-unreal-ai.exe`. Lleva `animation.py` y el toolset en `0.8.0`. El toolset de Python pasa a `0.8.0` (trae `animation.py`); el plugin C++ sigue en `0.6.1` con los mismos binarios de `unreal-plugin-bin/5.8` y `5.9`.
+
+**Capacidades:** no hacen falta nuevas. La generación la hace el plugin Kimodo de Epic dentro del editor del usuario; la app solo habla con el editor por `localhost` (MCP) y guarda el FBX en su biblioteca. El modelo lo descarga el propio plugin de Epic desde Hugging Face, no la app.
+
+**Riesgo para la certificación:** bajo. No hay código descargado ni ejecutado por la app. El token de Hugging Face lo pega el usuario en el editor; la app no lo pide, no lo guarda y lo oculta si aparece en el log. «Preparar con Kimodo» toca el `.uproject` y el `.ini` de usuario del proyecto de Unreal, siempre con confirmación y con «Revertir».
+
+**Riesgo del MSIX sin probar:** la exportación usa una carpeta temporal del sistema (`%TEMP%\dbv_animation_export_…`) que el editor de Unreal escribe y la app lee. La app crea la carpeta y el editor (fuera del paquete) escribe el FBX dentro. Si el MSIX virtualiza esa ruta de `AppData\Local` (lección del 2026-10-31), el editor no vería la carpeta de la app. No se ha comprobado con la app de la Store: conviene generar una animación con el MSIX instalado antes de anunciarlo.
+
+**Fichas:** en `descripcionStore_es.md`, `descripcionStore_en.md` y `descripcionStore_zh.md` cambian:
+
+- *Novedades de esta versión*: solo la v0.8.0 (ES 866, EN 850, ZH 377 de 1500);
+- la *Descripción*: una viñeta nueva de animaciones con Kimodo tras la de UEFN y Verse;
+- la característica 13 («Animaciones a partir de texto con Kimodo en Unreal Engine 5.9», en lugar del Centro de Ayuda con F1);
+- la *Descripción corta* (menciona las animaciones a partir de texto);
+- un punto nuevo en las *Notas para la certificación* sobre Kimodo y el token. Tienen ahora 5.848 caracteres en inglés; si Partner Center pone un límite menor, se pueden quitar puntos de versiones anteriores.
+
+Todos los recuentos se han recalculado (algunos de la v0.7.0 estaban mal).
+
+**Pasos en Partner Center:**
+1. **Paquetes:** subir `dbv-unreal-ai_0.8.0.0.msixbundle` y retirar del envío el anterior.
+2. **Fichas de Store** (español, inglés y chino): pegar *Novedades de esta versión*, la *Descripción*, la *Descripción corta* y la característica 13.
+3. **Notas para la certificación:** pegar las de `descripcionStore_en.md` (un solo campo por envío).
+4. **Capturas (recomendado):** la pestaña «Animaciones» de la Biblioteca y la sección Kimodo de la vista Proyecto.
+5. **Enviar a certificación.**
