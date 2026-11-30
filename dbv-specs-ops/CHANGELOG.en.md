@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- **The Python tests pass together again in CI:** `test_animation.py` replaced the simulated `unreal` module and did not put it back, so the `test_editor.py` tests that ran afterwards failed. It now restores it when done. Only the tests are affected: the v0.8.0 binaries are the same.
+
 ## [0.8.0] - 2026-11-30
 
 Version v0.8.0: **text-to-animation with Epic's Kimodo**. In a UE 5.9 project with Kimodo, any AI generates an animation from a sentence, bakes it with its root motion and saves it to the Library as FBX with its metadata. From there it is imported into a 5.8.4 or 5.9 project onto an existing skeleton, or moved to another character (a MetaHuman too) with the engine's IK Retargeter. In 5.8.4 the app does not let it generate and explains how to do it in 5.9 and import it.

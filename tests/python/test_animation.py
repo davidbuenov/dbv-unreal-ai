@@ -54,6 +54,24 @@ def fake_unreal(mounted: dict[str, bool], token: str = "") -> types.ModuleType:
     return mod
 
 
+_SAVED_MODULES: dict[str, Any] = {}
+
+
+def setUpModule() -> None:
+    """Guarda el `unreal` simulado de otros ficheros: `unittest discover` importa todos antes de ejecutar ninguno."""
+    for name in ("unreal", "dbv_unreal_ai.animation"):
+        _SAVED_MODULES[name] = sys.modules.get(name)
+
+
+def tearDownModule() -> None:
+    """Devuelve `sys.modules` como estaba, para que los tests de `test_editor.py` no vean este `unreal`."""
+    for name, module in _SAVED_MODULES.items():
+        if module is None:
+            sys.modules.pop(name, None)
+        else:
+            sys.modules[name] = module
+
+
 def load_animation(unreal_mod: types.ModuleType) -> types.ModuleType:
     sys.modules["unreal"] = unreal_mod
     sys.modules.pop("dbv_unreal_ai.animation", None)

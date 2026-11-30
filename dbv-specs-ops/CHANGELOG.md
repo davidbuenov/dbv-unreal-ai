@@ -11,6 +11,9 @@ y el proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar] / [Unreleased]
 
+### Corregido
+- **Los tests de Python vuelven a pasar juntos en el CI:** `test_animation.py` cambiaba el módulo `unreal` simulado y no lo devolvía, y los de `test_editor.py` que corrían después fallaban. Ahora lo restaura al acabar. Solo afecta a los tests: los binarios de la v0.8.0 son los mismos.
+
 ## [0.8.0] - 2026-11-30
 
 Versión v0.8.0: **animaciones a partir de texto con el Kimodo de Epic**. En un proyecto UE 5.9 con Kimodo, cualquier IA genera una animación desde una frase, la hornea con su root motion y la guarda en la Biblioteca como FBX con sus metadatos. Desde ahí se importa en un proyecto 5.8.4 o 5.9 sobre un esqueleto que ya exista, o se lleva a otro personaje (también a un MetaHuman) con el IK Retargeter del motor. En la 5.8.4 la app no deja generar y explica cómo hacerlo en la 5.9 e importarlo.
