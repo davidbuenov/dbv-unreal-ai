@@ -83,5 +83,7 @@ describe('Guía de animaciones para la IA (REQ-137)', () => {
     expect(text).toMatch(/do not try to generate/);
     expect(text).toContain('unreal_import_animation');
     expect(text).not.toMatch(/use unreal_generate_animation/);
+    expect(text).toMatch(/no Kimodo or AnimGenOffline toolset to call/);
+    expect(text).toMatch(/Library id from library_list \(not the name\)/);
   });
 });

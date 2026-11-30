@@ -257,3 +257,23 @@ describe('Referencias de Fab en la Biblioteca (REQ-107)', () => {
     expect(deps.confirm).not.toHaveBeenCalled();
   });
 });
+
+describe('Tarjeta de animación de Kimodo (REQ-137)', () => {
+  const ANIMATION = { ...base, id: 'saludo-1', name: 'Saludo', kind: 'animation', provider: 'kimodo', prompt: 'A person walks forward and waves with the right hand.', files: ['Saludo.fbx', 'animation_metadata.json'], parameters: { frames: 150, fps: 30, duration_s: 5, skeleton_name: 'SK_Mannequin', engine_version: '5.9.0', seed: 9, model: 'Kimodo-SOMA-RP-v1.1' } };
+
+  /** @spec REQ-137 */
+  it('«Copiar texto» copia exactamente el texto enviado a Kimodo; una animación sin texto no lo ofrece', async () => {
+    const answer = window.__TAURI__.core.invoke.getMockImplementation();
+    window.__TAURI__.core.invoke.mockImplementation(async (command, args) => (command === 'library_list' ? [ANIMATION, { ...ANIMATION, id: 'sin-texto', prompt: '' }] : answer(command, args)));
+    const writeText = vi.fn(async () => {});
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const { host, deps, library } = view();
+    await library.render();
+    const [withText, withoutText] = host.querySelectorAll('.asset-card');
+    expect(withText.textContent).toContain('“A person walks forward and waves with the right hand.”');
+    expect(byText(withoutText, 'Copiar texto')).toBeFalsy();
+    byText(withText, 'Copiar texto').click();
+    await vi.waitFor(() => expect(writeText).toHaveBeenCalledWith('A person walks forward and waves with the right hand.'));
+    expect(deps.toast).toHaveBeenCalled();
+  });
+});

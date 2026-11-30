@@ -198,21 +198,24 @@ def write_root_motion(sequence_path: str, actor_label: str, animation_path: str)
     if previous is None or previous.get_path_name() != sequence.get_path_name():
         editor.open_level_sequence(sequence)
     frames = int(unreal.AnimationLibrary.get_num_frames(animation))
-    editor.set_current_time(0)
-    inverse_start = actor.get_actor_transform().inverse()
     positions, rotations, scales = [], [], []
-    for frame in range(frames + 1):
-        editor.set_current_time(frame)
-        relative = actor.get_actor_transform() * inverse_start
-        positions.append(relative.translation)
-        rotations.append(relative.rotation)
-        scales.append(unreal.Vector(1.0, 1.0, 1.0))
-    animation.get_editor_property("controller").set_bone_track_keys("root", positions, rotations, scales, True)
-    animation.set_editor_property("enable_root_motion", True)
-    unreal.EditorAssetLibrary.save_loaded_asset(animation)
-    if previous is not None and previous.get_path_name() != sequence.get_path_name():
-        editor.open_level_sequence(previous)
-    editor.set_current_time(previous_time)
+    try:
+        editor.set_current_time(0)
+        inverse_start = actor.get_actor_transform().inverse()
+        for frame in range(frames + 1):
+            editor.set_current_time(frame)
+            relative = actor.get_actor_transform() * inverse_start
+            positions.append(relative.translation)
+            rotations.append(relative.rotation)
+            scales.append(unreal.Vector(1.0, 1.0, 1.0))
+        animation.get_editor_property("controller").set_bone_track_keys("root", positions, rotations, scales, True)
+        animation.set_editor_property("enable_root_motion", True)
+        unreal.EditorAssetLibrary.save_loaded_asset(animation)
+    finally:
+        # Sequencer vuelve a como lo tenía el usuario también si algo falla a mitad.
+        if previous is not None and previous.get_path_name() != sequence.get_path_name():
+            editor.open_level_sequence(previous)
+        editor.set_current_time(previous_time)
     end = positions[-1]
     result = {"success": True, "animation": animation_path, "keys": len(positions), "end_cm": [round(end.x, 1), round(end.y, 1), round(end.z, 1)]}
     return result
@@ -267,10 +270,11 @@ def import_animation(source_file: str, skeleton: str = "", folder_path: str = AN
     if not skeleton and len(best) != 1:
         reason = "several skeletons fit this animation equally: choose one" if best else "no skeleton of the project fits this animation: retarget it to your character (unreal_retarget_animation)"
         return {"success": False, "error": reason, "choose": best, "closest": candidates[:3]}
-    chosen = next((c for c in candidates if c["skeleton"] == (skeleton or best[0])), None)
-    target = unreal.load_asset(skeleton or best[0])
+    skeleton_path = skeleton or best[0]
+    chosen = next((c for c in candidates if c["skeleton"] == skeleton_path), None)
+    target = unreal.load_asset(skeleton_path)
     if not isinstance(target, unreal.Skeleton):
-        return {"success": False, "error": f"not a Skeleton: {skeleton}"}
+        return {"success": False, "error": f"not a Skeleton: {skeleton_path}"}
     if not unreal.EditorAssetLibrary.does_directory_exist(folder_path):
         unreal.EditorAssetLibrary.make_directory(folder_path)
     options = unreal.FbxImportUI()

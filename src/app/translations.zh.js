@@ -314,6 +314,7 @@ export const ZH_APP = {
   'gen.openLibrary': '在资源库中打开',
   'job.console': '控制台：发送给 Tripo 的内容',
   'job.consoleWorldLabs': '控制台：发送给 World Labs 的内容',
+  'job.consoleKimodo': '控制台：发送给 Unreal 编辑器中 Kimodo 的内容',
   'job.output': '结果：',
   'job.byAgent': '由智能体启动',
   'lib.title': '资源库',

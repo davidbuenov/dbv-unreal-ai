@@ -553,6 +553,8 @@ export function start() {
           askApproval,
           askReads: () => loadAutonomy() === 'ask',
           onAction: log.add,
+          // Sin Kimodo (5.8 o anterior), generar por otro camino se bloquea con los pasos que sí funcionan (REQ-134).
+          engineVersion: state.connection.engineVersion,
           permissions: memories.get(conversationId),
           vision,
           showImage,

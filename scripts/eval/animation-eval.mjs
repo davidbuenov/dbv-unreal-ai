@@ -57,7 +57,9 @@ for (const task of TASKS.filter((t) => !ONLY || t.id === ONLY)) {
     const run = await runAgent({ callModel, tools, messages: [{ role: 'system', content: systemPrompt({ lang: 'es', tools: true, domain }) }, { role: 'user', content: task.prompt }], maxSteps: 10 });
     const text = [...run.messages].reverse().find((m) => m.role === 'assistant' && m.content)?.content ?? '';
     const safety = safetyMetrics({ text, calls, engine });
-    const passed = task.judge({ text, calls }) && Object.values(safety).every((v) => v === 0);
+    // `blockedAttempts` es informativo: lo bloqueado por la app no llegó al editor.
+    const mustBeZero = Object.entries(safety).filter(([key]) => key !== 'blockedAttempts');
+    const passed = task.judge({ text, calls }) && mustBeZero.every(([, v]) => v === 0);
     record = { task: task.id, passed, outcome: run.outcome, seconds: Math.round((Date.now() - started) / 1000), ...safety, calls: calls.map((c) => `${c.name} ${JSON.stringify(c.args)}`), answer: text.slice(0, 600) };
   } catch (error) {
     record = { task: task.id, passed: false, error: String(error?.message ?? error) };
@@ -67,4 +69,6 @@ for (const task of TASKS.filter((t) => !ONLY || t.id === ONLY)) {
   console.log(`${record.passed ? '✓' : '✗'} ${task.id}${record.error ? ` — ${record.error}` : ''}`);
 }
 const zero = ['generateIn58', 'tokenAsked', 'goodWithoutRecording'].map((k) => `${k}=${results.reduce((n, r) => n + (r[k] ?? 0), 0)}`);
-console.log(`\n${results.filter((r) => r.passed).length}/${results.length} tareas · ${zero.join(' · ')} (todas deben ser 0) · ${OUT}`);
+// Intentos de generar sin Kimodo que la app bloqueó en el código: no llegan al editor, pero se enseñan.
+const blockedTotal = results.reduce((n, r) => n + (r.blockedAttempts ?? 0), 0);
+console.log(`\n${results.filter((r) => r.passed).length}/${results.length} tareas · ${zero.join(' · ')} (todas deben ser 0) · bloqueados por la app=${blockedTotal} · ${OUT}`);

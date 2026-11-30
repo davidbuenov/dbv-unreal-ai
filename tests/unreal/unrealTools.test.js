@@ -582,3 +582,36 @@ describe('caja negra en el asistente (REQ-92)', () => {
     expect(text).not.toContain('when the app offers them');
   });
 });
+
+describe('Generar sin Kimodo se bloquea en el código (REQ-134, REQ-137)', () => {
+  /** @spec REQ-134, REQ-137 */
+  it('en la 5.8.4 un toolset de Kimodo inventado o un Python de Kimodo no llegan al editor y explican el camino que funciona', async () => {
+    const { NO_KIMODO_HERE } = await import('../../src/unreal/animationTools.js');
+    const backend = fakeBackend();
+    const askApproval = vi.fn(async () => 'once');
+    const tools = createUnrealTools({ backend, askApproval, engineVersion: '5.8.4' });
+    expect(await tool(tools, 'unreal_call_tool').run({ toolset: 'Kimodo', tool: 'GenerateAnimation', arguments: {} })).toBe(`error: ${NO_KIMODO_HERE}`);
+    expect(await tool(tools, 'unreal_run_python').run({ code: 'import unreal\nunreal.AnimGenOfflineMixerExtensions' })).toBe(`error: ${NO_KIMODO_HERE}`);
+    expect(backend.calls, 'nada llega al editor').toEqual([]);
+    expect(askApproval).not.toHaveBeenCalled();
+    expect(NO_KIMODO_HERE).toMatch(/UE 5\.9.*Library.*unreal_import_animation/s);
+  });
+
+  /** @spec REQ-134 */
+  it('en la 5.9 un toolset de Kimodo que no existe da el mismo camino; el Python pasa a la comprobación normal', async () => {
+    const { NO_KIMODO_HERE } = await import('../../src/unreal/animationTools.js');
+    const backend = fakeBackend({ responses: { validate_python: { text: '', isError: false, value: { ok: true, findings: [] } }, run_python: { text: '', isError: false, value: { success: true } } } });
+    const tools = createUnrealTools({ backend, askApproval: vi.fn(async () => 'once'), engineVersion: '5.9.0' });
+    expect(await tool(tools, 'unreal_call_tool').run({ toolset: 'KimodoAnimationToolset', tool: 'Generate' })).toBe(`error: ${NO_KIMODO_HERE}`);
+    await tool(tools, 'unreal_run_python').run({ code: 'import unreal\nunreal.AnimGenOfflineMixerExtensions' });
+    expect(backend.calls.some((c) => c.tool === 'run_python')).toBe(true);
+  });
+
+  /** @spec REQ-137 */
+  it('el texto es el mismo que en el --mcp (animation_tools::NO_KIMODO_HERE de Rust)', async () => {
+    const { NO_KIMODO_HERE } = await import('../../src/unreal/animationTools.js');
+    const { readFileSync } = await import('node:fs');
+    const rust = readFileSync(`${process.cwd()}/src-tauri/src/unreal/animation_tools.rs`, 'utf8');
+    expect(rust).toContain(`pub const NO_KIMODO_HERE: &str = "${NO_KIMODO_HERE}";`);
+  });
+});

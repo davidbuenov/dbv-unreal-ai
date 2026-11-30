@@ -322,9 +322,7 @@ fn json_args(pairs: &[(&str, Value)]) -> Value {
 
 /// Llama a `dbv_unreal_ai.animation.<function>(**payload)` y exige `success`.
 fn animation_call(editor: &mut impl KimodoEditor, function: &str, payload: Value) -> Result<Value, String> {
-    let hex: String = payload.to_string().bytes().map(|b| format!("{b:02x}")).collect();
-    let code = format!("import json\nimport dbv_unreal_ai.animation as _a\n_p = json.loads(bytes.fromhex(\"{hex}\").decode('utf-8'))\nresult = _a.{function}(**_p)\n");
-    let value = editor.python(&code)?;
+    let value = editor.python(&super::animation_tools::code("animation", function, &payload))?;
     if value.get("success") != Some(&Value::Bool(true)) {
         return Err(format!("{function}: {}", value.get("error").and_then(Value::as_str).unwrap_or("failed in the editor")));
     }
@@ -514,14 +512,7 @@ static RUNNING: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new()
 /// Lanza una generación en segundo plano como trabajo de `generation_jobs` (proveedor `kimodo`, coste 0) y devuelve su
 /// id. Al acabar, la animación queda en la biblioteca. @spec REQ-134
 pub fn start_job(url: &str, request: GenerateRequest, board: crate::generation::jobs::JobBoard, library: crate::library::Library, source: &str, hook: crate::generation::jobs::Hook) -> Result<String, String> {
-    let claimed = RUNNING.lock().map(|mut running| {
-        let free = !running.iter().any(|u| u == url);
-        if free {
-            running.push(url.to_string());
-        }
-        free
-    });
-    if !claimed.unwrap_or(false) {
+    if !claim_editor(url) {
         return Err("another animation is being generated in this editor: wait for it to finish (generation_jobs)".into());
     }
     let now = crate::library::now_secs();
@@ -586,11 +577,30 @@ pub fn start_job(url: &str, request: GenerateRequest, board: crate::generation::
         record.updated_at = crate::library::now_secs();
         publish(&record, &board);
         let _ = std::fs::remove_dir_all(&staging);
-        if let Ok(mut running) = RUNNING.lock() {
-            running.retain(|u| u != &url);
-        }
+        release_editor(&url);
     });
     Ok(id)
+}
+
+/// Reserva el editor para una generación; `false` si ya tiene una en marcha. @spec REQ-134
+fn claim_editor(url: &str) -> bool {
+    RUNNING
+        .lock()
+        .map(|mut running| {
+            let free = !running.iter().any(|u| u == url);
+            if free {
+                running.push(url.to_string());
+            }
+            free
+        })
+        .unwrap_or(false)
+}
+
+/// Deja libre el editor al acabar la generación, bien o mal.
+fn release_editor(url: &str) {
+    if let Ok(mut running) = RUNNING.lock() {
+        running.retain(|u| u != url);
+    }
 }
 
 /// Endpoint con el que los trabajos de Kimodo se distinguen de los de Tripo y World Labs (`JobRecord::service`).
@@ -602,6 +612,19 @@ mod tests {
     use crate::unreal::discovery::PluginEntry;
 
     const SECRET: &str = "hf_SECRETO1234567890abcdef";
+
+    /// Una generación a la vez por editor; otro editor no espera, y al acabar se puede volver a generar. @spec REQ-134
+    #[test]
+    fn una_generacion_a_la_vez_por_editor() {
+        let (a, b) = ("http://127.0.0.1:18990/mcp", "http://127.0.0.1:18991/mcp");
+        assert!(claim_editor(a));
+        assert!(!claim_editor(a), "el mismo editor ya está generando");
+        assert!(claim_editor(b), "otro editor no espera");
+        release_editor(a);
+        assert!(claim_editor(a), "al acabar, se puede volver a generar");
+        release_editor(a);
+        release_editor(b);
+    }
 
     fn engine(root: &Path, minor: u32) -> EngineInstall {
         EngineInstall { version: format!("5.{minor}.0"), major: 5, minor, patch: 0, root: root.to_string_lossy().to_string(), editor: String::new(), editor_exists: true }

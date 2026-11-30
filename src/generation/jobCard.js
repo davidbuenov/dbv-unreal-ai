@@ -35,6 +35,9 @@ export function consoleText(record) {
 /** ¿Es de World Labs? Sus operaciones van a `/marble/…`. */
 export const isWorldLabs = (record) => String(record?.endpoint ?? '').startsWith('/marble/');
 
+/** ¿Es una animación de Kimodo? Se genera en el editor de Unreal (`kimodo://AnimGenOffline`), no en un servicio. */
+export const isKimodo = (record) => String(record?.endpoint ?? '').startsWith('kimodo://');
+
 /** Lo que suele tardar un mundo de World Labs (s), según su documentación: para la barra estimada. */
 export const WORLD_EXPECTED_SECS = 300;
 
@@ -76,8 +79,9 @@ export function createJobCard(record, deps = {}) {
   const bar = el('div');
   const progress = el('div', { className: 'progress' }, bar);
   const pre = el('pre', { className: 'job-console-text' });
-  // Las operaciones de World Labs van a `/marble/…`: su consola no es «lo que se envía a Tripo».
-  const consoleLabel = isWorldLabs(record) ? t('job.consoleWorldLabs') : t('job.console');
+  // Las operaciones de World Labs van a `/marble/…` y las de Kimodo al editor (`kimodo://…`): su consola no es «lo que
+  // se envía a Tripo» (2026-11-30, lo vio el usuario en una animación). @spec REQ-134
+  const consoleLabel = isWorldLabs(record) ? t('job.consoleWorldLabs') : isKimodo(record) ? t('job.consoleKimodo') : t('job.console');
   const consoleBox = el('details', { className: 'job-console' }, el('summary', { text: consoleLabel }), pre);
   const result = el('div', { className: 'job-result' });
   const cancel = el('button', { className: 'btn-ghost btn-link', text: t('gen.cancelJob'), attrs: { type: 'button' }, on: { click: () => deps.onCancel?.(current.id) } });

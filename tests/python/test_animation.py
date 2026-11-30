@@ -374,6 +374,22 @@ class GenerationStepTests(unittest.TestCase):
         self.assertTrue(self.unreal.state["root_motion"])
         self.assertEqual((self.unreal.state["open"], self.unreal.state["time"]), ("user_sequence", 37))
 
+    def test_si_falla_a_mitad_sequencer_vuelve_a_como_lo_tenia_el_usuario(self) -> None:
+        self.unreal.state["time"] = 37
+        original = self.unreal.LevelSequenceEditorBlueprintLibrary.set_current_time
+
+        def failing(frame: int) -> None:
+            original(frame)
+            if frame == 2:
+                raise RuntimeError("editor ocupado")
+
+        self.unreal.LevelSequenceEditorBlueprintLibrary.set_current_time = staticmethod(failing)
+        with self.assertRaises(RuntimeError):
+            self.anim.write_root_motion("/Game/DBV/Animations/Sequences/LS_zz", "zz_Manny", "/Game/DBV/Animations/zz_Walk")
+        self.unreal.LevelSequenceEditorBlueprintLibrary.set_current_time = staticmethod(original)
+        self.assertEqual((self.unreal.state["open"], self.unreal.state["time"]), ("user_sequence", 37))
+        self.assertFalse(self.unreal.state["root_motion"], "no se activa el root motion de una animación a medias")
+
 
 MANNY_58 = ["root", "pelvis", "spine_01", "hand_r", "foot_l", "foot_r", "head", "neck_01"]
 CORRECTIVE = ["calf_correctiveroot_l"]
@@ -556,6 +572,16 @@ class RetargetTests(unittest.TestCase):
         done = anim.retarget("/Game/DBV/Animations/Walk", "Nadie", source_mesh="/Game/M/SKM_Manny")
         self.assertFalse(done["success"])
         self.assertIn("target Nadie", done["error"])
+
+    def test_si_el_motor_no_retargetea_lo_dice_sin_resultado_a_medias(self) -> None:
+        mod = self._unreal(existing=set())
+        mod.IKRetargetBatchOperation = types.SimpleNamespace(duplicate_and_retarget=lambda *a: [])
+        done = load_animation(mod).retarget("/Game/DBV/Animations/Walk", "BP_Victoria", source_mesh="/Game/M/SKM_Manny")
+        self.assertFalse(done["success"])
+        self.assertEqual(done["animations"], [])
+        self.assertNotIn("animation", done)
+        self.assertIn("could not map this character automatically", done["error"])
+        self.assertTrue(mod.result_anim.props["enable_root_motion"], "no se toca ningún asset")
 
 
 if __name__ == "__main__":

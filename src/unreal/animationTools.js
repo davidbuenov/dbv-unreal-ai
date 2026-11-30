@@ -17,6 +17,13 @@ export const ANIMATION_READ_ONLY = new Set(['unreal_list_generated_animations'])
 /** ¿Es un editor 5.8 (o anterior), donde no hay Kimodo? */
 export const isPre59 = (engineVersion) => /^5\.[0-8](\.|$)/.test(String(engineVersion ?? ''));
 
+/** Respuesta a un intento de generar donde no hay Kimodo, con el camino que sí funciona: el mismo texto que
+ * `animation_tools::NO_KIMODO_HERE` en Rust (lo comprueba un test). @spec REQ-134, REQ-137 */
+export const NO_KIMODO_HERE = 'Not run: this editor cannot generate animations from text. Kimodo (Epic) only exists in UE 5.9, with the Kimodo and AnimGenOffline plugins enabled («Prepare with Kimodo» in the app) and the editor restarted; UE 5.8 and earlier do not have it. Do not try it with other toolsets or with Python. Tell the user the recommended way: 1) open a UE 5.9 project prepared with Kimodo and generate the animation there (ask the AI, or use Sequencer); 2) the app saves it in its Library as FBX with its metadata; 3) back in this project, import it with unreal_import_animation (the Library id from library_list) or with «Send to Unreal» in the Library tab «Animations»; if no skeleton fits, use unreal_retarget_animation.';
+
+/** ¿Va dirigido a Kimodo o a AnimGenOffline (toolset, herramienta o código Python)? @spec REQ-134 */
+export const mentionsKimodo = (text) => /kimodo|animgenoffline/i.test(String(text ?? ''));
+
 /**
  * @param {object} deps
  * @param {object[]} deps.specs Definiciones de Rust.

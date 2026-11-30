@@ -116,6 +116,11 @@ describe('Tripo y World Labs, cada uno lo suyo @spec REQ-18, RNF-04', () => {
     expect(tripo.node.querySelector('summary').textContent).toBe('Consola: lo que se envía a Tripo');
   });
 
+  it('la consola de una animación de Kimodo no dice Tripo @spec REQ-134', () => {
+    const kimodo = createJobCard({ id: 'k', name: 'zz_Quinn_CatwalkBlowKiss', kind: 'text_to_animation', endpoint: 'kimodo://AnimGenOffline', stage: 'done', log: [], request: {} });
+    expect(kimodo.node.querySelector('summary').textContent).toBe('Consola: lo que se envía a Kimodo en el editor de Unreal');
+  });
+
   /**
    * Regresión (2026-11-01, lo vio el usuario): un mundo decía «Enviado a Tripo…» y se quedaba en «0 %» los ~5 min,
    * porque World Labs no da porcentaje (solo `IN_PROGRESS`). Ahora: su nombre, el tiempo y una barra estimada.

@@ -17,6 +17,7 @@
 
 import { classifyTool, createPermissionMemory } from './permissions.js';
 import { isPreview, majorMinor } from './engineVersion.js';
+import { isPre59, mentionsKimodo, NO_KIMODO_HERE } from './animationTools.js';
 
 /** Reintentos de corrección de un Python que no pasa la validación. */
 export const MAX_PYTHON_FIXES = 2;
@@ -296,7 +297,11 @@ export function createUnrealTools(deps) {
     ),
     label: (args) => `Unreal: ${args.tool ?? ''}`,
     run: async ({ toolset, tool, arguments: args = {}, purpose = '' }) => {
+      // Generar con Kimodo donde no lo hay (p. ej. un toolset inventado en la 5.8.4): el camino que sí funciona (REQ-134).
+      const kimodo = mentionsKimodo(`${toolset} ${tool}`);
+      if (kimodo && isPre59(deps.engineVersion)) return `error: ${NO_KIMODO_HERE}`;
       const resolved = resolveToolset(toolset, await loadToolsets());
+      if (!resolved.name && kimodo) return `error: ${NO_KIMODO_HERE}`;
       if (!resolved.name) return `error: unknown toolset "${toolset}".${resolved.candidates.length ? ` Did you mean: ${resolved.candidates.join(', ')}?` : ' Call unreal_list_toolsets.'}`;
       if (/^run_?python$/i.test(String(tool))) return 'error: use the unreal_run_python tool to run Python (it validates the code first).';
       const accessMode = accessModes.get(modeKey(resolved.name, tool)) ?? null;
@@ -318,6 +323,7 @@ export function createUnrealTools(deps) {
     run: async ({ code, purpose = '' }) => {
       const source = String(code ?? '');
       if (!source.trim()) return 'error: empty code';
+      if (mentionsKimodo(source) && isPre59(deps.engineVersion)) return `error: ${NO_KIMODO_HERE}`;
       const dbv = await dbvToolset();
       const target = dbv ? { toolset: dbv, tool: 'run_python' } : await findFallbackPython();
       if (!target) return 'error: no tool in this project can run Python. Tell the user to use «Prepare project» in the app.';
@@ -740,9 +746,9 @@ export function editorInstructionsPrompt(text) {
  */
 export function animationPrompt(engineVersion = '') {
   const pre59 = /^5\.[0-8](\.|$)/.test(String(engineVersion ?? ''));
-  const shared = "Kimodo animations in the app Library (kind \"animation\", provider \"kimodo\") are FBX files with their metadata: import them into the open project with unreal_import_animation (it picks the skeleton that fits the bones, reports dropped corrective bones and asks when several fit) and, when no skeleton fits, take them to the character with unreal_retarget_animation. Never ask the user for the Hugging Face token in the chat; if it is missing, send them to \"How to set up Kimodo\" in the Project view.";
+  const shared = "Kimodo animations in the app Library (kind \"animation\", provider \"kimodo\") are FBX files with their metadata: import them into the open project with unreal_import_animation, passing the Library id from library_list (not the name) (it picks the skeleton that fits the bones, reports dropped corrective bones and asks when several fit) and, when no skeleton fits, take them to the character with unreal_retarget_animation. Never ask the user for the Hugging Face token in the chat; if it is missing, send them to \"How to set up Kimodo\" in the Project view.";
   const text = pre59
-    ? `Skeleton animations from text: this editor is UE ${engineVersion}, which has no Kimodo, so do not try to generate them here. Tell the user they are generated in a UE 5.9 project and then used here. ${shared}`
+    ? `Skeleton animations from text: this editor is UE ${engineVersion}, which has no Kimodo, so do not try to generate them here: there is no Kimodo or AnimGenOffline toolset to call and no Python for it. Tell the user they are generated in a UE 5.9 project and then used here. ${shared}`
     : `Skeleton animations from text (the Kimodo plugin of Epic, UE 5.9): use unreal_generate_animation. Write the prompt in English and in third person ("A person walks forward and waves with the right hand."), one action or a short chain of actions, and put the length in duration_s (1-20 s), never in the text; keep the user's original words in user_text. It runs as a background job: poll generation_jobs (the first use downloads about 17.5 GB). To review it, play it on the actor and RECORD the viewport (SceneCaptureToolset.RecordViewport): screenshots after moving the Sequencer time repeat the same pose. If it does not match the text, try another seed before rewriting the text. ${shared}`;
   return text;
 }

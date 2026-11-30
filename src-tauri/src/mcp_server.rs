@@ -574,8 +574,11 @@ impl McpServer {
                 )
             }
             "unreal_call_tool" => {
-                let full = self.resolve(&text(args, "toolset"))?;
                 let tool = text(args, "tool");
+                let wanted = text(args, "toolset");
+                // Un toolset de Kimodo que este editor no tiene (p. ej. inventado en la 5.8.4): el camino que sí funciona.
+                let kimodo = crate::unreal::animation_tools::mentions_kimodo(&format!("{wanted} {tool}"));
+                let full = self.resolve(&wanted).map_err(|e| if kimodo { crate::unreal::animation_tools::NO_KIMODO_HERE.to_string() } else { e })?;
                 let arguments = args.get("arguments").cloned().unwrap_or_else(|| json!({}));
                 let result = self
                     .editor(|s| {
@@ -588,7 +591,13 @@ impl McpServer {
                     format(&result)
                 }
             }
-            "unreal_run_python" => self.run_python(&text(args, "code"))?,
+            "unreal_run_python" => {
+                let code = text(args, "code");
+                if crate::unreal::animation_tools::mentions_kimodo(&code) && !self.kimodo_mounted() {
+                    Err(crate::unreal::animation_tools::NO_KIMODO_HERE)?
+                }
+                self.run_python(&code)?
+            }
             "unreal_describe_python_api" => {
                 let dbv = self.dbv_toolset().map_err(err)?.ok_or(
                     "the DBV Unreal AI toolset is not installed: prepare the project in the app",
@@ -990,6 +999,11 @@ Thumbnails (show them as images if your client renders Markdown): {}", out.text,
     }
 
     /// Herramientas de animación (REQ-133..REQ-136): el mismo código que la ventana, con una sesión MCP propia.
+    /// ¿Tiene el editor conectado Kimodo cargado? Sin editor o sin el toolset DBV, no. @spec REQ-134
+    fn kimodo_mounted(&mut self) -> bool {
+        crate::unreal::kimodo::SessionEditor::connect(&self.config.unreal_url).is_ok_and(|mut editor| crate::unreal::animation_tools::kimodo_mounted(&mut editor))
+    }
+
     fn animation_tool(&mut self, name: &str, args: &Value) -> Result<String, String> {
         let mut editor = crate::unreal::kimodo::SessionEditor::connect(&self.config.unreal_url)?;
         let env = crate::unreal::animation_tools::AnimationEnv {
@@ -3632,8 +3646,28 @@ mod tests {
         let refused = rpc(&mut s, "tools/call", json!({ "name": "unreal_generate_animation", "arguments": { "actor": "Manny", "prompt": "A person waves." } }));
         assert_eq!(refused["result"]["isError"], true, "{refused}");
         let text = refused["result"]["content"][0]["text"].as_str().unwrap();
-        assert!(text.contains("UE 5.9") && text.contains("import animations from the Library"), "{text}");
+        assert!(text.contains("UE 5.9") && text.contains("unreal_import_animation") && text.contains("Library"), "{text}");
         assert!(JobBoard::new(&s.config.data_dir).list().is_empty(), "no job is started");
+    }
+
+    /// En un editor sin Kimodo, un toolset de Kimodo inventado o un Python que lo use no llegan al editor: se
+    /// responde con el camino que sí funciona (generar en la 5.9 e importar de la Biblioteca). @spec REQ-134, REQ-137
+    #[test]
+    fn sin_kimodo_se_bloquea_generar_por_otros_caminos() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut s = server(dir.path());
+        let (url, calls) = fake_editor();
+        s.config.unreal_url = url;
+        let invented = rpc(&mut s, "tools/call", json!({ "name": "unreal_call_tool", "arguments": { "toolset": "KimodoAnimationToolset", "tool": "GenerateAnimation", "arguments": {} } }));
+        let python = rpc(&mut s, "tools/call", json!({ "name": "unreal_run_python", "arguments": { "code": "import unreal
+unreal.AnimGenOfflineMixerExtensions.add_generated_animation_section_async(None, 0, 0, None)" } }));
+        for answer in [&invented, &python] {
+            assert_eq!(answer["result"]["isError"], true, "{answer}");
+            let text = answer["result"]["content"][0]["text"].as_str().unwrap();
+            assert!(text.starts_with("Not run") && text.contains("UE 5.9") && text.contains("unreal_import_animation"), "{text}");
+        }
+        let ran = calls.lock().unwrap().iter().any(|(_, args)| args.to_string().contains("AnimGenOfflineMixerExtensions.add_generated"));
+        assert!(!ran, "el Python de Kimodo no llega al editor");
     }
 
     /// Listar devuelve cada sección con el texto del generador (leído con ObjectToolset), y exportar guarda en la

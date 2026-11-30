@@ -22,6 +22,22 @@ pub const TOOL_NAMES: [&str; 5] = ["unreal_generate_animation", "unreal_list_gen
 /// Las que solo leen (REQ-12).
 pub const READ_ONLY: [&str; 1] = ["unreal_list_generated_animations"];
 
+/// Respuesta a cualquier intento de generar donde no hay Kimodo, con el camino que sí funciona. La misma en la
+/// ventana (`animationTools.js`, `NO_KIMODO_HERE`) y en el `--mcp`. @spec REQ-134, REQ-135, REQ-137
+pub const NO_KIMODO_HERE: &str = "Not run: this editor cannot generate animations from text. Kimodo (Epic) only exists in UE 5.9, with the Kimodo and AnimGenOffline plugins enabled («Prepare with Kimodo» in the app) and the editor restarted; UE 5.8 and earlier do not have it. Do not try it with other toolsets or with Python. Tell the user the recommended way: 1) open a UE 5.9 project prepared with Kimodo and generate the animation there (ask the AI, or use Sequencer); 2) the app saves it in its Library as FBX with its metadata; 3) back in this project, import it with unreal_import_animation (the Library id from library_list) or with «Send to Unreal» in the Library tab «Animations»; if no skeleton fits, use unreal_retarget_animation.";
+
+/// ¿Va una llamada dirigida a Kimodo o a AnimGenOffline (nombre de toolset, herramienta o código Python)? @spec REQ-134
+pub fn mentions_kimodo(text: &str) -> bool {
+    let lower = text.to_lowercase();
+    lower.contains("kimodo") || lower.contains("animgenoffline")
+}
+
+/// ¿Tiene el editor los dos plugins de Kimodo cargados? Lo dice la sonda; sin respuesta, no. @spec REQ-132
+pub fn kimodo_mounted(editor: &mut impl KimodoEditor) -> bool {
+    let probe: KimodoProbe = serde_json::from_value(editor.python(kimodo::PROBE_CODE).unwrap_or(Value::Null)).unwrap_or_default();
+    kimodo::PLUGINS.iter().all(|p| probe.mounted.get(*p).copied().unwrap_or(false))
+}
+
 fn tool(name: &str, description: &str, properties: Value, required: &[&str]) -> Value {
     json!({ "name": name, "description": description, "inputSchema": { "type": "object", "properties": properties, "required": required } })
 }
@@ -96,9 +112,13 @@ pub struct AnimationEnv {
 }
 
 /// Código fijo que llama a `dbv_unreal_ai.<module>.<function>(**payload)` con la carga en hexadecimal.
-fn code(module: &str, function: &str, payload: &Value) -> String {
-    let hex: String = payload.to_string().bytes().map(|b| format!("{b:02x}")).collect();
-    format!("import json\nimport dbv_unreal_ai.{module} as _a\n_p = json.loads(bytes.fromhex(\"{hex}\").decode('utf-8'))\nresult = _a.{function}(**_p)\n")
+pub(crate) fn code(module: &str, function: &str, payload: &Value) -> String {
+    format!("import json\nimport dbv_unreal_ai.{module} as _a\n_p = json.loads(bytes.fromhex(\"{}\").decode('utf-8'))\nresult = _a.{function}(**_p)\n", hex(payload))
+}
+
+/// Carga JSON en hexadecimal: el código Python es fijo y los datos no se pueden colar como código.
+fn hex(payload: &Value) -> String {
+    payload.to_string().bytes().map(|b| format!("{b:02x}")).collect()
 }
 
 fn text(args: &Value, key: &str) -> String {
@@ -153,13 +173,18 @@ fn export(editor: &mut impl KimodoEditor, library: &Library, args: &Value) -> Re
     if let Some(n) = &name {
         extra.insert("name".into(), json!(n));
     }
-    let staging = std::env::temp_dir().join(format!("dbv_animation_export_{}", now_secs()));
-    let done = editor.python(&code("animation", "export_animation", &json!({ "asset_path": asset_path, "out_dir": staging.to_string_lossy(), "extra": Value::Object(extra) })))?;
-    if done.get("success") != Some(&json!(true)) {
-        return Err(format!("Could not export {asset_path}: {}", failed(&done, "export failed in the editor")));
-    }
-    let entry = library.import_animation(&staging, name.as_deref()).map_err(|e| format!("Failed to save the animation in the Library: {e}"))?;
+    // Nombre único: la ventana y un agente pueden exportar en el mismo segundo.
+    let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
+    let staging = std::env::temp_dir().join(format!("dbv_animation_export_{}_{nanos}", std::process::id()));
+    let saved = editor
+        .python(&code("animation", "export_animation", &json!({ "asset_path": asset_path, "out_dir": staging.to_string_lossy(), "extra": Value::Object(extra) })))
+        .and_then(|done| match done.get("success") == Some(&json!(true)) {
+            true => library.import_animation(&staging, name.as_deref()).map_err(|e| format!("Failed to save the animation in the Library: {e}")),
+            false => Err(format!("Could not export {asset_path}: {}", failed(&done, "export failed in the editor"))),
+        });
+    // La carpeta temporal se borra siempre, también si falla.
     let _ = std::fs::remove_dir_all(&staging);
+    let entry = saved?;
     Ok(format!(
         "Exported {asset_path} to the Library as '{}' (id: {}): FBX with {} frames at {} fps, skeleton {}, root motion {}.",
         entry.name,
@@ -190,8 +215,8 @@ pub fn import(editor: &mut impl KimodoEditor, library: &Library, id: &str, skele
     let played = if actor.is_empty() {
         String::new()
     } else {
-        let hex: String = json!({ "actor_label": actor, "animation_path": animation }).to_string().bytes().map(|b| format!("{b:02x}")).collect();
-        let play = editor.python(&format!("import json\nimport dbv_unreal_ai.editor as _e\n_p = json.loads(bytes.fromhex(\"{hex}\").decode('utf-8'))\nresult = json.loads(_e.play_animation(_p['actor_label'], _p['animation_path'], True))\n"));
+        let payload = hex(&json!({ "actor_label": actor, "animation_path": animation }));
+        let play = editor.python(&format!("import json\nimport dbv_unreal_ai.editor as _e\n_p = json.loads(bytes.fromhex(\"{payload}\").decode('utf-8'))\nresult = json.loads(_e.play_animation(_p['actor_label'], _p['animation_path'], True))\n"));
         match play {
             Ok(r) if r.get("success") == Some(&json!(true)) => format!(" Playing on {actor}."),
             Ok(r) => format!(" Could not play it on {actor}: {}", failed(&r, "unknown error")),
@@ -229,7 +254,7 @@ fn generate(editor: &mut impl KimodoEditor, env: &AnimationEnv, args: &Value) ->
     }
     let probe: KimodoProbe = serde_json::from_value(editor.python(kimodo::PROBE_CODE).unwrap_or(Value::Null)).unwrap_or_default();
     if !kimodo::PLUGINS.iter().all(|p| probe.mounted.get(*p).copied().unwrap_or(false)) {
-        return Err("This editor cannot generate: it needs UE 5.9 with the Kimodo and AnimGenOffline plugins enabled and the editor restarted. In UE 5.8.4, import animations from the Library instead.".into());
+        return Err(NO_KIMODO_HERE.into());
     }
     if !probe.token_present {
         return Err("Kimodo has no Hugging Face token: follow «How to set up Kimodo» in the app (request access to meta-llama/Meta-Llama-3-8B-Instruct, create a Read token, paste it in Editor Preferences → Plugins → Kimodo). Never ask the user to paste the token in the chat.".into());
@@ -271,15 +296,12 @@ mod tests {
     #[test]
     fn las_definiciones_coinciden_con_el_fixture_de_la_eval() {
         let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../tests/fixtures/animation/tool_specs.json");
-        let current = serde_json::to_string_pretty(&specs()).unwrap() + "
-";
+        let current = serde_json::to_string_pretty(&specs()).unwrap() + "\n";
         if std::env::var("UPDATE_FIXTURES").is_ok() {
             std::fs::create_dir_all(std::path::Path::new(path).parent().unwrap()).unwrap();
             std::fs::write(path, &current).unwrap();
         }
-        let saved = std::fs::read_to_string(path).unwrap_or_default().replace("
-", "
-");
+        let saved = std::fs::read_to_string(path).unwrap_or_default().replace("\r\n", "\n");
         assert_eq!(saved, current, "regenera tests/fixtures/animation/tool_specs.json con UPDATE_FIXTURES=1");
     }
 
