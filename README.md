@@ -46,6 +46,7 @@
 - [Estructura del proyecto](#structure)
 - [Changelog](#changelog)
 - [Agradecimientos](#thanks)
+- [Apoyar el proyecto](#support)
 - [Licencia](#license)
 
 ---
@@ -408,6 +409,18 @@ Las notas de cada versión están en dos ficheros, [`dbv-specs-ops/releases/vX.Y
 - **Victor Osuna**, por las pruebas: probó la v0.6.1 nada más salir en la Microsoft Store y detectó los dos problemas que resuelve la v0.6.2.
 - **Epic Games**, por la [skill de Verse](https://github.com/magnusenebakk-epic/verse-skill) de Magnus Enebakk y por [UEFNKit](https://github.com/magnusenebakk-epic/UEFNKit): la app los descarga de sus repositorios y no los incluye.
 - **Epic Games**, por Kimodo y el plugin AnimGenOffline de la UE 5.9, que la app usa desde el propio editor para generar animaciones a partir de texto.
+
+---
+
+<a name="support"></a>
+
+## ☕ ¿Te ha ahorrado horas de trabajo?
+
+Esta aplicación es y seguirá siendo **100 % gratuita y de código abierto**. Si te ha resultado útil, ayudas muchísimo dejando una **⭐ estrella en GitHub** o compartiéndola con alguien a quien le venga bien.
+
+Y si sientes que has encontrado el copiloto de IA de tu vida para Unreal Engine, te está ahorrando muchas horas de trabajo, estás deseando agradecérselo al programador… y no puedes evitar pulsarlo 😄:
+
+[![Donar con PayPal](https://img.shields.io/badge/Donar-PayPal-00457C?style=flat&logo=paypal&logoColor=white)](https://www.paypal.com/donate?hosted_button_id=J5DXQN5VCBTVE)
 
 ---
 
