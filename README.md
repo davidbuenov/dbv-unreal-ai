@@ -208,7 +208,7 @@ Estos canales aún no están disponibles; llegarán en una próxima versión. Mi
 
 - **Cada conversación con un agente, aislada (REQ-67):** crear, cambiar o borrar una conversación abre una sesión limpia del agente, así que una conversación nueva ya no arrastra el contexto de otra ni gasta su cuota. El modelo que ves seleccionado es el que se usa de verdad (antes un agente podía caer en el de su configuración global) y el contador de tokens es de cada conversación;
 - **Pegar y soltar imágenes (REQ-68):** `Ctrl+V` con una captura, o arrastrar imágenes y documentos de texto a la conversación; salen con su miniatura y la IA las ve (si el modelo tiene visión) y puede usarlas con Tripo;
-- **La IA también edita los `.md` (REQ-22):** el `README.md` y demás `.md` de la raíz del proyecto de Unreal y la documentación de `docs/**` (también manuales en Typst), con el mismo diff que revisas antes de escribir;
+- **La IA también edita los `.md` (REQ-22):** el `README.md` y demás `.md` de la raíz del proyecto de Unreal y la documentación de `dbv-unreal-ai/docs/` y `docs/` (también manuales en Typst), con el mismo diff que revisas antes de escribir;
 - **Cabecera estándar de DBV (REQ-69):** todos los ficheros de la app y del plugin C++ la llevan, y la IA la pone en los ficheros nuevos que cree en tu proyecto;
 - **Los mundos de World Labs no se pierden (REQ-70):** si cierras la app con un mundo a medias, se reanuda y se descarga al volver a abrirla.
 

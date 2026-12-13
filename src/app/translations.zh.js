@@ -549,6 +549,7 @@ export const ZH_APP = {
   'memory.title': '项目记忆',
   'memory.chip': '项目记忆',
   'memory.intro': '把你与 AI 商定的决定、约定和任务保存在项目本身中，这样你连接的任何 AI（Claude Code、Codex、本地模型…）都会考虑它们。两个英文文件位于 .uproject 或 .uefnproject 旁的 dbv-unreal-ai/ 中，随项目一起进入 git 或 Perforce。AI 在保存任何内容前都会询问。',
+  'memory.docsHint': '你让 AI 编写的手册和指南会放在 dbv-unreal-ai/docs/ 中。你也可以把自己的文档放在那里。',
   'memory.activate': '开启项目记忆',
   'memory.activated': '项目记忆已开启。',
   'memory.previewTitle': '将创建这些文件',

@@ -82,6 +82,7 @@ describe('Vista Proyecto', () => {
     expect(details.previousElementSibling.classList.contains('editor-card--selected')).toBe(true);
     const text = details.textContent;
     expect(text.indexOf('Memoria del proyecto')).toBeGreaterThan(0);
+    expect(text).toContain('dbv-unreal-ai/docs/');
     expect(text.indexOf('Memoria del proyecto')).toBeLessThan(text.indexOf('Copiar, compartir o eliminar'));
     expect(details.querySelector('.kit-card').open).toBe(false);
     expect(host.textContent.split('Activar memoria del proyecto')).toHaveLength(2);

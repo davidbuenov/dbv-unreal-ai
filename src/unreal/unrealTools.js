@@ -726,6 +726,10 @@ export function ue59Prompt(engineVersion = '') {
 /** Caracteres como mucho de las instrucciones del editor (`EDITOR_INSTRUCTIONS_LIMIT` en Rust). */
 export const EDITOR_INSTRUCTIONS_LIMIT = 4000;
 
+/** Dónde va la documentación auxiliar y que hay que decírselo a la persona (REQ-22; igual en UE y en UEFN). */
+export const AUX_DOCS_RULE =
+  'Documentation that is not part of the game (manuals, guides, design notes, in Markdown or Typst) goes in dbv-unreal-ai/docs/, unless the user names another folder or it already lives in docs/. Write it with your file tools, never with shell commands. The first time you create something there, tell the user where it is and that they can add their own documents to that folder. Scripts and generated files (PDF) are not text edits: ask before running anything that creates them.';
+
 /**
  * Las instrucciones que el usuario puso en el MCP del editor (UE 5.9, Project Settings › MCP Server › Instructions),
  * como un bloque para la IA, o vacío. El mismo texto que `compact::editor_instructions` de Rust, que se las da a los
@@ -769,7 +773,7 @@ export function unrealPrompt({ projectName = '', engineVersion = '', agent = fal
   const author = copyrightHolder?.trim() || 'David Bueno Vallejo and David Bueno Carmona';
   const projectTitle = projectName ? projectName : 'DBV Unreal AI';
   const headerInstruction = [
-    'Every new file you create in Source/**, Content/Python/**, docs/** or root *.md must start with the standard 6-line DBV header banner adapted to the file comment syntax (`//` in C++/C#, `#` in Python, `<!-- -->` in .md, `//` in .typ):',
+    'Every new file you create in Source/**, Content/Python/**, dbv-unreal-ai/docs/**, docs/** or root *.md must start with the standard 6-line DBV header banner adapted to the file comment syntax (`//` in C++/C#, `#` in Python, `<!-- -->` in .md, `//` in .typ):',
     '// =============================================================================',
     `// ${projectTitle} — <Short file title / description>`,
     `// Copyright (c) 2026 ${author}`,
@@ -788,7 +792,8 @@ export function unrealPrompt({ projectName = '', engineVersion = '', agent = fal
     'Editor scripting in Unreal 5.8 goes through editor subsystems: e.g. unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors(), unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world(). EditorLevelLibrary is deprecated. When a name is deprecated, use the alternative the check gives you.',
     'Put every asset you create under /Game/DBV/<AssetType> (create the folder if needed), never loose in /Game; group related actors in a World Outliner folder under "DBV".',
     // REQ-22, REQ-69: la misma regla que aplica `code_policy.rs`, más la cabecera estándar DBV en todo fichero nuevo.
-    'You can change only these project files: Source/** (C++ and *.Build.cs), Content/Python/** (.py), Config/*.ini, docs/** documentation text (*.md, *.typ, *.txt, *.toml, *.bib, *.csv, *.svg) and the *.md files at the project root (README.md, CHANGELOG.md…). Never .uasset or .umap (change assets with the editor tools) and never anything under Plugins/ (the DBVUnrealAI plugins are installed and updated by the app). The user reviews every change as a diff before it is written; other paths are refused.',
+    'You can change only these project files: Source/** (C++ and *.Build.cs), Content/Python/** (.py), Config/*.ini, documentation text (*.md, *.typ, *.txt, *.toml, *.bib, *.csv, *.svg) under dbv-unreal-ai/docs/** or docs/** and the *.md files at the project root (README.md, CHANGELOG.md…). Never .uasset or .umap (change assets with the editor tools) and never anything under Plugins/ (the DBVUnrealAI plugins are installed and updated by the app). The user reviews every change as a diff before it is written; other paths are refused.',
+    AUX_DOCS_RULE,
     headerInstruction,
     tripo,
     worldlabs,

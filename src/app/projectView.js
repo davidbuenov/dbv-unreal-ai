@@ -482,6 +482,7 @@ export function createProjectView(host, deps) {
       memory.active
         ? el('p', { text: t('memory.activeSummary', { lines: String(memory.memory.text.split('\n').length), open: String(open) }) })
         : el('p', { className: 'hint', text: t('memory.intro') }),
+      el('p', { className: 'hint', text: t('memory.docsHint') }),
       el(
         'div',
         { className: 'row' },
