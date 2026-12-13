@@ -752,9 +752,8 @@ def start_pie_playtest_tracker(duration_seconds: float = 3.0, actions_json: str 
         st["elapsed"] += dt
         st["dt_samples"].append(dt)
 
-        pie_worlds = unreal.EditorLevelLibrary.get_pie_worlds(False) if hasattr(unreal, "EditorLevelLibrary") else []
-        if pie_worlds:
-            pie_world = pie_worlds[0]
+        pie_world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_game_world()
+        if pie_world is not None:
             pawn = unreal.GameplayStatics.get_player_pawn(pie_world, 0)
             if pawn is not None:
                 st["pawn_spawned"] = True

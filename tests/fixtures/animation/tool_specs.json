@@ -88,7 +88,7 @@
   },
   {
     "name": "unreal_import_animation",
-    "description": "Import a Kimodo animation from the DBV Unreal AI Library (FBX + metadata) into the open UE 5.8.4 or 5.9 project, on an existing skeleton, and optionally play it on an actor. Without `skeleton`, the one that fits the animation's bones is chosen; if several fit, they are returned to ask the user; if none fits, retarget it (REQ-135).",
+    "description": "Import a Kimodo animation from the DBV Unreal AI Library (FBX + metadata) into the open UE 5.8.4 or 5.9 project, on an existing skeleton, and optionally play it on an actor. With `actor`, that character's own skeleton is used. Without `skeleton` or `actor`, the one that fits the animation's bones is chosen; if several fit, they are returned to ask the user; if none fits, retarget it (REQ-135).",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -102,7 +102,7 @@
         },
         "actor": {
           "type": "string",
-          "description": "Optional skeletal mesh actor label to play it on."
+          "description": "Optional label of a skeletal mesh actor in the open level: the animation is imported on its skeleton and played on it."
         }
       },
       "required": [

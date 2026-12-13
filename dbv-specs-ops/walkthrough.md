@@ -15,6 +15,8 @@ En vivo el 2026-12-13, con la 5.9.0 final (CL 61469031) y UEFN 44 abierto a la v
 | Dos editores a la vez (5.9 y UEFN 44) | Funciona | Puertos 8001 y 8000. |
 | Toolsets, escena, Python y validación | Funciona | 147 toolsets. |
 | Permisos de la IA | **Se arregla** | `ShellToolset` lanza programas y no preguntaba en *Automático*. |
+| Aviso de arranque automático | **Se arregla** | La 5.9 final lo trae activado y la app lo daba por pendiente. |
+| Abrir UEFN y elegir su carpeta a mano | Funciona | UEFN 44 arrancó en 6 s por el launcher nuevo. |
 | Captura del viewport | Funciona | Imagen revisada. |
 | Fab: buscar | Funciona | Instalar, sin probar en esta revisión. |
 | Biblioteca y enviar un modelo | Funciona | — |
@@ -22,8 +24,8 @@ En vivo el 2026-12-13, con la 5.9.0 final (CL 61469031) y UEFN 44 abierto a la v
 | Splats con nuestro renderizador | Funciona | 1,92 M de splats, imagen revisada. Con el plugin de Epic, sin probar. |
 | Kimodo: generar | **Se arregla** | API de Epic. 6 s con el modelo cargado, 28 s cargándolo; 3 s pedidos, 3,0 s obtenidos. |
 | Kimodo: estado en la vista Proyecto | **Se arregla** | La respuesta de la sonda se descartaba. |
-| Importar una animación | Funciona | **Mejora propuesta:** si se indica el actor, usar su esqueleto en vez de preguntar. |
-| Retarget | Funciona | Avisa de una función obsoleta. |
+| Importar una animación | Funciona | **Mejora hecha:** con un actor indicado se usa su esqueleto. |
+| Retarget | Funciona | **Mejora hecha:** sin funciones obsoletas. |
 | Listar y validar MetaHumans | **Se arregla** | `unreal_validate_metahuman_outfit` devolvía `null`. |
 | Vestir con una falda de tela | No termina | Limitación conocida, no de la 5.9: falta el ajuste de `skirt`. Se deshace solo y ahora llega como error. **Mejora propuesta.** |
 | Exportar una prenda a la Biblioteca | **Se arregla** | En la conversación de la ventana no se guardaba; comprobado por el MCP. |

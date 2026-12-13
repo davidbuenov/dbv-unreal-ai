@@ -344,7 +344,8 @@ pub fn readiness_with_engine(uproject: &Path, source: &Path, engine: Option<Engi
     for name in retired_plugins(&project, engine.as_ref()) {
         checks.push(Check { id: format!("retired:{name}"), ok: false, detail: name.into() });
     }
-    let mcp = discovery::read_mcp_settings(dir);
+    let mut mcp = discovery::read_mcp_settings(dir);
+    mcp.auto_start = mcp.auto_start.or_else(|| discovery::engine_auto_start(engine.as_ref()));
     checks.push(Check {
         id: "autoStart".into(),
         ok: mcp.auto_start == Some(true),

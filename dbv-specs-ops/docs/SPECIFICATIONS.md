@@ -1314,7 +1314,7 @@ El problema de UEFN lo diagnosticó **Rafael Rodríguez Camero** (entrada del La
   - **Ámbito:** traer `pickPermissionMode` y `setMode` de `acpSession.js`. Claude Code arranca por ACP en el modo `auto`, que edita sin preguntar, y hoy la app no lo cambia. El nivel de autonomía (REQ-115) decide el modo: *Solo lectura* usa el de solo lectura y los demás, el que pregunta; la app sigue contestando sola cuando el nivel lo permite. Nunca se elige un modo que conceda permisos por su cuenta. Si el agente no tiene un modo adecuado, se avisa.
   - *Aceptación:* tests de cada nivel con los modos de Claude, de Codex y de un agente sin modos; `sync-ai.mjs --check` sin diferencias, salvo los 5 s de espera de `connectWizard.test.js`, un arreglo nuestro para el CI que debe volver al starter.
 
-- [ ] **REQ-140 · Encontrar UEFN y los motores con el Launcher nuevo y el antiguo:**
+- [x] **REQ-140 · Encontrar UEFN y los motores con el Launcher nuevo y el antiguo:**
   - **Ámbito:**
     - Un único lector da las instalaciones de las dos fuentes: `installations.jsonl` (carpeta del registro y, si falta, la habitual) y `LauncherInstalled.dat`. Lo usan UEFN y los motores de UE.
     - Las líneas rotas o desconocidas se saltan. Una entrada con `complete: false` pero con `version` cuenta: es una actualización en marcha.
@@ -1324,7 +1324,7 @@ El problema de UEFN lo diagnosticó **Rafael Rodríguez Camero** (entrada del La
     - «Abrir UEFN» usa `namespace`, `itemId` y `artifactId` de la entrada nueva, con la misma validación de caracteres.
   - *Aceptación:* tests con un `installations.jsonl` anonimizado (cambios, borrado, actualización a medias, línea rota), con el `.dat` antiguo, con los dos y sin ninguno; en vivo, los proyectos de `D:\Programacion\UEFN-Fornite` aparecen y «Abrir UEFN» funciona.
 
-- [ ] **REQ-141 · Elegir a mano la carpeta de UEFN y el `.uefnproject`:**
+- [x] **REQ-141 · Elegir a mano la carpeta de UEFN y el `.uefnproject`:**
   - **Ámbito:**
     - «Elegir la carpeta de UEFN…»: vale la de Fortnite o cualquiera de dentro; se valida y se guarda en `Documentos/DBV Unreal AI/`, como la del motor (REQ-119), y se puede quitar. Va por delante de la detección.
     - El botón de elegir proyecto admite `.uproject` y `.uefnproject`. El proyecto UEFN elegido se recuerda en la lista aunque su carpeta no esté en el `.ini`.

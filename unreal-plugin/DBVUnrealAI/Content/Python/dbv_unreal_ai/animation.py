@@ -180,6 +180,13 @@ def step(job: str) -> dict[str, Any]:
     return result
 
 
+def _go_to_frame(frame: int) -> None:
+    """Lleva Sequencer a ``frame`` (en la cadencia de la secuencia) y evalúa la escena."""
+    position = unreal.MovieSceneSequencePlaybackParams()
+    position.frame = unreal.FrameTime(unreal.FrameNumber(frame))
+    unreal.LevelSequenceEditorBlueprintLibrary.set_global_position(position)
+
+
 def write_root_motion(sequence_path: str, actor_label: str, animation_path: str) -> dict[str, Any]:
     """Escribe en el hueso ``root`` el avance del actor en Sequencer y activa el root motion. @spec REQ-134
 
@@ -194,16 +201,16 @@ def write_root_motion(sequence_path: str, actor_label: str, animation_path: str)
     if sequence is None or actor is None or not isinstance(animation, unreal.AnimSequence):
         return {"success": False, "error": "sequence, actor or animation not found"}
     previous = editor.get_current_level_sequence()
-    previous_time = editor.get_current_time()
+    previous_position = editor.get_global_position()
     if previous is None or previous.get_path_name() != sequence.get_path_name():
         editor.open_level_sequence(sequence)
     frames = int(unreal.AnimationLibrary.get_num_frames(animation))
     positions, rotations, scales = [], [], []
     try:
-        editor.set_current_time(0)
+        _go_to_frame(0)
         inverse_start = actor.get_actor_transform().inverse()
         for frame in range(frames + 1):
-            editor.set_current_time(frame)
+            _go_to_frame(frame)
             relative = actor.get_actor_transform() * inverse_start
             positions.append(relative.translation)
             rotations.append(relative.rotation)
@@ -215,7 +222,7 @@ def write_root_motion(sequence_path: str, actor_label: str, animation_path: str)
         # Sequencer vuelve a como lo tenía el usuario también si algo falla a mitad.
         if previous is not None and previous.get_path_name() != sequence.get_path_name():
             editor.open_level_sequence(previous)
-        editor.set_current_time(previous_time)
+        editor.set_global_position(previous_position)
     end = positions[-1]
     result = {"success": True, "animation": animation_path, "keys": len(positions), "end_cm": [round(end.x, 1), round(end.y, 1), round(end.z, 1)]}
     return result
@@ -235,6 +242,14 @@ CORE_BONES = ("root", "pelvis")
 MAX_MISSING_RATIO = 0.15
 
 
+def _fit_of(skeleton: Any, path: str, wanted: set[str]) -> dict[str, Any]:
+    """Cuánto encaja ``skeleton`` con los huesos de una animación: si es compatible y cuáles le faltan."""
+    have = _skeleton_bones(skeleton) if skeleton is not None else set()
+    missing = sorted(wanted - have)
+    compatible = bool(wanted) and all(b in have for b in CORE_BONES) and len(missing) <= MAX_MISSING_RATIO * len(wanted)
+    return {"skeleton": path, "compatible": compatible, "missing": len(missing), "missing_sample": missing[:5]}
+
+
 def skeleton_candidates(bones: list[str], root: str = "/Game") -> list[dict[str, Any]]:
     """Esqueletos del proyecto ordenados por los huesos de la animación que les faltan, con si son compatibles. @spec REQ-135"""
     registry = unreal.AssetRegistryHelpers.get_asset_registry()
@@ -242,18 +257,39 @@ def skeleton_candidates(bones: list[str], root: str = "/Game") -> list[dict[str,
     found: list[dict[str, Any]] = []
     for data in registry.get_assets_by_path(root, recursive=True):
         if str(data.asset_class_path.asset_name) == "Skeleton":
-            skeleton = unreal.load_asset(str(data.package_name))
-            have = _skeleton_bones(skeleton) if skeleton is not None else set()
-            missing = sorted(wanted - have)
-            compatible = bool(wanted) and all(b in have for b in CORE_BONES) and len(missing) <= MAX_MISSING_RATIO * len(wanted)
-            found.append({"skeleton": str(data.package_name), "compatible": compatible, "missing": len(missing), "missing_sample": missing[:5]})
+            found.append(_fit_of(unreal.load_asset(str(data.package_name)), str(data.package_name), wanted))
     return sorted(found, key=lambda c: (not c["compatible"], c["missing"], c["skeleton"]))
 
 
-def import_animation(source_file: str, skeleton: str = "", folder_path: str = ANIMATIONS_FOLDER, asset_name: str = "") -> dict[str, Any]:
+def _skeleton_for_import(bones: list[str], skeleton: str, actor: str) -> dict[str, Any]:
+    """Esqueleto sobre el que importar: el indicado, el del actor indicado o el que mejor encaje. @spec REQ-135
+
+    Devuelve ``{"fit": ...}`` con el elegido, o un ``error`` (con ``choose`` y ``closest`` si hay que elegir).
+    """
+    mesh = _mesh_of(actor) if actor and not skeleton else None
+    own = mesh.get_editor_property("skeleton") if mesh is not None else None
+    if skeleton:
+        result: dict[str, Any] = {"fit": {"skeleton": skeleton, "missing": 0, "missing_sample": []}}
+    elif actor and own is None:
+        result = {"error": f"no skeletal mesh actor called {actor} in the open level"}
+    elif actor:
+        fit = _fit_of(own, own.get_path_name(), set(bones))
+        misfit = bool(bones) and not fit["compatible"]
+        result = {"error": f"the skeleton of {actor} ({fit['skeleton']}) does not fit this animation: import it without `actor` and retarget it to {actor} (unreal_retarget_animation)", "closest": [fit]} if misfit else {"fit": fit}
+    else:
+        candidates = skeleton_candidates(bones)
+        compatible = [c for c in candidates if c["compatible"]]
+        best = [c for c in compatible if c["missing"] == compatible[0]["missing"]]
+        reason = "several skeletons fit this animation equally: choose one" if best else "no skeleton of the project fits this animation: retarget it to your character (unreal_retarget_animation)"
+        result = {"fit": best[0]} if len(best) == 1 else {"error": reason, "choose": [c["skeleton"] for c in best], "closest": candidates[:3]}
+    return result
+
+
+def import_animation(source_file: str, skeleton: str = "", folder_path: str = ANIMATIONS_FOLDER, asset_name: str = "", actor: str = "") -> dict[str, Any]:
     """Importa un FBX que solo trae animación sobre un esqueleto que YA existe en el proyecto. @spec REQ-135
 
-    Sin ``skeleton``, se elige con la lista de huesos de ``animation_metadata.json`` (junto al FBX): si un solo
+    Con ``actor`` (la etiqueta de un personaje del nivel) y sin ``skeleton``, se usa el esqueleto de ese personaje.
+    Sin ninguno de los dos, se elige con la lista de huesos de ``animation_metadata.json`` (junto al FBX): si un solo
     esqueleto los tiene todos, ese; si hay varios, se devuelven para que el usuario elija; si ninguno, se dice qué
     falta (retarget, REQ-136). El FBX no guarda ``enable_root_motion`` (P-38 e): se repone desde los metadatos.
     """
@@ -264,17 +300,13 @@ def import_animation(source_file: str, skeleton: str = "", folder_path: str = AN
         return {"success": False, "error": f"file not found: {source_file}"}
     if not folder_path.startswith("/Game/"):
         return {"success": False, "error": "folder_path must be under /Game/"}
-    candidates = [] if skeleton else skeleton_candidates(list(metadata.get("bones") or []))
-    compatible = [c for c in candidates if c["compatible"]]
-    best = [c["skeleton"] for c in compatible if c["missing"] == compatible[0]["missing"]] if compatible else []
-    if not skeleton and len(best) != 1:
-        reason = "several skeletons fit this animation equally: choose one" if best else "no skeleton of the project fits this animation: retarget it to your character (unreal_retarget_animation)"
-        return {"success": False, "error": reason, "choose": best, "closest": candidates[:3]}
-    skeleton_path = skeleton or best[0]
-    chosen = next((c for c in candidates if c["skeleton"] == skeleton_path), None)
-    target = unreal.load_asset(skeleton_path)
+    picked = _skeleton_for_import(list(metadata.get("bones") or []), skeleton, actor)
+    if "error" in picked:
+        return {"success": False, **picked}
+    chosen = picked["fit"]
+    target = unreal.load_asset(chosen["skeleton"])
     if not isinstance(target, unreal.Skeleton):
-        return {"success": False, "error": f"not a Skeleton: {skeleton_path}"}
+        return {"success": False, "error": f"not a Skeleton: {chosen['skeleton']}"}
     if not unreal.EditorAssetLibrary.does_directory_exist(folder_path):
         unreal.EditorAssetLibrary.make_directory(folder_path)
     options = unreal.FbxImportUI()
@@ -294,7 +326,7 @@ def import_animation(source_file: str, skeleton: str = "", folder_path: str = AN
     unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
     animations = [p for p in (str(x) for x in task.get_editor_property("imported_object_paths")) if isinstance(unreal.load_asset(p), unreal.AnimSequence)]
     result: dict[str, Any] = {"success": bool(animations), "skeleton": target.get_path_name(), "animations": animations}
-    if chosen is not None and chosen["missing"]:
+    if chosen["missing"]:
         result["note"] = f"{chosen['missing']} bones of the animation are not in this skeleton and were dropped (e.g. {', '.join(chosen['missing_sample'])})"
     if animations:
         animation = unreal.load_asset(animations[0])
@@ -370,6 +402,29 @@ def _retargeter_for(source_mesh: Any, target_mesh: Any) -> Any:
     return retargeter
 
 
+def _run_retarget(animation: Any, source: Any, destination: Any, retargeter: Any) -> list[Any]:
+    """Duplica ``animation`` junto a la original con el retargeter. Vacío si el motor no puede (entonces lanza)."""
+    inputs = unreal.IKRetargetBatchOperationInputs()
+    values = {
+        "assets_to_retarget": [unreal.EditorAssetLibrary.find_asset_data(animation.get_path_name())],
+        "source_mesh": source,
+        "target_mesh": destination,
+        "ik_retarget_asset": retargeter,
+        "suffix": f"_{destination.get_name()}",
+        "target_path": animation.get_path_name().rsplit("/", 1)[0],
+        "include_referenced_assets": False,
+        "overwrite_existing_files": True,
+    }
+    for name, value in values.items():
+        inputs.set_editor_property(name, value)
+    try:
+        found = list(unreal.IKRetargetBatchOperation.run_batch_retarget(inputs) or [])
+    except Exception as error:  # noqa: BLE001 — el motor lanza en vez de devolver una lista vacía
+        unreal.log_warning(f"DBV: IK Retargeter: {error}")
+        found = []
+    return found
+
+
 def retarget(animation_path: str, target: str, source_mesh: str = "") -> dict[str, Any]:
     """Lleva una animación a otro personaje con el IK Retargeter del motor (P-39), solo con API pública. @spec REQ-136
 
@@ -386,8 +441,7 @@ def retarget(animation_path: str, target: str, source_mesh: str = "") -> dict[st
     if not unreal.EditorAssetLibrary.does_directory_exist(RETARGET_FOLDER):
         unreal.EditorAssetLibrary.make_directory(RETARGET_FOLDER)
     retargeter = _retargeter_for(source, destination)
-    folder = animation.get_path_name().rsplit("/", 1)[0]
-    found = unreal.IKRetargetBatchOperation.duplicate_and_retarget([unreal.EditorAssetLibrary.find_asset_data(animation.get_path_name())], source, destination, retargeter, "", "", "", f"_{destination.get_name()}", folder, False, False, True)
+    found = _run_retarget(animation, source, destination, retargeter)
     created = [str(d.package_name) for d in found if isinstance(unreal.load_asset(str(d.package_name)), unreal.AnimSequence)]
     result: dict[str, Any] = {"success": bool(created), "animations": created, "retargeter": retargeter.get_path_name(), "source_mesh": source.get_path_name(), "target_mesh": destination.get_path_name()}
     if created:

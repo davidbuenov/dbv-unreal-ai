@@ -79,11 +79,11 @@ pub fn specs() -> Vec<Value> {
         ),
         tool(
             "unreal_import_animation",
-            "Import a Kimodo animation from the DBV Unreal AI Library (FBX + metadata) into the open UE 5.8.4 or 5.9 project, on an existing skeleton, and optionally play it on an actor. Without `skeleton`, the one that fits the animation's bones is chosen; if several fit, they are returned to ask the user; if none fits, retarget it (REQ-135).",
+            "Import a Kimodo animation from the DBV Unreal AI Library (FBX + metadata) into the open UE 5.8.4 or 5.9 project, on an existing skeleton, and optionally play it on an actor. With `actor`, that character's own skeleton is used. Without `skeleton` or `actor`, the one that fits the animation's bones is chosen; if several fit, they are returned to ask the user; if none fits, retarget it (REQ-135).",
             json!({
                 "id": { "type": "string", "description": "Library id of the animation (library_list)." },
                 "skeleton": { "type": "string", "description": "Optional Skeleton asset path, e.g. /Game/Characters/Mannequins/Meshes/SK_Mannequin." },
-                "actor": { "type": "string", "description": "Optional skeletal mesh actor label to play it on." }
+                "actor": { "type": "string", "description": "Optional label of a skeletal mesh actor in the open level: the animation is imported on its skeleton and played on it." }
             }),
             &["id"],
         ),
@@ -205,7 +205,7 @@ pub fn import(editor: &mut impl KimodoEditor, library: &Library, id: &str, skele
     };
     let path = library.file_path(&entry.id, &fbx).map_err(|e| e.to_string())?;
     let name: String = entry.name.chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }).collect();
-    let done = editor.python(&code("animation", "import_animation", &json!({ "source_file": path.to_string_lossy(), "skeleton": skeleton, "asset_name": name.trim_matches('_') })))?;
+    let done = editor.python(&code("animation", "import_animation", &json!({ "source_file": path.to_string_lossy(), "skeleton": skeleton, "actor": actor, "asset_name": name.trim_matches('_') })))?;
     if done.get("success") != Some(&json!(true)) {
         let choose = done.get("choose").map(Value::to_string).unwrap_or_default();
         let closest = done.get("closest").map(Value::to_string).unwrap_or_default();

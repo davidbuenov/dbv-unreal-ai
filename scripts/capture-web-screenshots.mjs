@@ -217,12 +217,12 @@ async function run() {
               </div>
               <pre><code>import unreal
 # Crear actor nativo de Gaussian Splatting DBV
-splat_actor = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.DbvGaussianSplatActor, unreal.Vector(1250, -450, 0))
+splat_actor = unreal.get_editor_subsystem(unreal.EditorActorSubsystem).spawn_actor_from_class(unreal.DbvGaussianSplatActor, unreal.Vector(1250, -450, 0))
 splat_actor.set_actor_label("World_PirateIsland_3DGS")
 splat_actor.load_splat_file("/Game/DBV/Generated/IslaPirata/world.spz")
 
 # Añadir malla de colisión física sincronizada
-collider = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(1250, -450, 0))
+collider = unreal.get_editor_subsystem(unreal.EditorActorSubsystem).spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(1250, -450, 0))
 collider.static_mesh_component.set_static_mesh(unreal.load_asset("/Game/DBV/Generated/IslaPirata/collision.glb"))
 collider.set_actor_hidden_in_game(True)
 collider.set_actor_enable_collision(True)

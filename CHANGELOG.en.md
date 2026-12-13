@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Added
 - **"Themes and colors" menu (REQ-138, S181):** ten themes (Light, Dark, Sepia, High contrast, Nord, Dracula, Catppuccin Mocha and Latte, Solarized Dark and Gruvbox Dark) and a custom one with 18 editable colors and a contrast warning. Open it with the 🎨 button in the header or in *Settings → Appearance*, in Spanish, English and Chinese. You now choose the three quick buttons in the header. Anyone already using Light, Dark or Sepia keeps their theme. It is the menu shared by the DBV apps (`dbv-tauri-starter` 0.6.0), so Dark now has a slightly bluer tone.
 - **Choose the UEFN folder and project by hand (REQ-141, S187):** if the app does not find UEFN, "Choose the UEFN folder…" accepts the Fortnite folder or any folder inside it, checks that the editor is there and remembers it; you can go back to automatic detection. "Choose project…" now accepts both `.uproject` and `.uefnproject`, even when the UEFN project is outside the usual folders. Suggested by Rafael Rodríguez Camero.
+- **The animation goes to your character's skeleton (REQ-135, S191):** if you tell the AI which character should get a Library animation, it imports it on that character's skeleton without asking which one. If it does not fit, it offers to move it with the IK Retargeter.
+- **No deprecated Unreal functions (REQ-143, S191):** the Python plugin no longer uses the ones Epic marked as deprecated in Sequencer, the IK Retargeter and the level. The new ones also exist in 5.8.
 
 ### Security
 - **Subscription agents work in a mode that asks for permission (REQ-139, S182):** Claude Code starts in `auto` by default, which edits files without asking, and the app did not change it. Each message is now sent in the mode your autonomy level needs: one that does not edit in *Read only*, and one that asks in the others (the app still answers by itself whatever your level allows). If the agent has no read-only mode, the message is not sent and the reason is shown; if it has none that asks, you are warned.
@@ -35,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **MetaHuman reports that got lost (REQ-144, S189):** `unreal_validate_metahuman_outfit` returned `null` to agents, and a failed dressing looked like a success. In the app's conversation, `unreal_export_outfit` exported the garment but did not save it to the Library. The app and the MCP now read the editor's report properly.
 - **Busy editor (REQ-143, S189):** right after opening, the final 5.9 rejects calls for a while. The app waits and retries; before, it connected "with no tools" or switched to another open editor, such as UEFN.
 - **The Python tests pass together again in CI:** `test_animation.py` replaced the simulated `unreal` module and did not put it back, so the `test_editor.py` tests that ran afterwards failed. It now restores it when done. Only the tests are affected: the v0.8.0 binaries are the same.
+- **"Auto start" is no longer shown as pending on the final 5.9 (REQ-143, S191):** Epic ships it on by default and the editor removes it from your settings. The app took it as off even though the server was starting.
 
 ## [0.8.0] - 2026-11-30
 

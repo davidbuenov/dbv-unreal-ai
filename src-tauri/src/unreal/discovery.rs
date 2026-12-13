@@ -392,6 +392,14 @@ pub fn read_mcp_settings(project_dir: &Path) -> McpSettings {
     settings
 }
 
+/// Arranque automático que trae el motor de fábrica (`Engine/Config/BaseEditorPerProjectUserSettings.ini`). La 5.9 final
+/// lo trae activado, y el editor borra del `.ini` del usuario lo que coincide con ese valor. @spec REQ-143
+pub fn engine_auto_start(engine: Option<&EngineInstall>) -> Option<bool> {
+    let base = engine.map(|e| Path::new(&e.root).join("Engine").join("Config").join("BaseEditorPerProjectUserSettings.ini"));
+    let text = base.and_then(|path| std::fs::read_to_string(path).ok());
+    text.and_then(|t| ini::get(&t, mcp_section_for(engine), "bAutoStartServer").map(|flag| flag.eq_ignore_ascii_case("true")))
+}
+
 // ─── Editores en marcha ──────────────────────────────────────────────
 
 /// El `.uproject` de una línea de comandos del editor, si la hay.
@@ -564,6 +572,19 @@ mod tests {
         assert_eq!(mcp_section_for(Some(&engine(8))), MCP_SECTION);
         assert_eq!(mcp_section_for(Some(&engine(9))), MCP_SECTION_59);
         assert_eq!(mcp_section_for(None), MCP_SECTION);
+    }
+
+    /// @spec REQ-143
+    #[test]
+    fn el_arranque_automatico_puede_venir_del_motor() {
+        let dir = tempfile::tempdir().unwrap();
+        let engine = EngineInstall { version: "5.9.0".into(), major: 5, minor: 9, patch: 0, root: dir.path().to_string_lossy().into_owned(), editor: String::new(), editor_exists: true };
+        assert_eq!(engine_auto_start(Some(&engine)), None);
+        let config = dir.path().join("Engine/Config");
+        std::fs::create_dir_all(&config).unwrap();
+        std::fs::write(config.join("BaseEditorPerProjectUserSettings.ini"), format!("[{MCP_SECTION_59}]\nbAutoStartServer=True\n")).unwrap();
+        assert_eq!(engine_auto_start(Some(&engine)), Some(true));
+        assert_eq!(engine_auto_start(None), None);
     }
 
     /// @spec REQ-01

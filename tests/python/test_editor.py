@@ -838,7 +838,7 @@ class PlaytestTrackerTests(unittest.TestCase):
             add_movement_input=_add_move,
             jump=_jump,
         )
-        unreal_mod.EditorLevelLibrary = types.SimpleNamespace(get_pie_worlds=lambda _: [object()])
+        unreal_mod.UnrealEditorSubsystem = type("UnrealEditorSubsystem", (), {"get_game_world": lambda self: object()})
         unreal_mod.GameplayStatics = types.SimpleNamespace(get_player_pawn=lambda world, idx: pawn)
 
     def test_playtest_tracker_mueve_pawn_y_calcula_telemetria(self) -> None:

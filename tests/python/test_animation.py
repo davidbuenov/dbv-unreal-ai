@@ -318,12 +318,12 @@ def fake_generation_unreal() -> types.ModuleType:
             return {"user_sequence": user_sequence, "ours": sequence}[state["open"]]
 
         @staticmethod
-        def get_current_time() -> int:
-            return state["time"]
+        def get_global_position() -> Any:
+            return types.SimpleNamespace(frame=state["time"])
 
         @staticmethod
-        def set_current_time(frame: int) -> None:
-            state["time"] = frame
+        def set_global_position(position: Any) -> None:
+            state["time"] = position.frame
 
         @staticmethod
         def open_level_sequence(seq: Any) -> None:
@@ -340,6 +340,8 @@ def fake_generation_unreal() -> types.ModuleType:
     mod.MovieSceneAnimMixerBakeExtensions = types.SimpleNamespace(bake_to_anim_sequence_async=lambda *a: Async())
     mod.LevelSequenceEditorBlueprintLibrary = Editor
     mod.Vector = _Vec
+    mod.MovieSceneSequencePlaybackParams = types.SimpleNamespace
+    mod.FrameTime = mod.FrameNumber = lambda value: value
     mod.EditorActorSubsystem = object
     mod.get_editor_subsystem = lambda cls: types.SimpleNamespace(get_all_level_actors=lambda: [Actor()])
     mod.EditorAssetLibrary = types.SimpleNamespace(does_directory_exist=lambda p: True, make_directory=lambda p: None,
@@ -394,17 +396,17 @@ class GenerationStepTests(unittest.TestCase):
 
     def test_si_falla_a_mitad_sequencer_vuelve_a_como_lo_tenia_el_usuario(self) -> None:
         self.unreal.state["time"] = 37
-        original = self.unreal.LevelSequenceEditorBlueprintLibrary.set_current_time
+        original = self.unreal.LevelSequenceEditorBlueprintLibrary.set_global_position
 
-        def failing(frame: int) -> None:
-            original(frame)
-            if frame == 2:
+        def failing(position: Any) -> None:
+            original(position)
+            if position.frame == 2:
                 raise RuntimeError("editor ocupado")
 
-        self.unreal.LevelSequenceEditorBlueprintLibrary.set_current_time = staticmethod(failing)
+        self.unreal.LevelSequenceEditorBlueprintLibrary.set_global_position = staticmethod(failing)
         with self.assertRaises(RuntimeError):
             self.anim.write_root_motion("/Game/DBV/Animations/Sequences/LS_zz", "zz_Manny", "/Game/DBV/Animations/zz_Walk")
-        self.unreal.LevelSequenceEditorBlueprintLibrary.set_current_time = staticmethod(original)
+        self.unreal.LevelSequenceEditorBlueprintLibrary.set_global_position = staticmethod(original)
         self.assertEqual((self.unreal.state["open"], self.unreal.state["time"]), ("user_sequence", 37))
         self.assertFalse(self.unreal.state["root_motion"], "no se activa el root motion de una animación a medias")
 
@@ -511,6 +513,41 @@ class ImportAnimationTests(unittest.TestCase):
         self.assertTrue(done["success"], done)
 
 
+class ImportOnActorTests(unittest.TestCase):
+    """El esqueleto sale del personaje indicado, sin preguntar. @spec REQ-135"""
+
+    setUp = ImportAnimationTests.setUp
+    tearDown = ImportAnimationTests.tearDown
+
+    def _with_actor(self, skeletons: dict[str, list[str]], own: str) -> Any:
+        mod = fake_import_unreal(skeletons)
+        mesh = types.SimpleNamespace(get_editor_property=lambda name: mod.load_asset(own))
+        component = types.SimpleNamespace(get_name=lambda: "Body", get_skeletal_mesh_asset=lambda: mesh)
+        actor = types.SimpleNamespace(get_actor_label=lambda: "Quinn", get_components_by_class=lambda cls: [component])
+        mod.SkeletalMesh = mod.SkeletalMeshComponent = mod.EditorActorSubsystem = type("Unused", (), {})
+        mod.get_editor_subsystem = lambda cls: types.SimpleNamespace(get_all_level_actors=lambda: [actor])
+        load = mod.load_asset
+        mod.load_asset = lambda path: load(path) or load(path.rsplit(".", 1)[0])
+        return load_animation(mod)
+
+    def test_con_dos_iguales_usa_el_del_actor(self) -> None:
+        anim = self._with_actor({"/Game/A/SK_A": MANNY_58, "/Game/B/SK_B": MANNY_58}, "/Game/B/SK_B")
+        done = anim.import_animation(str(self.fbx), actor="Quinn")
+        self.assertTrue(done["success"], done)
+        self.assertEqual(done["skeleton"], "/Game/B/SK_B.SK_B")
+        self.assertIn("1 bones", done["note"])
+
+    def test_si_el_esqueleto_del_actor_no_encaja_propone_retargetear(self) -> None:
+        anim = self._with_actor({"/Game/A/SK_A": MANNY_58, "/Game/D/SK_Dog": ["root", "tail"]}, "/Game/D/SK_Dog")
+        done = anim.import_animation(str(self.fbx), actor="Quinn")
+        self.assertFalse(done["success"])
+        self.assertIn("retarget it to Quinn", done["error"])
+
+    def test_un_actor_que_no_existe_se_dice(self) -> None:
+        anim = self._with_actor({"/Game/A/SK_A": MANNY_58}, "/Game/A/SK_A")
+        self.assertIn("no skeletal mesh actor called Nadie", anim.import_animation(str(self.fbx), actor="Nadie")["error"])
+
+
 class RetargetTests(unittest.TestCase):
     """@spec REQ-136"""
 
@@ -541,6 +578,13 @@ class RetargetTests(unittest.TestCase):
             def get_path_name(self) -> str:
                 return "/Game/DBV/Animations/Walk.Walk"
 
+        class Inputs:
+            def __init__(self) -> None:
+                self.props: dict[str, Any] = {}
+
+            def set_editor_property(self, name: str, value: Any) -> None:
+                self.props[name] = value
+
         body = SkeletalMesh("f_med_nrw_body")
         components = [types.SimpleNamespace(get_name=lambda: "Face", get_skeletal_mesh_asset=lambda: SkeletalMesh("face")),
                       types.SimpleNamespace(get_name=lambda: "Body", get_skeletal_mesh_asset=lambda: body)]
@@ -564,7 +608,9 @@ class RetargetTests(unittest.TestCase):
         mod.RetargetSourceOrTarget = types.SimpleNamespace(SOURCE="s", TARGET="t")
         mod.AutoMapChainType = types.SimpleNamespace(FUZZY="fuzzy")
         mod.AssetToolsHelpers = types.SimpleNamespace(get_asset_tools=lambda: types.SimpleNamespace(create_asset=lambda name, *a: created.append(name) or types.SimpleNamespace(get_path_name=lambda: f"/Game/DBV/Animations/Retarget/{name}")))
-        mod.IKRetargetBatchOperation = types.SimpleNamespace(duplicate_and_retarget=lambda *a: [types.SimpleNamespace(package_name="/Game/DBV/Animations/Walk_f_med_nrw_body")])
+        mod.IKRetargetBatchOperationInputs = Inputs
+        mod.batches = []
+        mod.IKRetargetBatchOperation = types.SimpleNamespace(run_batch_retarget=lambda inputs: mod.batches.append(inputs.props) or [types.SimpleNamespace(package_name="/Game/DBV/Animations/Walk_f_med_nrw_body")])
         mod.AnimationLibrary = types.SimpleNamespace(get_num_frames=lambda a: 150)
         mod.created = created
         mod.result_anim = result_anim
@@ -578,6 +624,8 @@ class RetargetTests(unittest.TestCase):
         self.assertEqual(done["target_mesh"], "/Game/M/f_med_nrw_body.f_med_nrw_body")
         self.assertEqual(mod.created, ["IK_SKM_Manny", "IK_f_med_nrw_body", "RTG_SKM_Manny_to_f_med_nrw_body"])
         self.assertEqual((done["frames"], mod.result_anim.props["enable_root_motion"]), (150, True))
+        batch = mod.batches[0]
+        self.assertEqual((batch["suffix"], batch["target_path"], batch["include_referenced_assets"]), ("_f_med_nrw_body", "/Game/DBV/Animations", False))
 
     def test_reutiliza_el_retargeter_que_ya_existe(self) -> None:
         mod = self._unreal(existing={"/Game/DBV/Animations/Retarget/RTG_SKM_Manny_to_f_med_nrw_body"})
@@ -593,13 +641,20 @@ class RetargetTests(unittest.TestCase):
 
     def test_si_el_motor_no_retargetea_lo_dice_sin_resultado_a_medias(self) -> None:
         mod = self._unreal(existing=set())
-        mod.IKRetargetBatchOperation = types.SimpleNamespace(duplicate_and_retarget=lambda *a: [])
+        warnings: list[str] = []
+
+        def refuse(inputs: Any) -> list[Any]:
+            raise RuntimeError("no retarget op can run")
+
+        mod.IKRetargetBatchOperation = types.SimpleNamespace(run_batch_retarget=refuse)
+        mod.log_warning = warnings.append
         done = load_animation(mod).retarget("/Game/DBV/Animations/Walk", "BP_Victoria", source_mesh="/Game/M/SKM_Manny")
         self.assertFalse(done["success"])
         self.assertEqual(done["animations"], [])
         self.assertNotIn("animation", done)
         self.assertIn("could not map this character automatically", done["error"])
         self.assertTrue(mod.result_anim.props["enable_root_motion"], "no se toca ningún asset")
+        self.assertIn("no retarget op can run", warnings[0])
 
 
 if __name__ == "__main__":
