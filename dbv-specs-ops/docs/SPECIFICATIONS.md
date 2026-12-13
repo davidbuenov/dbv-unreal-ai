@@ -123,7 +123,7 @@ Origen: el usuario probó la app con Claude Code y pidió un pirata. Hallazgos: 
 
 *Por qué (2026-10-26, con el usuario):* es lo que diferencia la app de usar un agente directamente. La memoria **pertenece al proyecto**, no a una conversación ni a un agente: las decisiones viajan con el proyecto (git, Perforce) y las ve cualquier IA conectada. Es una versión mínima del desarrollo guiado por especificaciones: dos ficheros, sin IDs de requisito ni fases. Vale para cualquier trabajo en Unreal (niveles, Blueprints, C++, iluminación, assets); Tripo y World Labs son un caso más.
 
-- [ ] **REQ-34 · Carpeta de memoria del proyecto:** `dbv-unreal-ai/` en la carpeta del `.uproject`, con dos ficheros **en inglés** (encabezados, plantillas y las entradas que escribe la IA; los nombres literales del usuario, como assets o rutas, se copian tal cual):
+- [ ] **REQ-34 · Carpeta de memoria del proyecto:** `dbv-unreal-ai/` en la carpeta del `.uproject` (o del `.uefnproject`), con dos ficheros **en inglés** (encabezados, plantillas y las entradas que escribe la IA; los nombres literales del usuario, como assets o rutas, se copian tal cual):
   - `memory.md`: `## Project` (qué es el proyecto, dirección de arte, plataforma), `## Conventions` (carpetas, nombres, escala…), `## Decisions` (`- **YYYY-MM-DD — title:** decision. Why: reason.`) y `## Lessons`;
   - `task.md`: `## Goal` (objetivo actual), `## Tasks` (lista de casillas, REQ-36) y `## Next step`.
   Reglas:
@@ -964,7 +964,7 @@ Buena parte se solapa con la app (ver `memory.md`, ADR-V060-002). El usuario dec
 - [ ] **REQ-115 · Paridad con el Unreal Assistant [P2] (amplía REQ-12, REQ-43):**
   - **Ámbito:** lo que ofrece el panel de Epic y la app todavía no.
     - **Agentes:** se añaden **Cursor** (`agent acp`) y **OpenCode** (`opencode acp`) a los agentes ACP. OpenCode permite además usar modelos locales con un agente.
-    - **Autonomía:** niveles equivalentes a los de Epic (*Preguntar*, *Solo lectura*, *Editar*, *Automático*, *Total*), que se suman a las aprobaciones actuales. Por defecto se sigue pidiendo permiso para escribir.
+    - **Autonomía:** niveles equivalentes a los de Epic (*Preguntar*, *Solo lectura*, *Editar*, *Automático*, *Total*), que se suman a las aprobaciones actuales. Por defecto se sigue pidiendo permiso para escribir. Las **preguntas** del agente (varias respuestas, no un permiso) las contesta siempre la persona, en todos los niveles.
     - **Avisos:** sonido o insignia en la barra de tareas cuando la IA espera una aprobación.
     - **Conocimiento:** en 5.9 se pueden consultar las instrucciones del proyecto (`Instructions` del MCP) y la Knowledge Base. La memoria de la app (REQ-34) se mantiene y no se duplica en ellas.
   - *Aceptación:* Cursor y OpenCode aparecen en el selector de agentes si están instalados; en *Solo lectura* no se ejecuta ninguna herramienta de escritura (0 siempre); el aviso salta con la app en segundo plano.
@@ -1362,6 +1362,18 @@ El problema de UEFN lo diagnosticó **Rafael Rodríguez Camero** (entrada del La
     - Web: enlace «Saltar al contenido», foco visible, capturas ampliables con el teclado, `prefers-reduced-motion` y sin desbordes a 320 px.
     - La web, en español e inglés, explica qué se cuida y cómo avisar de un problema. No dice que la app cumpla la norma: solo lo que se ha comprobado.
   - *Aceptación:* axe-core sin fallos en las vistas, las pestañas y los diálogos revisados y en las 4 páginas web; tests de contraste, foco y estructura en verde.
+
+### 3.29. Escribir a la IA mientras trabaja [siguiente versión]
+
+- [ ] **REQ-146 · Mensajes con un turno en marcha** *(pedido por el usuario el 2026-12-13; hecho y con tests, falta probarlo en vivo)*:
+  - **Problema:** en una tarea larga, *Enviar* quedaba bloqueado hasta el final y no se podía añadir ni corregir nada.
+  - **Asistente integrado:** el mensaje entra antes de la siguiente llamada al modelo, tras los resultados de las herramientas, y reinicia el contador de pasos.
+  - **Agentes que anuncian `_meta.steering.supported`** (Claude Code, Codex): se inyecta con `_session/steering` (`idleBehavior: promptRequired`). Si no lo reciben, pasa a la cola.
+  - **Los demás** (Antigravity…): cola visible encima del cuadro. Se envía al acabar el turno, junta en un solo mensaje. *Enviar ahora* cancela el turno y la envía; *×* la quita. Nunca se lanza un segundo `session/prompt` con otro en marcha.
+  - **Con una pregunta del agente abierta**, lo escrito es la respuesta: se cierra la pregunta y se envía citándola.
+  - ***Detener*, un error o cambiar de conversación** no envían la cola: el texto vuelve al cuadro.
+  - Los adjuntos añadidos durante el turno van con el mensaje siguiente, no con el que está en marcha.
+  - *Aceptación:* `tests/app/messageWhileBusy.test.js` en verde y, en vivo, los tres caminos con Antigravity, Claude Code y un modelo con herramientas.
 
 ## 🏗️ 4. Propuesta de Solución Técnica (Resumen)
 

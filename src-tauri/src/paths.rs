@@ -9,7 +9,7 @@
 // los mismos ajustes que la ventana. Tauri usa `<dataDir>/<identifier>` y `<configDir>/<identifier>`;
 // aquí se calculan igual a partir de las variables del sistema.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 /// Identificador del bundle (`tauri.conf.json`).
 pub const IDENTIFIER: &str = "com.davidbuenov.dbv-unreal-ai";
@@ -43,6 +43,15 @@ pub fn library_folder(documents: Option<PathBuf>, home: Option<PathBuf>) -> Opti
     let synced = documents.as_ref().is_some_and(|d| d.components().any(|c| c.as_os_str().to_string_lossy().to_lowercase().starts_with("onedrive")));
     let base = if synced { home.or(documents) } else { documents.or(home) };
     base.map(|b| b.join("DBV Unreal AI").join("Library"))
+}
+
+/// Carpeta de un proyecto a partir de lo que guarda la app: la ruta de su `.uproject` o `.uefnproject`, o ya la carpeta.
+/// @spec REQ-34, REQ-141
+pub fn project_folder(project: &str) -> PathBuf {
+    let path = Path::new(project);
+    let is_file = path.extension().is_some_and(|e| e.eq_ignore_ascii_case("uproject") || e.eq_ignore_ascii_case("uefnproject"));
+    let folder = if is_file { path.parent().unwrap_or(path) } else { path };
+    folder.to_path_buf()
 }
 
 /// Carpeta de configuración (conexiones, ajustes de generación).

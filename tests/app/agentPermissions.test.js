@@ -34,6 +34,11 @@ describe('permisos de los agentes @spec REQ-12', () => {
     expect(autoAllow(request('dbv-unreal-ai_unreal_call_tool', {}), READ_ONLY)).toBeNull();
   });
 
+  it('una pregunta del agente la contesta la persona en todos los niveles @spec REQ-115', () => {
+    const question = { toolCall: { toolCallId: 'interaction_1', title: '¿Uso dbv-unreal-ai_recipe_check?' }, options: [{ optionId: '1', kind: 'allow_once', name: 'Sí' }, { optionId: '2', kind: 'allow_once', name: 'Otra' }] };
+    for (const level of ['ask', 'read', 'edit', 'auto', 'full']) expect(autoAllow(question, READ_ONLY, level), level).toBeNull();
+  });
+
   it('lo que modifica, gasta o no es del servidor de la app sigue preguntando', () => {
     for (const title of ['dbv-unreal-ai_unreal_run_python', 'dbv-unreal-ai_library_send_to_unreal', 'dbv-unreal-ai_generate_3d_model', 'Write file', 'Run terminal command']) {
       expect(autoAllow(request(title), READ_ONLY), title).toBeNull();

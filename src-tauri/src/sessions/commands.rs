@@ -10,22 +10,14 @@
 // La segunda superficie de las herramientas `session_*` (D69): la misma tabla y el mismo despacho que el MCP propio;
 // aquí el `Editor` habla con el editor conectado desde la app (sesión MCP compartida) en vez de abrir la suya.
 
-use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
 use super::control::{start_pie_args, Editor};
+use crate::paths::project_folder;
 use crate::unreal::commands::{run_fixed_python, with_session, Endpoint, UnrealState};
 use crate::unreal::mcp_client::DEFAULT_TIMEOUT;
 use crate::unreal::UnrealError;
-
-/// Carpeta del proyecto a partir de lo que guarda la app (la ruta del `.uproject` o ya la carpeta).
-pub fn project_dir(project: &str) -> PathBuf {
-    let path = Path::new(project);
-    let is_uproject = path.extension().is_some_and(|e| e.eq_ignore_ascii_case("uproject"));
-    let out = if is_uproject { path.parent().map_or_else(|| path.to_path_buf(), Path::to_path_buf) } else { path.to_path_buf() };
-    out
-}
 
 /// El editor conectado desde la app. Sin editor, solo fallan las herramientas que lo necesitan.
 struct AppEditor<'a> {
@@ -76,7 +68,7 @@ pub fn sessions_tool_specs() -> Vec<Value> {
 /// y funciona también cuando la grabación la lanzó un agente por el `--mcp`. @spec REQ-94
 #[tauri::command]
 pub fn sessions_active(project: Option<String>) -> Option<super::ActiveSession> {
-    let root = super::tools::sessions_root(&project_dir(&project?));
+    let root = super::tools::sessions_root(&project_folder(&project?));
     let out = super::active_session(&root);
     out
 }
@@ -94,7 +86,7 @@ pub async fn sessions_run_tool(
     use tauri::Manager;
     tauri::async_runtime::spawn_blocking(move || {
         let project = project.ok_or_else(|| "no project is open in the app".to_string())?;
-        let root = super::tools::sessions_root(&project_dir(&project));
+        let root = super::tools::sessions_root(&project_folder(&project));
         let state = app.state::<UnrealState>();
         let mut editor = AppEditor { state: &state, url: endpoint.map(|e| e.url()) };
         super::run_tool(&name, &args, &root, &mut editor)
@@ -107,11 +99,13 @@ pub async fn sessions_run_tool(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::PathBuf;
 
     #[test]
-    fn the_project_dir_comes_from_a_uproject_path_or_a_folder() {
-        assert_eq!(project_dir("D:/P/Demo/Demo.uproject"), PathBuf::from("D:/P/Demo"));
-        assert_eq!(project_dir("D:/P/Demo"), PathBuf::from("D:/P/Demo"));
+    fn the_project_dir_comes_from_a_project_file_or_a_folder() {
+        assert_eq!(project_folder("D:/P/Demo/Demo.uproject"), PathBuf::from("D:/P/Demo"));
+        assert_eq!(project_folder("D:/P/Isla/Isla.uefnproject"), PathBuf::from("D:/P/Isla"));
+        assert_eq!(project_folder("D:/P/Demo"), PathBuf::from("D:/P/Demo"));
     }
 
     #[test]

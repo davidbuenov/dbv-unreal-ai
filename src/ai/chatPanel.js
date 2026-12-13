@@ -170,7 +170,10 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
   const stopButton = button(t('ai.stop'), () => callbacks.onStop(), 'button button--compact hidden');
   const sendButton = button(t('ai.send'), () => send(), 'button button--primary button--compact');
   composerActions.append(attachFiles, captureViewport, attachSection, remember, recipes, playtest, blackboxWrap, autonomy, attachments, speed, usage, stopButton, sendButton);
-  composer.append(mentionList, input, composerActions);
+  // Mensajes escritos con la IA trabajando, a la espera de que los lea.
+  const queue = el('div', 'ai-panel__queue hidden');
+  queue.setAttribute('role', 'status');
+  composer.append(mentionList, queue, input, composerActions);
   host.append(header, destination, warning, contextBar, messages, composer);
 
   let files = [];
@@ -178,7 +181,7 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
 
   function send() {
     const text = input.value.trim();
-    if (!text || sendButton.disabled) return;
+    if (!text) return;
     input.value = '';
     hideMentions();
     callbacks.onSend(text);
@@ -369,8 +372,28 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
       attachSection.classList.toggle('hidden', !can);
     },
     setBusy(busy) {
-      sendButton.disabled = busy;
+      // Con la IA trabajando se puede seguir escribiendo: el mensaje le llega en cuanto puede leerlo.
+      input.placeholder = t(busy ? 'ai.inputBusyPlaceholder' : 'ai.inputPlaceholder');
       stopButton.classList.toggle('hidden', !busy);
+    },
+    /**
+     * Mensajes en cola: `{label, hint, sending}`. «Enviar ahora» solo si hay `onSendNow` (interrumpe lo que hace la IA).
+     */
+    setQueue(items, { onSendNow = null, onRemove }) {
+      queue.classList.toggle('hidden', !items.length);
+      queue.replaceChildren(...items.map((item) => {
+        const row = el('div', 'ai-queue__item');
+        row.append(el('span', 'ai-queue__text', item.label), el('span', 'ai-queue__hint', item.hint));
+        if (!item.sending) {
+          if (onSendNow) row.append(button(t('ai.sendNow'), () => onSendNow(item), 'button button--compact ai-queue__now', t('ai.sendNowHint')));
+          row.append(button('×', () => onRemove(item), 'ai-chip__remove', t('ai.queueRemove')));
+        }
+        return row;
+      }));
+    },
+    /** Devuelve al cuadro un texto que no llegó a enviarse, delante de lo que se esté escribiendo. */
+    returnToInput(text) {
+      input.value = [text, input.value].filter((part) => part.trim()).join('\n\n');
     },
     setUsage(text) {
       usage.textContent = text;

@@ -198,6 +198,10 @@
   background: var(--bg-primary);
   color: var(--text-primary);
 }
+.ai-panel__queue { display: grid; gap: 4px; max-height: 120px; overflow-y: auto; }
+.ai-queue__item { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; padding: 4px 8px; border: 1px dashed var(--border); border-radius: var(--radius); font-size: 12px; }
+.ai-queue__text { flex: 1 1 100%; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.ai-queue__hint { flex: 1 1 auto; color: var(--text-muted); }
 .ai-panel__composer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .ai-panel__attachments { display: inline-flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto; }
 .ai-panel__usage { font-size: 10px; color: var(--text-muted); }
@@ -257,6 +261,7 @@
 .ai-hunk__del { display: block; color: var(--status-error); background: var(--status-error-bg); }
 .ai-hunk__add { display: block; color: var(--status-ok); background: var(--status-ok-bg); }
 .ai-permission { border: 1px solid var(--status-warn); border-radius: var(--radius); padding: 8px; background: var(--bg-primary); display: grid; gap: 6px; font-size: 12px; }
+.ai-permission__hint { margin: 0; color: var(--text-muted); }
 .ai-permission__title { font-weight: 600; }
 
 /* ─── «Conectar una IA»  ───────────────────────────────────────────── */

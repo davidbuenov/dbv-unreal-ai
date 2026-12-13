@@ -120,6 +120,8 @@ export function createAcpSession({ backend, getRoot, readText, askPermission, st
   let conversationId = null;
   let agentInfo = null;
   let images = false;
+  /** ¿Admite mensajes con el turno en marcha (`_session/steering`, anunciado en `initialize`)? */
+  let steering = false;
   /** Modos de permisos que anuncia el agente en `session/new` (`{ currentModeId, availableModes }`) o `null`. */
   let modes = null;
   let listening = null;
@@ -230,6 +232,7 @@ export function createAcpSession({ backend, getRoot, readText, askPermission, st
     conversationId = targetConversationId;
     sessionId = session.value.sessionId;
     agentInfo = init.value?.agentInfo ?? null;
+    steering = init.value?._meta?.steering?.supported === true;
     images = Boolean(init.value?.agentCapabilities?.promptCapabilities?.image);
     const announced = session.value?.modes;
     modes = announced && Array.isArray(announced.availableModes)
@@ -264,6 +267,17 @@ export function createAcpSession({ backend, getRoot, readText, askPermission, st
     const result = await backend.acpRequest('session/prompt', { sessionId, prompt: blocks });
     const changes = await backend.acpChanges();
     return { result, changes: changes.ok ? changes.value : [] };
+  }
+
+  /**
+   * Un mensaje del usuario para el turno que está en marcha (extensión `_session/steering`: Claude Code y Codex). Un
+   * segundo `session/prompt` no vale: los agentes sin esta extensión mezclarían los dos turnos.
+   * @returns {Promise<boolean>} `true` si el agente lo ha recibido; si no, el mensaje sigue siendo de la app.
+   */
+  async function steer(blocks) {
+    if (!sessionId || !steering) return false;
+    const result = await backend.acpRequest('_session/steering', { sessionId, prompt: blocks, _meta: { steering: { idleBehavior: 'promptRequired' } } });
+    return result.ok && result.value?.outcome === 'injected';
   }
 
   /**
@@ -302,6 +316,7 @@ export function createAcpSession({ backend, getRoot, readText, askPermission, st
   return {
     ensureSession,
     prompt,
+    steer,
     askAside,
     cancel: () => sessionId && backend.acpNotify('session/cancel', { sessionId }),
     stop: async () => {
@@ -310,6 +325,7 @@ export function createAcpSession({ backend, getRoot, readText, askPermission, st
       conversationId = null;
       agentInfo = null;
       images = false;
+      steering = false;
       modes = null;
       await backend.acpStop();
     },
@@ -332,6 +348,9 @@ export function createAcpSession({ backend, getRoot, readText, askPermission, st
     },
     get modes() {
       return modes;
+    },
+    get images() {
+      return images;
     },
     get sessionId() {
       return sessionId;

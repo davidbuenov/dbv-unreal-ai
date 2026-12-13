@@ -11,6 +11,14 @@ y el proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar] / [Unreleased]
 
+### Añadido
+- **Escribir a la IA mientras trabaja (REQ-146):** el botón *Enviar* ya no se bloquea. El asistente integrado lee tu mensaje antes de su siguiente paso, y Claude Code y Codex lo reciben en mitad de la tarea. Con los demás agentes, como Antigravity, queda en una cola a la vista y se envía al acabar; con *Enviar ahora* se interrumpe lo que hace y lo lee ya, sin perder la conversación. Si el agente te ha hecho una pregunta, lo que escribas es la respuesta. Con *Detener*, lo que estuviera en cola vuelve al cuadro de texto.
+
+### Corregido
+- **El Plan funciona en los proyectos de UEFN (REQ-34, REQ-141):** la vista decía «no existe el proyecto…» porque la app solo sabía sacar la carpeta de un `.uproject`, no de un `.uefnproject`. La caja negra y el recuento de uso de herramientas tenían el mismo fallo.
+- **Las preguntas de Antigravity enseñan sus respuestas:** todos los botones decían «Permitir una vez» y la respuesta solo se veía al pasar el ratón. Ahora cada botón lleva su respuesta y la tarjeta se titula «El agente te pregunta». Los permisos con varias opciones del mismo tipo también se distinguen.
+- **En el nivel *Total*, la app ya no contesta por ti (REQ-115):** elegía sola la primera respuesta de esas preguntas.
+
 ### Cambiado
 - **En Windows, solo Microsoft Store:** la Release de GitHub deja de llevar los instaladores `.exe` y `.msi` (retirados también de la v0.9.0), y el README y la web ya no los enlazan. Los de macOS y Linux siguen en Releases.
 

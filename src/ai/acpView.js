@@ -28,6 +28,24 @@ function el(tag, className, text) {
 /** Texto de cada tipo de opción de permiso (las del agente pueden venir en inglés). */
 const OPTION_KEYS = { allow_once: 'ai.permAllowOnce', allow_always: 'ai.permAllowAlways', reject_once: 'ai.permReject', reject_always: 'ai.permRejectAlways' };
 
+/**
+ * ¿Es una pregunta al usuario y no un permiso? Antigravity manda las suyas por `session/request_permission`, con un
+ * `toolCallId` «interaction_…» y todas las respuestas como `allow_once` (el texto va en `name`). Un permiso de verdad
+ * siempre ofrece rechazar.
+ */
+export function isAgentQuestion(params) {
+  const options = params?.options ?? [];
+  const onlyAnswers = options.length > 1 && options.every((option) => option.kind === 'allow_once');
+  return onlyAnswers || (options.length > 0 && String(params?.toolCall?.toolCallId ?? '').startsWith('interaction_'));
+}
+
+/** Texto del botón: el traducido si ese tipo de opción es único; si no, el del agente, que es lo que las distingue. */
+function optionLabel(option, options, question) {
+  const repeated = options.filter((other) => other.kind === option.kind).length > 1;
+  const key = OPTION_KEYS[option.kind];
+  return option.name && (question || repeated || !key) ? option.name : key ? t(key) : String(option.optionId ?? '');
+}
+
 /** Diffs que trae una petición de permiso (`content: [{type: 'diff', path, oldText, newText}]`). */
 export function permissionDiffs(params) {
   return (params?.toolCall?.content ?? []).filter((item) => item?.type === 'diff' && item.path);
@@ -51,7 +69,8 @@ function diffBlock(before, after) {
 export function createPermissionCard(params, { toRelative, check, isDirty }) {
   const card = el('div', 'ai-review ai-permission');
   const call = params?.toolCall ?? {};
-  card.append(el('strong', '', t('ai.permTitle')), el('p', 'ai-permission__title', call.title ?? call.kind ?? ''));
+  const question = isAgentQuestion(params);
+  card.append(el('strong', '', t(question ? 'ai.questionTitle' : 'ai.permTitle')), el('p', 'ai-permission__title', call.title ?? call.kind ?? ''));
   const command = call.rawInput?.command ?? call.rawInput?.cmd;
   if (command) card.append(el('pre', 'ai-hunk__diff', String(command)));
   const diffs = permissionDiffs(params);
@@ -64,6 +83,7 @@ export function createPermissionCard(params, { toRelative, check, isDirty }) {
     file.append(diffBlock(diff.oldText, diff.newText));
     card.append(file);
   }
+  if (question) card.append(el('p', 'ai-permission__hint', t('ai.questionHint')));
   const status = el('p', 'ai-review__status');
   card.append(status);
   const actions = el('div', 'ai-review__actions');
@@ -94,7 +114,7 @@ export function createPermissionCard(params, { toRelative, check, isDirty }) {
     });
   }
   for (const option of params.options ?? []) {
-    const button = el('button', `button button--compact${option.kind === 'allow_once' ? ' button--primary' : ''}`, OPTION_KEYS[option.kind] ? t(OPTION_KEYS[option.kind]) : option.name);
+    const button = el('button', `button button--compact${option.kind === 'allow_once' && !question ? ' button--primary' : ''}`, optionLabel(option, params.options, question));
     button.type = 'button';
     button.title = option.name ?? '';
     button.addEventListener('click', () => finish(option.optionId, `${t('ai.permChosen')}: ${button.textContent}`));

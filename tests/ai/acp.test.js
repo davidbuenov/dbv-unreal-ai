@@ -206,6 +206,30 @@ describe('tarjetas de permiso y de cambios', () => {
     await expect(decision).resolves.toBe('a2');
   });
 
+  it('una pregunta de Antigravity enseña cada respuesta en su botón, no «Permitir una vez»', async () => {
+    const question = {
+      toolCall: { toolCallId: 'interaction_1a2b3c4d', title: '¿Qué tipo de isla quieres?', rawInput: {}, status: 'pending' },
+      options: [
+        { optionId: '1', kind: 'allow_once', name: 'Carrera' },
+        { optionId: '2', kind: 'allow_once', name: 'Supervivencia' },
+      ],
+    };
+    const { card, decision } = createPermissionCard(question, deps);
+    const buttons = [...card.querySelectorAll('button')];
+    expect(buttons.map((b) => b.textContent)).toEqual(['Carrera', 'Supervivencia']);
+    expect(card.querySelector('.button--primary')).toBeNull();
+    buttons[1].click();
+    await expect(decision).resolves.toBe('2');
+    expect(card.textContent).toContain('Supervivencia');
+  });
+
+  it('un permiso con dos opciones del mismo tipo usa el texto del agente solo en las repetidas', () => {
+    const codex = { toolCall: { title: 'git push' }, options: [{ optionId: 'a', kind: 'allow_always', name: 'This session' }, { optionId: 'b', kind: 'allow_always', name: 'Commands that start with git' }, { optionId: 'c', kind: 'reject_once', name: 'No' }] };
+    const labels = [...createPermissionCard(codex, deps).card.querySelectorAll('button')].map((b) => b.textContent);
+    expect(labels.slice(0, 2)).toEqual(['This session', 'Commands that start with git']);
+    expect(labels[2]).not.toBe('No');
+  });
+
   it('una edición fuera del proyecto se deniega sola', async () => {
     const outside = { ...params, toolCall: { ...params.toolCall, content: [{ type: 'diff', path: 'C:/Windows/x', oldText: '', newText: 'x' }] } };
     const { decision } = createPermissionCard(outside, deps);

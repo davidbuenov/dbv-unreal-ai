@@ -113,10 +113,11 @@ function safeLabel(tool, args, fallback) {
  * @param {number} [options.maxSteps]
  * @param {(step: {tool: string, label: string, result: string}) => void} [options.onStep]
  * @param {() => boolean} [options.isCancelled]
+ * @param {() => Promise<Message[]>} [options.takeMessages] Lo que el usuario ha escrito mientras tanto: entra antes de la siguiente llamada al modelo.
  * @param {(notice: {kind: 'empty'|'length'|'lengthText'|'broken', final: boolean}) => void} [options.onNotice]
  *   Una respuesta vacía, cortada por el tope o con una llamada rota: se avisa y se reintenta UNA vez; a la segunda `final` es `true` y el turno acaba como `stalled`.
  */
-export async function runAgent({ callModel, tools, messages, useTools = true, maxSteps = MAX_STEPS, onStep = () => {}, isCancelled = () => false, followUp = () => null, onNotice = () => {} }) {
+export async function runAgent({ callModel, tools, messages, useTools = true, maxSteps = MAX_STEPS, onStep = () => {}, isCancelled = () => false, followUp = () => null, onNotice = () => {}, takeMessages = async () => [] }) {
   const added = [];
   const byName = new Map(tools.map((tool) => [tool.name, tool]));
   const specs = useTools ? tools.map(({ name, description, parameters }) => ({ name, description, parameters })) : [];
@@ -129,6 +130,12 @@ export async function runAgent({ callModel, tools, messages, useTools = true, ma
     if (isCancelled()) {
       outcome = 'cancelled';
       break;
+    }
+    // En la primera llamada no: si falla por las herramientas, el turno se repite entero y el mensaje se perdería.
+    const incoming = added.length ? await takeMessages() : [];
+    if (incoming.length) {
+      added.push(...incoming);
+      step = 0; // una petición nueva del usuario tiene sus propios pasos
     }
     if (step >= maxSteps) {
       outcome = 'maxSteps';
@@ -170,6 +177,12 @@ export async function runAgent({ callModel, tools, messages, useTools = true, ma
     }
     added.push({ role: 'assistant', content: fromText?.calls.length ? fromText.text : response.text ?? '', toolCalls: calls });
     if (!calls.length) {
+      const late = await takeMessages();
+      if (late.length) {
+        added.push(...late);
+        step = -1;
+        continue;
+      }
       // Un solo recordatorio si el modelo dijo que iba a usar una herramienta y no lo hizo.
       const nudge = nudged ? null : followUp(response.text ?? '');
       if (!nudge) break;

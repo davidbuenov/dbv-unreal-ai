@@ -26,6 +26,12 @@
   - **Publicada (2026-12-13):** `master` y tag `v0.9.0` subidos, CI en verde y Release como Latest.
   - **Store:** `dbv-unreal-ai_0.9.0.0.msixbundle` enviado a certificación el 2026-12-13 (`MICROSOFT_STORE.md` §15); aprobada y publicada el mismo día (confirmado por el usuario). En Windows el único canal es la Store (decidido el 2026-12-13): `.exe` y `.msi` retirados de la Release v0.9.0, de `release.yml`, del README y de la web.
   - **Pendiente de probar:** plugin C++ en un equipo sin Visual Studio (REQ-143 sigue abierto), un lector de pantalla real, Verse con un modelo en la nube, instalar desde Fab y exportar una animación con el MSIX instalado.
+  - **Siguiente versión (fallos vistos por el usuario con UEFN y Antigravity, 2026-12-13):** arreglados en el código y con tests; falta probarlos en la app y publicar.
+    - [x] Plan, caja negra y uso de herramientas con un `.uefnproject` (`paths::project_folder`).
+    - [x] Preguntas de Antigravity: cada botón con su respuesta, y nunca se contestan solas (`isAgentQuestion`).
+    - [x] Escribir a la IA mientras trabaja (REQ-146): cola, *Enviar ahora* y `_session/steering`.
+    - [ ] Probar las tres cosas en la app con el proyecto UEFN y Antigravity; REQ-146, también con Claude Code y con un modelo integrado.
+    - [ ] Llevar a `dbv-tauri-starter` lo de `src/ai/`: `isAgentQuestion`, `optionLabel`, la cola de mensajes, `steer` y `takeMessages`.
   - **Siguiente versión (accesibilidad, anotado el 2026-12-13):** ya resuelto en `dbv-tauri-starter` `template-v0.7.0`; traerlo de allí:
     - [ ] Sacar la casilla de cada fichero fuera del `<summary>` en `src/ai/reviewView.js`: un lector de pantalla no la anuncia. Al marcarla, conservar el foco y el fichero desplegado.
     - [ ] Activar el zoom con Ctrl y + o −: `zoomHotkeysEnabled: true` en la ventana de `tauri.conf.json` y el permiso `core:webview:allow-set-webview-zoom`.

@@ -38,11 +38,9 @@ pub struct Template {
     pub text: String,
 }
 
-/// Carpeta del proyecto a partir de la ruta de su `.uproject` (o de la propia carpeta).
+/// Carpeta del proyecto (`paths::project_folder`), si existe.
 fn project_dir(project: &str) -> Result<PathBuf, UnrealError> {
-    let path = Path::new(project);
-    let dir = if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("uproject")) { path.parent().map(Path::to_path_buf) } else { Some(path.to_path_buf()) };
-    dir.filter(|d| d.is_dir()).ok_or_else(|| UnrealError::NotFound(format!("no existe el proyecto {project}")))
+    Some(crate::paths::project_folder(project)).filter(|d| d.is_dir()).ok_or_else(|| UnrealError::NotFound(format!("no existe el proyecto {project}")))
 }
 
 /// Estado de la memoria de un proyecto (para cualquier proceso: la ventana y `--mcp`).
@@ -121,6 +119,19 @@ pub fn memory_plan_preview(args: serde_json::Value) -> Result<super::tools::Plan
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Un proyecto UEFN tiene plan y memoria igual que uno de UE, con las barras mezcladas que guarda la app.
+    /// @spec REQ-34, REQ-141
+    #[test]
+    fn acepta_un_uefnproject() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("Isla.uefnproject"), "{}").unwrap();
+        let project = format!("{}/Isla.uefnproject", dir.path().to_string_lossy());
+        assert_eq!(project_dir(&project).unwrap(), dir.path());
+        assert!(!memory_status(project.clone()).unwrap().active);
+        assert!(memory_activate(project).unwrap().active);
+        assert!(dir.path().join("dbv-unreal-ai").join("task.md").is_file());
+    }
 
     /// La ruta del `.uproject` y la de su carpeta valen igual; una que no existe, no. @spec REQ-34
     #[test]

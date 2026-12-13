@@ -13,6 +13,7 @@
 // herramienta de lectura (la misma regla del verbo que el asistente integrado, `classifyTool`) se conceden solas.
 // Lo demás —modificar, Python, gastar créditos y las herramientas propias del agente— sigue preguntando.
 
+import { isAgentQuestion } from '../ai/acpView.js';
 import { autonomyDecision, classifyTool, DEFAULT_AUTONOMY, isExecution } from './permissions.js';
 
 /** El nombre de la herramienta de nuestro servidor en el título que pone cada agente, o `null`. */
@@ -36,6 +37,8 @@ export function ownTool(params) {
  * @returns {{optionId: string, tool: string} | null}
  */
 export function autoAllow(params, readOnlyTools, level = DEFAULT_AUTONOMY) {
+  // Una pregunta la contesta la persona en todos los niveles: conceder «la primera» sería responder por ella.
+  if (isAgentQuestion(params)) return null;
   const tool = ownTool(params);
   const raw = params?.toolCall?.rawInput ?? {};
   const inner = tool === 'unreal_call_tool' ? String(raw.tool ?? raw.tool_name ?? '') : '';

@@ -58,11 +58,9 @@ pub fn now_ms() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
 }
 
-/// Clave de un proyecto: su carpeta (aunque llegue la ruta del `.uproject`), con `/` y en minúsculas.
+/// Clave de un proyecto: su carpeta (aunque llegue la ruta del `.uproject` o del `.uefnproject`), con `/` y en minúsculas.
 pub fn project_key(project: &str) -> String {
-    let path = Path::new(project.trim());
-    let dir = if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("uproject")) { path.parent().unwrap_or(path) } else { path };
-    dir.to_string_lossy().replace('\\', "/").trim_end_matches('/').to_lowercase()
+    crate::paths::project_folder(project.trim()).to_string_lossy().replace('\\', "/").trim_end_matches('/').to_lowercase()
 }
 
 /// Anota una llamada. Un fallo de disco no debe romper la herramienta: se ignora y se devuelve `false`.
@@ -115,6 +113,13 @@ mod tests {
     }
 
     /// Rota sin perder lo del turno en curso. @spec REQ-51
+    /// La ventana manda el fichero del proyecto y el `--mcp` la carpeta: los dos cuentan como el mismo, también en UEFN.
+    #[test]
+    fn el_fichero_del_proyecto_y_su_carpeta_son_la_misma_clave() {
+        assert_eq!(project_key("D:/U/Isla\\Isla.uefnproject"), project_key("D:/U/Isla"));
+        assert_eq!(project_key("D:/P/Demo/Demo.uproject"), project_key("D:/P/Demo"));
+    }
+
     #[test]
     fn rota_al_pasar_del_tamano_y_sigue_sumando() {
         let dir = tempfile::tempdir().unwrap();
