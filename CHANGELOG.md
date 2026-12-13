@@ -11,6 +11,10 @@ y el proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar] / [Unreleased]
 
+_Sin cambios todavía._
+
+## [0.9.0] - 2026-12-13
+
 ### Añadido
 - **Menú «Temas y colores» (REQ-138, S181):** diez temas (Claro, Oscuro, Sepia, Alto contraste, Nord, Dracula, Catppuccin Mocha y Latte, Solarized Dark y Gruvbox Dark) y uno personalizado con 18 colores editables y aviso de contraste. Se abre con el botón 🎨 de la cabecera o en *Ajustes → Apariencia*, en español, inglés y chino. Los tres botones rápidos de la cabecera ahora los eliges tú. Quien ya usaba Claro, Oscuro o Sepia conserva su tema. Es el menú común de las apps DBV (`dbv-tauri-starter` 0.6.0), así que el Oscuro pasa a tener un tono algo más azulado.
 - **Elegir a mano la carpeta de UEFN y el proyecto (REQ-141, S187):** si la app no encuentra UEFN, «Elegir la carpeta de UEFN…» acepta la carpeta de Fortnite o cualquiera de dentro, comprueba que tiene el editor y la recuerda; se puede volver a la detección automática. «Elegir proyecto…» admite ahora `.uproject` y `.uefnproject`, aunque el proyecto UEFN esté fuera de las carpetas habituales. Idea de Rafael Rodríguez Camero.
@@ -41,6 +45,9 @@ y el proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 - **Editor ocupado (REQ-143, S189):** recién abierta, la 5.9 final rechaza las llamadas durante un rato. La app espera y reintenta; antes se conectaba «sin herramientas» o pasaba a otro editor abierto, como UEFN.
 - **Los tests de Python vuelven a pasar juntos en el CI:** `test_animation.py` cambiaba el módulo `unreal` simulado y no lo devolvía, y los de `test_editor.py` que corrían después fallaban. Ahora lo restaura al acabar. Solo afecta a los tests: los binarios de la v0.8.0 son los mismos.
 - **«Arranque automático» ya no sale como pendiente en la 5.9 final (REQ-143, S191):** Epic lo trae activado de fábrica y el editor lo borra de tus ajustes. La app lo daba por desactivado aunque el servidor arrancara.
+
+### Agradecimientos
+- **Rafael Rodríguez Camero**, por proponer la elección a mano de la carpeta de UEFN y del proyecto (REQ-141).
 
 ## [0.8.0] - 2026-11-30
 
@@ -571,7 +578,8 @@ Primera versión: conexión con Unreal 5.8 por MCP, preparación del proyecto, c
 - **[Importante]** El id de un trabajo podía coincidir entre la ventana y el `--mcp` de un agente si lanzaban en el mismo milisegundo; ahora lleva el id del proceso.
 - Nits de la revisión (3): `return` tempranos fuera de las guardas en `tools::build`, `resolve_source` y `uploadable`.
 
-[Sin publicar]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.8.0...HEAD
+[Sin publicar]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.6.2...v0.7.0
 [0.6.2]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.6.1...v0.6.2

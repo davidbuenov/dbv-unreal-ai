@@ -49,13 +49,14 @@ Key Features:
 
 ## What's new in this version
 
-(813 / 1500)
+(904 / 1500)
 
 ```text
 v0.9.0: up to date with Unreal Engine 5.9, UEFN 44 and the new Epic Games Launcher
 • The final Unreal Engine 5.9 is the reference version: the plugin is rebuilt and the whole app was reviewed on it. 5.8.4 is still supported.
 • UEFN 44: the app finds UEFN and your projects again with the new Epic Games Launcher, and the AI writes and compiles Verse on 43 and 44. If it cannot find UEFN, choose the folder or the project yourself.
 • Themes and colors: ten themes, including Nord, Dracula, Catppuccin, Solarized and Gruvbox, plus your own with a contrast warning.
+• Accessibility: better contrast in every theme and dialogs you can use from the keyboard.
 • More control: subscription agents always work in the permission mode that matches your autonomy level.
 • More reliable Kimodo: it respects the length you ask for and takes one step less to set up.
 • If the editor is busy, the app waits and retries.

@@ -21,8 +21,12 @@
       - Soporte para ficheros binarios (`.uasset`) en `prepare.rs` sin errores UTF-8.
       - Corrección de firma en `setup_cloth_for_character` (`dest_folder`) e importación automática de mallas de tela en `pipeline.py`.
       - Plugin sincronizado a `D:\Programacion\Unreal\DBVMCPFirst\Plugins\DBVUnrealAI` y `Plugins\DBVUnrealAICpp`.
-* **RETOMAR AQUÍ PRIMERO (2026-12-13) — v0.9.0: plan aprobado por el usuario (2026-12-13); `/build` en curso:**
-  - **Rama `feat/v0.9.0`**, un commit por rebanada, sin push. Todo sale en la 0.9.0 (no hay 0.8.1). Spec en §3.28 (REQ-138..REQ-144) y plan en `implementation_plan.md` §23 (S180..S190).
+* **RETOMAR AQUÍ PRIMERO (2026-12-13) — v0.9.0 preparada en local (`/ship`); falta publicarla:**
+  - **Hecho:** `/build` (S180..S192), `/test`, `/code-simplify` (0 críticos) y versión 0.9.0 en todos los ficheros, notas ES/EN, web, fichas y MSIX (`MICROSOFT_STORE.md` §15). Toolset de Python 0.9.0 (`Version` 11); plugin C++ sin cambios de código, recompilado con la 5.9.0 final.
+  - **Pendiente, solo con el sí del usuario:** fusionar `feat/v0.9.0` en `master`, tag `v0.9.0`, push y, al acabar el CI, publicar la Release como Latest (`release-notes.py v0.9.0 --publish`; el CI la deja en borrador). Después, subir el MSIX a Partner Center.
+  - **Pendiente de probar:** plugin C++ en un equipo sin Visual Studio (REQ-143 sigue abierto), un lector de pantalla real, Verse con un modelo en la nube, instalar desde Fab y exportar una animación con el MSIX instalado.
+  - **Propuesto:** llevar al starter los arreglos de accesibilidad de `src/ai/`, `dialogFocus.js` y el `timeout` de `connectWizard.test.js`; archivar `task.md` (152 KB) y `memory.md` (123 KB).
+  - **Rama `feat/v0.9.0`**, un commit por rebanada, sin push. Todo sale en la 0.9.0 (no hay 0.8.1). Spec en §3.28 (REQ-138..REQ-145) y plan en `implementation_plan.md` §23 (S180..S192).
   - **S180 hecho en disco:** `dbv-specs-ops` 3.3.1. Nivel de comprobaciones: **Recomendado** (elegido por el usuario; hook y CI configurados). CHANGELOG movido a la raíz.
   - **S181 hecho:** temas (REQ-138). El e2e admite otro puerto con `E2E_PORT` si el 9333 está ocupado.
   - **S182 hecho:** modos de permisos de los agentes (REQ-139). `sync-ai.mjs --check` solo difiere en `connectWizard.test.js` (nuestro `timeout: 5000`, pendiente de llevar al starter).
@@ -31,8 +35,7 @@
   - **S188 hecho:** UE 5.9 final como referencia y DLL recompiladas (REQ-143). Cargan en el editor sin recompilar (visto en S189).
   - **S184, S185 y S186 hechos:** UEFN 44 (REQ-142), con `uefn/toolsets.rs` y `tests/fixtures/unreal-mcp/uefn-44.00/`. Ciclo real visto en vivo: `cargo test --lib verse_en_vivo -- --ignored --nocapture`, con UEFN abierto en `DBVUnrealAITest`.
   - **S189 hecho:** revisión en vivo en la 5.9 final (REQ-144, P-41). Matriz en `walkthrough.md`. Arreglado: proyectos de la Preview con `ConsoleToolset`, editor ocupado, `ShellToolset` sin permiso, Kimodo con la API de Epic y sin «Live Updates», sonda de Kimodo que no se aplicaba e informes de MetaHuman que se perdían.
-  - **S190 hecho:** README, web, ayuda, «Acerca de» y fichas de la Store con la 5.9 como referencia; agradecimiento a Rafael Rodríguez Camero en README ES/EN y web. **Falta en `/ship`:** repetirlo en `releases/v0.9.0*.md`, y poner la versión en README «Estado» y en la web.
-  - **Siguiente:** `/test`, `/code-simplify` y `/ship`. Sin ver: cargar el plugin C++ en un equipo sin Visual Studio.
+  - **S190 hecho:** README, web, ayuda, «Acerca de» y fichas de la Store con la 5.9 como referencia; agradecimiento a Rafael Rodríguez Camero en README ES/EN y web. Repetido en `releases/v0.9.0*.md` en `/ship`.
   - **S191 hecho (decidido por el usuario):** importar sobre el esqueleto del actor, funciones obsoletas sustituidas y aviso falso de «Arranque automático». «Abrir UEFN» y elegir carpeta, vistos en vivo. **Aplazado:** ajuste de faldas de tela.
   - **S192 hecho:** accesibilidad (REQ-145). Corregido con axe-core en los 10 temas y en la web; apartado «Accesibilidad» en la web y el README. Evidencia en `walkthrough.md`. **Proponer al starter:** los arreglos de `src/ai/` (`ai.css`, `chatPanel.js`, `markdown.js`, `connectWizard.js`) y `dialogFocus.js`; `sync-ai.mjs --check` los marcará como diferencias. No probado con un lector de pantalla real.
 * **(Anterior, 2026-11-30, tarde) — v0.8.0 publicada (`/ship`, push y Release Latest):**

@@ -1,7 +1,7 @@
-# 🧭 Walkthrough — DBV Unreal AI v0.8.0
+# 🧭 Walkthrough — DBV Unreal AI v0.9.0
 
-> **Fecha:** 2026-11-30 · **Versión:** 0.8.0 (Minor: animaciones a partir de texto con el Kimodo de Epic) · **Autores:** David Bueno Vallejo y David Bueno Carmona
-> **Especificación:** [`docs/SPECIFICATIONS.md`](./docs/SPECIFICATIONS.md) (§3.27, REQ-132..REQ-137) · **Changelog:** [`CHANGELOG.md`](../CHANGELOG.md) · **Notas:** [`releases/v0.8.0.md`](./releases/v0.8.0.md) · **Plan:** [`implementation_plan.md`](./implementation_plan.md) §22
+> **Fecha:** 2026-12-13 · **Versión:** 0.9.0 (Minor: UE 5.9 final, UEFN 44, Launcher nuevo, temas y accesibilidad) · **Autores:** David Bueno Vallejo y David Bueno Carmona
+> **Especificación:** [`docs/SPECIFICATIONS.md`](./docs/SPECIFICATIONS.md) (§3.28, REQ-138..REQ-145) · **Changelog:** [`CHANGELOG.md`](../CHANGELOG.md) · **Notas:** [`releases/v0.9.0.md`](./releases/v0.9.0.md) · **Plan:** [`implementation_plan.md`](./implementation_plan.md) §23
 
 ## Revisión `/code-simplify` de la v0.9.0 (2026-12-13)
 

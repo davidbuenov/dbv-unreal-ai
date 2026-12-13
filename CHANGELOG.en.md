@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+_No changes yet._
+
+## [0.9.0] - 2026-12-13
+
 ### Added
 - **"Themes and colors" menu (REQ-138, S181):** ten themes (Light, Dark, Sepia, High contrast, Nord, Dracula, Catppuccin Mocha and Latte, Solarized Dark and Gruvbox Dark) and a custom one with 18 editable colors and a contrast warning. Open it with the 🎨 button in the header or in *Settings → Appearance*, in Spanish, English and Chinese. You now choose the three quick buttons in the header. Anyone already using Light, Dark or Sepia keeps their theme. It is the menu shared by the DBV apps (`dbv-tauri-starter` 0.6.0), so Dark now has a slightly bluer tone.
 - **Choose the UEFN folder and project by hand (REQ-141, S187):** if the app does not find UEFN, "Choose the UEFN folder…" accepts the Fortnite folder or any folder inside it, checks that the editor is there and remembers it; you can go back to automatic detection. "Choose project…" now accepts both `.uproject` and `.uefnproject`, even when the UEFN project is outside the usual folders. Suggested by Rafael Rodríguez Camero.
@@ -41,6 +45,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Busy editor (REQ-143, S189):** right after opening, the final 5.9 rejects calls for a while. The app waits and retries; before, it connected "with no tools" or switched to another open editor, such as UEFN.
 - **The Python tests pass together again in CI:** `test_animation.py` replaced the simulated `unreal` module and did not put it back, so the `test_editor.py` tests that ran afterwards failed. It now restores it when done. Only the tests are affected: the v0.8.0 binaries are the same.
 - **"Auto start" is no longer shown as pending on the final 5.9 (REQ-143, S191):** Epic ships it on by default and the editor removes it from your settings. The app took it as off even though the server was starting.
+
+### Thanks
+- **Rafael Rodríguez Camero**, for suggesting the manual choice of the UEFN folder and project (REQ-141).
 
 ## [0.8.0] - 2026-11-30
 
@@ -567,7 +574,8 @@ First release: connection to Unreal 5.8 through MCP, project preparation, conver
 - **[Important]** A job id could clash between the window and an agent's `--mcp` if both launched in the same millisecond; it now carries the process id.
 - Review nits (3): early `return`s outside guard clauses in `tools::build`, `resolve_source` and `uploadable`.
 
-[Unreleased]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.6.2...v0.7.0
 [0.6.2]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.6.1...v0.6.2

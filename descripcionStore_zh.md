@@ -49,13 +49,14 @@ DBV Unreal AI 是一款面向 Unreal Engine 5.9、5.8.4 以及 UEFN（Verse）�
 
 ## 此版本的新增功能 / What's new in this version
 
-(390 / 1500)
+(421 / 1500)
 
 ```text
 v0.9.0：适配 Unreal Engine 5.9、UEFN 44 和新版 Epic Games Launcher
 • 以 Unreal Engine 5.9 正式版为基准版本：插件已重新编译，并在其上检查了整个应用。仍然兼容 5.8.4。
 • UEFN 44：在新版 Epic Games Launcher 下，应用能重新找到 UEFN 和你的项目；AI 可在 43 和 44 中编写并编译 Verse。如果找不到 UEFN，可手动选择文件夹或项目。
 • 主题与颜色：十种主题（包括 Nord、Dracula、Catppuccin、Solarized 和 Gruvbox），以及带对比度提醒的自定义主题。
+• 无障碍：所有主题的对比度都得到改进，对话框可用键盘操作。
 • 更多控制：订阅类智能体始终在与你的自主级别相符的权限模式下工作。
 • Kimodo 更可靠：遵循你要求的时长，配置也少了一步。
 • 编辑器繁忙时，应用会等待并重试。

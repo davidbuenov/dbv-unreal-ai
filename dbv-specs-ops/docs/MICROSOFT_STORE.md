@@ -283,3 +283,19 @@ Todos los recuentos se han recalculado (algunos de la v0.7.0 estaban mal).
 3. **Notas para la certificación:** pegar las de `descripcionStore_en.md` (un solo campo por envío).
 4. **Capturas (recomendado):** la pestaña «Animaciones» de la Biblioteca y la sección Kimodo de la vista Proyecto.
 5. **Enviar a certificación.**
+
+## 15. Envío de la v0.9.0 (2026-12-13)
+
+**Paquete:** `src-tauri/target/msix/dbv-unreal-ai_0.9.0.0.msixbundle` (10,1 MB, generado con `npm run tauri:windows:build`). Comprobado dentro del `.msix`: identidad `davidbuenov.DBVUnrealAI`, `Version="0.9.0.0"`, `x64`; capacidades sin cambios (`runFullTrust`, `internetClient`); alias `dbv-unreal-ai.exe`; toolset de Python `0.9.0`, y DLL del plugin C++ para la 5.8 (`BuildId` 55116800) y la 5.9 final (61469031).
+
+**Capacidades:** no hacen falta nuevas. La app lee un fichero más del Epic Games Launcher (`installations.jsonl`), solo para saber dónde están UEFN y los motores, y guarda la carpeta elegida a mano en `Documentos/DBV Unreal AI/uefn.json`.
+
+**Sin probar:** la app 0.9.0 instalada desde el MSIX y exportar una animación con ella (riesgo de §14).
+
+**Fichas** (español, inglés y chino): cambian *Novedades de esta versión* (ES 907, EN 904, ZH 421 de 1500) y los textos que nombraban la 5.9 Preview o los tres temas antiguos.
+
+**Pasos en Partner Center:**
+1. **Paquetes:** subir `dbv-unreal-ai_0.9.0.0.msixbundle` y retirar el anterior.
+2. **Fichas de Store:** pegar los textos de `descripcionStore_es.md`, `descripcionStore_en.md` y `descripcionStore_zh.md`.
+3. **Notas para la certificación:** pegar las de `descripcionStore_en.md`.
+4. **Enviar a certificación.**

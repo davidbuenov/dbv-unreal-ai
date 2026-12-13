@@ -1017,7 +1017,7 @@ mod tests {
                 "{expected} debería fallar: {failing:?}"
             );
         }
-        assert_eq!(report.toolset_bundled, "0.8.0");
+        assert_eq!(report.toolset_bundled, "0.9.0");
     }
 
     /// @spec REQ-04, REQ-05

@@ -5,9 +5,9 @@
 **🇪🇸 Español · [🇬🇧 English](./README.en.md)**
 
 [![Sitio Web](https://img.shields.io/badge/Sitio_Web-davidbuenov.github.io%2Fdbv--unreal--ai-0969da?style=flat&logo=googlechrome&logoColor=white)](https://davidbuenov.github.io/dbv-unreal-ai/)
-[![Releases v0.8.0](https://img.shields.io/badge/Releases-v0.8.0-2ea44f?style=flat&logo=github&logoColor=white)](https://github.com/davidbuenov/dbv-unreal-ai/releases)
+[![Releases v0.9.0](https://img.shields.io/badge/Releases-v0.9.0-2ea44f?style=flat&logo=github&logoColor=white)](https://github.com/davidbuenov/dbv-unreal-ai/releases)
 [![Microsoft Store](https://img.shields.io/badge/Microsoft_Store-9N5LS7ZKGTH5-0078D7?style=flat&logo=windows&logoColor=white)](https://apps.microsoft.com/detail/9n5ls7zkgth5?hl=es-ES&gl=ES)
-[![status](https://img.shields.io/badge/status-estable_%7C_v0.8.0-brightgreen?style=flat)](https://github.com/davidbuenov/dbv-unreal-ai/releases/tag/v0.8.0)
+[![status](https://img.shields.io/badge/status-estable_%7C_v0.9.0-brightgreen?style=flat)](https://github.com/davidbuenov/dbv-unreal-ai/releases/tag/v0.9.0)
 [![License MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat)](./LICENSE)
 [![Windows](https://img.shields.io/badge/Windows-10_%2F_11_(Microsoft_Store)-0078D7?style=flat&logo=windows&logoColor=white)](https://apps.microsoft.com/detail/9n5ls7zkgth5?hl=es-ES&gl=ES)
 [![macOS](https://img.shields.io/badge/macOS-Universal_(.dmg)-000000?style=flat&logo=apple&logoColor=white)](https://github.com/davidbuenov/dbv-unreal-ai/releases/latest)
@@ -149,6 +149,15 @@ Estos canales aún no están disponibles; llegarán en una próxima versión. Mi
 <a name="status"></a>
 
 ## 🚧 Estado
+
+**v0.9.0** (2026-12-13). **Al día con UE 5.9 final, UEFN 44 y el nuevo Epic Games Launcher** (REQ-138..REQ-145):
+
+- **UEFN y tus proyectos vuelven a aparecer** con el Launcher nuevo, y puedes elegir a mano la carpeta de UEFN o el proyecto.
+- **UEFN 44:** la IA escribe y compila Verse en la 43 y en la 44, aunque Epic haya cambiado el nombre de las herramientas.
+- **UE 5.9 final como referencia:** plugin recompilado y app revisada en ella. «Preparar» arregla los proyectos que vienen de la Preview.
+- **Temas y accesibilidad:** diez temas y uno a tu medida, con contraste comprobado y diálogos que se manejan con el teclado.
+- **Agentes con permisos claros:** cada mensaje se envía en el modo que corresponde a tu nivel de autonomía.
+- **Actualiza el toolset:** pasa a la versión 0.9.0; en los proyectos ya preparados, el diagnóstico propone «Preparar» de nuevo.
 
 **v0.8.0** (2026-11-30). **Animaciones a partir de texto con el Kimodo de Epic** (REQ-132..REQ-137):
 

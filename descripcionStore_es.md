@@ -49,13 +49,14 @@ Características principales:
 
 ## Novedades de esta versión
 
-(813 / 1500)
+(907 / 1500)
 
 ```text
 v0.9.0: al día con Unreal Engine 5.9, UEFN 44 y el nuevo Epic Games Launcher
 • Unreal Engine 5.9 final es la versión de referencia: plugin recompilado y toda la app revisada en ella. La 5.8.4 sigue siendo compatible.
 • UEFN 44: la app vuelve a encontrar UEFN y tus proyectos con el nuevo Epic Games Launcher, y la IA escribe y compila Verse en la 43 y en la 44. Si no encuentra UEFN, elige tú la carpeta o el proyecto.
 • Temas y colores: diez temas, incluidos Nord, Dracula, Catppuccin, Solarized y Gruvbox, y uno a tu medida con aviso de contraste.
+• Accesibilidad: mejor contraste en todos los temas y diálogos que se manejan con el teclado.
 • Más control: los agentes por suscripción trabajan siempre en el modo de permisos que corresponde a tu nivel de autonomía.
 • Kimodo más fiable: respeta la duración que pides y se configura en un paso menos.
 • Si el editor está ocupado, la app espera y reintenta.
