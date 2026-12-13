@@ -50,7 +50,10 @@ export function createSettingsView(host, deps) {
     });
     function select(id) {
       activeTab = id;
-      for (const b of buttons) b.classList.toggle('active', b.dataset.settingsTab === id);
+      for (const b of buttons) {
+        b.classList.toggle('active', b.dataset.settingsTab === id);
+        b.setAttribute('aria-selected', String(b.dataset.settingsTab === id));
+      }
       for (const p of sections) p.classList.toggle('hidden', p.dataset.settingsPanel !== id);
     }
     select(panels[activeTab] ? activeTab : 'ai');
@@ -263,7 +266,7 @@ export function createSettingsView(host, deps) {
       convai,
       library: el('div', { className: 'stack' }, libraryCard, splatCard),
       knowledge,
-      mcp: el('div', { className: 'card stack' }, el('h3', { text: t('settings.mcp') }), el('p', { className: 'hint', text: t('settings.mcpHint') }), command.ok ? el('pre', { className: 'diff', text: mcpClientConfig(command.value) }) : null),
+      mcp: el('div', { className: 'card stack' }, el('h3', { text: t('settings.mcp') }), el('p', { className: 'hint', text: t('settings.mcpHint') }), command.ok ? el('pre', { className: 'diff', attrs: { tabindex: '0' }, text: mcpClientConfig(command.value) }) : null),
       // @spec REQ-138 — el mismo diálogo que abre el botón 🎨 de la cabecera.
       appearance: el(
         'div',

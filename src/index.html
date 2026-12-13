@@ -50,14 +50,14 @@
       </header>
 
       <nav class="sidebar" aria-label="Secciones">
-        <button class="nav-item" data-view="project" aria-current="page"><span class="nav-icon">⌂</span><span data-i18n="nav.project">Proyecto</span></button>
-        <button class="nav-item" data-view="chat"><span class="nav-icon">✦</span><span data-i18n="nav.chat">Conversación</span></button>
-        <button class="nav-item" data-view="plan"><span class="nav-icon">☑</span><span data-i18n="nav.plan">Plan</span></button>
-        <button class="nav-item" data-view="generate"><span class="nav-icon">◆</span><span data-i18n="nav.generate">Generar</span></button>
-        <button class="nav-item" data-view="fab"><span class="nav-icon">◈</span><span data-i18n="nav.fab">Fab</span></button>
-        <button class="nav-item" data-view="library"><span class="nav-icon">▦</span><span data-i18n="nav.library">Biblioteca</span></button>
+        <button class="nav-item" data-view="project" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span><span data-i18n="nav.project">Proyecto</span></button>
+        <button class="nav-item" data-view="chat"><span class="nav-icon" aria-hidden="true">✦</span><span data-i18n="nav.chat">Conversación</span></button>
+        <button class="nav-item" data-view="plan"><span class="nav-icon" aria-hidden="true">☑</span><span data-i18n="nav.plan">Plan</span></button>
+        <button class="nav-item" data-view="generate"><span class="nav-icon" aria-hidden="true">◆</span><span data-i18n="nav.generate">Generar</span></button>
+        <button class="nav-item" data-view="fab"><span class="nav-icon" aria-hidden="true">◈</span><span data-i18n="nav.fab">Fab</span></button>
+        <button class="nav-item" data-view="library"><span class="nav-icon" aria-hidden="true">▦</span><span data-i18n="nav.library">Biblioteca</span></button>
         <span class="spacer"></span>
-        <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span><span data-i18n="nav.settings">Ajustes</span></button>
+        <button class="nav-item" data-view="settings"><span class="nav-icon" aria-hidden="true">⚙</span><span data-i18n="nav.settings">Ajustes</span></button>
       </nav>
 
       <main class="main">
@@ -77,27 +77,27 @@
 
     <!-- Diff de la preparación, coste de una generación, mensajes -->
     <div id="app-modal" class="modal-overlay hidden">
-      <div id="app-modal-card" class="modal-card" role="dialog" aria-modal="true"></div>
+      <div id="app-modal-card" class="modal-card" role="dialog" aria-modal="true" aria-labelledby="app-modal-title"></div>
     </div>
 
     <!-- Modal Acerca de (Typst Style) -->
     <div id="about-modal" class="modal-overlay hidden">
-      <div class="modal-card about-card">
+      <div class="modal-card about-card" role="dialog" aria-modal="true" aria-labelledby="about-title">
         <button id="about-close" class="btn-icon about-close-btn" data-i18n-title="action.close" title="Cerrar">✕</button>
         <div class="about-header">
-          <img class="about-logo" src="assets/logo.png" alt="Logo" width="64" height="64" />
+          <img class="about-logo" src="assets/logo.png" alt="" width="64" height="64" />
           <div class="about-title-block">
-            <h3 class="about-app-title" data-i18n="about.title">DBV Unreal AI</h3>
+            <h2 id="about-title" class="about-app-title" data-i18n="about.title">DBV Unreal AI</h2>
             <p id="about-version" class="about-version-text"></p>
           </div>
         </div>
         <p class="about-desc" data-i18n="about.description">Copiloto de IA nativo y generación 3D para Unreal Engine 5.9, 5.8.4 y UEFN.</p>
         <div class="about-links">
           <a href="https://davidbuenov.com" target="_blank" rel="noopener noreferrer" class="about-link" id="about-link-web">
-            <span class="about-link-icon">🌐</span> davidbuenov.com
+            <span class="about-link-icon" aria-hidden="true">🌐</span> davidbuenov.com
           </a>
           <a href="https://github.com/davidbuenov/dbv-unreal-ai" target="_blank" rel="noopener noreferrer" class="about-link" id="about-link-github">
-            <span class="about-link-icon">🐙</span> github.com/davidbuenov/dbv-unreal-ai
+            <span class="about-link-icon" aria-hidden="true">🐙</span> github.com/davidbuenov/dbv-unreal-ai
           </a>
         </div>
         <div class="about-telemetry">
@@ -128,11 +128,11 @@
 
     <!-- Modal Centro de Ayuda -->
     <div id="help-modal" class="modal-overlay hidden">
-      <div class="modal-card help-card">
+      <div class="modal-card help-card" role="dialog" aria-modal="true" aria-labelledby="help-title">
         <button id="help-close" class="btn-icon help-close-btn" data-i18n-title="action.close" title="Cerrar">✕</button>
         <div class="help-header">
-          <span class="help-icon">📖</span>
-          <h3 data-i18n="help.title">Ayuda y Guías</h3>
+          <span class="help-icon" aria-hidden="true">📖</span>
+          <h2 id="help-title" data-i18n="help.title">Ayuda y Guías</h2>
         </div>
         <div class="help-tabs">
           <button type="button" class="help-tab-btn active" data-help-tab="ue" data-i18n="help.tab.ue">Unreal</button>
@@ -144,16 +144,16 @@
           <button type="button" class="help-tab-btn" data-help-tab="shortcuts" data-i18n="help.tab.shortcuts">Atajos</button>
           <button type="button" class="help-tab-btn" data-help-tab="links" data-i18n="help.tab.links">Enlaces</button>
         </div>
-        <div id="help-content" class="help-body"></div>
+        <div id="help-content" class="help-body" tabindex="0" role="region" aria-labelledby="help-title"></div>
       </div>
     </div>
 
     <!-- «Conectar una IA»: el contenido lo pinta la IA al cargarse -->
     <div id="ai-connect-modal" class="modal-overlay hidden">
       <div id="ai-connect-backdrop" class="modal-backdrop"></div>
-      <div id="ai-connect-card" class="modal-card ai-connect-card">
+      <div id="ai-connect-card" class="modal-card ai-connect-card" role="dialog" aria-modal="true" aria-labelledby="ai-connect-title">
         <button id="ai-connect-close" class="btn-icon" data-i18n-title="action.close" title="Cerrar">✕</button>
-        <h2 data-i18n="ai.connectTitle">Conectar una IA</h2>
+        <h2 id="ai-connect-title" data-i18n="ai.connectTitle">Conectar una IA</h2>
         <div id="ai-connect-body" class="ai-form"></div>
       </div>
     </div>
@@ -164,7 +164,7 @@
       <div id="ai-confirm-card" class="modal-card ai-confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="ai-confirm-title">
         <h2 id="ai-confirm-title"></h2>
         <p id="ai-confirm-text"></p>
-        <pre id="ai-confirm-detail" class="confirm-detail hidden"></pre>
+        <pre id="ai-confirm-detail" class="confirm-detail hidden" tabindex="0"></pre>
         <div id="ai-confirm-actions" class="ai-confirm-card__actions"></div>
       </div>
     </div>

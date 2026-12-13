@@ -38,6 +38,7 @@
 - [Estado](#status)
 - [Cómo funciona](#how)
 - [Animaciones a partir de texto (Kimodo)](#animations)
+- [Accesibilidad](#accessibility)
 - [Requisitos](#requirements)
 - [Para desarrolladores](#usage)
 - [Usarlo desde otros agentes (MCP)](#mcp)
@@ -292,6 +293,19 @@ En la 5.8.4 la app no deja generar: si la IA lo intenta por otro camino, la llam
 Licencias de los pesos: [NVIDIA Open Model License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/) y la de Meta Llama 3. Los descarga el plugin de Epic con tu cuenta; la app no los incluye ni los redistribuye.
 
 ---
+
+<a name="accessibility"></a>
+
+## ♿ Accesibilidad
+
+Revisamos la app y la web con las pautas WCAG 2.2, nivel AA, como referencia:
+
+- **Contraste:** los 10 temas incluidos, entre ellos uno de alto contraste, mantienen al menos 4,5:1 en textos, avisos y botones. Un test lo comprueba en cada cambio.
+- **Teclado:** el foco siempre se ve, y los diálogos lo recogen al abrirse y lo devuelven al cerrarse.
+- **Lectores de pantalla:** los botones de icono tienen nombre y las respuestas de la IA se anuncian.
+- **Menos movimiento:** se respeta el ajuste del sistema que reduce las animaciones.
+
+La revisión de la v0.9.0 pasó axe-core sin fallos, pero un auditor automático no lo detecta todo. Si algo te dificulta el uso, [cuéntanoslo](https://github.com/davidbuenov/dbv-unreal-ai/issues).
 
 <a name="requirements"></a>
 

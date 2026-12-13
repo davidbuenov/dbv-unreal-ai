@@ -60,6 +60,30 @@ describe('configuración de temas de la app (REQ-138)', () => {
     }
   });
 
+  it('distintivos, avisos, enlaces, texto apagado y botones se leen (WCAG AA) en todos los temas @spec REQ-145', () => {
+    const { DBVThemes } = boot();
+    const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    const tint = (color, ground) => '#' + rgb(ground).map((v, i) => Math.round(v + (rgb(color)[i] - v) * 0.14).toString(16).padStart(2, '0')).join('');
+    for (const { id, tokens } of DBVThemes.CURATED_THEMES) {
+      for (const bg of ['--bg-primary', '--bg-secondary', '--bg-tertiary']) {
+        for (const token of ['--text-primary', '--text-secondary', '--accent-text', '--text-muted']) expect(DBVThemes.contrastRatio(tokens[token], tokens[bg]), `${id} ${token} sobre ${bg}`).toBeGreaterThanOrEqual(4.5);
+      }
+      for (const bg of ['--bg-primary', '--bg-secondary']) {
+        for (const token of ['--accent-text', '--ai-local', '--ai-cloud', '--ai-agent', ...STATUS]) {
+          expect(DBVThemes.contrastRatio(tokens[token], tint(tokens[token], tokens[bg])), `${id} distintivo ${token} en ${bg}`).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+      for (const token of Object.keys(tokens).filter((key) => /^--code-(?!bg)/.test(key))) expect(DBVThemes.contrastRatio(tokens[token], tokens['--code-bg']), `${id} ${token}`).toBeGreaterThanOrEqual(4.5);
+      for (const button of ['--accent', '--accent-hover']) expect(DBVThemes.contrastRatio(tokens['--on-accent'], tokens[button]), `${id} botón ${button}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('ningún texto lleva un color fijo: en los temas claros no se leería @spec REQ-145', () => {
+    for (const file of sources().filter((path) => path.endsWith('.css'))) {
+      expect(readFileSync(file, 'utf8').match(/(?<![-\w])color:\s*#[0-9a-f]+/gi) ?? [], file).toEqual([]);
+    }
+  });
+
   it('ninguna variable CSS que se usa queda sin definir al quitar las paletas de styles.css @spec REQ-138', () => {
     const texts = sources().map((file) => readFileSync(file, 'utf8'));
     const defined = new Set(Object.keys(boot().DBVThemes.describe('dark').tokens));

@@ -10,7 +10,7 @@
   --bg-tertiary:    #1a2334;
   --text-primary:   #f1f5f9;
   --text-secondary: #94a3b8;
-  --text-muted:     #64748b;
+  --text-muted:     #8494ab;
   --accent:         #38bdf8;
   --accent-hover:   #7dd3fc;
   --accent-glow:    rgba(56, 189, 248, 0.18);
@@ -34,6 +34,50 @@
 html {
   scroll-behavior: smooth;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Accesibilidad: foco visible y salto al contenido */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  background-color: var(--accent);
+  color: var(--bg-primary);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus { transform: none; }
+
+.text-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.a11y-section {
+  padding: 72px 24px;
+  border-top: 1px solid var(--border);
+}
+
+.a11y-inner { max-width: 820px; margin: 0 auto; }
+.a11y-inner h2 { font-size: 28px; line-height: 1.25; margin-bottom: 14px; text-wrap: balance; }
+.a11y-inner > p { color: var(--text-secondary); }
+.a11y-list { list-style: none; margin: 28px 0; }
+.a11y-list li { padding: 14px 0; border-top: 1px solid var(--border); color: var(--text-secondary); }
+.a11y-list strong { color: var(--text-primary); }
 
 body {
   background-color: var(--bg-primary);
@@ -567,7 +611,6 @@ section > *, .nav-inner, .footer-inner {
   max-height: 540px;
   display: block;
   background-color: #000;
-  outline: none;
 }
 
 /* ─── Steps: Del prompt al nivel de Unreal ───────────────────────────────── */
@@ -996,7 +1039,7 @@ section > *, .nav-inner, .footer-inner {
   display: flex;
   gap: 56px;
 }
-.footer-col h4 {
+.footer-col h3 {
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -1100,6 +1143,9 @@ section > *, .nav-inner, .footer-inner {
 }
 
 @media (max-width: 600px) {
+  .btn { white-space: normal; max-width: 100%; text-align: center; }
+  .download-card { min-width: 0; }
+  .download-files, .download-files * { overflow-wrap: anywhere; }
   .feature-grid { grid-template-columns: 1fr; }
   .step-grid { grid-template-columns: 1fr; }
   .stats-inner { grid-template-columns: repeat(2, 1fr); }

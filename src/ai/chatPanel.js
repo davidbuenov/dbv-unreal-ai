@@ -85,6 +85,9 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
   const messages = el('div', 'ai-panel__messages');
   messages.setAttribute('aria-live', 'polite');
   messages.setAttribute('role', 'log');
+  messages.setAttribute('aria-label', t('ai.panelTitle'));
+  // Se desplaza: sin esto, quien usa solo el teclado no puede releer la conversación.
+  messages.tabIndex = 0;
 
   const composer = el('div', 'ai-panel__composer');
   const input = el('textarea', 'ai-panel__input');

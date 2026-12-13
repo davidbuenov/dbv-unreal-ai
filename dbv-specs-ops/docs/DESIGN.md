@@ -301,7 +301,7 @@ La aplicación se usa **al lado del editor de Unreal**, a menudo en un segundo m
 - El streaming no anima: el texto aparece tal cual llega.
 - Indicador de «el editor está ocupado» (RNF-03) con un pulso discreto en la píldora de conexión, sin bloquear la interfaz.
 - **Reducción de movimiento:** con `prefers-reduced-motion` se eliminan pulsos y transiciones.
-- **Accesibilidad (RNF-07):** todo control alcanzable por teclado, foco visible de 2 px con `accent`, objetivos ≥ 28 px en escritorio, contraste AA comprobado en ambos temas.
+- **Accesibilidad (RNF-07):** todo control alcanzable por teclado, foco visible de 2 px con `accent`, objetivos ≥ 28 px en escritorio, contraste AA comprobado en los 10 temas. Los enlaces y distintivos usan `--accent-text` (el acento, ajustado para leerse como texto); `--accent` queda para fondos y bordes, con `--on-accent` encima (REQ-145).
 
 ---
 

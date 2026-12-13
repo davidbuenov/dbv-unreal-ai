@@ -40,8 +40,10 @@ body {
 h1, h2, h3 { margin: 0; font-weight: 600; }
 h2 { font-size: 20px; }
 h3 { font-size: 15px; }
-a { color: var(--accent); }
+a { color: var(--accent-text); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* El diálogo recibe el foco al abrirse solo para que el teclado entre en él (dialogFocus.js): no es un control. */
+.modal-card:focus { outline: none; }
 
 /* ─── Controles ─────────────────────────────────────────────────────── */
 button {
@@ -63,10 +65,10 @@ button:disabled { opacity: 0.5; cursor: default; }
 .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
 .btn-secondary { background: transparent; }
 .btn-ghost, .btn-link { background: transparent; border-color: transparent; }
-.btn-link { color: var(--accent); padding: 2px 4px; min-height: 0; }
+.btn-link { color: var(--accent-text); padding: 2px 4px; min-height: 0; }
 .btn-danger { color: var(--status-error); }
 .btn-icon { background: transparent; border-color: transparent; padding: 4px 8px; }
-.btn-icon[aria-pressed='true'] { color: var(--accent); background: var(--accent-subtle); border-color: var(--accent); }
+.btn-icon[aria-pressed='true'] { color: var(--accent-text); background: var(--accent-subtle); border-color: var(--accent); }
 .btn-icon svg { display: block; }
 .segmented { display: flex; align-items: center; gap: 1px; padding: 2px; background: var(--bg-primary); border: 1px solid var(--border); border-radius: var(--radius); }
 .segmented-btn { background: transparent; border-color: transparent; color: var(--text-muted); padding: 2px 8px; min-height: 0; line-height: 1.4; white-space: nowrap; }
@@ -80,7 +82,7 @@ input[type='text'], input[type='password'], input[type='number'], input[type='se
   border-radius: 6px;
   padding: 8px 10px;
 }
-input:focus, textarea:focus, select:focus { outline: none; border: 2px solid var(--accent); padding: 7px 9px; }
+input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']):focus, textarea:focus, select:focus { outline: none; border: 2px solid var(--accent); padding: 7px 9px; }
 textarea { resize: vertical; min-height: 72px; width: 100%; }
 label { display: grid; gap: 4px; font-size: 12px; font-weight: 500; color: var(--text-secondary); }
 
@@ -281,7 +283,7 @@ label { display: grid; gap: 4px; font-size: 12px; font-weight: 500; color: var(-
 .sound-item-title { font-weight: 600; font-size: 13px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sound-item-meta { font-size: 11px; color: var(--text-secondary); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .sound-item-tags { color: var(--text-muted); font-size: 11px; }
-.sound-item-player { flex: 1 1 180px; max-width: 260px; height: 32px; outline: none; }
+.sound-item-player { flex: 1 1 180px; max-width: 260px; height: 32px; }
 .sound-item-actions { display: flex; align-items: center; gap: 8px; }
 
 /* ─── Parámetros de Síntesis y Chips de Sonido (REQ-76) ─── */
@@ -342,7 +344,7 @@ label { display: grid; gap: 4px; font-size: 12px; font-weight: 500; color: var(-
   align-items: center;
   gap: 8px;
   font-size: 12px;
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: none;
   width: fit-content;
 }
@@ -360,9 +362,9 @@ label { display: grid; gap: 4px; font-size: 12px; font-weight: 500; color: var(-
 .about-label { color: var(--text-muted); font-weight: 500; }
 .about-val { color: var(--text-primary); overflow-wrap: anywhere; }
 .about-footer { display: flex; flex-direction: column; gap: 8px; }
-.about-store { margin: 0; font-size: 11px; color: var(--text-muted); }
+.about-store { margin: 0; font-size: 12px; color: var(--text-muted); }
 .about-divider { border: 0; border-top: 1px solid var(--border); margin: 0; }
-.about-license { margin: 0; font-size: 11px; color: var(--text-secondary); text-align: center; }
+.about-license { margin: 0; font-size: 12px; color: var(--text-secondary); text-align: center; }
 
 /* ─── Modal Centro de Ayuda (F1) ─────────────────────────────────────── */
 .help-card {
@@ -382,7 +384,7 @@ label { display: grid; gap: 4px; font-size: 12px; font-weight: 500; color: var(-
 .help-close-btn { position: absolute; top: 12px; right: 12px; }
 .help-header { display: flex; align-items: center; gap: 8px; }
 .help-icon { font-size: 20px; }
-.help-header h3 { margin: 0; font-size: 17px; }
+.help-header h2 { margin: 0; font-size: 17px; }
 .help-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 6px; overflow-x: auto; }
 .help-tab-btn {
   background: transparent;
@@ -399,7 +401,7 @@ label { display: grid; gap: 4px; font-size: 12px; font-weight: 500; color: var(-
 .help-tab-btn.active { background: var(--accent); color: var(--on-accent); font-weight: 600; }
 .help-body { flex: 1 1 auto; overflow-y: auto; font-size: 13px; line-height: 1.5; color: var(--text-primary); display: grid; gap: 10px; }
 .help-section { display: grid; gap: 8px; }
-.help-section h4 { margin: 0; font-size: 14px; color: var(--accent); }
+.help-section h3 { margin: 0; font-size: 14px; color: var(--accent-text); }
 .help-section p { margin: 0; }
 .help-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 4px; }
 .help-table th, .help-table td { border: 1px solid var(--border); padding: 5px 8px; text-align: left; }
@@ -460,7 +462,6 @@ label { display: grid; gap: 4px; font-size: 12px; font-weight: 500; color: var(-
 .ai-panel__blackbox-item:hover,
 .ai-panel__blackbox-item:focus-visible {
   background: var(--bg-tertiary);
-  outline: none;
 }
 
 /* Caja negra (REQ-94): panel de grabación, siempre a la vista mientras se graba. */
@@ -517,7 +518,7 @@ label { display: grid; gap: 4px; font-size: 12px; font-weight: 500; color: var(-
 .fab-card__seller { font-size: 11px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fab-card__pills { display: flex; flex-wrap: wrap; gap: 4px; }
 .fab-card__actions { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.fab-card__link { font-size: 12px; color: var(--accent); text-decoration: none; }
+.fab-card__link { font-size: 12px; color: var(--accent-text); text-decoration: none; }
 .fab-card__link:hover { text-decoration: underline; }
 .fab-card__install { padding: 2px 10px; min-height: 0; font-size: 12px; }
 .fab-pill { border-radius: 9999px; padding: 1px 8px; font-size: 10px; border: 1px solid var(--border); color: var(--text-secondary); white-space: nowrap; }
@@ -536,14 +537,14 @@ label { display: grid; gap: 4px; font-size: 12px; font-weight: 500; color: var(-
 .fab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
 .fab-grid .fab-card { flex: none; }
 .fab-card__title--link { cursor: pointer; }
-.fab-card__title--link:hover { color: var(--accent); }
+.fab-card__title--link:hover { color: var(--accent-text); }
 .fab-tabs { margin: 8px 0; }
 .fab-detail__thumb { width: 100%; max-width: 480px; border-radius: 8px; }
 .fab-detail__text { white-space: pre-wrap; max-height: 240px; overflow: auto; }
 
 /* UEFN (v0.7.0, REQ-122): distintivo [UEFN] y aviso de versión. */
 .badge { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-family: var(--font-mono); }
-.badge--accent { color: var(--accent); background: var(--accent-subtle); }
+.badge--accent { color: var(--accent-text); background: var(--accent-subtle); }
 .warning { margin: 4px 0 0; font-size: 12px; color: var(--status-warn); background: var(--status-warn-bg); padding: 4px 8px; border-radius: 4px; }
 
 /* Errores de BuildAll en la tarjeta de Verse (REQ-127). */

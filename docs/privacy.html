@@ -9,14 +9,15 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <a class="skip-link" href="#content">Skip to content</a>
 
   <header class="nav">
     <div class="nav-inner">
       <a href="en/index.html#top" class="nav-brand">
-        <img src="assets/logo.png" alt="DBV Unreal AI Logo" class="nav-logo" />
+        <img src="assets/logo.png" alt="" class="nav-logo" />
         <span>DBV Unreal AI</span>
       </a>
-      <nav class="nav-links">
+      <nav class="nav-links" aria-label="Main">
         <a href="en/index.html#workflow">How it works</a>
         <a href="en/index.html#gallery">Screenshots</a>
         <a href="en/index.html#features">Features</a>
@@ -28,7 +29,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="content" tabindex="-1">
     <article class="legal">
       <h1>Privacy Policy</h1>
       <p class="legal-updated">Last updated: October 27, 2026</p>
@@ -62,14 +63,14 @@
       <p>All downloaded 3D assets, textures, thumbnails, and project memory files (<code>memory.md</code> and <code>task.md</code>) reside strictly on your local disk or inside your Unreal project repository. You retain full ownership and control to edit, move, or delete them at any time.</p>
 
       <h2>Open Source Transparency</h2>
-      <p>The complete source code of DBV Unreal AI is public, open, and auditable under the MIT license at <a href="https://github.com/davidbuenov/dbv-unreal-ai" target="_blank" rel="noopener" style="color: var(--accent);">github.com/davidbuenov/dbv-unreal-ai</a>.</p>
+      <p>The complete source code of DBV Unreal AI is public, open, and auditable under the MIT license at <a href="https://github.com/davidbuenov/dbv-unreal-ai" target="_blank" rel="noopener" class="text-link">github.com/davidbuenov/dbv-unreal-ai</a>.</p>
     </article>
   </main>
 
   <footer class="footer">
     <div class="footer-bottom" style="margin-top: 0; border-top: none;">
       <span>Copyright &copy; 2026 David Bueno Vallejo and David Bueno Carmona · MIT License</span>
-      <a href="en/index.html" style="color: var(--accent);">Back to Homepage</a>
+      <a href="en/index.html" class="text-link">Back to Homepage</a>
     </div>
   </footer>
 

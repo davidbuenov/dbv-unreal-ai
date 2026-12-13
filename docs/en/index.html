@@ -19,15 +19,16 @@
   <link rel="alternate" hreflang="en" href="https://davidbuenov.github.io/dbv-unreal-ai/en/" />
 </head>
 <body>
+  <a class="skip-link" href="#top">Skip to content</a>
 
   <!-- ─── Navigation Bar ──────────────────────────────────────────────────── -->
   <header class="nav">
     <div class="nav-inner">
       <a href="#top" class="nav-brand">
-        <img src="../assets/logo.png" alt="DBV Unreal AI Logo" class="nav-logo" />
+        <img src="../assets/logo.png" alt="" class="nav-logo" />
         <span>DBV Unreal AI</span>
       </a>
-      <nav class="nav-links">
+      <nav class="nav-links" aria-label="Main">
         <a href="#ecosystem">Ecosystem</a>
         <a href="#workflow">How it works</a>
         <a href="#demo">Video</a>
@@ -36,7 +37,7 @@
         <a href="#ai">AI &amp; Privacy</a>
         <a href="#download">Download</a>
         <a href="https://github.com/davidbuenov/dbv-unreal-ai" class="nav-github" target="_blank" rel="noopener">
-          <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
           GitHub
         </a>
         <a href="../" class="nav-lang" hreflang="es">Español</a>
@@ -45,7 +46,7 @@
     </div>
   </header>
 
-  <main id="top">
+  <main id="top" tabindex="-1">
 
     <!-- ─── Hero ─────────────────────────────────────────────────────────── -->
     <section class="hero">
@@ -76,15 +77,15 @@
           <span class="hero-ecosystem-label">Connected &amp; Compatible Applications</span>
           <div class="hero-ecosystem-pills">
             <a href="https://www.unrealengine.com" target="_blank" rel="noopener" class="eco-pill" title="Unreal Engine 5.9 and 5.8.4">
-              <img src="../assets/unreal-engine.svg" alt="Unreal Engine" class="eco-pill-icon" />
+              <img src="../assets/unreal-engine.svg" alt="" class="eco-pill-icon" />
               <span>Unreal Engine 5.9 · 5.8.4</span>
             </a>
             <a href="https://www.worldlabs.ai" target="_blank" rel="noopener" class="eco-pill" title="World Labs Marble">
-              <img src="../assets/world-labs.svg" alt="World Labs" class="eco-pill-icon" />
+              <img src="../assets/world-labs.svg" alt="" class="eco-pill-icon" />
               <span>World Labs (Marble)</span>
             </a>
             <a href="https://www.tripo3d.ai" target="_blank" rel="noopener" class="eco-pill" title="Tripo3D">
-              <img src="../assets/tripo3d.svg" alt="Tripo3D" class="eco-pill-icon" />
+              <img src="../assets/tripo3d.svg" alt="" class="eco-pill-icon" />
               <span>Tripo3D</span>
             </a>
           </div>
@@ -181,7 +182,7 @@
           <article class="ecosystem-card">
             <div class="ecosystem-card-header">
               <div class="ecosystem-icon-wrapper tripo">
-                <img src="../assets/tripo3d.svg" alt="Tripo3D" class="ecosystem-icon" />
+                <img src="../assets/tripo3d.svg" alt="" class="ecosystem-icon" />
               </div>
               <div class="ecosystem-card-titles">
                 <span class="ecosystem-type">3D Modeling, Rigging &amp; Animation</span>
@@ -567,6 +568,21 @@
       </div>
     </section>
 
+    <!-- ─── Accessibility ────────────────────────────────────────────────────── -->
+    <section class="a11y-section" id="accessibility">
+      <div class="a11y-inner">
+        <h2>Accessibility matters here</h2>
+        <p>We review the app and this website using WCAG 2.2, level AA, as the reference. This is what you will find:</p>
+        <ul class="a11y-list">
+          <li><strong>Contrast in every theme.</strong> The 10 built-in themes, including a high-contrast one, keep at least 4.5:1 in text, notices and buttons. An automated test checks it on every change. You can also create your own.</li>
+          <li><strong>Keyboard.</strong> Focus is always visible. Dialogs take it when they open and return it to the original button when closed with Escape.</li>
+          <li><strong>Screen readers.</strong> Icon buttons have names, headings follow an order and AI replies are announced.</li>
+          <li><strong>Less motion.</strong> If your system asks for reduced motion, the app and the website respect it.</li>
+        </ul>
+        <p>The latest review, for v0.9.0, passed axe-core with no failures in the app views and on this website. An automated checker cannot catch everything: if something gets in your way, <a class="text-link" href="https://github.com/davidbuenov/dbv-unreal-ai/issues" target="_blank" rel="noopener">tell us on GitHub</a> and we will treat it as a bug.</p>
+      </div>
+    </section>
+
     <!-- ─── Support the project ─────────────────────────────────────────────── -->
     <section id="support" style="padding: 48px 24px 64px; text-align: center; border-top: 1px solid rgba(148, 163, 184, 0.16);">
       <div style="max-width: 660px; margin: 0 auto;">
@@ -592,7 +608,7 @@
     <div class="footer-inner">
       <div class="footer-brand">
         <div style="display: flex; align-items: center; gap: 8px;">
-          <img src="../assets/logo.png" alt="DBV Unreal AI Logo" style="width: 24px; height: 24px;" />
+          <img src="../assets/logo.png" alt="" style="width: 24px; height: 24px;" />
           <span>DBV Unreal AI</span>
         </div>
         <p>Native AI copilot for Unreal Engine 5.9, 5.8.4 and UEFN: connect your editor, validate Python code, and generate photorealistic assets with total control.</p>
@@ -600,22 +616,23 @@
 
       <div class="footer-links">
         <div class="footer-col">
-          <h4>Navigation</h4>
+          <h3>Navigation</h3>
           <a href="#top">Top</a>
           <a href="#workflow">Workflow</a>
           <a href="#gallery">Screenshots</a>
           <a href="#features">Features</a>
+          <a href="#accessibility">Accessibility</a>
           <a href="#download">Downloads</a>
         </div>
         <div class="footer-col">
-          <h4>Documentation</h4>
+          <h3>Documentation</h3>
           <a href="https://github.com/davidbuenov/dbv-unreal-ai/blob/master/README.en.md" target="_blank" rel="noopener">README</a>
           <a href="https://github.com/davidbuenov/dbv-unreal-ai/blob/master/docs/IA.en.md" target="_blank" rel="noopener">AI Setup Guide</a>
           <a href="https://github.com/davidbuenov/dbv-unreal-ai/blob/master/CHANGELOG.en.md" target="_blank" rel="noopener">Changelog</a>
           <a href="../privacy.html">Privacy Policy</a>
         </div>
         <div class="footer-col">
-          <h4>Community</h4>
+          <h3>Community</h3>
           <a href="https://github.com/davidbuenov/dbv-unreal-ai" target="_blank" rel="noopener">GitHub</a>
           <a href="https://github.com/davidbuenov/dbv-unreal-ai/issues" target="_blank" rel="noopener">Report Issue</a>
           <a href="https://github.com/davidbuenov/dbv-unreal-ai/releases" target="_blank" rel="noopener">All Releases</a>
@@ -626,15 +643,15 @@
 
     <div class="footer-bottom">
       <span>Copyright &copy; 2026 David Bueno Vallejo and David Bueno Carmona · MIT License</span>
-      <span>Built with <a href="https://github.com/davidbuenov/dbv-specs-ops" target="_blank" rel="noopener" style="color: var(--accent);">dbv-specs-ops</a></span>
+      <span>Built with <a href="https://github.com/davidbuenov/dbv-specs-ops" target="_blank" rel="noopener" class="text-link">dbv-specs-ops</a></span>
     </div>
   </footer>
 
   <!-- ─── Lightbox Modal ──────────────────────────────────────────────────── -->
-  <div id="lightbox" class="lightbox hidden" aria-hidden="true" role="dialog">
+  <div id="lightbox" class="lightbox hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Enlarged screenshot">
     <div class="lightbox-container">
       <button class="lightbox-close" id="lightbox-close" aria-label="Close zoom">&times;</button>
-      <img id="lightbox-img" class="lightbox-img" src="" alt="" />
+      <img id="lightbox-img" class="lightbox-img" alt="" />
       <p id="lightbox-caption" class="lightbox-caption"></p>
     </div>
   </div>
@@ -646,24 +663,38 @@
       const lightboxCaption = document.getElementById('lightbox-caption');
       const closeBtn = document.getElementById('lightbox-close');
 
+      let opener = null;
+
       function openLightbox(src, alt) {
+        opener = document.activeElement;
         lightboxImg.src = src;
         lightboxImg.alt = alt;
         lightboxCaption.textContent = alt;
         lightbox.classList.remove('hidden');
         lightbox.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
+        closeBtn.focus();
       }
 
       function closeLightbox() {
         lightbox.classList.add('hidden');
         lightbox.setAttribute('aria-hidden', 'true');
-        lightboxImg.src = '';
+        lightboxImg.removeAttribute('src');
         document.body.style.overflow = '';
+        if (opener) opener.focus();
       }
 
       document.querySelectorAll('.zoomable').forEach(img => {
-        img.addEventListener('click', () => openLightbox(img.src, img.alt));
+        img.tabIndex = 0;
+        img.setAttribute('role', 'button');
+        img.setAttribute('aria-label', 'Enlarge: ' + img.alt);
+        img.addEventListener('click', () => { img.focus(); openLightbox(img.src, img.alt); });
+        img.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openLightbox(img.src, img.alt);
+          }
+        });
       });
 
       closeBtn.addEventListener('click', closeLightbox);
@@ -673,6 +704,10 @@
         }
       });
       document.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab' && !lightbox.classList.contains('hidden')) {
+          e.preventDefault(); // el único control de la ampliación es «cerrar»
+          closeBtn.focus();
+        }
         if (e.key === 'Escape' && !lightbox.classList.contains('hidden')) {
           closeLightbox();
         }

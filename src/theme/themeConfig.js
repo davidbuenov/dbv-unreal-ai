@@ -13,6 +13,7 @@
 
   /** Contraste mínimo de un color que se usa como texto (WCAG AA). */
   var MIN_CONTRAST = 4.5;
+  var TINT = 0.14;
   var STATUS_KEYS = ['--status-ok', '--status-warn', '--status-warning', '--status-error'];
 
   function channels(hex) {
@@ -37,13 +38,26 @@
     return '#' + rgb.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
   }
 
-  /** `color` aclarado (tema oscuro) u oscurecido (tema claro) lo justo para leerse sobre todos los `backgrounds`. */
-  function legible(color, backgrounds, isDark) {
+  /** El fondo de un distintivo o un aviso: `color` al 14 % sobre `ground`, como en `styles.css`. */
+  function tinted(color, ground) {
+    return ground.map(function (v, i) { return Math.round(v + (color[i] - v) * TINT); });
+  }
+
+  /**
+   * `color` aclarado (tema oscuro) u oscurecido (tema claro) lo justo para leerse sobre todos los `backgrounds` y
+   * sobre sí mismo rebajado encima de los `tintedGrounds`.
+   */
+  function legible(color, backgrounds, isDark, tintedGrounds) {
     var start = channels(color);
     var target = isDark ? 255 : 0;
     var grounds = backgrounds.map(channels);
+    var tints = (tintedGrounds || []).map(channels);
     var current = start;
-    for (var step = 1; step <= 20 && grounds.some(function (bg) { return contrast(current, bg) < MIN_CONTRAST; }); step += 1) {
+    function unreadable() {
+      return grounds.concat(tints.map(function (bg) { return tinted(current, bg); }))
+        .some(function (bg) { return contrast(current, bg) < MIN_CONTRAST; });
+    }
+    for (var step = 1; step <= 20 && unreadable(); step += 1) {
       current = start.map(function (v) { return Math.round(v + ((target - v) * step) / 20); });
     }
     return toHex(current);
@@ -62,12 +76,19 @@
       '--unreal-online': tokens['--status-ok'],
       '--unreal-needs-prep': tokens['--status-warn'],
       '--unreal-offline': tokens['--text-muted'],
+      '--accent-text': tokens['--accent'],
       '--action-modify': isDark ? '#f0883e' : '#bc4c00',
     };
     STATUS_KEYS.forEach(function (key) { sources[key] = tokens[key]; });
     var backgrounds = [tokens['--bg-primary'], tokens['--bg-secondary'], tokens['--bg-tertiary']];
     var result = {};
-    Object.keys(sources).forEach(function (key) { result[key] = legible(sources[key], backgrounds, isDark); });
+    // Los distintivos y avisos van sobre la página o una tarjeta, no sobre el tercer fondo (botones).
+    var cards = backgrounds.slice(0, 2);
+    Object.keys(sources).forEach(function (key) { result[key] = legible(sources[key], backgrounds, isDark, cards); });
+    // El texto apagado es un color de la paleta: se lee sobre los tres fondos, pero nunca lleva distintivo.
+    result['--text-muted'] = legible(tokens['--text-muted'], backgrounds, isDark);
+    Object.keys(tokens).filter(function (key) { return /^--code-(?!bg)/.test(key); })
+      .forEach(function (key) { result[key] = legible(tokens[key], [tokens['--code-bg']], isDark); });
     return result;
   }
 

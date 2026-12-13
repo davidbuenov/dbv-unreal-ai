@@ -194,7 +194,7 @@ export function createProjectView(host, deps) {
             'details',
             { attrs: change.relative.endsWith('.uproject') || change.relative.endsWith('.ini') ? { open: '' } : {} },
             el('summary', { className: 'mono', text: `${change.relative}${change.before === null ? ` ${t('project.newFile')}` : ''}` }),
-            el('pre', { className: 'diff' }, diffPreview(change.before, change.after).map((line) => el('div', { className: `diff-${line.kind}`, text: line.text }))),
+            el('pre', { className: 'diff', attrs: { tabindex: '0' } }, diffPreview(change.before, change.after).map((line) => el('div', { className: `diff-${line.kind}`, text: line.text }))),
           ),
         )
       : [el('p', { text: t('project.planEmpty') })];
@@ -447,7 +447,7 @@ export function createProjectView(host, deps) {
       deps.openModal([
         el('h3', { text: t('memory.previewTitle') }),
         el('p', { className: 'hint', text: t('memory.previewHint') }),
-        ...memory.missing.flatMap((file) => [el('div', { className: 'mono subheading', text: file.file }), el('pre', { className: 'diff', text: file.text })]),
+        ...memory.missing.flatMap((file) => [el('div', { className: 'mono subheading', text: file.file }), el('pre', { className: 'diff', attrs: { tabindex: '0' }, text: file.text })]),
         el('div', { className: 'row' }, button(t('memory.activate'), async () => {
           deps.closeModal();
           await activate();

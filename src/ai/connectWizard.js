@@ -584,7 +584,8 @@ export function createConnectWizard({ host, backend, onChanged, onAgent, notify 
         }
       });
       const provider = providers.find((p) => p.provider === connection.provider);
-      
+      radio.setAttribute('aria-label', `${t('ai.makeActive')}: ${connection.name || connection.id}`);
+
       // Badge semántico de categoría
       let badgeClass = 'ai-badge--local';
       let badgeText = t('ai.badge.local');

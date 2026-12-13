@@ -1354,6 +1354,15 @@ El problema de UEFN lo diagnosticó **Rafael Rodríguez Camero** (entrada del La
   - **Ámbito:** recorrer en vivo todas las funciones en un proyecto 5.9 final (conectar, preparar, Python, escena, Biblioteca, splats, Fab, MetaHuman y ropa, caja negra, Kimodo, dos editores a la vez) y comparar los toolsets de la Preview con los de la final. Sale una matriz *función → funciona / se arregla / mejora propuesta*. Los fallos se corrigen en la v0.9.0; las mejoras las decide el usuario.
   - *Aceptación:* matriz en `walkthrough.md` con evidencia de cada fila, y los fallos corregidos con su test.
 
+- [x] **REQ-145 · Accesibilidad de la app y de la web (WCAG 2.2 AA como referencia):**
+  - **Ámbito:**
+    - En los 10 temas curados, textos, texto apagado, enlaces, distintivos, avisos, código y botones tienen un contraste de al menos 4,5:1. Ningún texto lleva un color fijo en el CSS.
+    - Los diálogos reciben el foco al abrirse, no lo dejan salir con Tab y lo devuelven al cerrarse. Lo que se desplaza se alcanza con el teclado.
+    - Encabezados sin saltos, también en las respuestas de la IA, y nombre accesible en los botones de icono y en los selectores de conexión.
+    - Web: enlace «Saltar al contenido», foco visible, capturas ampliables con el teclado, `prefers-reduced-motion` y sin desbordes a 320 px.
+    - La web, en español e inglés, explica qué se cuida y cómo avisar de un problema. No dice que la app cumpla la norma: solo lo que se ha comprobado.
+  - *Aceptación:* axe-core sin fallos en las vistas, las pestañas y los diálogos revisados y en las 4 páginas web; tests de contraste, foco y estructura en verde.
+
 ## 🏗️ 4. Propuesta de Solución Técnica (Resumen)
 
 - **Enfoque:** aplicación Tauri v2 (Rust + Vanilla JS sin bundler) que parte del código de **dbv-tauri-starter** (que ya incluye el subsistema de IA genérico extraído de dbv-typst-editor: `src/ai/*`, `src-tauri/src/ai/*`). Sobre esa base se añaden cuatro módulos:

@@ -1090,6 +1090,8 @@ Un commit por rebanada.
 | S188 | REQ-143 | (**hecho**; las DLL cargan en el editor) Quitar la marca de Preview, recompilar las DLL de la 5.9 y aviso si queda una Preview | `BuildId` igual al del motor; «Preparar» sin compilar |
 | S189 | REQ-144, P-41 | (**hecho**; matriz en `walkthrough.md`) Revisión en vivo de la app en la 5.9 final, matriz y arreglos | Una rebanada por fallo, con su test |
 | S190 | REQ-143 | (**hecho**; las notas de la versión, en `/ship`) Textos, ayuda, web, README, `docs/IA*` y fichas de la Store; agradecimiento a Rafael Rodríguez Camero en README ES/EN, web y notas | Vitest de textos; `doc-audit.py` |
+| S191 | REQ-135, REQ-143 | (**hecho**) Animación sobre el esqueleto del actor, funciones obsoletas y «Arranque automático» | En vivo en la 5.9, con tests |
+| S192 | REQ-145 | (**hecho**) Accesibilidad de la app y la web, y apartado en la web y el README | axe-core sin fallos; tests de contraste, foco y estructura |
 
 **Orden:** S181 y S182 (frameworks) → S183 → S184 → S185 → S186 → S187 → S188 → S189 → S190. Si se quiere publicar antes un arreglo para los usuarios de UEFN, S183 a S187 no dependen de los temas.
 

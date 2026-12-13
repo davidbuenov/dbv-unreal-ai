@@ -41,6 +41,7 @@ export function createHelpModal(modalElement, contentElement) {
     contentElement.innerHTML = fn();
     for (const btn of modalElement.querySelectorAll('[data-help-tab]')) {
       btn.classList.toggle('active', btn.dataset.helpTab === activeTab);
+      btn.setAttribute('aria-pressed', String(btn.dataset.helpTab === activeTab));
     }
     modalElement.querySelector('.help-card')?.classList.toggle('help-card--wide', activeTab === 'ai');
     if (activeTab === 'ai') {

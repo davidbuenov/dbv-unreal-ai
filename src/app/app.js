@@ -37,6 +37,7 @@ import { improvePrompt } from '../generation/promptImprover.js';
 import { createBlackboxBar } from './blackboxBar.js';
 import { createRecipeTools, localized, recipesCard } from './recipes.js';
 import { autoAllow } from '../unreal/agentPermissions.js';
+import { manageDialogFocus } from './dialogFocus.js';
 import { button, dirName, el } from './dom.js';
 import { confirmCost, createGenerateView } from './generateView.js';
 import { assetThumbnail, createLibraryView, sendBackend } from './libraryView.js';
@@ -157,6 +158,9 @@ export function start() {
     modalClosed = onClose ?? null;
     const nodes = (Array.isArray(children) ? children : [children]).flat().filter((c) => c !== null && c !== undefined && c !== false);
     $('#app-modal-card').replaceChildren(...nodes);
+    // El título del diálogo es su primer encabezado: un lector de pantalla lo dice al abrir.
+    const title = $('#app-modal-card').querySelector('h2, h3');
+    if (title) title.id = 'app-modal-title';
     $('#app-modal-card').classList.toggle('modal-card--wide', wide);
     $('#app-modal').classList.remove('hidden');
   };
@@ -786,6 +790,8 @@ export function start() {
       show('chat');
     }
   });
+
+  document.querySelectorAll('.modal-overlay').forEach(manageDialogFocus);
 
   refreshSpent();
   views.project.autoConnect();

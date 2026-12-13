@@ -3,6 +3,21 @@
 > **Fecha:** 2026-11-30 · **Versión:** 0.8.0 (Minor: animaciones a partir de texto con el Kimodo de Epic) · **Autores:** David Bueno Vallejo y David Bueno Carmona
 > **Especificación:** [`docs/SPECIFICATIONS.md`](./docs/SPECIFICATIONS.md) (§3.27, REQ-132..REQ-137) · **Changelog:** [`CHANGELOG.md`](../CHANGELOG.md) · **Notas:** [`releases/v0.8.0.md`](./releases/v0.8.0.md) · **Plan:** [`implementation_plan.md`](./implementation_plan.md) §22
 
+## Accesibilidad de la app y la web (REQ-145, S192)
+
+> Revisado el 2026-12-13 con axe-core (reglas WCAG 2.0 a 2.2 A y AA, y buenas prácticas): en la app en marcha por CDP y en la web con Edge.
+
+| Dónde | Antes | Después | Qué se arregló |
+| --- | --- | --- | --- |
+| 7 vistas, ayuda, «Acerca de» y temas, en los 10 temas | Hasta 23 fallos por vista (Catppuccin Latte) | 0 | Texto del botón principal, enlaces, distintivos y avisos por debajo de 4,5:1; conversación sin acceso por teclado; encabezados con saltos |
+| Pestañas de Ajustes y de la ayuda, y «Conectar una IA» (Claro, Oscuro y Catppuccin Latte) | 10 a 20 por tema | 0 | Selector de conexión sin nombre propio y bloques que se desplazan sin acceso por teclado |
+| Diálogos | El foco se quedaba detrás | Entra, no sale con Tab y vuelve al botón | `src/app/dialogFocus.js`; visto en vivo en «Acerca de» |
+| Web: portada ES y EN, y privacidad ES y EN (1280 y 390 px) | 21 en la portada | 0 | Gris apagado, encabezados del pie, enlace solo distinguible por color, `alt` repetido |
+| Web en móvil (320, 390 y 768 px) | Contenido cortado por la derecha | Sin desbordes | Botones y tarjetas de descarga |
+| Web con teclado | Las capturas solo se ampliaban con el ratón | Intro las abre, Escape las cierra y el foco vuelve | Visto con pulsaciones reales en Edge |
+
+**Sin comprobar:** un lector de pantalla real (NVDA o Narrador) y el zoom al 200 % en la app. axe no mide todo, y por eso la web no afirma que se cumpla la norma.
+
 ## Revisión de la app en la 5.9 final (REQ-144, S189)
 
 En vivo el 2026-12-13, con la 5.9.0 final (CL 61469031) y UEFN 44 abierto a la vez. «IA» quiere decir por el `--mcp` propio, el mismo código de Rust que la ventana salvo donde se indica.

@@ -38,6 +38,7 @@
 - [Status](#status)
 - [How it works](#how)
 - [Animations from text (Kimodo)](#animations)
+- [Accessibility](#accessibility)
 - [Requirements](#requirements)
 - [For developers](#usage)
 - [Use it from other agents (MCP)](#mcp)
@@ -292,6 +293,19 @@ In 5.8.4 the app does not let anyone generate: if the AI tries another way, the 
 Weight licenses: [NVIDIA Open Model License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/) and Meta's Llama 3 license. Epic's plugin downloads them with your account; the app neither includes nor redistributes them.
 
 ---
+
+<a name="accessibility"></a>
+
+## ♿ Accessibility
+
+We review the app and the website using WCAG 2.2, level AA, as the reference:
+
+- **Contrast:** the 10 built-in themes, including a high-contrast one, keep at least 4.5:1 in text, notices and buttons. A test checks it on every change.
+- **Keyboard:** focus is always visible, and dialogs take it when they open and return it when they close.
+- **Screen readers:** icon buttons have names and AI replies are announced.
+- **Less motion:** the system setting that reduces animations is respected.
+
+The v0.9.0 review passed axe-core with no failures, but an automated checker cannot catch everything. If something gets in your way, [tell us](https://github.com/davidbuenov/dbv-unreal-ai/issues).
 
 <a name="requirements"></a>
 
