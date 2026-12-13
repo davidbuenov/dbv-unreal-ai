@@ -680,7 +680,7 @@ pub async fn unreal_kimodo_status(app: AppHandle, path: String, endpoint: Option
         let offline = super::kimodo::status(&dir, &project, engine.as_ref());
         let probed = endpoint
             .and_then(|e| run_fixed_python(&app.state::<UnrealState>(), &e.url(), super::kimodo::PROBE_CODE).ok())
-            .and_then(|value| serde_json::from_value::<super::kimodo::KimodoProbe>(value).ok());
+            .and_then(|answer| super::kimodo::KimodoProbe::from_answer(&answer));
         let result = match probed {
             Some(probe) => super::kimodo::with_probe(&offline, &probe),
             None => offline,

@@ -59,6 +59,13 @@ pub struct KimodoProbe {
     pub token_present: bool,
 }
 
+impl KimodoProbe {
+    /// La sonda dentro de la respuesta de `run_python` (viene en `result`, no en la raíz). @spec REQ-132
+    pub fn from_answer(answer: &Value) -> Option<Self> {
+        answer.get("result").and_then(|report| serde_json::from_value(report.clone()).ok())
+    }
+}
+
 /// Estado de Kimodo en un proyecto.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -165,25 +172,21 @@ pub const PROBE_CODE: &str = "import dbv_unreal_ai.animation as _a\nresult = _a.
 pub const MODEL_FPS: u32 = 30;
 /// Tope de la primera generación: descarga ~17,5 GB del codificador (13 min en P-38) y carga el modelo.
 const GENERATION_TIMEOUT_SECS: f64 = 45.0 * 60.0;
-/// Sin `[Kimodo] Description` en este tiempo tras cambiar el generador, se repite el cambio. Con el editor en segundo
-/// plano, Epic agrupa los cambios con un retardo que puede pasar de 50 s (S173 en vivo: arrancó a los 55 s).
-const TRIGGER_WAIT_SECS: f64 = 30.0;
-/// Pausa tras abrir la secuencia: un cambio en el mismo instante no dispara la generación (lección de S171).
-const AFTER_OPEN_SECS: f64 = 3.0;
 /// Cada cuánto se pregunta al editor.
 const POLL_SECS: f64 = 2.0;
 
-/// Log y consola del editor en la 5.9 final; en la Preview eran `ConsoleToolset.LogsToolset` y `ConsoleToolset.ConsoleToolset`,
-/// con las mismas herramientas. @spec REQ-143
-const LOG_TOOLSET: &str = "Engine.LogSubsystem";
-const CONSOLE_TOOLSET: &str = "Engine.ConsoleSubsystem";
+/// Segundos que espera cada llamada a `GenerateAnimationsAsync` antes de devolver el estado.
+const GENERATION_SLICE_SECS: f64 = 5.0;
+
+/// API de Epic para las secciones generadas, desde la 5.9 final. @spec REQ-143
+const ANIMGEN_TOOLSET: &str = "AnimGenOffline.AnimGenOfflineScriptingSubsystem";
 
 /// Lo que el orquestador necesita del editor. Se implementa con una sesión MCP real y, en los tests, con un editor
 /// simulado que responde como los grabados en P-38.
 pub trait KimodoEditor {
     /// Ejecuta código Python FIJO de la app con `run_python` del toolset DBV y devuelve su `result`.
     fn python(&mut self, code: &str) -> Result<Value, String>;
-    /// Llama a una herramienta de Epic (`EditorToolset.ObjectToolset`, `Engine.LogSubsystem`…).
+    /// Llama a una herramienta de Epic (`AnimGenOffline.AnimGenOfflineScriptingSubsystem`…).
     fn tool(&mut self, toolset: &str, tool: &str, arguments: Value) -> Result<Value, String>;
     /// Espera; los tests no esperan.
     fn wait(&mut self, seconds: f64);
@@ -224,22 +227,6 @@ pub struct GenerateOutcome {
     pub root_end_cm: Option<Value>,
 }
 
-/// Qué significa una línea del log de Kimodo/AnimGenOffline.
-#[derive(Debug, Clone, PartialEq)]
-pub enum LogSignal {
-    /// La generación empezó (el cambio la disparó).
-    Started,
-    /// Progreso de la descarga del codificador, en %.
-    Download(f64),
-    /// Cargando o recargando el modelo (tras 15 min sin uso tarda ~50 s).
-    Loading,
-    Complete,
-    Cancelled,
-    /// Error, con el paso de la guía (REQ-132) que lo arregla.
-    Failed(String),
-    Other,
-}
-
 /// Quita cualquier token de Hugging Face (`hf_…`) de un texto que va a la consola o a la conversación. @spec REQ-132
 pub fn redact(line: &str) -> String {
     let mut out = String::with_capacity(line.len());
@@ -255,74 +242,16 @@ pub fn redact(line: &str) -> String {
     out
 }
 
-/// Interpreta una línea del log. Los textos de error salen de Epic (P-38) y se traducen al paso de la guía. @spec REQ-134
-pub fn classify(line: &str) -> LogSignal {
-    let lower = line.to_lowercase();
+/// Motivo de un fallo de la generación. Los de acceso a Hugging Face, con el paso de la guía que los arregla. @spec REQ-134
+pub fn explain_failure(error: &str) -> String {
+    let lower = error.to_lowercase();
     if lower.contains("does not have access to the gated") || lower.contains("cannot access gated repo") {
-        LogSignal::Failed("Your Hugging Face account has no access yet to meta-llama/Meta-Llama-3-8B-Instruct: request it (step 1 of «How to set up Kimodo»); if it shows PENDING, wait for Meta's approval.".into())
+        "Your Hugging Face account has no access yet to meta-llama/Meta-Llama-3-8B-Instruct: request it (step 1 of «How to set up Kimodo»); if it shows PENDING, wait for Meta's approval.".into()
     } else if lower.contains("token is wrong or expired") || lower.contains("invalid user token") || lower.contains("401 client error") {
-        LogSignal::Failed("The Hugging Face token is wrong or expired: create a Read token and paste it in Editor Preferences → Plugins → Kimodo (steps 2 and 3).".into())
-    } else if lower.contains("generation was cancelled") {
-        LogSignal::Cancelled
-    } else if lower.contains("[kimodo] generation complete") {
-        LogSignal::Complete
-    } else if lower.contains("[kimodo] description:") {
-        LogSignal::Started
-    } else if let Some(percent) = download_percent(line) {
-        LogSignal::Download(percent)
-    } else if lower.contains("[kimodo] loading") || lower.contains("[kimodo] preparing") {
-        LogSignal::Loading
-    } else if lower.contains("animgenoffline: error") || lower.contains("loganimgenoffline: error") {
-        LogSignal::Failed(redact(line.split("Error:").nth(1).unwrap_or(line).trim()))
+        "The Hugging Face token is wrong or expired: create a Read token and paste it in Editor Preferences → Plugins → Kimodo (steps 2 and 3).".into()
     } else {
-        LogSignal::Other
+        redact(error.trim())
     }
-}
-
-/// «Downloading text encoder: 592.2 MB of ~17.5 GB» → % (P-38).
-fn download_percent(line: &str) -> Option<f64> {
-    let rest = line.split("Downloading text encoder:").nth(1)?;
-    let mut parts = rest.split_whitespace();
-    let done: f64 = parts.next()?.parse().ok()?;
-    let done_unit = parts.next()?;
-    let total: f64 = parts.nth(1)?.trim_start_matches('~').parse().ok()?;
-    let total_unit = parts.next()?;
-    let to_mb = |value: f64, unit: &str| if unit.eq_ignore_ascii_case("GB") { value * 1024.0 } else { value };
-    let total_mb = to_mb(total, total_unit);
-    (total_mb > 0.0).then(|| (to_mb(done, done_unit) / total_mb * 100.0).clamp(0.0, 100.0))
-}
-
-/// Marca de tiempo de una línea del log (`[2026.11.29-20.05.21:560]`), que se ordena como texto.
-fn timestamp(line: &str) -> Option<&str> {
-    line.strip_prefix('[').and_then(|l| l.get(..23))
-}
-
-/// Líneas del log del editor posteriores a `since`, por MCP (el fichero tarda en volcarse: lección de S171).
-fn new_log_lines(editor: &mut impl KimodoEditor, since: &str) -> Result<Vec<String>, String> {
-    let value = editor.tool(LOG_TOOLSET, "GetLogEntries", json_args(&[("pattern", "(?i)\\[Kimodo\\]|AnimGenOffline|gated|hugging face".into()), ("maxEntries", 200.into()), ("maxCharsPerEntry", 600.into())]))?;
-    let lines = match value {
-        Value::Array(items) => items.into_iter().filter_map(|v| v.as_str().map(str::to_string)).collect::<Vec<_>>(),
-        Value::String(text) => serde_json::from_str::<Vec<String>>(&text).unwrap_or_default(),
-        _ => Vec::new(),
-    };
-    Ok(lines.into_iter().filter(|l| timestamp(l).is_some_and(|t| t > since)).collect())
-}
-
-/// Marca de tiempo de la última línea del log ahora mismo: solo cuentan las líneas posteriores.
-fn log_marker(editor: &mut impl KimodoEditor) -> String {
-    let value = editor
-        .tool(LOG_TOOLSET, "GetLogEntries", json_args(&[("maxEntries", 1.into()), ("maxCharsPerEntry", 40.into())]))
-        .unwrap_or(Value::Null);
-    let last = match value {
-        Value::Array(items) => items.last().and_then(Value::as_str).map(str::to_string),
-        Value::String(text) => serde_json::from_str::<Vec<String>>(&text).ok().and_then(|v| v.last().cloned()),
-        _ => None,
-    };
-    last.and_then(|l| timestamp(&l).map(str::to_string)).unwrap_or_default()
-}
-
-fn json_args(pairs: &[(&str, Value)]) -> Value {
-    Value::Object(pairs.iter().map(|(k, v)| ((*k).to_string(), v.clone())).collect())
 }
 
 /// Llama a `dbv_unreal_ai.animation.<function>(**payload)` y exige `success`.
@@ -350,82 +279,51 @@ fn until_done(editor: &mut impl KimodoEditor, job: &str, limit_secs: f64) -> Res
     result
 }
 
-/// Cambia el generador de Kimodo con la herramienta de Epic (Python no ve su clase: P-38 a).
-fn set_generator(editor: &mut impl KimodoEditor, generator: &str, values: Value) -> Result<(), String> {
-    let set = editor.tool("EditorToolset.ObjectToolset", "SetProperties", serde_json::json!({ "instance": { "refPath": generator }, "values": values.to_string() }))?;
-    let result = if set == Value::Bool(false) { Err(format!("the editor refused to change {generator}")) } else { Ok(()) };
-    result
+/// Llama a una herramienta de [`ANIMGEN_TOOLSET`]; las que informan devuelven un texto JSON.
+fn animgen(editor: &mut impl KimodoEditor, tool: &str, arguments: Value) -> Result<Value, String> {
+    let value = editor.tool(ANIMGEN_TOOLSET, tool, arguments)?;
+    Ok(value.as_str().and_then(|text| serde_json::from_str(text).ok()).unwrap_or(value))
 }
 
-/// Variable de la 5.9 (plugin Unreal Canvas) que deja al editor a ritmo completo en segundo plano «para que el
-/// trabajo de los agentes no se retrase». Con el editor ralentizado, la generación automática de AnimGenOffline,
-/// que vive en el tick del modo de edición, tardó de 55 a más de 160 s en arrancar; sin la ralentización, 0,6 s
-/// (S173 en vivo).
-pub const THROTTLE_CVAR: &str = "UnrealCanvas.ThrottleInBackground";
+/// Lanza la generación de la sección y espera a que acabe, con un aviso por vuelta: así el trabajo nunca parece parado,
+/// aunque cargar el modelo la primera vez tarde minutos. Repetir `GenerateAnimationsAsync` sin forzar no la relanza.
+/// @spec REQ-134, REQ-143
+fn run_generation(editor: &mut impl KimodoEditor, section: &Value, report: &mut impl FnMut(GenerateProgress)) -> Result<(), String> {
+    for _ in 0..(GENERATION_TIMEOUT_SECS / GENERATION_SLICE_SECS) as u32 {
+        let answer = animgen(editor, "GenerateAnimationsAsync", serde_json::json!({ "sections": [section], "maxWaitSeconds": GENERATION_SLICE_SECS }))?;
+        let state = &answer["sections"][0];
+        match state["status"].as_str().unwrap_or_default() {
+            "generated" | "up_to_date" => return Ok(()),
+            "queued" | "running" => {
+                let now = animgen(editor, "GetGenerationStatus", serde_json::json!({ "section": section })).unwrap_or(Value::Null);
+                let text = now["status_text"].as_str().filter(|t| !t.is_empty()).or(state["stage"].as_str()).unwrap_or("working");
+                report(GenerateProgress { stage: "running", progress: now["progress"].as_f64().map(|p| 5.0 + p.clamp(0.0, 1.0) * 70.0), note: format!("Kimodo: {text}") });
+            }
+            "canceled" => return Err("the generation was cancelled in the editor".into()),
+            "" => return Err(format!("unexpected answer from the editor: {}", redact(&answer.to_string()).chars().take(300).collect::<String>())),
+            other => return Err(format!("Kimodo {other}: {}", explain_failure(state["error"].as_str().unwrap_or_default()))),
+        }
+    }
+    Err(format!("Kimodo did not finish in {} minutes", GENERATION_TIMEOUT_SECS / 60.0))
+}
 
-/// Genera una animación de punta a punta con el Kimodo de Epic: secuencia propia, texto, generación vigilada en el
-/// log, horneado, root motion opcional y exportación a FBX con metadatos en `staging_dir`. Mientras dura, quita la
-/// ralentización del editor en segundo plano ([`THROTTLE_CVAR`]) y la deja como estaba al acabar, también si
-/// falla. Sin esa variable, sigue con las esperas largas. @spec REQ-134
+/// Genera una animación de punta a punta con el Kimodo de Epic: secuencia propia, duración y texto, generación
+/// vigilada, horneado, root motion opcional y exportación a FBX con metadatos en `staging_dir`. @spec REQ-134
 pub fn generate(editor: &mut impl KimodoEditor, request: &GenerateRequest, staging_dir: &Path, report: &mut impl FnMut(GenerateProgress)) -> Result<GenerateOutcome, String> {
-    let previous = editor
-        .tool(CONSOLE_TOOLSET, "GetCVarValue", serde_json::json!({ "name": THROTTLE_CVAR }))
-        .ok()
-        .and_then(|v| v.as_str().map(str::to_string));
-    if previous.is_some() {
-        let _ = editor.tool(CONSOLE_TOOLSET, "SetCVarValue", serde_json::json!({ "name": THROTTLE_CVAR, "value": "false" }));
-    }
-    let outcome = generate_steps(editor, request, staging_dir, report);
-    if let Some(value) = previous {
-        let _ = editor.tool(CONSOLE_TOOLSET, "SetCVarValue", serde_json::json!({ "name": THROTTLE_CVAR, "value": value }));
-    }
-    outcome
-}
-
-/// Los pasos de [`generate`].
-fn generate_steps(editor: &mut impl KimodoEditor, request: &GenerateRequest, staging_dir: &Path, report: &mut impl FnMut(GenerateProgress)) -> Result<GenerateOutcome, String> {
     let frames = (request.duration_s.clamp(1.0, 20.0) * f64::from(MODEL_FPS)).round() as i64;
     report(GenerateProgress { stage: "running", progress: Some(2.0), note: format!("creating the sequence for {}", request.actor) });
     let created = animation_call(editor, "create_generation", serde_json::json!({ "actor_label": request.actor, "name": request.name, "frames": frames }))?;
     let job = created["job"].as_str().unwrap_or_default().to_string();
     let section = until_done(editor, &job, 60.0)?;
-    let generator = section["pose_generator"].as_str().ok_or("the generated section has no Kimodo generator")?.to_string();
+    let generated = serde_json::json!({ "refPath": section["section"].as_str().ok_or("the editor did not create the Kimodo section")? });
     let track = section["track"].as_str().unwrap_or_default().to_string();
     let sequence = section["sequence"].as_str().unwrap_or_default().to_string();
-    editor.wait(AFTER_OPEN_SECS);
-    let since = log_marker(editor);
-    let values = serde_json::json!({ "animDescriptionOverride": request.prompt, "randomSeed": request.seed, "numVariations": 1, "movementSource": "GeneratedAnimation" });
-    set_generator(editor, &generator, values)?;
+    // La 5.9 final crea la sección de 5 s, sin mirar la duración de la secuencia.
+    animgen(editor, "SetSectionDuration", serde_json::json!({ "section": generated, "durationSeconds": frames as f64 / f64::from(MODEL_FPS) }))?;
+    let properties = serde_json::json!({ "AnimDescriptionOverride": request.prompt, "RandomSeed": request.seed, "NumVariations": 1, "MovementSource": "GeneratedAnimation" });
+    animgen(editor, "SetPoseGeneratorProperties", serde_json::json!({ "section": generated, "propertiesJson": properties.to_string() }))?;
     report(GenerateProgress { stage: "running", progress: Some(5.0), note: format!("text sent to Kimodo: {}", request.prompt) });
-    let mut waited = 0.0;
-    let mut started = false;
-    let mut retried = false;
-    let mut finished: Option<Result<(), String>> = None;
-    while finished.is_none() && waited <= GENERATION_TIMEOUT_SECS {
-        editor.wait(POLL_SECS);
-        waited += POLL_SECS;
-        for line in new_log_lines(editor, &since)? {
-            match classify(&line) {
-                LogSignal::Started => started = true,
-                LogSignal::Download(percent) => report(GenerateProgress { stage: "downloading", progress: Some(5.0 + percent * 0.7), note: format!("first use: downloading the Llama 3 text encoder ({percent:.0}%)") }),
-                LogSignal::Loading => report(GenerateProgress { stage: "running", progress: None, note: "loading the Kimodo model (about a minute after 15 idle minutes)".into() }),
-                LogSignal::Complete if started => finished = Some(Ok(())),
-                LogSignal::Cancelled => finished = Some(Err("the generation was cancelled in the editor (the section was edited while it ran?)".into())),
-                LogSignal::Failed(reason) => finished = Some(Err(reason)),
-                _ => {}
-            }
-        }
-        if !started && !retried && waited >= TRIGGER_WAIT_SECS {
-            // Un cambio al mismo tiempo que se abre la secuencia no dispara la generación (S171): se repite una vez,
-            // con dos cambios seguidos que el retardo de Epic agrupa en una sola generación con la semilla pedida.
-            set_generator(editor, &generator, serde_json::json!({ "randomSeed": request.seed + 1 }))?;
-            set_generator(editor, &generator, serde_json::json!({ "randomSeed": request.seed }))?;
-            retried = true;
-        } else if !started && retried && waited >= 5.0 * TRIGGER_WAIT_SECS {
-            finished = Some(Err("Kimodo did not start: «Live Updates» seems to be off (Sequencer → AnimGenOffline menu → Options → Live Updates, step 4 of «How to set up Kimodo»).".into()));
-        }
-    }
-    finished.unwrap_or_else(|| Err(format!("Kimodo did not finish in {} minutes", GENERATION_TIMEOUT_SECS / 60.0)))?;
+    run_generation(editor, &generated, report)?;
     report(GenerateProgress { stage: "downloading", progress: Some(80.0), note: "baking the animation".into() });
     let bake = animation_call(editor, "bake_start", serde_json::json!({ "track_path": track, "actor_label": request.actor, "name": request.name }))?;
     let baked = until_done(editor, bake["job"].as_str().unwrap_or_default(), 120.0)?;
@@ -466,28 +364,9 @@ impl SessionEditor {
     }
 }
 
-/// El editor rechaza las llamadas mientras hace una tarea lenta (comprimir la animación recién horneada, exportar…):
-/// «Not run: the Unreal Editor is running a slow task… This call made no changes». Se reintenta sin riesgo (S173).
-const SLOW_TASK: &str = "running a slow task";
-const SLOW_TASK_RETRIES: u32 = 60;
-
-impl SessionEditor {
-    /// Llama a una herramienta y, si el editor estaba en una tarea lenta, espera y repite.
-    fn call_retrying(&self, toolset: &str, tool: &str, arguments: Value, timeout: std::time::Duration) -> Result<super::mcp_client::ToolResult, String> {
-        let mut attempt = 0;
-        let mut ran = self.session.call_toolset_tool(toolset, tool, arguments.clone(), timeout).map_err(|e| e.to_string());
-        while attempt < SLOW_TASK_RETRIES && matches!(&ran, Ok(r) if r.text.contains(SLOW_TASK)) {
-            std::thread::sleep(std::time::Duration::from_secs(2));
-            attempt += 1;
-            ran = self.session.call_toolset_tool(toolset, tool, arguments.clone(), timeout).map_err(|e| e.to_string());
-        }
-        ran
-    }
-}
-
 impl KimodoEditor for SessionEditor {
     fn python(&mut self, code: &str) -> Result<Value, String> {
-        let ran = self.call_retrying(&self.dbv.clone(), "run_python", serde_json::json!({ "code": code }), std::time::Duration::from_secs(120))?;
+        let ran = self.session.call_toolset_tool(&self.dbv, "run_python", serde_json::json!({ "code": code }), std::time::Duration::from_secs(120)).map_err(|e| e.to_string())?;
         let report = ran.value.ok_or_else(|| format!("unexpected answer from the editor: {}", redact(&ran.text)))?;
         let result = match report.get("result").filter(|v| !v.is_null()) {
             Some(value) => Ok(value.clone()),
@@ -497,7 +376,7 @@ impl KimodoEditor for SessionEditor {
     }
 
     fn tool(&mut self, toolset: &str, tool: &str, arguments: Value) -> Result<Value, String> {
-        let ran = self.call_retrying(toolset, tool, arguments, std::time::Duration::from_secs(60))?;
+        let ran = self.session.call_toolset_tool(toolset, tool, arguments, std::time::Duration::from_secs(60)).map_err(|e| e.to_string())?;
         let result = match (ran.is_error, ran.value) {
             (true, _) => Err(redact(&ran.text)),
             (false, Some(value)) => Ok(value),
@@ -559,7 +438,10 @@ pub fn start_job(url: &str, request: GenerateRequest, board: crate::generation::
                 record.stage = step.stage.into();
                 record.progress = step.progress.or(record.progress);
                 record.updated_at = crate::library::now_secs();
-                record.log.push(format!("+{}s {}", record.updated_at.saturating_sub(record.started_at), redact(&step.note)));
+                let note = redact(&step.note);
+                if !record.log.last().is_some_and(|last| last.ends_with(&note)) {
+                    record.log.push(format!("+{}s {note}", record.updated_at.saturating_sub(record.started_at)));
+                }
                 publish(&record, &board);
             })
         });
@@ -650,21 +532,23 @@ mod tests {
         root
     }
 
-    /// Editor simulado que responde como `PruebaUnreal59` en P-38 y S171. `trigger_on` es el número de `SetProperties`
-    /// que dispara la generación (2 = el primero se pierde, como al abrir la secuencia); `log` son las líneas que
-    /// aparecen después.
+    /// Editor simulado que responde como la 5.9 final (P-41): `states` son las respuestas de `GenerateAnimationsAsync`, en
+    /// orden (estado y error); la última se repite.
     struct FakeEditor {
-        trigger_on: usize,
-        log: Vec<&'static str>,
-        sets: Vec<Value>,
+        states: Vec<(&'static str, &'static str)>,
+        generated: usize,
         steps: usize,
         calls: Vec<String>,
-        cvars: Vec<String>,
+        sent: Vec<(String, Value)>,
     }
 
     impl FakeEditor {
-        fn new(trigger_on: usize, log: Vec<&'static str>) -> Self {
-            FakeEditor { trigger_on, log, sets: vec![], steps: 0, calls: vec![], cvars: vec![] }
+        fn new(states: Vec<(&'static str, &'static str)>) -> Self {
+            FakeEditor { states, generated: 0, steps: 0, calls: vec![], sent: vec![] }
+        }
+
+        fn sent(&self, tool: &str) -> Vec<&Value> {
+            self.sent.iter().filter(|(name, _)| name == tool).map(|(_, arguments)| arguments).collect()
         }
     }
 
@@ -672,14 +556,13 @@ mod tests {
         fn python(&mut self, code: &str) -> Result<Value, String> {
             let function = code.rsplit("_a.").next().unwrap_or("").split('(').next().unwrap_or("").to_string();
             self.calls.push(function.clone());
-            let generator = "/Game/DBV/Animations/Sequences/LS_zz.LS_zz:MovieScene_0.MovieSceneAnimationMixerTrack_0.AnimGenOfflineGeneratorSection_0.KimodoPoseGenerator_0";
             let value = match function.as_str() {
                 "create_generation" => serde_json::json!({ "success": true, "job": "LS_zz-1" }),
                 "bake_start" => serde_json::json!({ "success": true, "job": "zz-bake" }),
                 "step" => {
                     self.steps += 1;
                     let done = self.steps.is_multiple_of(2);
-                    serde_json::json!({ "success": true, "done": done, "pose_generator": generator, "track": "/Game/T", "sequence": "/Game/DBV/Animations/Sequences/LS_zz.LS_zz", "animation": "/Game/DBV/Animations/zz.zz" })
+                    serde_json::json!({ "success": true, "done": done, "section": SECTION, "track": "/Game/T", "sequence": "/Game/DBV/Animations/Sequences/LS_zz.LS_zz", "animation": "/Game/DBV/Animations/zz.zz" })
                 }
                 "write_root_motion" => serde_json::json!({ "success": true, "end_cm": [1.2, 120.9, 0.0] }),
                 "export_animation" => serde_json::json!({ "success": true }),
@@ -689,26 +572,17 @@ mod tests {
         }
 
         fn tool(&mut self, toolset: &str, tool: &str, arguments: Value) -> Result<Value, String> {
-            let value = match (toolset, tool) {
-                ("EditorToolset.ObjectToolset", "SetProperties") => {
-                    self.sets.push(serde_json::from_str(arguments["values"].as_str().unwrap_or("{}")).unwrap_or(Value::Null));
-                    Value::Bool(true)
+            assert_eq!(toolset, ANIMGEN_TOOLSET);
+            self.sent.push((tool.into(), arguments));
+            let value = match tool {
+                "GenerateAnimationsAsync" => {
+                    let (status, error) = self.states[self.generated.min(self.states.len() - 1)];
+                    self.generated += 1;
+                    Value::String(serde_json::json!({ "sections": [{ "status": status, "stage": "loading_model", "error": error }] }).to_string())
                 }
-                (_, "GetCVarValue") => Value::String("true".into()),
-                (_, "SetCVarValue") => {
-                    self.cvars.push(arguments["value"].as_str().unwrap_or("").to_string());
-                    Value::Null
-                }
-                (LOG_TOOLSET, "GetLogEntries") if arguments["maxEntries"] == 1 => serde_json::json!(["[2026.11.29-20.03.59:605][282]LogAssetEditorSubsystem: Opening Asset editor"]),
-                (LOG_TOOLSET, "GetLogEntries") => {
-                    let old = "[2026.11.29-19.37.15:032][240]LogLearning: Display: Subprocess: [Kimodo] Generation complete.";
-                    let mut lines = vec![old.to_string()];
-                    if self.sets.len() >= self.trigger_on {
-                        lines.extend(self.log.iter().map(|l| (*l).to_string()));
-                    }
-                    serde_json::json!(lines)
-                }
-                _ => Value::Null,
+                "GetGenerationStatus" => Value::String(r#"{"state":"running","progress":0.5,"status_text":"Encoding animation description"}"#.into()),
+                "SetSectionDuration" | "SetPoseGeneratorProperties" => Value::Null,
+                other => return Err(format!("unknown tool {other}")),
             };
             Ok(value)
         }
@@ -720,74 +594,61 @@ mod tests {
         GenerateRequest { actor: "zz_Manny_Kimodo".into(), prompt: "A person jumps forward twice and then raises both arms.".into(), user_text: Some("salta dos veces".into()), name: "zz_Saltos".into(), duration_s: 5.0, seed: 21, root_motion }
     }
 
-    const STARTED: &str = "[2026.11.29-20.04.23:920][370]LogLearning: Display: Subprocess: [Kimodo] Description: 'A person jumps forward twice and then raises both arms.'";
-    const COMPLETE: &str = "[2026.11.29-20.05.21:560][638]LogLearning: Display: Subprocess: [Kimodo] Generation complete.";
+    const SECTION: &str = "/Game/DBV/Animations/Sequences/LS_zz.LS_zz:MovieScene_0.MovieSceneAnimationMixerTrack_0.AnimGenOfflineGeneratorSection_0";
 
-    /// El primer cambio se pierde (secuencia recién abierta), se repite una vez y la generación sigue hasta el FBX;
-    /// una línea vieja de «Generation complete» no cuenta. @spec REQ-134
+    /// Manda duración, texto y semilla, espera con un aviso por vuelta y llega hasta el FBX. @spec REQ-134, REQ-143
     #[test]
-    fn genera_reintenta_una_vez_y_hornea_con_root_motion() {
-        let mut editor = FakeEditor::new(2, vec![STARTED, "[2026.11.29-20.04.37:717][399]LogLearning: Display: Subprocess: [Kimodo] Loading text encoder: Unloading and merging model (435 / 645)", COMPLETE]);
-        let mut notes = Vec::new();
-        let outcome = generate(&mut editor, &request(true), Path::new("C:/tmp/zz"), &mut |p| notes.push(p.note)).unwrap();
+    fn genera_avisa_mientras_espera_y_hornea_con_root_motion() {
+        let mut editor = FakeEditor::new(vec![("queued", ""), ("running", ""), ("running", ""), ("generated", "")]);
+        let mut progress = Vec::new();
+        let outcome = generate(&mut editor, &request(true), Path::new("C:/tmp/zz"), &mut |p| progress.push(p)).unwrap();
         assert_eq!(outcome.animation, "/Game/DBV/Animations/zz.zz");
         assert_eq!(outcome.root_end_cm, Some(serde_json::json!([1.2, 120.9, 0.0])));
-        assert_eq!(editor.sets[0]["animDescriptionOverride"], "A person jumps forward twice and then raises both arms.");
-        assert_eq!((editor.sets[0]["randomSeed"].as_i64(), editor.sets[0]["movementSource"].as_str()), (Some(21), Some("GeneratedAnimation")));
-        assert_eq!(editor.sets.last().unwrap()["randomSeed"].as_i64(), Some(21), "the retry ends on the requested seed");
+        assert_eq!(editor.sent("SetSectionDuration")[0], &serde_json::json!({ "section": { "refPath": SECTION }, "durationSeconds": 5.0 }));
+        let properties: Value = serde_json::from_str(editor.sent("SetPoseGeneratorProperties")[0]["propertiesJson"].as_str().unwrap()).unwrap();
+        assert_eq!(properties["AnimDescriptionOverride"], "A person jumps forward twice and then raises both arms.");
+        assert_eq!((properties["RandomSeed"].as_i64(), properties["MovementSource"].as_str()), (Some(21), Some("GeneratedAnimation")));
+        assert!(editor.sent("GenerateAnimationsAsync").iter().all(|a| a.get("bForce").is_none()), "forzar relanzaría la generación");
         assert_eq!(editor.calls, ["create_generation", "step", "step", "bake_start", "step", "step", "write_root_motion", "export_animation"]);
-        assert!(notes.iter().any(|n| n.contains("loading the Kimodo model")));
-        assert_eq!(editor.cvars, ["false", "true"], "throttling is lifted during the generation and restored");
+        let waiting: Vec<_> = progress.iter().filter(|p| p.note == "Kimodo: Encoding animation description").collect();
+        assert_eq!(waiting.len(), 3, "un aviso por vuelta, o el trabajo parecería parado");
+        assert_eq!(waiting[0].progress, Some(40.0));
     }
 
     /// En el sitio, sin `write_root_motion`. @spec REQ-134
     #[test]
     fn en_el_sitio_no_escribe_root_motion() {
-        let mut editor = FakeEditor::new(1, vec![STARTED, COMPLETE]);
+        let mut editor = FakeEditor::new(vec![("generated", "")]);
         let outcome = generate(&mut editor, &request(false), Path::new("C:/tmp/zz"), &mut |_| {}).unwrap();
         assert_eq!(outcome.root_end_cm, None);
         assert!(!editor.calls.contains(&"write_root_motion".to_string()));
-        assert_eq!(editor.sets.len(), 1);
     }
 
-    /// Acceso pendiente a Llama 3 (texto real de P-38) → el paso de la guía; sin hornear. @spec REQ-134, REQ-132
+    /// Acceso pendiente a Llama 3 (texto real de P-38), cancelada, o un estado que no se conoce: se explica y no se
+    /// hornea; el token nunca sale en claro. @spec REQ-134, REQ-132
     #[test]
-    fn el_acceso_pendiente_se_explica_con_la_guia() {
-        let mut editor = FakeEditor::new(1, vec![STARTED, "[2026.11.29-20.04.30:325][ 85]AnimGenOffline: Error: Your Hugging Face token does not have access to the gated text encoder repo."]);
-        let error = generate(&mut editor, &request(true), Path::new("C:/tmp/zz"), &mut |_| {}).unwrap_err();
-        assert!(error.contains("PENDING") && error.contains("step 1"), "{error}");
-        assert!(!editor.calls.contains(&"bake_start".to_string()));
-        assert_eq!(editor.cvars, ["false", "true"], "restored even when the generation fails");
-    }
-
-    /// Si ni el reintento la dispara, es que «Live Updates» está desactivado. @spec REQ-134
-    #[test]
-    fn sin_live_updates_lo_dice() {
-        let mut editor = FakeEditor::new(99, vec![STARTED, COMPLETE]);
-        let error = generate(&mut editor, &request(true), Path::new("C:/tmp/zz"), &mut |_| {}).unwrap_err();
-        assert!(error.contains("Live Updates"), "{error}");
-        assert_eq!(editor.sets.len(), 3);
-    }
-
-    /// Descarga en % (texto de P-38), cancelación y el token nunca sale en claro. @spec REQ-134, REQ-132
-    #[test]
-    fn clasifica_las_lineas_y_oculta_el_token() {
-        assert_eq!(classify("[2026.11.29-19.24.25:617][850]LogLearning: Display: Subprocess: [Kimodo] Downloading text encoder: 592.2 MB of ~17.5 GB"), LogSignal::Download(592.2 / (17.5 * 1024.0) * 100.0));
-        assert_eq!(classify("AnimGenOffline: Generation was cancelled."), LogSignal::Cancelled);
-        assert_eq!(classify("[x] LogAnimGenOffline: Display: IK Rig applied"), LogSignal::Other);
+    fn un_fallo_se_explica_y_no_se_hornea() {
+        let fail = |status, error| {
+            let mut editor = FakeEditor::new(vec![("running", ""), (status, error)]);
+            let reason = generate(&mut editor, &request(true), Path::new("C:/tmp/zz"), &mut |_| {}).unwrap_err();
+            assert!(!editor.calls.contains(&"bake_start".to_string()));
+            reason
+        };
+        let gated = fail("failed", "Your Hugging Face token does not have access to the gated text encoder repo.");
+        assert!(gated.contains("PENDING") && gated.contains("step 1"), "{gated}");
+        let secret = fail("blocked", "bad header hf_SECRETO1234567890abcdef");
+        assert!(!secret.contains(SECRET) && secret.contains("hf_***"), "{secret}");
+        assert!(fail("canceled", "").contains("cancelled"));
+        assert!(fail("", "").contains("unexpected answer"));
         assert_eq!(redact(&format!("token {SECRET} and hf_ab")), "token hf_*** and hf_ab");
-        match classify(&format!("[x] AnimGenOffline: Error: bad header {SECRET}")) {
-            LogSignal::Failed(reason) => assert!(!reason.contains(SECRET) && reason.contains("hf_***"), "{reason}"),
-            other => panic!("{other:?}"),
-        }
     }
 
-    /// Los toolsets de Epic que usa la generación existen en la 5.9 final (en la Preview tenían otro nombre). @spec REQ-143
+    /// Las herramientas de Epic que usa la generación existen en la 5.9 final. @spec REQ-143
     #[test]
-    fn los_toolsets_que_usa_existen_en_la_5_9_final() {
-        let list = include_str!("../../../tests/fixtures/unreal-mcp/ue-5.9.0/list_toolsets.response.json");
-        for toolset in [LOG_TOOLSET, CONSOLE_TOOLSET, "EditorToolset.ObjectToolset"] {
-            assert!(list.contains(&format!("- {toolset}: ")), "{toolset}");
+    fn las_herramientas_que_usa_existen_en_la_5_9_final() {
+        let described = include_str!("../../../tests/fixtures/unreal-mcp/ue-5.9.0/describe_toolsets.AnimGenOffline.AnimGenOfflineScriptingSubsystem.response.json");
+        for tool in ["SetSectionDuration", "SetPoseGeneratorProperties", "GenerateAnimationsAsync", "GetGenerationStatus"] {
+            assert!(described.contains(&format!("{ANIMGEN_TOOLSET}.{tool}")), "{tool}");
         }
     }
 
@@ -877,7 +738,7 @@ mod tests {
         let unmounted: KimodoProbe = serde_json::from_value(serde_json::json!({ "mounted": { "Kimodo": false, "AnimGenOffline": false }, "token_present": true })).unwrap();
         assert_eq!(with_probe(&offline, &unmounted).state, KimodoState::RestartNeeded);
         // Respuesta grabada en `PruebaUnreal59` el 2026-11-29 (P-38), con el token pegado en Editor Preferences.
-        let live: KimodoProbe = serde_json::from_value(serde_json::json!({ "mounted": { "AnimGenOffline": true, "Kimodo": true }, "token_present": true, "token_sources": ["settings", "cache"], "engine_version": "5.9.0-60738873+++UE5+Release-5.9" })).unwrap();
+        let live = KimodoProbe::from_answer(&serde_json::json!({ "success": true, "stdout": "", "result": { "mounted": { "AnimGenOffline": true, "Kimodo": true }, "token_present": true, "token_sources": ["settings", "cache"], "engine_version": "5.9.0-60738873+++UE5+Release-5.9" } })).unwrap();
         let ready = with_probe(&offline, &live);
         assert_eq!((ready.state, ready.mounted), (KimodoState::Ready, Some(true)));
         let no_token = KimodoProbe { token_present: false, ..live };

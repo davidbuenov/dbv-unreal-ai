@@ -1631,7 +1631,7 @@ Thumbnails (show them as images if your client renders Markdown): {}", out.text,
             "capture_angles": capture_angles,
         }));
         format!(
-            "import json\nimport dbv_unreal_ai.editor as _e\n_p = json.loads(bytes.fromhex(\"{hex}\").decode('utf-8'))\nprint(_e.validate_metahuman_outfit(_p['actor_label'], _p.get('garment_kind', 'top'), _p.get('run_pie', False), _p.get('capture_angles', True)))\n"
+            "import json\nimport dbv_unreal_ai.editor as _e\n_p = json.loads(bytes.fromhex(\"{hex}\").decode('utf-8'))\nresult = _e.validate_metahuman_outfit(_p['actor_label'], _p.get('garment_kind', 'top'), _p.get('run_pie', False), _p.get('capture_angles', True))\n"
         )
     }
 
@@ -1691,7 +1691,7 @@ Thumbnails (show them as images if your client renders Markdown): {}", out.text,
             "destination_dir": destination_dir,
         }));
         format!(
-            "import json\nimport dbv_unreal_ai.editor as _e\n_p = json.loads(bytes.fromhex(\"{hex}\").decode('utf-8'))\nprint(_e.export_tailored_outfit(actor_label=_p.get('actor_label', ''), slot=_p.get('slot', 'Torso'), asset_name=_p.get('asset_name', ''), destination_dir=_p.get('destination_dir', '')))\n"
+            "import json\nimport dbv_unreal_ai.editor as _e\n_p = json.loads(bytes.fromhex(\"{hex}\").decode('utf-8'))\nresult = _e.export_tailored_outfit(actor_label=_p.get('actor_label', ''), slot=_p.get('slot', 'Torso'), asset_name=_p.get('asset_name', ''), destination_dir=_p.get('destination_dir', ''))\n"
         )
     }
 
@@ -3481,6 +3481,13 @@ mod tests {
             val_code.contains("bytes.fromhex("),
             "el payload viaja codificado en hex"
         );
+        // `run_python` devuelve lo que quede en `result`: con `print` el informe llegaba a `null`
+        for code in [
+            val_code.to_string(),
+            McpServer::export_tailored_outfit_code("BP_Pablo", "Torso", "", "C:/tmp"),
+        ] {
+            assert!(code.contains("\nresult = _e."), "{code}");
+        }
     }
 
     /// `unreal_playtest` arranca PIE, registra movimiento por ticks, captura el viewport y detiene siempre PIE. @spec REQ-82

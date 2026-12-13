@@ -296,7 +296,11 @@ impl McpSession {
         if toolset == TOP_LEVEL_TOOLSET {
             return self.call(tool, arguments, timeout);
         }
-        self.call("call_tool", json!({ "toolset_name": toolset, "tool_name": tool, "arguments": arguments }), timeout)
+        let mut result = self.call("call_tool", json!({ "toolset_name": toolset, "tool_name": tool, "arguments": arguments }), timeout)?;
+        if tool == "run_python" {
+            result.value = result.value.map(open_report);
+        }
+        Ok(result)
     }
 }
 
@@ -391,6 +395,21 @@ pub fn unwrap_value(value: Value) -> Value {
         }
     }
     current
+}
+
+/// Las funciones de `dbv_unreal_ai.editor` devuelven su informe como texto JSON dentro del `result` de `run_python`.
+/// Se abre aquí, para la app y para el MCP propio: así un `success: false` se lee como error y no como un texto
+/// cualquiera. Lo que no sea un objeto o una lista se deja igual. @spec REQ-144
+fn open_report(mut ran: Value) -> Value {
+    let report = ran
+        .get("result")
+        .and_then(Value::as_str)
+        .and_then(|text| serde_json::from_str::<Value>(text).ok())
+        .filter(|report| report.is_object() || report.is_array());
+    if let Some(report) = report {
+        ran["result"] = report;
+    }
+    ran
 }
 
 /// `ToolResult` de un `result` de `tools/call`.
@@ -570,6 +589,16 @@ pub(crate) mod tests {
         assert_eq!(body["params"]["arguments"]["toolset_name"], "DBVMCPFirst.MyCustomSceneToolset");
         assert_eq!(body["params"]["arguments"]["tool_name"], "CountActorsWithMesh");
         assert_eq!(body["params"]["arguments"]["arguments"]["meshName"], "SM_Cube");
+    }
+
+    /// El informe de `run_python` llega como texto JSON y se abre; un texto cualquiera se deja igual. @spec REQ-144
+    #[test]
+    fn abre_el_informe_que_run_python_devuelve_como_texto() {
+        let failed = open_report(json!({ "success": true, "result": "{\"success\": false, \"error\": \"no body\"}" }));
+        assert_eq!(failed["result"], json!({ "success": false, "error": "no body" }));
+        for same in [json!({ "result": "hola" }), json!({ "result": "12" }), json!({ "result": { "count": 1 } }), json!({ "error": "x" }), json!("texto")] {
+            assert_eq!(open_report(same.clone()), same);
+        }
     }
 
     /// @spec REQ-02, RNF-03
