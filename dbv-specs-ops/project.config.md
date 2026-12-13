@@ -23,7 +23,7 @@
 - **Framework Version:** 3.3.1
 - **Nivel de comprobaciones:** Recomendado
 - **Deriva de:** https://github.com/davidbuenov/dbv-tauri-starter
-- **Última sincronización:** pendiente (en curso con template-v0.6.0, S181 y S182)
+- **Última sincronización:** template-v0.6.0 (2026-12-13)
 
 
 ---

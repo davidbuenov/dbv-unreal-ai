@@ -22,7 +22,7 @@ import { proposeNudge, runAgent } from './agentLoop.js';
 import { createProposalApplier } from './applyProposal.js';
 import { createChatPanel, mentionedPaths } from './chatPanel.js';
 import { createConnectWizard, DEFAULT_AGENT_MODELS, resolveAgentModel } from './connectWizard.js';
-import { createAcpSession, insideProject } from './acpSession.js';
+import { createAcpSession, insideProject, pickPermissionMode } from './acpSession.js';
 import { createChangesCard, createPermissionCard, permissionDiffs } from './acpView.js';
 import { agentPreamble, buildContext, estimateTokens, systemPrompt } from './context.js';
 import { adviceMessages, createModelInfoLookup, effectiveContext } from './modelAdvice.js';
@@ -814,6 +814,22 @@ export function createAiApp(deps) {
 
   let agentTurn = null;
   let pendingPermission = null;
+  /** Qué modo de permisos necesita el nivel de autonomía elegido; sin niveles, uno que pregunte. @spec REQ-139 */
+  const agentMode = () => host.autonomy?.agentMode?.() ?? 'ask';
+
+  /**
+   * Pone al agente en un modo que pida permiso (Claude Code arranca en `auto`, que edita sin preguntar) o, en «Solo
+   * lectura», en uno que no edite: si no tiene ninguno, no se le envía el mensaje.
+   * @spec REQ-139
+   */
+  async function setAgentMode(connection, session) {
+    const need = agentMode();
+    const mode = pickPermissionMode(session.modes, need);
+    const ready = mode !== null && (await acp.setMode(mode));
+    if (!ready && need === 'readOnly') throw Object.assign(new Error(t('ai.autonomy.noReadOnly').replace('{agent}', providerName(connection))), { kind: 'autonomy' });
+    if (!ready && session.fresh) panel.addNote(t('ai.autonomy.noAskMode').replace('{agent}', providerName(connection)));
+  }
+
   const acp = createAcpSession({
     backend,
     getRoot: () => projectRoot,
@@ -869,7 +885,11 @@ export function createAiApp(deps) {
       if (!agentTurn) return;
       if (update.type === 'text') agentTurn.bubble.append(update.text);
       else if (update.type === 'tool' && update.title) panel.addStep(update.title);
-      else if (update.type === 'plan' && update.entries.length) panel.addNote(`${t('ai.agentPlan')}\n${update.entries.map((e) => `${e.status === 'completed' ? '✓' : '·'} ${e.content}`).join('\n')}`);
+      // En «Solo lectura», si el agente sale por su cuenta de su modo de solo lectura, se le devuelve a él (REQ-139).
+      else if (update.type === 'mode' && agentMode() === 'readOnly') {
+        const readOnlyMode = pickPermissionMode(acp.modes, 'readOnly');
+        if (readOnlyMode && update.modeId !== readOnlyMode) acp.setMode(readOnlyMode);
+      } else if (update.type === 'plan' && update.entries.length) panel.addNote(`${t('ai.agentPlan')}\n${update.entries.map((e) => `${e.status === 'completed' ? '✓' : '·'} ${e.content}`).join('\n')}`);
     },
     onAuthenticate: (method) => panel.addStep(t('ai.agentSigningIn').replace('{method}', method.name ?? method.id)),
   });
@@ -941,6 +961,7 @@ export function createAiApp(deps) {
       // El agente trabaja en su propio proceso: el host sigue desde aquí lo que lance (p. ej. trabajos de Tripo).
       host.onTurnStart?.({ panel, agent: true, isBusy: () => busy });
       const session = await acp.ensureSession(spec, current.id);
+      await setAgentMode(connection, session);
       const agentImages = attachments.filter((a) => a.kind === 'image');
       if (agentImages.length && !session.images) panel.addNote(t('ai.imagesNotSeen'));
       const active = activeSource();

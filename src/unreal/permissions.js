@@ -108,6 +108,16 @@ export function loadAutonomy(storage = globalThis.localStorage) {
   return AUTONOMY_LEVELS.includes(stored) ? stored : DEFAULT_AUTONOMY;
 }
 
+/**
+ * Modo en que hay que abrir la sesión del agente: en *Solo lectura*, uno que no edite; en los demás, uno que pregunte
+ * (la app ya contesta sola lo que el nivel permite). Sin él, un agente que no pide permiso se salta el nivel entero.
+ * @returns {'readOnly'|'ask'}
+ * @spec REQ-139
+ */
+export function requiredMode(level) {
+  return level === 'read' ? 'readOnly' : 'ask';
+}
+
 /** Guarda el nivel (si es uno de los conocidos). */
 export function saveAutonomy(level, storage = globalThis.localStorage) {
   if (AUTONOMY_LEVELS.includes(level)) storage?.setItem?.(AUTONOMY_KEY, level);

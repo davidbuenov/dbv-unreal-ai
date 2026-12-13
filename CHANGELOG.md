@@ -14,6 +14,9 @@ y el proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 ### Añadido
 - **Menú «Temas y colores» (REQ-138, S181):** diez temas (Claro, Oscuro, Sepia, Alto contraste, Nord, Dracula, Catppuccin Mocha y Latte, Solarized Dark y Gruvbox Dark) y uno personalizado con 18 colores editables y aviso de contraste. Se abre con el botón 🎨 de la cabecera o en *Ajustes → Apariencia*, en español, inglés y chino. Los tres botones rápidos de la cabecera ahora los eliges tú. Quien ya usaba Claro, Oscuro o Sepia conserva su tema. Es el menú común de las apps DBV (`dbv-tauri-starter` 0.6.0), así que el Oscuro pasa a tener un tono algo más azulado.
 
+### Seguridad
+- **Los agentes por suscripción trabajan en un modo que pide permiso (REQ-139, S182):** Claude Code arranca por defecto en `auto`, que edita ficheros sin preguntar, y la app no lo cambiaba. Ahora cada mensaje se envía en el modo que pide el nivel de autonomía: uno que no edita en *Solo lectura* y uno que pregunta en los demás (la app sigue contestando sola lo que tu nivel permite). Si el agente no tiene un modo de solo lectura, el mensaje no se envía y se explica; si no tiene uno que pregunte, se avisa.
+
 ### Cambiado
 - **`dbv-specs-ops` actualizado de la 3.2.0 a la 3.3.1 (S180):** documentos de vigencia, seguridad y plataformas, skills y roles por fase, y auditorías de dependencias, documentación e instrucciones. No cambia nada de la app.
 - **Nivel de comprobaciones «Recomendado»:** `dbv-lint`, `doc-audit`, `dep-audit` y `agent-audit` se ejecutan antes de cada commit y en la CI. En cada copia del repositorio se activa con `git config core.hooksPath .githooks`.

@@ -13,7 +13,7 @@
 
 import { getLanguage, registerTranslations, t } from '../ai/i18nBridge.js';
 import { createApprovalCard } from '../unreal/approvalCard.js';
-import { AUTONOMY_LEVELS, autonomyDecision, createPermissionMemory, loadAutonomy, requestKind, saveAutonomy } from '../unreal/permissions.js';
+import { AUTONOMY_LEVELS, autonomyDecision, createPermissionMemory, loadAutonomy, requestKind, requiredMode, saveAutonomy } from '../unreal/permissions.js';
 import { createUnrealTools, describeCapture, pythonNudge, unrealPrompt } from '../unreal/unrealTools.js';
 import { createFabTools } from '../unreal/fabTools.js';
 import { createAnimationTools } from '../unreal/animationTools.js';
@@ -511,6 +511,8 @@ export function start() {
         levels: AUTONOMY_LEVELS.map((id) => ({ id, label: t(`unreal.autonomy.${id}`) })),
         value: () => loadAutonomy(),
         onChange: (level) => saveAutonomy(level),
+        // En qué modo abrir la sesión del agente para que este nivel se cumpla (REQ-139).
+        agentMode: () => requiredMode(loadAutonomy()),
         hint: t('unreal.autonomy.hint'),
       },
       // REQ-22: la IA solo propone cambios donde deja la regla de Rust (la misma que aplica al escribir).

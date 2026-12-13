@@ -10,7 +10,7 @@
 // herramienta de la app nunca se concede solo como si fuera nuestra.
 
 import { describe, expect, it, vi } from 'vitest';
-import { AUTONOMY_LEVELS, autonomyDecision, DEFAULT_AUTONOMY, loadAutonomy, requestKind, saveAutonomy } from '../../src/unreal/permissions.js';
+import { AUTONOMY_LEVELS, autonomyDecision, DEFAULT_AUTONOMY, loadAutonomy, requestKind, requiredMode, saveAutonomy } from '../../src/unreal/permissions.js';
 import { autoAllow } from '../../src/unreal/agentPermissions.js';
 import { createUnrealTools } from '../../src/unreal/unrealTools.js';
 
@@ -63,6 +63,13 @@ describe('niveles de autonomía (REQ-115)', () => {
     expect(loadAutonomy(storage)).toBe('auto');
     store.set('dbv.autonomy', 'root');
     expect(loadAutonomy(storage)).toBe('edit');
+  });
+});
+
+describe('modo en que se abre la sesión del agente (REQ-139)', () => {
+  /** @spec REQ-139 */
+  it('«Solo lectura» pide un modo que no edite y los demás niveles, uno que pregunte', () => {
+    expect(Object.fromEntries(AUTONOMY_LEVELS.map((level) => [level, requiredMode(level)]))).toEqual({ ask: 'ask', read: 'readOnly', edit: 'ask', auto: 'ask', full: 'ask' });
   });
 });
 

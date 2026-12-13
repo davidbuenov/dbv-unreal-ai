@@ -1310,9 +1310,9 @@ El problema de UEFN lo diagnosticó **Rafael Rodríguez Camero** (entrada del La
     - Textos en ES, EN y 中文.
   - *Aceptación:* tests canónicos del starter; test de que las claves antiguas valen y de que ningún token propio queda sin definir en los 11 temas; contraste WCAG AA de los tokens propios en los 10 temas curados; `sync-ai.mjs --check` sin diferencias en el menú; captura de la app en tres temas.
 
-- [ ] **REQ-139 · Permisos de los agentes al día con el starter:**
+- [x] **REQ-139 · Permisos de los agentes al día con el starter:**
   - **Ámbito:** traer `pickPermissionMode` y `setMode` de `acpSession.js`. Claude Code arranca por ACP en el modo `auto`, que edita sin preguntar, y hoy la app no lo cambia. El nivel de autonomía (REQ-115) decide el modo: *Solo lectura* usa el de solo lectura y los demás, el que pregunta; la app sigue contestando sola cuando el nivel lo permite. Nunca se elige un modo que conceda permisos por su cuenta. Si el agente no tiene un modo adecuado, se avisa.
-  - *Aceptación:* tests de cada nivel con los modos de Claude, de Codex y de un agente sin modos; `sync-ai.mjs --check` sin diferencias.
+  - *Aceptación:* tests de cada nivel con los modos de Claude, de Codex y de un agente sin modos; `sync-ai.mjs --check` sin diferencias, salvo los 5 s de espera de `connectWizard.test.js`, un arreglo nuestro para el CI que debe volver al starter.
 
 - [ ] **REQ-140 · Encontrar UEFN y los motores con el Launcher nuevo y el antiguo:**
   - **Ámbito:**

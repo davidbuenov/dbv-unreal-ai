@@ -251,3 +251,70 @@ describe('capturar el viewport adjunta la imagen a la conversación @spec REQ-73
     expect(document.querySelector('#panel .ai-chip').textContent).toContain('viewport_1.jpg');
   });
 });
+
+describe('el agente trabaja en un modo que respeta el nivel de autonomía @spec REQ-139', () => {
+  const CLAUDE = ['default', 'acceptEdits', 'plan', 'auto', 'bypassPermissions'];
+  const CODEX = ['read-only', 'auto', 'full-access'];
+
+  /** Pregunta algo a un agente que anuncia `modeIds` (arranca en `auto`) con el nivel que pide `need`. */
+  async function askWith(modeIds, need) {
+    document.body.innerHTML = '<div id="panel"></div><div id="connect"></div>';
+    const sent = [];
+    const backend = {
+      on: vi.fn(async () => () => {}),
+      aiProviders: vi.fn(async () => ({ ok: true, value: [] })),
+      aiProjectStateLoad: vi.fn(async () => ({ ok: true, value: { version: 1, conversations: [{ id: 'c', title: 'C', createdAt: 1, entries: [] }], activeId: 'c', consents: ['acp:claude'] } })),
+      aiProjectStateSave: vi.fn(async () => ({ ok: true })),
+      aiListFiles: vi.fn(async () => ({ ok: true, value: [] })),
+      acpStop: vi.fn(async () => ({ ok: true })),
+      acpStart: vi.fn(async () => ({ ok: true })),
+      acpSnapshot: vi.fn(async () => ({ ok: true, value: 0 })),
+      acpChanges: vi.fn(async () => ({ ok: true, value: [] })),
+      acpRequest: vi.fn(async (method, params) => {
+        sent.push({ method, params });
+        let value = {};
+        if (method === 'initialize') value = { agentInfo: { name: 'claude' } };
+        if (method === 'session/new') value = { sessionId: 's', ...(modeIds ? { modes: { currentModeId: 'auto', availableModes: modeIds.map((id) => ({ id })) } } : {}) };
+        if (method === 'session/prompt') value = { stopReason: 'end_turn' };
+        return { ok: true, value };
+      }),
+    };
+    const app = createAiApp({
+      backend,
+      host: {
+        elements: { panel: document.getElementById('panel'), connectBody: document.getElementById('connect') },
+        renderMarkdown: (el, text) => { el.textContent = text; },
+        toast: vi.fn(),
+        confirm: vi.fn(async () => 'send'),
+        showPanel: vi.fn(),
+        getFolderName: () => 'Demo',
+        getActive: () => null,
+        autonomy: { levels: [{ id: 'edit', label: 'edit' }], value: () => 'edit', onChange: vi.fn(), hint: '', agentMode: () => need },
+      },
+      initialFile: { showAi: true, active: 'c-claude', connections: [{ id: 'c-claude', name: 'Claude Code', provider: 'agent', baseUrl: 'acp:claude', model: 'claude' }] },
+    });
+    await app.onRootChanged('D:/Demo');
+    await app.ask('Hola');
+    const methods = sent.map((m) => m.method);
+    return { mode: sent.find((m) => m.method === 'session/set_mode')?.params.modeId ?? null, prompted: methods.includes('session/prompt'), modeFirst: methods.indexOf('session/set_mode') < methods.indexOf('session/prompt'), text: document.getElementById('panel').textContent };
+  }
+
+  it.each([
+    ['Claude Code', CLAUDE, 'ask', 'default'],
+    ['Claude Code', CLAUDE, 'readOnly', 'plan'],
+    ['Codex', CODEX, 'ask', 'read-only'],
+    ['Codex', CODEX, 'readOnly', 'read-only'],
+  ])('%s: con %j y «%s» cambia a %s antes de enviar el mensaje', async (_name, modes, need, expected) => {
+    const result = await askWith(modes, need);
+    expect(result).toMatchObject({ mode: expected, prompted: true, modeFirst: true });
+  });
+
+  it('un agente sin modos recibe el mensaje con un aviso si puede preguntar, y no lo recibe en «Solo lectura»', async () => {
+    const asking = await askWith(null, 'ask');
+    expect(asking).toMatchObject({ mode: null, prompted: true });
+    expect(asking.text).toContain('does not offer a mode that asks before editing');
+    const reading = await askWith(null, 'readOnly');
+    expect(reading).toMatchObject({ mode: null, prompted: false });
+    expect(reading.text).toContain('has no read-only mode');
+  });
+});
