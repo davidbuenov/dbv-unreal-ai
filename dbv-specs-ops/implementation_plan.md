@@ -1080,7 +1080,7 @@ Un commit por rebanada.
 | # | Req. | Qué | Test |
 | --- | --- | --- | --- |
 | S180 | — | `dbv-specs-ops` 3.3.1 (**hecho**) y `Deriva de` / `Última sincronización` en `project.config.md` | `pg-guide.py --validate`, `dbv-lint.py`, auditorías |
-| S181 | REQ-138 | `src/theme/` desde el starter, `themeConfig.js`, cabecera con tres botones y 🎨, tarjeta en Ajustes, 中文; fuera las paletas de `styles.css` y el código de temas de `main.js` | Canónicos del starter, claves antiguas, tokens y contraste en los 11 temas, e2e |
+| S181 | REQ-138 | (**hecho**) `src/theme/` desde el starter, `themeConfig.js`, cabecera con tres botones y 🎨, tarjeta en Ajustes, 中文; fuera las paletas de `styles.css` y el código de temas de `main.js` | Canónicos del starter, claves antiguas, tokens y contraste en los 11 temas, e2e |
 | S182 | REQ-139 | Sincronizar la IA con el starter, revisando cada diferencia, y modo de permisos según la autonomía | Modos por nivel y agente; `sync-ai.mjs --check` |
 | S183 | REQ-140 | `unreal/launcher.rs`, `find_uefn` con todas las fuentes, proyectos visibles sin instalación, `open_uri` | Fixture anonimizado y los cuatro casos de fuentes |
 | S184 | P-40 | Prueba en vivo con UEFN 44.00 y grabación de respuestas | `tests/fixtures/unreal-mcp/uefn-44.00/` |

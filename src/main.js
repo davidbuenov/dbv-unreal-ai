@@ -12,29 +12,14 @@
   const { getCurrentWindow } = window.__TAURI__.window;
   const { getVersion } = window.__TAURI__.app;
   const { t, applyTranslations, setLanguage, getLanguage } = window.dbvI18n;
-  const THEME_KEY = 'dbv-unreal-ai:theme';
-  const THEMES = ['light', 'dark', 'sepia'];
   let app = null;
 
-  function readTheme() {
-    let stored = null;
-    try {
-      stored = localStorage.getItem(THEME_KEY);
-    } catch {
-      stored = null;
-    }
-    const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-    return THEMES.includes(stored) ? stored : prefersLight ? 'light' : 'dark';
-  }
-
-  function applyTheme(theme) {
-    document.documentElement.dataset.theme = theme;
-    for (const button of document.querySelectorAll('[data-theme-choice]')) button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme));
-    try {
-      localStorage.setItem(THEME_KEY, theme);
-    } catch {
-      // Sin almacenamiento local el tema vale para esta sesión.
-    }
+  // Menú «Temas y colores» (REQ-138): el tema ya lo aplicó `theme/themes.js` antes de pintar. Ajustes abre el mismo
+  // diálogo con el evento `dbv-open-themes`.
+  function setUpThemes() {
+    const dialog = window.DBVThemeDialog.create({ getLang: getLanguage, quickHost: document.querySelector('#theme-quick') });
+    document.querySelector('#btn-themes').addEventListener('click', dialog.open);
+    document.addEventListener('dbv-open-themes', dialog.open);
   }
 
   // «Mantener encima»: por ventana y sin persistencia (una decisión del momento, no una preferencia). Solo se
@@ -62,8 +47,7 @@
   }
 
   window.addEventListener('DOMContentLoaded', async () => {
-    applyTheme(readTheme());
-    for (const button of document.querySelectorAll('[data-theme-choice]')) button.addEventListener('click', () => applyTheme(button.dataset.themeChoice));
+    setUpThemes();
     const markLanguage = () => {
       for (const button of document.querySelectorAll('[data-lang-choice]')) button.setAttribute('aria-pressed', String(button.dataset.langChoice === getLanguage()));
     };

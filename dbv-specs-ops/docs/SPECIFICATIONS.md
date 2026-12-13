@@ -1301,7 +1301,7 @@ El problema de UEFN lo diagnosticó **Rafael Rodríguez Camero** (entrada del La
 2. El menú de temas sigue el estándar del starter, también en los tres botones de la cabecera.
 3. UEFN se puede elegir a mano: la carpeta de instalación y el `.uefnproject`.
 
-- [ ] **REQ-138 · Menú «Temas y colores» común:**
+- [x] **REQ-138 · Menú «Temas y colores» común:**
   - **Ámbito:**
     - La app adopta `src/theme/` del starter: 10 temas y Personalizado, con el diálogo, el editor de 18 colores y el aviso de contraste. Los ficheros canónicos no se editan; lo propio va en `themeConfig.js`.
     - Conserva la clave `dbv-unreal-ai:theme`: quien tenía Claro, Oscuro o Sepia sigue con el suyo.

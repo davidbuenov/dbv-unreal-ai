@@ -9,12 +9,18 @@
     -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- El tema se aplica antes de pintar: sin «defer» y con su configuración delante -->
+    <script src="theme/themeConfig.js"></script>
+    <script src="theme/themes.js"></script>
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="theme/theme.css" />
     <title>DBV Unreal AI</title>
     <!-- Scripts clásicos en IIFE (NATIVE_DESKTOP_APPS.md §3); `main.js` carga con import() los módulos de app/, unreal/, generation/ y ai/ -->
     <!-- Three.js copiado en vendor/ (visor 3D, REQ-31): el visor lo importa como «three». -->
     <script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.min.js" } }</script>
     <script src="i18n.js" defer></script>
+    <script src="theme/themeStrings.js" defer></script>
+    <script src="theme/themeDialog.js" defer></script>
     <script src="main.js" defer></script>
   </head>
 
@@ -28,11 +34,9 @@
         <span class="spacer"></span>
         <span id="cost-pill" class="pill pill--cost hidden" data-i18n-title="gen.spentTitle" title="Créditos gastados en esta sesión"></span>
         <button id="btn-log" class="btn-icon" data-i18n-title="log.toggle" title="Registro de acciones">☰</button>
-        <div id="theme-switcher" class="segmented" role="group" data-i18n-title="app.theme" title="Tema">
-          <button type="button" class="segmented-btn" data-theme-choice="light" aria-pressed="false"><span aria-hidden="true">☀</span> <span data-i18n="theme.light">Claro</span></button>
-          <button type="button" class="segmented-btn" data-theme-choice="dark" aria-pressed="false"><span aria-hidden="true">☾</span> <span data-i18n="theme.dark">Oscuro</span></button>
-          <button type="button" class="segmented-btn" data-theme-choice="sepia" aria-pressed="false"><span aria-hidden="true">❦</span> <span data-i18n="theme.sepia">Sepia</span></button>
-        </div>
+        <!-- Menú «Temas y colores» (REQ-138), común a las apps DBV: los tres botones los pinta src/theme/themeDialog.js -->
+        <div id="theme-quick"></div>
+        <button id="btn-themes" class="btn-icon" data-i18n-title="toolbar.themes" title="Temas y colores">🎨</button>
         <div id="lang-switcher" class="segmented" role="group" data-i18n-title="lang.label" title="Idioma">
           <button type="button" class="segmented-btn" data-lang-choice="es" aria-pressed="false">ES</button>
           <button type="button" class="segmented-btn" data-lang-choice="en" aria-pressed="false">EN</button>

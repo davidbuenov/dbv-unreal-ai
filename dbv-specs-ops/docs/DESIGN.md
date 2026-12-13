@@ -31,14 +31,14 @@ colors:            # Tema claro
   warning:      "#9a6700"
 
 dark:              # Tema oscuro (por defecto)
-  primary:      "#4c9aff"
-  secondary:    "#8b949e"
-  accent:       "#4c9aff"
-  neutral:      "#121314"   # lienzo, cercano al gris del editor de Unreal
-  surface:      "#1b1d1f"   # paneles y tarjetas
+  primary:      "#58a6ff"
+  secondary:    "#9da7b3"
+  accent:       "#58a6ff"
+  neutral:      "#0d1117"   # lienzo
+  surface:      "#161b22"   # paneles y tarjetas
   on-primary:   "#0b0c0d"
-  on-surface:   "#e6e8eb"
-  on-neutral:   "#8b949e"
+  on-surface:   "#f0f6fc"
+  on-neutral:   "#848d97"
   error:        "#f85149"
   success:      "#3fb950"
   warning:      "#d29922"
@@ -123,7 +123,7 @@ La aplicación se usa **al lado del editor de Unreal**, a menudo en un segundo m
 
 ## 🎨 Colores
 
-- **Accent (`#4c9aff` oscuro / `#0969da` claro):** la única señal de acción: botón primario, foco, selección, enlaces. Un solo botón primario por vista.
+- **Accent (`#58a6ff` oscuro / `#0969da` claro):** la única señal de acción: botón primario, foco, selección, enlaces. Un solo botón primario por vista.
 - **Neutral / Surface:** grises casi neutros (ligera dominante fría, como el editor de Unreal) para lienzo y paneles. Nunca negro puro.
 - **Semánticos de producto** (`semantic.*`): se usan **solo** para su significado.
   - `ai-local` / `ai-cloud` / `ai-agent` en la etiqueta de destino de cada petición (`RF-IA-03.2`).
@@ -135,7 +135,8 @@ La aplicación se usa **al lado del editor de Unreal**, a menudo en un segundo m
 
 ### Modo Oscuro
 
-- **Estrategia:** el oscuro es el tema por defecto (`:root`). El claro redefine todos los tokens en `[data-theme="light"]`. Todo componente se verifica en ambos. Se respeta `prefers-color-scheme` en el primer arranque.
+- **Estrategia (REQ-138, v0.9.0):** las paletas son las del menú «Temas y colores» común a las apps DBV (`src/theme/themes.js`, canónico de `dbv-tauri-starter`: 10 temas y Personalizado). `styles.css` no define colores. Los tokens `semantic.*` se deducen de cada tema en `src/theme/themeConfig.js`, que los aclara u oscurece hasta llegar a AA (4,5:1) sobre los tres fondos; los valores de la cabecera de este documento son los de partida en Oscuro y Claro. Se respeta `prefers-color-scheme` en el primer arranque.
+- **Cabecera:** tres botones rápidos que elige el usuario (por defecto Claro, Oscuro y Sepia) y 🎨, que abre el diálogo. El mismo diálogo se abre en *Ajustes → Apariencia*.
 
 ---
 

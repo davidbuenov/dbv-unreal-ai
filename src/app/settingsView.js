@@ -5,7 +5,7 @@
 // Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
 // =============================================================================
 //
-// @spec RNF-IA.4, RNF-04, REQ-20, RNF-08, REQ-30, REQ-18, REQ-58, REQ-60, REQ-25
+// @spec RNF-IA.4, RNF-04, REQ-20, RNF-08, REQ-30, REQ-18, REQ-58, REQ-60, REQ-25, REQ-138
 //
 // Las claves de Tripo y World Labs solo viajan de ida: el campo nunca se rellena con la guardada, solo se dice
 // si hay una (RNF-IA.4). Cada apartado va en su pestaña (REQ-60): todos se pintan y solo se ve el activo, así cambiar
@@ -22,7 +22,7 @@ import { openHelp } from './helpModal.js';
 export const KNOWLEDGE_REPO = 'https://github.com/davidbuenov/dbv-mcp-server';
 
 /** Pestañas de Ajustes, en orden (REQ-60, REQ-74). */
-export const SETTINGS_TABS = ['ai', 'tripo', 'worldlabs', 'convai', 'library', 'knowledge', 'mcp', 'project', 'audio', 'diagnostics'];
+export const SETTINGS_TABS = ['ai', 'tripo', 'worldlabs', 'convai', 'library', 'knowledge', 'mcp', 'project', 'audio', 'appearance', 'diagnostics'];
 
 /** Configuración MCP para pegar en un cliente (Claude Code `.mcp.json`, Cursor…). */
 export function mcpClientConfig(command) {
@@ -264,6 +264,14 @@ export function createSettingsView(host, deps) {
       library: el('div', { className: 'stack' }, libraryCard, splatCard),
       knowledge,
       mcp: el('div', { className: 'card stack' }, el('h3', { text: t('settings.mcp') }), el('p', { className: 'hint', text: t('settings.mcpHint') }), command.ok ? el('pre', { className: 'diff', text: mcpClientConfig(command.value) }) : null),
+      // @spec REQ-138 — el mismo diálogo que abre el botón 🎨 de la cabecera.
+      appearance: el(
+        'div',
+        { className: 'card stack' },
+        el('h3', { text: t('settings.themes') }),
+        el('p', { className: 'hint', text: t('settings.themesHint') }),
+        el('div', { className: 'row' }, button(`🎨 ${t('settings.themesOpen')}`, () => document.dispatchEvent(new CustomEvent('dbv-open-themes')), 'btn-primary')),
+      ),
       diagnostics: el(
         'div',
         { className: 'card stack' },

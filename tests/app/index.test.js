@@ -37,12 +37,20 @@ describe('barra superior', () => {
   const css = readFileSync(path.join(src, 'styles.css'), 'utf8');
   const root = path.join(src, '..');
 
-  /** Los tres temas y el idioma se eligen directamente; la chincheta mantiene la ventana encima. */
-  it('ofrece Claro/Oscuro/Sepia, ES/EN y la chincheta de «siempre encima» @spec REQ-01', () => {
-    for (const theme of ['light', 'dark', 'sepia']) expect(html).toContain(`data-theme-choice="${theme}"`);
+  /** Los tres temas rápidos (los pinta `themeDialog.js`) y el idioma se eligen directamente; la chincheta mantiene la ventana encima. */
+  it('ofrece los temas rápidos con su botón 🎨, ES/EN y la chincheta de «siempre encima» @spec REQ-01, REQ-138', () => {
+    expect(html).toContain('id="theme-quick"');
+    expect(html).toContain('id="btn-themes"');
     for (const lang of ['es', 'en']) expect(html).toContain(`data-lang-choice="${lang}"`);
     expect(html).toContain('id="btn-pin"');
-    expect(css).toContain(":root[data-theme='sepia']");
+    expect(css, 'las paletas son de theme/themes.js').not.toContain('[data-theme=');
+  });
+
+  it('el tema se aplica antes de pintar: sin «defer» y con su configuración delante @spec REQ-138', () => {
+    const at = (tag) => html.indexOf(tag);
+    expect(at('<script src="theme/themeConfig.js"></script>')).toBeGreaterThan(0);
+    expect(at('<script src="theme/themes.js"></script>')).toBeGreaterThan(at('<script src="theme/themeConfig.js"></script>'));
+    expect(at('styles.css')).toBeGreaterThan(at('<script src="theme/themes.js"></script>'));
   });
 
   it('la ventana tiene permiso para fijarse encima, o el botón fallaría en silencio', () => {
@@ -50,9 +58,9 @@ describe('barra superior', () => {
     expect(capability).toContain('core:window:allow-set-always-on-top');
   });
 
-  it('los textos del tema y de la chincheta existen en español, inglés y chino @spec REQ-64', () => {
+  it('los textos del menú de temas y de la chincheta existen en español, inglés y chino @spec REQ-64', () => {
     const dictionary = readFileSync(path.join(src, 'i18n.js'), 'utf8');
-    for (const key of ['theme.light', 'theme.dark', 'theme.sepia', 'action.alwaysOnTop', 'action.alwaysOnTopActive', 'action.alwaysOnTopFailed']) {
+    for (const key of ['toolbar.themes', 'action.alwaysOnTop', 'action.alwaysOnTopActive', 'action.alwaysOnTopFailed']) {
       expect(dictionary.split(`"${key}"`).length - 1, key).toBe(3);
     }
   });

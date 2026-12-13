@@ -4,108 +4,21 @@
    Licensed under the MIT License. See LICENSE for details.
    Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
    =============================================================================
-   Oscuro por defecto (vecino del editor de Unreal); el claro es un tema completo en
-   [data-theme="light"]. Los tokens llevan los nombres que usa también `src/ai/ai.css`.
+   Los colores los pone el menú «Temas y colores» (REQ-138): `theme/themes.js` escribe una regla
+   por tema y `theme/themeConfig.js` añade los de significado propio (IA, coste, Unreal). Aquí solo
+   va lo que no cambia de un tema a otro o se calcula a partir de sus colores.
    ============================================================================= */
 
 :root {
-  --bg-primary: #121314;
-  --bg-secondary: #1b1d1f;
-  --bg-tertiary: #25282b;
-  --text-primary: #e6e8eb;
-  --text-secondary: #a8b0b9;
-  --text-muted: #8b949e;
-  --border: #30353a;
-  --accent: #4c9aff;
-  --accent-hover: #74b0ff;
   --accent-subtle: color-mix(in srgb, var(--accent) 14%, transparent);
-  --on-accent: #0b0c0d;
-  --code-bg: #0e0f10;
-  --quote-bg: #1b1d1f;
-  --shadow: rgba(0, 0, 0, 0.55);
   --radius: 8px;
   --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace;
-  --status-ok: #3fb950;
-  --status-warn: #d29922;
-  --status-warning: #d29922;
-  --status-error: #f85149;
   --status-ok-bg: color-mix(in srgb, var(--status-ok) 14%, transparent);
   --status-warn-bg: color-mix(in srgb, var(--status-warn) 14%, transparent);
   --status-error-bg: color-mix(in srgb, var(--status-error) 14%, transparent);
   --status-error-border: color-mix(in srgb, var(--status-error) 45%, transparent);
-  --alert-tip: var(--status-ok);
-  --alert-warning: var(--status-warn);
-  --alert-caution: var(--status-error);
-  /* Semánticos de producto (DESIGN.md) */
-  --ai-local: #3fb950;
-  --ai-cloud: #d29922;
-  --ai-agent: #a371f7;
-  --cost: #e3b341;
-  --unreal-online: #3fb950;
-  --unreal-needs-prep: #d29922;
-  --unreal-offline: #6e7681;
-  --action-modify: #f0883e;
   --transition: 120ms ease;
-  color-scheme: dark;
-}
-
-:root[data-theme='light'] {
-  --bg-primary: #ffffff;
-  --bg-secondary: #f6f8fa;
-  --bg-tertiary: #eaeef2;
-  --text-primary: #1f2328;
-  --text-secondary: #57606a;
-  --text-muted: #6e7781;
-  --border: #d0d7de;
-  --accent: #0969da;
-  --accent-hover: #0550ae;
-  --on-accent: #ffffff;
-  --code-bg: #f6f8fa;
-  --quote-bg: #f6f8fa;
-  --shadow: rgba(0, 0, 0, 0.12);
-  --status-ok: #1a7f37;
-  --status-warn: #9a6700;
-  --status-warning: #9a6700;
-  --status-error: #cf222e;
-  --ai-local: #1a7f37;
-  --ai-cloud: #9a6700;
-  --ai-agent: #8250df;
-  --cost: #7d4e00;
-  --unreal-online: #1a7f37;
-  --unreal-needs-prep: #9a6700;
-  --unreal-offline: #8c959f;
-  --action-modify: #bc4c00;
-  color-scheme: light;
-}
-
-:root[data-theme='sepia'] {
-  --bg-primary: #faf3e0;
-  --bg-secondary: #f2e8cc;
-  --bg-tertiary: #e8d9b5;
-  --text-primary: #3b2c1a;
-  --text-secondary: #6b5240;
-  --text-muted: #7d634d;
-  --border: #d4bc8a;
-  --accent: #8b4513;
-  --accent-hover: #6b340f;
-  --on-accent: #fffaf0;
-  --code-bg: #f2e8cc;
-  --quote-bg: #f2e8cc;
-  --shadow: rgba(60, 40, 10, 0.18);
-  --status-ok: #2f6b2f;
-  --status-warn: #8a5a00;
-  --status-warning: #8a5a00;
-  --status-error: #a8281f;
-  --ai-local: #2f6b2f;
-  --ai-cloud: #8a5a00;
-  --ai-agent: #6b4f8f;
-  --cost: #7d4e00;
-  --unreal-online: #2f6b2f;
-  --unreal-needs-prep: #8a5a00;
-  --unreal-offline: #9c7e65;
-  --action-modify: #a14a0c;
-  color-scheme: light;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -47,6 +47,16 @@ beforeEach(() => {
 const buttonWithText = (host, text) => [...host.querySelectorAll('button')].find((b) => b.textContent === text);
 
 describe('Ajustes', () => {
+  it('«Apariencia» abre el diálogo de temas de la cabecera @spec REQ-138', async () => {
+    const host = document.createElement('div');
+    const opened = vi.fn();
+    document.addEventListener('dbv-open-themes', opened, { once: true });
+    await createSettingsView(host, { toast: vi.fn(), openConnect: vi.fn(), state: { connection: null } }).render();
+    expect(host.querySelector('[data-settings-tab="appearance"]').textContent).toBe('Apariencia');
+    host.querySelector('[data-settings-panel="appearance"] button').click();
+    expect(opened).toHaveBeenCalledOnce();
+  });
+
   it('«Copiar diagnóstico» copia el informe del backend y avisa @spec RNF-08', async () => {
     const host = document.createElement('div');
     const toast = vi.fn();
@@ -106,7 +116,7 @@ describe('Ajustes', () => {
     const view = createSettingsView(host, { toast: vi.fn(), openConnect: vi.fn(), state: { connection: null } });
     await view.render();
     const tabs = [...host.querySelectorAll('[data-settings-tab]')].map((b) => b.textContent);
-    expect(tabs).toEqual(['Inteligencia artificial', 'Tripo', 'World Labs', 'Convai', 'Biblioteca', 'Conocimiento', 'Agentes (MCP)', 'Proyecto', 'Audio', 'Diagnóstico']);
+    expect(tabs).toEqual(['Inteligencia artificial', 'Tripo', 'World Labs', 'Convai', 'Biblioteca', 'Conocimiento', 'Agentes (MCP)', 'Proyecto', 'Audio', 'Apariencia', 'Diagnóstico']);
     const visible = () => [...host.querySelectorAll('[data-settings-panel]')].filter((p) => !p.classList.contains('hidden')).map((p) => p.dataset.settingsPanel);
     expect(visible()).toEqual(['ai']);
     buttonWithText(host, 'Convai').click();

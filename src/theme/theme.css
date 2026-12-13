@@ -1,0 +1,67 @@
+/* =============================================================================
+   Menú «Temas y colores» de las apps DBV: diálogo y botones rápidos.
+   CANÓNICO: se cambia en dbv-tauri-starter y se lleva a cada app con `scripts/sync-ai.mjs`.
+   Solo usa variables que define `themes.js`, y todas las clases empiezan por `dbv-theme`.
+   Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
+   ============================================================================= */
+
+/* ─── Botones rápidos de la cabecera ─────────────────────────────────── */
+.dbv-theme-quick { display: inline-flex; gap: 2px; }
+.dbv-theme-quick__btn {
+  display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
+  border: 1px solid transparent; border-radius: 6px; background: none;
+  color: var(--text-primary); font-size: 14px; line-height: 1; cursor: pointer;
+}
+.dbv-theme-quick__btn:hover { background: var(--bg-tertiary); }
+.dbv-theme-quick__btn[aria-pressed='true'] { border-color: var(--accent); background: var(--bg-tertiary); }
+
+/* ─── Ventana ────────────────────────────────────────────────────────── */
+.dbv-theme { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, 0.5); }
+.dbv-theme--hidden { display: none; }
+.dbv-theme, .dbv-theme * { box-sizing: border-box; }
+.dbv-theme__dialog {
+  display: flex; flex-direction: column; width: min(720px, 100%); max-height: 100%; overflow: hidden;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--bg-primary); color: var(--text-primary);
+  box-shadow: 0 12px 40px var(--shadow); font-size: 12px; line-height: 1.5; text-align: left;
+}
+.dbv-theme__header { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 8px 20px; }
+.dbv-theme__title { margin: 0; font-size: 16px; font-weight: 600; color: var(--text-primary); }
+.dbv-theme__close {
+  width: 28px; height: 28px; padding: 0; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--bg-tertiary); color: var(--text-primary); font-size: 12px; line-height: 1; cursor: pointer;
+}
+.dbv-theme__body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 20px 20px; }
+.dbv-theme__heading { margin: 16px 0 8px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+.dbv-theme :focus-visible, .dbv-theme-quick__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ─── Tarjetas ───────────────────────────────────────────────────────── */
+.dbv-theme__cards, .dbv-theme__slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.dbv-theme__card {
+  display: flex; flex-direction: column; align-items: stretch; gap: 6px; height: auto; padding: 6px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--bg-secondary);
+  color: var(--text-primary); font: inherit; text-align: left; cursor: pointer;
+}
+.dbv-theme__card:hover { border-color: var(--accent); background: var(--bg-secondary); }
+.dbv-theme__card.is-active { padding: 5px; border: 2px solid var(--accent); background: var(--bg-tertiary); }
+.dbv-theme__sample { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px; border: 1px solid; border-radius: 5px; }
+.dbv-theme__dot { width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(127, 127, 127, 0.35); }
+
+/* ─── Botones rápidos y Personalizado ────────────────────────────────── */
+.dbv-theme__slot { display: flex; flex-direction: column; gap: 4px; color: var(--text-secondary); }
+.dbv-theme__select, .dbv-theme__btn {
+  min-width: 0; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--bg-secondary); color: var(--text-primary); font: inherit;
+}
+.dbv-theme__btn { padding: 5px 12px; background: var(--bg-tertiary); cursor: pointer; }
+.dbv-theme__btn:hover, .dbv-theme__select:hover { border-color: var(--accent); }
+.dbv-theme__clone { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--text-secondary); }
+.dbv-theme__contrast { margin: 10px 0; }
+.dbv-theme__contrast.is-ok { color: var(--status-ok); }
+.dbv-theme__contrast.is-low { color: var(--status-warn); }
+.dbv-theme__colors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; }
+.dbv-theme__color { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--text-secondary); }
+.dbv-theme__color input { flex: none; width: 40px; height: 24px; padding: 1px; border: 1px solid var(--border); border-radius: 4px; background: none; cursor: pointer; }
+
+@media (max-width: 560px) {
+  .dbv-theme__cards, .dbv-theme__slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

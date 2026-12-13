@@ -120,14 +120,23 @@ const shot = async (h, name) => shots && (await h.screenshot(path.join(shots, na
     ok('al arrancar no se carga el asistente de IA (RNF-IA.1)', boot.ai.length === 0, JSON.stringify(boot.ai));
     await shot(h, 'project.png');
 
-    await h.eval(`document.querySelector('[data-theme-choice="sepia"]').click()`);
-    const sepia = await h.eval(`return { theme: document.documentElement.dataset.theme, bg: getComputedStyle(document.body).backgroundColor, pressed: document.querySelector('[data-theme-choice="sepia"]').getAttribute('aria-pressed') }`);
+    // REQ-138: los tres botones rápidos por defecto son Claro, Oscuro y Sepia; 🎨 abre los once temas.
+    const quick = (n) => `document.querySelector('#theme-quick button:nth-child(${n})')`;
+    await h.eval(`${quick(3)}.click()`);
+    const sepia = await h.eval(`return { theme: document.documentElement.dataset.theme, bg: getComputedStyle(document.body).backgroundColor, pressed: ${quick(3)}.getAttribute('aria-pressed') }`);
     ok('el tema Sepia se aplica con su paleta cálida', sepia.theme === 'sepia' && sepia.bg === 'rgb(250, 243, 224)' && sepia.pressed === 'true', JSON.stringify(sepia));
     await shot(h, 'sepia.png');
     await h.eval(`document.querySelector('#btn-pin').click()`);
     await h.sleep(200);
     ok('la chincheta fija la ventana encima y lo indica', (await h.eval(`return document.querySelector('#btn-pin').getAttribute('aria-pressed')`)) === 'true');
-    await h.eval(`document.querySelector('[data-theme-choice="dark"]').click(); document.querySelector('#btn-pin').click()`);
+    await h.eval(`document.querySelector('#btn-themes').click()`);
+    ok('🎨 abre «Temas y colores» con los once temas', (await h.eval(`return document.querySelectorAll('.dbv-theme [data-theme-id]').length`)) === 11);
+    await shot(h, 'themes.png');
+    await h.eval(`document.querySelector('[data-theme-id="nord"]').click()`);
+    await shot(h, 'themes-nord.png');
+    await h.eval(`document.querySelector('.dbv-theme__close').click()`);
+    await shot(h, 'nord.png');
+    await h.eval(`${quick(2)}.click(); document.querySelector('#btn-pin').click()`);
 
     await h.eval(`document.querySelector('[data-view="library"]').click()`);
     await h.sleep(500);

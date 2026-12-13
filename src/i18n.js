@@ -20,10 +20,7 @@
   const translations = {
     es: {
       "app.title": "DBV Unreal AI",
-      "app.theme": "Tema",
-      "theme.light": "Claro",
-      "theme.dark": "Oscuro",
-      "theme.sepia": "Sepia",
+      "toolbar.themes": "Temas y colores",
       "action.alwaysOnTop": "Mantener la ventana encima de las demás",
       "action.alwaysOnTopActive": "La ventana está encima de las demás; pulsa para soltarla",
       "action.alwaysOnTopFailed": "No se pudo fijar la ventana",
@@ -72,10 +69,7 @@
     },
     en: {
       "app.title": "DBV Unreal AI",
-      "app.theme": "Theme",
-      "theme.light": "Light",
-      "theme.dark": "Dark",
-      "theme.sepia": "Sepia",
+      "toolbar.themes": "Themes and colors",
       "action.alwaysOnTop": "Keep the window on top of the others",
       "action.alwaysOnTopActive": "The window is on top of the others; click to release it",
       "action.alwaysOnTopFailed": "Could not pin the window",
@@ -124,10 +118,7 @@
     },
     "zh-CN": {
       "app.title": "DBV Unreal AI",
-      "app.theme": "主题",
-      "theme.light": "浅色",
-      "theme.dark": "深色",
-      "theme.sepia": "棕褐色",
+      "toolbar.themes": "主题与颜色",
       "action.alwaysOnTop": "让窗口保持在其他窗口之上",
       "action.alwaysOnTopActive": "窗口已置顶；点击取消置顶",
       "action.alwaysOnTopFailed": "无法置顶窗口",

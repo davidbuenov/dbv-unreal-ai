@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **"Themes and colors" menu (REQ-138, S181):** ten themes (Light, Dark, Sepia, High contrast, Nord, Dracula, Catppuccin Mocha and Latte, Solarized Dark and Gruvbox Dark) and a custom one with 18 editable colors and a contrast warning. Open it with the 🎨 button in the header or in *Settings → Appearance*, in Spanish, English and Chinese. You now choose the three quick buttons in the header. Anyone already using Light, Dark or Sepia keeps their theme. It is the menu shared by the DBV apps (`dbv-tauri-starter` 0.6.0), so Dark now has a slightly bluer tone.
+
 ### Changed
 - **`dbv-specs-ops` updated from 3.2.0 to 3.3.1 (S180):** freshness, security and platform documents, per-phase skills and roles, and dependency, documentation and instruction audits. Nothing changes in the app.
 - **"Recommended" check level:** `dbv-lint`, `doc-audit`, `dep-audit` and `agent-audit` run before every commit and in CI. Enable it in each clone with `git config core.hooksPath .githooks`.
