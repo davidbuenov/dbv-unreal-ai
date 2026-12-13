@@ -29,7 +29,6 @@
 
 - [Descárgalo e instálalo](#install)
   - [Microsoft Store (Windows)](#install-msstore)
-  - [Windows (Releases)](#install-windows)
   - [macOS](#install-macos)
   - [Linux](#install-linux)
   - [Próximamente: Homebrew y Uptodown](#install-soon)
@@ -56,17 +55,18 @@
 
 ## 🚀 Descárgalo e instálalo
 
-**No necesitas Rust, Node.js ni ninguna herramienta de programación.** Descarga el instalador de tu sistema desde la **[última Release de GitHub](https://github.com/davidbuenov/dbv-unreal-ai/releases/latest)**: se compila automáticamente en cada versión para Windows, macOS (Intel y Apple Silicon) y Linux.
+**No necesitas Rust, Node.js ni ninguna herramienta de programación.** En **Windows** se instala desde la **[Microsoft Store](#install-msstore)**. Para **macOS** (Intel y Apple Silicon) y **Linux**, descarga el instalador desde la **[última Release de GitHub](https://github.com/davidbuenov/dbv-unreal-ai/releases/latest)**.
 
 Solo necesitas **Unreal Engine 5.9** (o 5.8.4) para trabajar con un proyecto y, si quieres conversar, una IA (local, con clave de API o tu suscripción): la guía [`docs/IA.md`](./docs/IA.md) explica cada opción. Las claves de [Tripo](https://www.tripo3d.ai) y [World Labs](https://platform.worldlabs.ai) son opcionales y solo hacen falta para generar modelos y mundos 3D.
 
-> **Actualizaciones:** la app todavía no se actualiza sola. Para pasar a una versión nueva, descarga e instala el instalador nuevo desde Releases; la biblioteca, las conexiones y las claves se conservan.
+> **Actualizaciones:** en Windows las gestiona la Microsoft Store; una versión nueva puede tardar unos días en aparecer allí, mientras Microsoft la revisa. En macOS y Linux la app no se actualiza sola: descarga e instala la versión nueva desde Releases. La biblioteca, las conexiones y las claves se conservan.
 
 <a name="install-msstore"></a>
+<a name="install-windows"></a>
 
-### 🛒 Microsoft Store (Windows - Oficial y Recomendado)
+### 🪟 Windows (Microsoft Store)
 
-Ya puedes instalar **DBV Unreal AI** de forma gratuita directamente desde la Microsoft Store, con paquete firmado oficialmente por Microsoft, sin advertencias de SmartScreen y con actualizaciones automáticas:
+Instala **DBV Unreal AI** (Windows 10 y 11, 64 bits) de forma gratuita desde la Microsoft Store, con paquete firmado oficialmente por Microsoft, sin advertencias de SmartScreen y con actualizaciones automáticas:
 
 <p align="center">
   <a href="https://apps.microsoft.com/detail/9n5ls7zkgth5?hl=es-ES&gl=ES" target="_blank">
@@ -76,17 +76,6 @@ Ya puedes instalar **DBV Unreal AI** de forma gratuita directamente desde la Mic
 
 - 🇪🇸 **Español:** [DBV Unreal AI: descarga e instalación gratuitas en Windows | Microsoft Store](https://apps.microsoft.com/detail/9n5ls7zkgth5?hl=es-ES&gl=ES)
 - 🇬🇧 **English:** [dbv-unreal-ai - Free download and install on Windows | Microsoft Store](https://apps.microsoft.com/detail/9n5ls7zkgth5?hl=en-EN&gl=EN)
-
-<a name="install-windows"></a>
-
-### 🪟 Windows (Instaladores manuales desde Releases)
-
-Si prefieres no usar la tienda, **[⬇️ Descarga desde Releases](https://github.com/davidbuenov/dbv-unreal-ai/releases/latest)** uno de estos dos (Windows 10 y 11, 64 bits):
-
-- **`DBV.Unreal.AI_x.y.z_x64-setup.exe`** — el recomendado: doble clic y listo.
-- **`DBV.Unreal.AI_x.y.z_x64_en-US.msi`** — el mismo programa en formato MSI, pensado para instalaciones gestionadas (empresas, aulas).
-
-El instalador no está firmado con un certificado de código, así que la primera vez Windows SmartScreen avisa de que «Windows protegió su PC». Pulsa **Más información → Ejecutar de todas formas**. El motor de la interfaz (WebView2) ya viene con Windows 10 y 11; si faltara, el instalador lo descarga.
 
 <a name="install-macos"></a>
 
@@ -115,10 +104,10 @@ El fichero `DBV.Unreal.AI_universal.app.tar.gz` de la Release es la misma app co
 
 ### 🔜 Próximamente
 
-Estos canales aún no están disponibles; llegarán en una próxima versión. Mientras tanto, usa la Microsoft Store o los instaladores de Releases de arriba.
+Estos canales aún no están disponibles; llegarán en una próxima versión. Mientras tanto, usa la Microsoft Store (Windows) o los instaladores de Releases (macOS y Linux).
 
 - **🍺 Homebrew (macOS):** `brew install --cask` desde un tap propio que se actualice solo con cada Release.
-- **🟢 Uptodown:** descarga directa de la última versión para Windows y macOS.
+- **🟢 Uptodown:** descarga directa de la última versión para macOS.
 
 ---
 
@@ -345,7 +334,7 @@ Instaladores (en `src-tauri/target/release/bundle/`):
 npm run tauri build
 ```
 
-Al subir un tag `vX.Y.Z`, GitHub Actions compila Windows, macOS (universal) y Linux y los adjunta a una Release en borrador, que se publica a mano.
+Al subir un tag `vX.Y.Z`, GitHub Actions compila macOS (universal) y Linux y los adjunta a una Release en borrador, que se publica a mano. El paquete de Windows se genera en local con `npm run tauri:windows:build` y se envía a la Microsoft Store.
 
 ---
 

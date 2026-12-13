@@ -11,7 +11,8 @@ y el proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar] / [Unreleased]
 
-_Sin cambios todavía._
+### Cambiado
+- **En Windows, solo Microsoft Store:** la Release de GitHub deja de llevar los instaladores `.exe` y `.msi` (retirados también de la v0.9.0), y el README y la web ya no los enlazan. Los de macOS y Linux siguen en Releases.
 
 ## [0.9.0] - 2026-12-13
 

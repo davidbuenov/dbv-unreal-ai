@@ -14,7 +14,7 @@ Tauri v2 no genera MSIX nativamente. Se utiliza la herramienta auditada `@chooch
 
 - **Firma de código:** La Microsoft Store firma el paquete automáticamente tras pasar la certificación. No se requiere comprar certificados comerciales Authenticode.
 - **Empaquetado:** `npm run tauri:windows:build` compila la app y empaqueta el `.msixbundle` / `.msix` en `src-tauri/target/msix/`.
-- **Coexistencia:** El canal MSIX convive perfectamente con el instalador NSIS estándar de GitHub Releases.
+- **Canal único en Windows (2026-12-13):** por decisión del usuario, la Store es el único canal de Windows. La Release de GitHub solo lleva macOS y Linux, y `release.yml` ya no compila Windows.
 
 ---
 

@@ -1,5 +1,5 @@
 # =============================================================================
-# DBV Unreal AI — Binarios de Windows, macOS y Linux en una Release en borrador
+# DBV Unreal AI — Binarios de macOS y Linux en una Release en borrador
 # Copyright (c) 2026 David Bueno Vallejo and David Bueno Carmona
 # Licensed under the MIT License. See LICENSE for details.
 # Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
@@ -9,6 +9,8 @@
 # compilación cruzada fiable) y adjunta sus instaladores a un BORRADOR de Release del tag, que el
 # mantenedor publica a mano. La versión se lee de tauri.conf.json (§3), así se puede relanzar con
 # workflow_dispatch. Sin firma ni auto-actualización en v0.1 (§8): llegan con las tiendas en v0.2.
+# Windows NO se compila aquí: su único canal es la Microsoft Store (docs/MICROSOFT_STORE.md), con el
+# paquete que genera en local `npm run tauri:windows:build`.
 # Notas de la versión en DOS ficheros, español e inglés (regla del proyecto, project.config.md): las genera
 # `scripts/release/notes.py` de los dos CHANGELOG; la Release lleva las dos en su cuerpo y las adjunta.
 
@@ -36,8 +38,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - platform: windows-latest
-            args: ""
           - platform: ubuntu-22.04
             args: ""
           # Los runners de macOS son Apple Silicon (§5): binario universal para Intel y ARM.
@@ -102,7 +102,7 @@ jobs:
           includeUpdaterJson: false
           args: ${{ matrix.args }}
 
-      # Una sola vez (no en las tres plataformas): los dos ficheros de notas como adjuntos de la Release.
+      # Una sola vez (no en las dos plataformas): los dos ficheros de notas como adjuntos de la Release.
       - name: Adjuntar las notas en español e inglés
         if: matrix.platform == 'ubuntu-22.04'
         shell: bash

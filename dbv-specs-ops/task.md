@@ -24,7 +24,7 @@
 * **RETOMAR AQUÍ PRIMERO (2026-12-13) — v0.9.0 publicada en GitHub (Latest); falta la Microsoft Store:**
   - **Hecho:** `/build` (S180..S192), `/test`, `/code-simplify` (0 críticos) y versión 0.9.0 en todos los ficheros, notas ES/EN, web, fichas y MSIX (`MICROSOFT_STORE.md` §15). Toolset de Python 0.9.0 (`Version` 11); plugin C++ sin cambios de código, recompilado con la 5.9.0 final.
   - **Publicada (2026-12-13):** `master` y tag `v0.9.0` subidos, CI en verde y Release como Latest.
-  - **Pendiente con el usuario:** subir `src-tauri/target/msix/dbv-unreal-ai_0.9.0.0.msixbundle` a Partner Center (`MICROSOFT_STORE.md` §15). En Windows el canal es la Store: el usuario dice que el instalador de GitHub no hace falta; falta decidir si se quita de `release.yml`, README y web.
+  - **Pendiente con el usuario:** subir `src-tauri/target/msix/dbv-unreal-ai_0.9.0.0.msixbundle` a Partner Center (`MICROSOFT_STORE.md` §15). En Windows el único canal es la Store (decidido el 2026-12-13): `.exe` y `.msi` retirados de la Release v0.9.0, de `release.yml`, del README y de la web.
   - **Pendiente de probar:** plugin C++ en un equipo sin Visual Studio (REQ-143 sigue abierto), un lector de pantalla real, Verse con un modelo en la nube, instalar desde Fab y exportar una animación con el MSIX instalado.
   - **Propuesto:** llevar al starter los arreglos de accesibilidad de `src/ai/`, `dialogFocus.js` y el `timeout` de `connectWizard.test.js`; archivar `task.md` (152 KB) y `memory.md` (123 KB).
   - **Rama `feat/v0.9.0`**, un commit por rebanada, sin push. Todo sale en la 0.9.0 (no hay 0.8.1). Spec en §3.28 (REQ-138..REQ-145) y plan en `implementation_plan.md` §23 (S180..S192).
