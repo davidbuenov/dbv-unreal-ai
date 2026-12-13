@@ -1,8 +1,8 @@
 # 🏬 Publicación en Microsoft Store: DBV Unreal AI
 
-> **Estado:** 📦 Paquete de la `v0.7.0` generado y listo para subir a Partner Center (§13).  
-> **Versión base:** `v0.7.0`  
-> **Última revisión:** 2026-11-20  
+> **Estado:** 📦 Paquete de la `v0.9.0` generado y listo para subir a Partner Center (§15).  
+> **Versión base:** `v0.9.0`  
+> **Última revisión:** 2026-12-13  
 
 Documento operativo: checklist accionable para empaquetar y publicar **DBV Unreal AI** en la **Microsoft Store** mediante paquetes MSIX auto-firmados por la tienda, siguiendo las lecciones y estándares de `MARKETPLACE_PUBLISHING.md`.
 
