@@ -332,7 +332,7 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
       files = list;
     },
     setConnections(list, activeId) {
-      connection.replaceChildren(...list.map((c) => new Option(`${c.name} · ${c.model}`, c.id, false, c.id === activeId)));
+      connection.replaceChildren(...list.map((c) => new Option([c.name, c.modelLabel ?? c.model].filter(Boolean).join(' · '), c.id, false, c.id === activeId)));
     },
     setConversations(list, activeId) {
       conversations.replaceChildren(...list.map((c) => new Option(c.title || t('ai.untitled'), c.id, false, c.id === activeId)));

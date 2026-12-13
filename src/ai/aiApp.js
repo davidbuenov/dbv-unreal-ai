@@ -22,6 +22,7 @@ import { proposeNudge, runAgent } from './agentLoop.js';
 import { createProposalApplier } from './applyProposal.js';
 import { createChatPanel, mentionedPaths } from './chatPanel.js';
 import { createConnectWizard, DEFAULT_AGENT_MODELS, resolveAgentModel } from './connectWizard.js';
+import { agentModelLabel, rememberAcceptedModels } from './agentModels.js';
 import { createAcpSession, insideProject, pickPermissionMode } from './acpSession.js';
 import { createChangesCard, createPermissionCard, isAgentQuestion, permissionDiffs } from './acpView.js';
 import { agentPreamble, buildContext, estimateTokens, systemPrompt } from './context.js';
@@ -272,8 +273,32 @@ export function createAiApp(deps) {
     host.onVisibilityChanged?.({ visible: file.showAi !== false, connected: file.connections.length > 0 });
   }
 
+  /** Modelo que usa de verdad un agente que no aceptó el guardado (o sin modelo elegido): conexión → `{ model, label }`. */
+  const modelInUse = new Map();
+
+  /** Lo que se lee junto al nombre de la conexión: el modelo en uso, no un id que el agente ha descartado. */
+  function modelLabelOf(connection) {
+    if (connection.provider !== 'agent') return connection.model;
+    const used = modelInUse.get(connection.id);
+    if (used && used.model === connection.model) return used.label;
+    return connection.model === agentId(connection) ? '' : agentModelLabel(connection.model);
+  }
+
+  /** Tras abrir la sesión: si el agente no acepta el modelo elegido, se dice cuál está usando. */
+  function noteSessionModel(connection, session) {
+    const used = session.model;
+    if (!session.fresh || !used?.current) return;
+    const { id, name, effort, accepted } = used.current;
+    rememberAcceptedModels(agentId(connection), accepted);
+    const label = `${name || agentModelLabel(id)}${effort ? ` (${effort})` : ''}`;
+    if (used.rejected || !used.requested) modelInUse.set(connection.id, { model: connection.model, label });
+    else modelInUse.delete(connection.id);
+    if (used.rejected) panel.addNote(t('ai.agentModelRejected').replace('{agent}', providerName(connection)).replace('{model}', agentModelLabel(used.requested)).replace('{current}', label), 'warning');
+    renderConnections();
+  }
+
   function renderConnections() {
-    panel.setConnections(file.connections, activeConnection()?.id);
+    panel.setConnections(file.connections.map((c) => ({ ...c, modelLabel: modelLabelOf(c) })), activeConnection()?.id);
     renderDestination();
     refreshModelWarnings();
   }
@@ -1103,6 +1128,7 @@ export function createAiApp(deps) {
       // El agente trabaja en su propio proceso: el host sigue desde aquí lo que lance (p. ej. trabajos de Tripo).
       host.onTurnStart?.({ panel, agent: true, isBusy: () => busy });
       const session = await acp.ensureSession(spec, current.id);
+      noteSessionModel(connection, session);
       await setAgentMode(connection, session);
       const agentImages = attachments.filter((a) => a.kind === 'image');
       if (agentImages.length && !session.images) panel.addNote(t('ai.imagesNotSeen'));

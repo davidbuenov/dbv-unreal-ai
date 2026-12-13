@@ -17,6 +17,7 @@
 // Las consultas sueltas (`askAside`, p. ej. «Mejorar con IA») van en otra sesión
 // del mismo agente, sin servidores MCP: solo devuelven texto, nunca tocan nada.
 
+import { sessionModel } from './agentModels.js';
 import { APP_NAME } from './appInfo.js';
 
 /** Versión del protocolo ACP que habla la app. */
@@ -124,6 +125,8 @@ export function createAcpSession({ backend, getRoot, readText, askPermission, st
   let steering = false;
   /** Modos de permisos que anuncia el agente en `session/new` (`{ currentModeId, availableModes }`) o `null`. */
   let modes = null;
+  /** Modelo en uso según el agente, y si ha rechazado el pedido: `{ requested, rejected, current }`. */
+  let model = null;
   let listening = null;
   /** Sesiones de consulta suelta abiertas: id → recoge su texto. */
   const asides = new Map();
@@ -202,7 +205,7 @@ export function createAcpSession({ backend, getRoot, readText, askPermission, st
       root === currentRoot &&
       conversationId === targetConversationId
     ) {
-      return { fresh: false, agentInfo, images, modes };
+      return { fresh: false, agentInfo, images, modes, model };
     }
     await backend.acpStop();
     const started = await backend.acpStart(nextSpec, currentRoot);
@@ -239,23 +242,30 @@ export function createAcpSession({ backend, getRoot, readText, askPermission, st
       ? { currentModeId: announced.currentModeId ?? null, availableModes: announced.availableModes.filter((m) => m && typeof m.id === 'string') }
       : null;
     const cleanModel = effectiveModelOf(nextSpec);
+    let config = session.value?.configOptions;
+    let rejected = false;
     if (cleanModel) {
-      await backend.acpRequest('session/set_config_option', {
+      const set = await backend.acpRequest('session/set_config_option', {
         sessionId,
         configId: 'model',
         value: cleanModel,
       });
+      config = set.value?.configOptions ?? config;
+      // Solo cuenta como rechazo si el agente deja elegir modelo: otros lo reciben al arrancar y no admiten la opción.
+      rejected = !set.ok && sessionModel(config) !== null;
     }
     if (nextSpec.reasoningEffort && nextSpec.reasoningEffort !== 'off') {
       const options = Array.isArray(session.value?.configOptions) ? session.value.configOptions : [];
       const effortConfigId = options.find((o) => o.id === 'effort' || o.id === 'reasoning_effort' || o.category === 'thought_level')?.id ?? 'effort';
-      await backend.acpRequest('session/set_config_option', {
+      const set = await backend.acpRequest('session/set_config_option', {
         sessionId,
         configId: effortConfigId,
         value: nextSpec.reasoningEffort,
       });
+      config = set.value?.configOptions ?? config;
     }
-    return { fresh: true, agentInfo, images, modes };
+    model = { requested: cleanModel, rejected, current: sessionModel(config) };
+    return { fresh: true, agentInfo, images, modes, model };
   }
 
   /**

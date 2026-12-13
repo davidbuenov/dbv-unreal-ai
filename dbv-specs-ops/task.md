@@ -31,6 +31,7 @@
     - [x] Activar la memoria desde la vista Proyecto en un proyecto UEFN (la tarjeta solo salía con un `.uproject`).
     - [x] El proyecto abierto en UEFN, en «Editores abiertos».
     - [x] Vista Proyecto: detalles y memoria debajo del proyecto elegido; UEFNKit plegado y explicado.
+    - [x] Modelo del agente: el guardado que ya no existe se marca, y la conversación enseña el que se usa (`src/ai/agentModels.js`; **llevar al starter** con `connectWizard.js`, `acpSession.js`, `chatPanel.js` y `aiApp.js`). Pendiente de revisar: `DEFAULT_AGENT_MODELS.gemini` (`gemini-4-argon`) con Gemini CLI instalado.
     - [x] Preguntas de Antigravity: cada botón con su respuesta, y nunca se contestan solas (`isAgentQuestion`).
     - [x] Escribir a la IA mientras trabaja (REQ-146): cola, *Enviar ahora* y `_session/steering`.
     - [ ] Probar las tres cosas en la app con el proyecto UEFN y Antigravity; REQ-146, también con Claude Code y con un modelo integrado.
