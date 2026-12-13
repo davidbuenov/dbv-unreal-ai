@@ -17,7 +17,7 @@ beforeAll(() => {
   window.DBV_I18N.setLang('es');
 });
 
-const ready = { state: 'ready', engineOk: true, engineHasPlugins: true, enabled: true, mounted: true, tokenPresent: true, liveUpdates: true };
+const ready = { state: 'ready', engineOk: true, engineHasPlugins: true, enabled: true, mounted: true, tokenPresent: true };
 
 describe('Kimodo en la vista Proyecto (REQ-132)', () => {
   it('en la 5.8.4 queda plegada y explica que allí se importa @spec REQ-132', () => {
@@ -31,17 +31,17 @@ describe('Kimodo en la vista Proyecto (REQ-132)', () => {
     const card = kimodoCard({ ...ready, state: 'no_token', tokenPresent: false }, { connected: true });
     const guide = card.querySelector('details.kimodo-guide');
     expect(guide.hasAttribute('open')).toBe(true);
-    expect(card.querySelectorAll('ul.checklist li')).toHaveLength(5);
+    expect(card.querySelectorAll('ul.checklist li')).toHaveLength(4);
     expect(card.querySelectorAll('.check-fail')).toHaveLength(1);
     expect(card.textContent).not.toMatch(/hf_[A-Za-z0-9]{8,}/);
   });
 
-  it('la guía tiene los 5 pasos, los enlaces de Hugging Face y la captura de Live Updates @spec REQ-132', () => {
+  it('la guía tiene los 4 pasos y los enlaces de Hugging Face, sin Live Updates @spec REQ-132', () => {
     const guide = kimodoGuide();
-    expect(guide.querySelectorAll('ol > li')).toHaveLength(5);
+    expect(guide.querySelectorAll('ol > li')).toHaveLength(4);
     const hrefs = [...guide.querySelectorAll('a')].map((a) => a.getAttribute('href'));
     for (const url of [KIMODO_LINKS.llama, KIMODO_LINKS.gated, KIMODO_LINKS.kimodo, KIMODO_LINKS.tokens]) expect(hrefs).toContain(url);
-    expect(guide.querySelector('img').getAttribute('src')).toBe('assets/help/kimodo-live-updates.png');
+    expect(guide.textContent).not.toMatch(/Live Updates/);
     expect(guide.textContent).toMatch(/PENDING/);
   });
 
@@ -72,8 +72,7 @@ describe('La guía de Kimodo en la documentación (REQ-132)', () => {
       expect(text, file).toContain(KIMODO_LINKS.llama);
       expect(text, file).toContain(KIMODO_LINKS.tokens);
       expect(text, file).toContain('PENDING');
-      expect(text, file).toContain('Live Updates');
-      expect(text, file).toContain('docs/screenshots/kimodo-animgen-menu-live-updates.png');
+      expect(text, file).not.toContain('Live Updates');
     }
     for (const file of ['docs/IA.md', 'docs/IA.en.md']) {
       const text = readFileSync(path.join(root, file), 'utf8');

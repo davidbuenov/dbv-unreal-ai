@@ -1,7 +1,36 @@
 # 🧭 Walkthrough — DBV Unreal AI v0.8.0
 
 > **Fecha:** 2026-11-30 · **Versión:** 0.8.0 (Minor: animaciones a partir de texto con el Kimodo de Epic) · **Autores:** David Bueno Vallejo y David Bueno Carmona
-> **Especificación:** [`docs/SPECIFICATIONS.md`](./docs/SPECIFICATIONS.md) (§3.27, REQ-132..REQ-137) · **Changelog:** [`CHANGELOG.md`](./CHANGELOG.md) · **Notas:** [`releases/v0.8.0.md`](./releases/v0.8.0.md) · **Plan:** [`implementation_plan.md`](./implementation_plan.md) §22
+> **Especificación:** [`docs/SPECIFICATIONS.md`](./docs/SPECIFICATIONS.md) (§3.27, REQ-132..REQ-137) · **Changelog:** [`CHANGELOG.md`](../CHANGELOG.md) · **Notas:** [`releases/v0.8.0.md`](./releases/v0.8.0.md) · **Plan:** [`implementation_plan.md`](./implementation_plan.md) §22
+
+## Revisión de la app en la 5.9 final (REQ-144, S189)
+
+En vivo el 2026-12-13, con la 5.9.0 final (CL 61469031) y UEFN 44 abierto a la vez. «IA» quiere decir por el `--mcp` propio, el mismo código de Rust que la ventana salvo donde se indica.
+
+| Función | Resultado | Evidencia o arreglo |
+| --- | --- | --- |
+| Preparar un proyecto de la Preview | **Se arregla** | Avisaba de `ConsoleToolset` y no compilaba. «Preparar» lo desactiva. |
+| Plugin C++ ya compilado | Funciona | `BuildId` 61469031; carga sin recompilar. Este equipo tiene Visual Studio: falta verlo en uno sin él. |
+| Conectar recién abierto el editor | **Se arregla** | Decía «0 herramientas» o saltaba a UEFN. Ahora espera y reintenta. |
+| Dos editores a la vez (5.9 y UEFN 44) | Funciona | Puertos 8001 y 8000. |
+| Toolsets, escena, Python y validación | Funciona | 147 toolsets. |
+| Permisos de la IA | **Se arregla** | `ShellToolset` lanza programas y no preguntaba en *Automático*. |
+| Captura del viewport | Funciona | Imagen revisada. |
+| Fab: buscar | Funciona | Instalar, sin probar en esta revisión. |
+| Biblioteca y enviar un modelo | Funciona | — |
+| Zonas | Funciona | — |
+| Splats con nuestro renderizador | Funciona | 1,92 M de splats, imagen revisada. Con el plugin de Epic, sin probar. |
+| Kimodo: generar | **Se arregla** | API de Epic. 6 s con el modelo cargado, 28 s cargándolo; 3 s pedidos, 3,0 s obtenidos. |
+| Kimodo: estado en la vista Proyecto | **Se arregla** | La respuesta de la sonda se descartaba. |
+| Importar una animación | Funciona | **Mejora propuesta:** si se indica el actor, usar su esqueleto en vez de preguntar. |
+| Retarget | Funciona | Avisa de una función obsoleta. |
+| Listar y validar MetaHumans | **Se arregla** | `unreal_validate_metahuman_outfit` devolvía `null`. |
+| Vestir con una falda de tela | No termina | Limitación conocida, no de la 5.9: falta el ajuste de `skirt`. Se deshace solo y ahora llega como error. **Mejora propuesta.** |
+| Exportar una prenda a la Biblioteca | **Se arregla** | En la conversación de la ventana no se guardaba; comprobado por el MCP. |
+| Compilar C++ | Funciona | Sin cambios pendientes. |
+| Playtest | Funciona | 107 fps, imagen y telemetría. |
+| Caja negra | Funciona | 691 filas. |
+| Tripo, World Labs y Convai | Sin probar | Los dos primeros gastan créditos. |
 
 ## Qué cambia en v0.8.0
 

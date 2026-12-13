@@ -27,9 +27,6 @@ pub const PLUGINS: [&str; 2] = ["Kimodo", "AnimGenOffline"];
 /// Sección y clave del token en `EditorPerProjectUserSettings.ini` (`UKimodoSettings`, `config=EditorPerProjectUserSettings`).
 const SETTINGS_SECTION: &str = "/Script/Kimodo.KimodoSettings";
 const TOKEN_KEY: &str = "HuggingFaceToken";
-/// Ajuste de usuario «Live Updates» de AnimGenOffline (`UAnimGenOfflineEditorUserState`, protegido en Python).
-pub const LIVE_UPDATES_SECTION: &str = "/Script/AnimGenOffline.AnimGenOfflineEditorUserState";
-pub const LIVE_UPDATES_KEY: &str = "bLiveUpdateEnabled";
 /// Carpetas de configuración del editor según la plataforma.
 const EDITOR_CONFIG_DIRS: [&str; 3] = ["WindowsEditor", "MacEditor", "LinuxEditor"];
 
@@ -81,8 +78,6 @@ pub struct KimodoStatus {
     pub mounted: Option<bool>,
     /// Hay token en algún sitio (sin decir cuál es).
     pub token_present: bool,
-    /// «Live Updates» está activado en el `.ini` de usuario (`None`: el `.ini` no lo dice).
-    pub live_updates: Option<bool>,
 }
 
 /// `Saved/Config/<Plataforma>Editor/EditorPerProjectUserSettings.ini` del proyecto que exista.
@@ -96,11 +91,6 @@ fn user_settings_ini(project_dir: &Path) -> Option<PathBuf> {
 /// ¿Tienen los ajustes guardados un token? Solo si el valor está vacío o no; no se devuelve. @spec REQ-132
 pub fn token_in_settings(user_settings: &str) -> bool {
     ini::get(user_settings, SETTINGS_SECTION, TOKEN_KEY).is_some_and(|value| !value.trim().is_empty())
-}
-
-/// «Live Updates» según el `.ini` de usuario. @spec REQ-132
-pub fn live_updates(user_settings: &str) -> Option<bool> {
-    ini::get(user_settings, LIVE_UPDATES_SECTION, LIVE_UPDATES_KEY).map(|value| value.trim().eq_ignore_ascii_case("true"))
 }
 
 /// ¿Hay un `huggingface-cli login` guardado? `$HF_HOME/token` o `~/.cache/huggingface/token`, no vacío.
@@ -130,7 +120,6 @@ pub fn status(project_dir: &Path, project: &UProject, engine: Option<&EngineInst
         enabled,
         mounted: None,
         token_present,
-        live_updates: live_updates(&settings),
     };
     found.state = state_of(&found);
     found
@@ -693,14 +682,12 @@ mod tests {
         assert!(matches!(ready.state, KimodoState::NoToken | KimodoState::Ready));
     }
 
-    /// El token de los ajustes cuenta sin salir de la comprobación, y «Live Updates» se lee del mismo `.ini`. @spec REQ-132
+    /// El token de los ajustes cuenta sin salir de la comprobación. @spec REQ-132
     #[test]
-    fn token_y_live_updates_del_ini_sin_exponer_el_valor() {
-        let ini_text = format!("[/Script/Kimodo.KimodoSettings]\nHuggingFaceToken={SECRET}\n\n[{LIVE_UPDATES_SECTION}]\nbLiveUpdateEnabled=True\n");
+    fn token_del_ini_sin_exponer_el_valor() {
+        let ini_text = format!("[/Script/Kimodo.KimodoSettings]\nHuggingFaceToken={SECRET}\n");
         assert!(token_in_settings(&ini_text));
         assert!(!token_in_settings("[/Script/Kimodo.KimodoSettings]\nHuggingFaceToken=\n"));
-        assert_eq!(live_updates(&ini_text), Some(true));
-        assert_eq!(live_updates("[Other]\nX=1\n"), None);
         let dir = tempfile::tempdir().unwrap();
         let cfg = dir.path().join("Saved/Config/WindowsEditor");
         std::fs::create_dir_all(&cfg).unwrap();
@@ -708,7 +695,6 @@ mod tests {
         let root = engine_with_plugins(dir.path());
         let found = status(dir.path(), &project(&PLUGINS), Some(&engine(&root, 9)));
         assert!(found.token_present);
-        assert_eq!(found.live_updates, Some(true));
         assert!(!format!("{found:?}").contains(SECRET) && !serde_json::to_string(&found).unwrap().contains(SECRET));
     }
 

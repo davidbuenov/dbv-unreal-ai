@@ -1183,7 +1183,7 @@ Buena parte se solapa con la app (ver `memory.md`, ADR-V060-002). El usuario dec
       3. **Dárselo a Kimodo**, de una de estas dos formas:
          - *Edit → Editor Preferences → Plugins → Kimodo → Hugging Face Token*;
          - o dejar el campo vacío si ya hay un `huggingface-cli login` hecho con la misma cuenta (`~/.cache/huggingface/token`).
-      4. **Activar «Live Updates»**, para que la sección se regenere al cambiar el texto: en Sequencer, el menú de AnimGenOffline de la barra, *Options → Live Updates* (captura para el manual: `docs/screenshots/kimodo-animgen-menu-live-updates.png`, que muestra también *Generate Anims*, *Export Anims* y la VRAM usada). Es un ajuste de usuario que no se puede activar por script (P-38). «Preparar» puede dejarlo escrito en `EditorPerProjectUserSettings.ini` con el editor cerrado.
+      4. *(Retirado en la v0.9.0: la API de la 5.9 final genera sin él, visto en vivo el 2026-12-13.)* **Activar «Live Updates»**, para que la sección se regenere al cambiar el texto: en Sequencer, el menú de AnimGenOffline de la barra, *Options → Live Updates* (captura para el manual: `docs/screenshots/kimodo-animgen-menu-live-updates.png`, que muestra también *Generate Anims*, *Export Anims* y la VRAM usada). Es un ajuste de usuario que no se puede activar por script (P-38). «Preparar» puede dejarlo escrito en `EditorPerProjectUserSettings.ini` con el editor cerrado.
       5. **La primera generación descarga varios GB y tarda.** Las siguientes son rápidas, y el modelo se descarga de memoria tras 15 minutos sin uso.
 
       Con el estado del paso 1 sin aprobar, la app no lo da por error del usuario: explica que hay que esperar a Meta. Nunca pide el token por la conversación ni lo guarda.
@@ -1350,7 +1350,7 @@ El problema de UEFN lo diagnosticó **Rafael Rodríguez Camero** (entrada del La
     - Con una 5.9 Preview instalada, el diagnóstico propone pasar a la final.
   - *Aceptación:* el `BuildId` de las DLL es el del motor instalado (lo comprueba el script de compilación); «Preparar» en un proyecto 5.9 final no pide compilar; tests de Rust, Vitest y Python en verde.
 
-- [ ] **REQ-144 · Revisión de la app en la 5.9 final:**
+- [x] **REQ-144 · Revisión de la app en la 5.9 final:**
   - **Ámbito:** recorrer en vivo todas las funciones en un proyecto 5.9 final (conectar, preparar, Python, escena, Biblioteca, splats, Fab, MetaHuman y ropa, caja negra, Kimodo, dos editores a la vez) y comparar los toolsets de la Preview con los de la final. Sale una matriz *función → funciona / se arregla / mejora propuesta*. Los fallos se corrigen en la v0.9.0; las mejoras las decide el usuario.
   - *Aceptación:* matriz en `walkthrough.md` con evidencia de cada fila, y los fallos corregidos con su test.
 
@@ -1651,7 +1651,14 @@ El problema de UEFN lo diagnosticó **Rafael Rodríguez Camero** (entrada del La
   4. si la dirección `com.epicgames.launcher://apps/...` sigue abriendo UEFN con el Launcher nuevo;
   5. qué devuelve `BuildAll` si el proyecto aún se está cargando.
   - **Respuestas (2026-12-13):** (1) las mismas herramientas y argumentos que `VerseToolset`, con el nombre nuevo; (2) `SceneGraphEditorSubsystem` para entidades y prefabs y `CreativeDeviceSubsystem` para dispositivos, que se colocan con `LevelToolset.AddToSceneFromAsset`; (3) publica las mismas herramientas, sin arrancar una sesión en la 44; (4) **pendiente**, necesita UEFN cerrado; (5) no probado con el proyecto cargando; con el editor ocupado rechaza la llamada.
-- [ ] **P-41 · Cambios de la 5.9 Preview a la final (REQ-143, REQ-144).** Comparar toolsets, plugins y API de Python, y comprobar que Kimodo, splats y Fab siguen igual.
+- [x] **P-41 · Cambios de la 5.9 Preview a la final (REQ-143, REQ-144).** Comparar toolsets, plugins y API de Python, y comprobar que Kimodo, splats y Fab siguen igual.
+
+  *Cerrada (2026-12-13), en vivo con `PruebaUnreal59` (CL 61469031):*
+  - **Toolsets:** 147 (119 en la Preview). Desaparece el plugin `ConsoleToolset`; su trabajo pasa a `Engine.LogSubsystem` y `Engine.ConsoleSubsystem`. Nuevo `ShellToolset`, que lanza programas: se trata como destructivo.
+  - **Editor ocupado:** la final rechaza cualquier llamada, también `list_toolsets`, con «Not run: the Unreal Editor is running a slow task». Se reintenta.
+  - **Python:** 3.13.17 (antes 3.11). Avisan de obsolescencia, pero funcionan: `LevelSequenceEditorBlueprintLibrary.get_current_time`, `IKRetargetBatchOperation.duplicate_and_retarget` y `EditorLevelLibrary`.
+  - **Kimodo:** los mensajes del log cambiaron. Se genera con `AnimGenOffline.AnimGenOfflineScriptingSubsystem` (`GenerateAnimationsAsync`, `SetSectionDuration`), sin log y sin «Live Updates».
+  - **Splats (renderizador propio) y Fab (búsqueda):** sin cambios. Instalar desde Fab y los splats con el plugin de Epic no se han probado.
 
 ## 🧪 8. Criterios de Evaluación y Evals (No Deterministas)
 

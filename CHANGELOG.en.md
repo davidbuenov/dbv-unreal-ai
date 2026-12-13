@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **`dbv-specs-ops` updated from 3.2.0 to 3.3.1 (S180):** freshness, security and platform documents, per-phase skills and roles, and dependency, documentation and instruction audits. Nothing changes in the app.
 - **"Recommended" check level:** `dbv-lint`, `doc-audit`, `dep-audit` and `agent-audit` run before every commit and in CI. Enable it in each clone with `git config core.hooksPath .githooks`.
 - **The CHANGELOG (Spanish and English) moves to the project root**, as `dbv-specs-ops` 3.3 asks.
+- **Kimodo no longer needs "Live Updates" (REQ-132, REQ-143, S189):** with the final 5.9 API, generating does not depend on that setting. The guide goes from five steps to four, and "Prepare with Kimodo" no longer writes it to your editor settings.
 
 ### Fixed
 - **UEFN and its projects show up again with the new Epic Games Launcher (REQ-140, S183):** the December 2026 Launcher stores what is installed in another file, and the app only read the old one. It now reads both, for UEFN and for the Unreal engines. If the Launcher says nothing, it looks for UEFN in the registered engines and in its usual folder on each drive. UEFN projects are listed even when the installation is not found, with a warning; they used to be hidden.

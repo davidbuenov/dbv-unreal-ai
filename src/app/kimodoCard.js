@@ -9,7 +9,7 @@
 //
 // El estado llega del diagnóstico (`readiness.kimodo`) y, con el proyecto conectado, de la sonda del editor
 // (`unreal_kimodo_status`): plugins montados y token. Del token solo se sabe si existe; la app nunca lo pide ni lo
-// guarda: vive en los ajustes del plugin de Epic. La guía «Cómo configurar Kimodo» explica los 5 pasos.
+// guarda: vive en los ajustes del plugin de Epic. La guía «Cómo configurar Kimodo» explica los 4 pasos.
 
 import { t } from '../ai/i18nBridge.js';
 import { button, el } from './dom.js';
@@ -29,7 +29,7 @@ function link(label, url) {
   return el('a', { text: label, attrs: { href: url, target: '_blank', rel: 'noreferrer' }, on: { click: (event) => { event.preventDefault(); openUrl(url); } } });
 }
 
-/** La guía de los 5 pasos (REQ-132), con enlaces que se abren en el navegador y la captura de «Live Updates». */
+/** La guía de los 4 pasos (REQ-132), con enlaces que se abren en el navegador. */
 export function kimodoGuide({ open = false } = {}) {
   const step = (title, ...body) => el('li', {}, el('strong', { text: title }), ...body);
   return el(
@@ -42,7 +42,6 @@ export function kimodoGuide({ open = false } = {}) {
       step(t('kimodo.guide.access'), el('p', { text: t('kimodo.guide.accessHow') }), el('div', { className: 'row' }, link('Meta-Llama-3-8B-Instruct', KIMODO_LINKS.llama), link(t('kimodo.guide.gated'), KIMODO_LINKS.gated), link('Kimodo-SOMA-RP-v1.1', KIMODO_LINKS.kimodo)), el('p', { className: 'hint', text: t('kimodo.guide.pending') })),
       step(t('kimodo.guide.token'), el('p', { text: t('kimodo.guide.tokenHow') }), link(t('kimodo.guide.tokens'), KIMODO_LINKS.tokens)),
       step(t('kimodo.guide.paste'), el('p', { text: t('kimodo.guide.pasteHow') }), el('p', { className: 'hint', text: t('kimodo.guide.never') })),
-      step(t('kimodo.guide.live'), el('p', { text: t('kimodo.guide.liveHow') }), el('img', { className: 'guide-shot', attrs: { src: 'assets/help/kimodo-live-updates.png', alt: t('kimodo.guide.liveAlt') } })),
       step(t('kimodo.guide.first'), el('p', { text: t('kimodo.guide.firstHow') }), el('p', { className: 'hint' }, t('kimodo.guide.licenses'), ' ', link('NVIDIA Open Model License', KIMODO_LINKS.nvidiaLicense), ' · ', link('Meta Llama 3', KIMODO_LINKS.llama))),
     ),
   );
@@ -69,7 +68,6 @@ export function kimodoCard(status, { connected = false, prepare } = {}) {
       check(Boolean(status.enabled), t('kimodo.enabled'), t('kimodo.enabledWhy')),
       check(status.mounted !== false, t('kimodo.mounted'), t('kimodo.mountedWhy'), status.mounted === null || status.mounted === undefined),
       check(Boolean(status.tokenPresent), t('kimodo.token'), t('kimodo.tokenWhy')),
-      check(status.liveUpdates === true, t('kimodo.live'), t('kimodo.liveWhy'), status.liveUpdates === null || status.liveUpdates === undefined),
     ];
     card = el(
       'div',

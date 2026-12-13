@@ -21,7 +21,7 @@
 [![Three.js](https://img.shields.io/badge/Three.js-Visor_3D-000000?style=flat&logo=threedotjs&logoColor=white)](https://threejs.org)
 [![framework](https://img.shields.io/badge/framework-dbv--specs--ops-24292e?style=flat&logo=github&logoColor=white)](https://github.com/davidbuenov/dbv-specs-ops)
 
-> Copiloto de IA nativo para Unreal Engine 5.8 y 5.9, y para UEFN con Verse: conecta cualquier IA (local o en la nube) a tu proyecto abierto, lo prepara si hace falta y genera assets con Tripo y World Labs, y animaciones a partir de texto con Kimodo, directamente en el editor.
+> Copiloto de IA nativo para Unreal Engine 5.9 y 5.8.4, y para UEFN con Verse: conecta cualquier IA (local o en la nube) a tu proyecto abierto, lo prepara si hace falta y genera assets con Tripo y World Labs, y animaciones a partir de texto con Kimodo, directamente en el editor.
 >
 > 🌐 **Sitio web oficial:** https://davidbuenov.github.io/dbv-unreal-ai/
 
@@ -57,7 +57,7 @@
 
 **No necesitas Rust, Node.js ni ninguna herramienta de programación.** Descarga el instalador de tu sistema desde la **[última Release de GitHub](https://github.com/davidbuenov/dbv-unreal-ai/releases/latest)**: se compila automáticamente en cada versión para Windows, macOS (Intel y Apple Silicon) y Linux.
 
-Solo necesitas **Unreal Engine 5.8.4 o 5.9** para trabajar con un proyecto y, si quieres conversar, una IA (local, con clave de API o tu suscripción): la guía [`docs/IA.md`](./docs/IA.md) explica cada opción. Las claves de [Tripo](https://www.tripo3d.ai) y [World Labs](https://platform.worldlabs.ai) son opcionales y solo hacen falta para generar modelos y mundos 3D.
+Solo necesitas **Unreal Engine 5.9** (o 5.8.4) para trabajar con un proyecto y, si quieres conversar, una IA (local, con clave de API o tu suscripción): la guía [`docs/IA.md`](./docs/IA.md) explica cada opción. Las claves de [Tripo](https://www.tripo3d.ai) y [World Labs](https://platform.worldlabs.ai) son opcionales y solo hacen falta para generar modelos y mundos 3D.
 
 > **Actualizaciones:** la app todavía no se actualiza sola. Para pasar a una versión nueva, descarga e instala el instalador nuevo desde Releases; la biblioteca, las conexiones y las claves se conservan.
 
@@ -125,9 +125,9 @@ Estos canales aún no están disponibles; llegarán en una próxima versión. Mi
 
 ## 📌 Sobre el proyecto
 
-**DBV Unreal AI** (`dbv-unreal-ai`) es una aplicación de escritorio nativa (Windows, macOS y Linux) que conversa contigo y actúa sobre el proyecto de Unreal Engine 5.8 o 5.9 que tengas abierto. Usa la IA que prefieras —un modelo local (Ollama, LM Studio), una API en la nube o tu suscripción de Claude Code, Codex o Copilot (Gemini CLI, con acceso de pago)— y la conecta con el editor a través de su servidor MCP integrado. Si el proyecto aún no está preparado, la aplicación lo prepara por ti. Genera modelos 3D con Tripo y mundos fotorrealistas con World Labs Marble, los guarda en una biblioteca local y los lleva al editor con un clic.
+**DBV Unreal AI** (`dbv-unreal-ai`) es una aplicación de escritorio nativa (Windows, macOS y Linux) que conversa contigo y actúa sobre el proyecto de Unreal Engine 5.9 o 5.8.4 que tengas abierto. Usa la IA que prefieras —un modelo local (Ollama, LM Studio), una API en la nube o tu suscripción de Claude Code, Codex o Copilot (Gemini CLI, con acceso de pago)— y la conecta con el editor a través de su servidor MCP integrado. Si el proyecto aún no está preparado, la aplicación lo prepara por ti. Genera modelos 3D con Tripo y mundos fotorrealistas con World Labs Marble, los guarda en una biblioteca local y los lleva al editor con un clic.
 
-**Construido con:** Rust, Tauri v2, HTML/CSS/JavaScript sin bundler, Unreal Engine 5.8 y 5.9 (MCP + Python + C++).
+**Construido con:** Rust, Tauri v2, HTML/CSS/JavaScript sin bundler, Unreal Engine 5.9 y 5.8.4 (MCP + Python + C++).
 
 ---
 
@@ -139,7 +139,7 @@ Estos canales aún no están disponibles; llegarán en una próxima versión. Mi
 
 | Icono | Aplicación / Plataforma | Tipo de Conexión en DBV Unreal AI | Capacidades integradas |
 | :---: | :--- | :--- | :--- |
-| <a href="https://www.unrealengine.com"><img src="docs/assets/unreal-engine.svg" width="40" height="40" alt="Unreal Engine 5.8"></a> | **[Unreal Engine 5.8](https://www.unrealengine.com)** | **Nativa (Local)**<br>MCP HTTP en puerto 8000+ & Python/C++ | • Conexión bidireccional y auto-diagnóstico del editor en tiempo real.<br>• Validación estática de Python con diff y aprobación previa obligatoria.<br>• Componente nativo C++ libre `UDbvGaussianSplatComponent` para 3DGS.<br>• Soporte multi-instancia y reversión de transacciones por turno en 1 clic. |
+| <a href="https://www.unrealengine.com"><img src="docs/assets/unreal-engine.svg" width="40" height="40" alt="Unreal Engine 5.9"></a> | **[Unreal Engine 5.9 y 5.8.4](https://www.unrealengine.com)** | **Nativa (Local)**<br>MCP HTTP en puerto 8000+ & Python/C++ | • Conexión bidireccional y auto-diagnóstico del editor en tiempo real.<br>• Validación estática de Python con diff y aprobación previa obligatoria.<br>• Componente nativo C++ libre `UDbvGaussianSplatComponent` para 3DGS.<br>• Soporte multi-instancia y reversión de transacciones por turno en 1 clic. |
 | <a href="https://www.worldlabs.ai"><img src="docs/assets/world-labs.svg" width="40" height="40" alt="World Labs"></a> | **[World Labs (Marble)](https://www.worldlabs.ai)** | **API Cloud / Llavero seguro**<br>Key en almacén de credenciales del SO | • Generación de mundos fotorrealistas persistentes con modelos `marble-1.1`.<br>• Descarga de Gaussian Splats (`.spz`) y mallas físicas con colisión (`.glb`).<br>• Inspección previa en visor 3D local con Three.js.<br>• Botón «Enviar a Unreal» para colocación instantánea sincronizada. |
 | <a href="https://www.tripo3d.ai"><img src="docs/assets/tripo3d.svg" width="40" height="40" alt="Tripo3D"></a> | **[Tripo3D](https://www.tripo3d.ai)** | **API Cloud / Llavero seguro**<br>Superficie completa de 18 operaciones | • Generación de mallas 3D desde descripciones de texto o imágenes.<br>• Saldo visible de créditos y optimización poligonal inteligente.<br>• Auto-rigging esquelético y aplicación de clips de animación dinámicos.<br>• Importación directa como Static Mesh, Skeletal Mesh y Animation Sequence. |
 
@@ -153,7 +153,7 @@ Estos canales aún no están disponibles; llegarán en una próxima versión. Mi
 
 - **Generar desde una frase en la UE 5.9:** pide a la IA «haz que Manny camine y salude». Escribe el texto para Kimodo en inglés, lo lanza en segundo plano, hornea la animación con su root motion y la guarda en la Biblioteca como FBX con sus metadatos. El ciclo dura unos 10 segundos.
 - **Usarla en la 5.8.4 o en la 5.9:** «Enviar a Unreal» o la IA la importan sobre un esqueleto que ya exista, elegido por sus huesos, y la llevan a otro personaje (también a un MetaHuman) con el IK Retargeter del motor.
-- **Kimodo en la vista Proyecto:** estado de los plugins, del token (sin su valor) y de «Live Updates», la guía «Cómo configurar Kimodo» y «Preparar con Kimodo». En la 5.8.4 la app no deja generar y explica cómo hacerlo en la 5.9 e importarlo.
+- **Kimodo en la vista Proyecto:** estado de los plugins y del token (sin su valor), la guía «Cómo configurar Kimodo» y «Preparar con Kimodo». En la 5.8.4 la app no deja generar y explica cómo hacerlo en la 5.9 e importarlo.
 - **Pestaña «Animaciones» en la Biblioteca**, con el texto enviado y «Copiar texto» para repetirla o variarla.
 - **Actualiza el toolset:** pasa a la versión 0.8.0; en los proyectos ya preparados, el diagnóstico propone «Preparar» de nuevo.
 
@@ -176,7 +176,7 @@ Estos canales aún no están disponibles; llegarán en una próxima versión. Mi
 
 - **Fab en Unreal Engine 5.8.4 (REQ-101..REQ-108, REQ-117):** pides «quiero un coche» y la conversación enseña cada producto con su **miniatura, vendedor y enlace a fab.com** antes de instalarlo. También desde la nueva **vista Fab** de la barra lateral, con pestañas Catálogo y Mi biblioteca. Usa la sesión de Fab que ya tienes en el editor: pulsa el botón **Fab** del Content Browser.
 - **Solo lo que puedes instalar:** lo **gratuito o lo que ya tienes**, porque nada se compra desde la app, y solo lo **compatible con tu versión del editor**, comprobado en el código y no solo en el prompt. Los `glb`, `gltf` y `fbx` se importan en `/Game/Fab/<Título>/` y, si llegan por piezas, en un Blueprint que las junta. Los packs de Unreal se descargan como lo hace Epic. Los **Quixel Megascans**, ahora gratis, se instalan en calidad media sin elegir zip. Lo instalado queda como **referencia en la Biblioteca**.
-- **Para equipos sin nuestras herramientas (REQ-118..REQ-121):** la app **encuentra el motor** aunque el proyecto diga un GUID o un nombre registrado, deja **elegir su carpeta** si no lo encuentra, trae el **plugin C++ ya compilado** para 5.8 y la 5.9 Preview (Fab y splats sin Visual Studio, también en proyectos de solo Blueprints) y explica cada paso de la vista Proyecto con su solución, con un **«Copiar diagnóstico»** sin claves ni tu nombre de usuario.
+- **Para equipos sin nuestras herramientas (REQ-118..REQ-121):** la app **encuentra el motor** aunque el proyecto diga un GUID o un nombre registrado, deja **elegir su carpeta** si no lo encuentra, trae el **plugin C++ ya compilado** para la 5.8 y la 5.9 (Fab y splats sin Visual Studio, también en proyectos de solo Blueprints) y explica cada paso de la vista Proyecto con su solución, con un **«Copiar diagnóstico»** sin claves ni tu nombre de usuario.
 
 **v0.6.0** (2026-11-14). Lo nuevo:
 
@@ -287,11 +287,7 @@ En la 5.8.4 la app no deja generar: si la IA lo intenta por otro camino, la llam
 1. **Pide acceso a Llama 3.** Con tu sesión iniciada en huggingface.co, abre [Meta-Llama-3-8B-Instruct](https://huggingface.co/meta-llama/Meta-Llama-3-8B-Instruct), rellena el formulario de la licencia de Meta y envíalo. Abre también [Kimodo-SOMA-RP-v1.1](https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.1) y acepta la licencia de NVIDIA si la pide. La solicitud queda como **PENDING** en [tus solicitudes](https://huggingface.co/settings/gated-repos) hasta que Meta la aprueba, lo que puede tardar de minutos a horas.
 2. **Crea un token** de tipo **Read** en [Hugging Face → Tokens](https://huggingface.co/settings/tokens). Si es *Fine-grained*, marca «Read access to contents of all public gated repos you can access».
 3. **Dáselo a Kimodo:** *Edit → Editor Preferences → Plugins → Kimodo → Hugging Face Token*. Si ya hiciste `huggingface-cli login` con la misma cuenta, puedes dejarlo vacío. **La app nunca te pide el token ni lo guarda.**
-4. **Activa «Live Updates»:** en Sequencer, menú de AnimGenOffline → *Options → Live Updates*. También puedes marcar «Preparar con Kimodo» en la vista Proyecto, que activa los plugins y deja este ajuste escrito.
-
-   ![Menú de AnimGenOffline en Sequencer con Live Updates](docs/screenshots/kimodo-animgen-menu-live-updates.png)
-
-5. **La primera vez tarda:** se descargan unos 17,5 GB del codificador de texto. En la prueba fueron unos 13 minutos. Después, cada animación tarda unos 10 s y el modelo usa poco más de 1 GB de memoria de vídeo (RTX 4070 Ti de 12 GB).
+4. **La primera vez tarda:** se descargan unos 17,5 GB del codificador de texto. En la prueba fueron unos 13 minutos. Después, cada animación tarda unos 10 s y el modelo usa poco más de 1 GB de memoria de vídeo (RTX 4070 Ti de 12 GB).
 
 Licencias de los pesos: [NVIDIA Open Model License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/) y la de Meta Llama 3. Los descarga el plugin de Epic con tu cuenta; la app no los incluye ni los redistribuye.
 
@@ -301,8 +297,8 @@ Licencias de los pesos: [NVIDIA Open Model License](https://www.nvidia.com/en-us
 
 ## 🧰 Requisitos
 
-- **Unreal Engine 5.8** (instalado con el launcher de Epic o compilado).
-- Opcional, para generar animaciones a partir de texto: **Unreal Engine 5.9** con los plugins Kimodo y AnimGenOffline de Epic y un token de lectura de [Hugging Face](https://huggingface.co) con acceso a Llama 3 (ver «Cómo configurar Kimodo»).
+- **Unreal Engine 5.9** (la versión de referencia) o **5.8.4**, que sigue siendo compatible pero ya no recibe novedades. Instalado con el Epic Games Launcher o compilado.
+- Opcional, para generar animaciones a partir de texto: la **5.9** con los plugins Kimodo y AnimGenOffline de Epic y un token de lectura de [Hugging Face](https://huggingface.co) con acceso a Llama 3 (ver «Cómo configurar Kimodo»).
 - Opcional: **UEFN** (Unreal Editor for Fortnite) en Windows, con su servidor MCP activado en *Edit → Editor Preferences → Agentic Workflows → Model Context Protocol*.
 - Para desarrollar (no hace falta para usar los instaladores de [Releases](#install)): [Rust](https://rustup.rs) (stable), Node.js 20+ y las dependencias de sistema de Tauri v2 (WebView2 en Windows, WebKitGTK en Linux). Python 3.10+ para los tests del toolset.
 - Opcional: una IA (Ollama/LM Studio, una clave de API o un agente de suscripción) y una clave de API de [Tripo](https://www.tripo3d.ai) para generar modelos. Las claves se guardan en el almacén de credenciales del sistema, nunca en ficheros.
@@ -407,6 +403,7 @@ Las notas de cada versión están en dos ficheros, [`dbv-specs-ops/releases/vX.Y
 ## 🙏 Agradecimientos
 
 - **Victor Osuna**, por las pruebas: probó la v0.6.1 nada más salir en la Microsoft Store y detectó los dos problemas que resuelve la v0.6.2.
+- **Rafael Rodríguez Camero**, por su aportación a la v0.9.0: propuso poder elegir a mano la carpeta de Fortnite/UEFN o el `.uefnproject` cuando la app no los encuentra.
 - **Epic Games**, por la [skill de Verse](https://github.com/magnusenebakk-epic/verse-skill) de Magnus Enebakk y por [UEFNKit](https://github.com/magnusenebakk-epic/UEFNKit): la app los descarga de sus repositorios y no los incluye.
 - **Epic Games**, por Kimodo y el plugin AnimGenOffline de la UE 5.9, que la app usa desde el propio editor para generar animaciones a partir de texto.
 
