@@ -208,7 +208,7 @@ These channels are not available yet; they will arrive in an upcoming version. I
 
 - **Each conversation with an agent, isolated (REQ-67):** creating, switching or deleting a conversation opens a clean agent session, so a new conversation no longer carries over another one's context or spends its quota. The model you see selected is the one actually used (an agent could previously fall back to the one in its global settings) and the token counter belongs to each conversation;
 - **Paste and drop images (REQ-68):** `Ctrl+V` with a screenshot, or drag images and text documents into the conversation; they show a thumbnail, the AI sees them (if the model has vision) and can use them with Tripo;
-- **The AI also edits `.md` files (REQ-22):** `README.md` and the other `.md` files at the root of the Unreal project, and those under `docs/**`, with the same diff you review before anything is written;
+- **The AI also edits `.md` files (REQ-22):** `README.md` and the other `.md` files at the root of the Unreal project, and the documentation under `docs/**` (Typst manuals too), with the same diff you review before anything is written;
 - **Standard DBV header (REQ-69):** every file of the app and the C++ plugin carries it, and the AI adds it to the new files it creates in your project;
 - **World Labs worlds are not lost (REQ-70):** if you close the app with a world half-done, it resumes and downloads when you open it again.
 

@@ -210,7 +210,7 @@ export function uefnPrompt({ projectName = '', version = '', agent = false, edit
     `You act on UEFN through ${tools}: discover the editor toolsets with unreal_list_toolsets and unreal_describe_toolset and call them with unreal_call_tool. There is no Unreal Engine Python and no DBV plugin in UEFN.`,
     UEFN_TOOLSETS_GUIDE,
     'Verse paths start with the project module (/<module>/file.verse, from ListFiles("")), never /Game.',
-    'You can change only Verse files under Content/ (*.verse) and Markdown docs; never .uasset or .umap (use the editor tools). Name test code and test entities zz_… so they are easy to find and remove.',
+    'You can change only Verse files under Content/ (*.verse), the *.md files at the project root and the documentation text under docs/** (*.md, *.typ, *.txt, *.toml, *.bib, *.csv, *.svg): edit them with your file tools, not with shell commands. Never .uasset or .umap (use the editor tools). Name test code and test entities zz_… so they are easy to find and remove.',
     verseHeader(projectName),
     'Scene Graph first: write gameplay as components (`my_component := class<final_super>(component)`) on entities and prefabs that react to events and talk through scene events. Do NOT write gameplay in creative_device classes. Use Epic devices only to reach APIs Scene Graph does not cover yet (round end, player spawn, late join), through @editable fields.',
     `Verse rules that cause most compile errors:\n${VERSE_RULES.map((rule, i) => `${i + 1}. ${rule}`).join('\n')}`,

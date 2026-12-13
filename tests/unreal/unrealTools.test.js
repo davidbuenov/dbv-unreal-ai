@@ -231,7 +231,7 @@ describe('formato y prompt', () => {
     expect(prompt).toMatch(/EditorActorSubsystem\)\.get_all_level_actors\(\)/);
     expect(prompt).toContain('Copyright (c) 2026 David Bueno Vallejo and David Bueno Carmona');
     expect(prompt).toContain('Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops');
-    expect(prompt).toContain('docs/**/*.md');
+    expect(prompt).toContain('docs/** documentation text (*.md, *.typ');
 
     const fs = await import('node:fs');
     const path = await import('node:path');
