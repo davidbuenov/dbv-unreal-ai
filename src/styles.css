@@ -168,6 +168,13 @@ label { display: grid; gap: 4px; font-size: 12px; font-weight: 500; color: var(-
 .recipes .recipe { display: flex; flex-direction: column; gap: 4px; padding: 8px 0; border-top: 1px solid var(--border); }
 .recipes .recipe button { align-self: flex-start; }
 .editor-card .row { justify-content: space-between; }
+.editor-card--selected { border-color: var(--accent); scroll-margin-top: 12px; }
+/* Los detalles del proyecto elegido, debajo de su tarjeta y un poco metidos hacia dentro. */
+.project-details { margin: 12px 0 20px 20px; }
+.kit-card summary { cursor: pointer; }
+.kit-actions { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+.kit-actions li { display: grid; grid-template-columns: 210px 1fr; gap: 12px; align-items: center; }
+@media (max-width: 800px) { .kit-actions li { grid-template-columns: 1fr; gap: 4px; justify-items: start; } }
 .checklist { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
 .check { display: grid; grid-template-columns: 20px 1fr; gap: 6px; align-items: start; }
 .check-ok { color: var(--status-ok); }

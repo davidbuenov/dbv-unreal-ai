@@ -24,6 +24,7 @@ y el proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 - **La barra superior ya no se corta** en ventanas estrechas o con mucho zoom: pasa a dos filas.
 
 ### Cambiado
+- **Vista *Proyecto* más fácil de seguir (REQ-34, REQ-131):** al seleccionar un proyecto, su diagnóstico y su memoria salen justo debajo de su tarjeta, no al final de todas las listas. Las utilidades de UEFNKit quedan plegadas en «Copiar, compartir o eliminar el proyecto», y cada botón explica qué hace. Al exportar se abre la carpeta del `.zip`.
 - **En Windows, solo Microsoft Store:** la Release de GitHub deja de llevar los instaladores `.exe` y `.msi` (retirados también de la v0.9.0), y el README y la web ya no los enlazan. Los de macOS y Linux siguen en Releases.
 
 ## [0.9.0] - 2026-12-13

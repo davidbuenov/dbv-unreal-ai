@@ -331,6 +331,7 @@ export function createProjectView(host, deps) {
     const exportZip = async () => {
       const exported = await run({ command: 'export', project: project.dir ?? dirName(project.path) });
       if (exported) deps.toast(t('kit.exported', { zip: exported.zip ?? '' }));
+      if (exported?.zip) await window.__TAURI__?.opener?.revealItemInDir?.(exported.zip);
     };
     const remove = async () => {
       const choice = await deps.confirm({ title: t('kit.remove'), text: t('kit.removeConfirm', { title: project.title }), choices: [{ key: 'cancel', label: t('gen.cancel') }, { key: 'remove', label: t('kit.remove'), tone: 'danger' }] });
@@ -386,8 +387,8 @@ export function createProjectView(host, deps) {
     const name = baseName(path).replace(/\.uproject$/i, '');
     return el(
       'div',
-      { className: 'card editor-card' },
-      el('div', { className: 'row' }, el('div', {}, el('strong', { text: name }), el('div', { className: 'hint mono', text: path })), el('div', { className: 'row' }, status, button(t('project.select'), () => select(path)))),
+      { className: 'card editor-card', attrs: { 'data-path': path } },
+      el('div', { className: 'row' }, el('div', {}, el('strong', { text: name }), el('div', { className: 'hint mono', text: path })), el('div', { className: 'row' }, status, button(t('project.select'), () => select(path).then(reveal)))),
     );
   }
 
@@ -396,7 +397,7 @@ export function createProjectView(host, deps) {
     const open = editors.ok ? editors.value.filter((e) => e.project) : [];
     const sections = [el('div', { className: 'view-header' }, el('h2', { text: t('project.title') }), el('span', { className: 'spacer' }), button(t('project.refresh'), () => render()), button(t('project.openFile'), pickFile))];
     sections.push(el('div', { className: 'subheading', text: t('project.editors') }));
-    const openInUefn = uefnOpenCards(uefn.ok ? uefn.value : null, { select: selectUefn });
+    const openInUefn = uefnOpenCards(uefn.ok ? uefn.value : null, { select: (path) => selectUefn(path).then(reveal) });
     if (!open.length && !openInUefn.length) sections.push(el('p', { className: 'empty', text: t('project.noEditors') }));
     for (const editor of open) {
       const status = el('span', { className: `pill ${editor.listening ? 'pill--online' : 'pill--prep'}`, text: editor.listening ? t('project.listening', { port: String(editor.mcp?.port ?? '') }) : t('project.notListening', { port: String(editor.mcp?.port ?? 8000) }) });
@@ -409,26 +410,42 @@ export function createProjectView(host, deps) {
       sections.push(el('div', { className: 'subheading', text: t('project.recents') }));
       for (const path of recentList) sections.push(projectCard(path, button(t('project.openInUnreal'), () => openInUnreal(path))));
     }
-    sections.push(...uefnSection(uefn.ok ? uefn.value : null, { select: selectUefn, open: openUefn, pickInstall: pickUefn, clearInstall: clearUefn }));
+    sections.push(...uefnSection(uefn.ok ? uefn.value : null, { select: (path) => selectUefn(path).then(reveal), open: openUefn, pickInstall: pickUefn, clearInstall: clearUefn }));
     const uefnProject = selectedUefn && uefn.ok ? uefn.value.projects.find((p) => sameProjectPath(p.path, selectedUefn)) : null;
-    if (uefnProject) sections.push(await uefnPanel(uefnProject, uefn.value.install), await kitPanel(uefnProject));
+    // Los detalles van justo debajo de la tarjeta del proyecto elegido o, si no hay ninguno elegido, del conectado.
+    const target = selected ?? uefnProject?.path ?? deps.state.connection?.projectPath;
+    const details = [];
+    const memory = target ? await memoryCard(target) : null;
+    if (uefnProject) details.push(await uefnPanel(uefnProject, uefn.value.install), memory, await kitPanel(uefnProject));
+    else if (!selected || !readiness) details.push(memory);
     if (selected && readiness) {
       // Encima del diagnóstico: el agente vería el editor dos veces (REQ-52).
-      sections.push(directAccessBanner(readiness.directAccess, { reveal: (file) => window.__TAURI__?.opener?.revealItemInDir?.(`${dirName(selected)}/${file}`) }));
-      sections.push(readinessCard(open.find((e) => e.editor.project.toLowerCase() === selected.toLowerCase())));
+      details.push(directAccessBanner(readiness.directAccess, { reveal: (file) => window.__TAURI__?.opener?.revealItemInDir?.(`${dirName(selected)}/${file}`) }));
+      details.push(readinessCard(open.find((e) => e.editor.project.toLowerCase() === selected.toLowerCase())), memory);
       // Convai (REQ-55): toolsets y guías solo se comprueban con ESTE proyecto conectado.
       const connection = deps.state.connection;
       const connected = connection?.status === 'online' && String(connection.projectPath ?? '').toLowerCase() === selected.toLowerCase();
-      sections.push(convaiCard(readiness.convai, readiness.convai?.cited || readiness.convai?.version ? await convaiLive(api, connected ? connection.endpoint : null) : null));
+      details.push(convaiCard(readiness.convai, readiness.convai?.cited || readiness.convai?.version ? await convaiLive(api, connected ? connection.endpoint : null) : null));
       // Kimodo (REQ-132): con el proyecto conectado, la sonda del editor dice si los plugins están cargados y si hay token.
       const live = connected && readiness.kimodo?.state !== 'not_ue59' ? await api.unrealKimodoStatus(selected, connection.endpoint) : null;
       const kimodo = live?.ok ? live.value : readiness.kimodo;
-      sections.push(kimodoCard(kimodo, { connected, prepare: () => showPlan(readiness.cppBinaries ? 'cpp' : 'python', readiness.proposedPort ?? readiness.mcp?.port ?? null, true) }));
+      details.push(kimodoCard(kimodo, { connected, prepare: () => showPlan(readiness.cppBinaries ? 'cpp' : 'python', readiness.proposedPort ?? readiness.mcp?.port ?? null, true) }));
     }
-    // También en un proyecto UEFN, y en el conectado si no hay ninguno seleccionado (así se llega desde Plan).
-    const memoryPath = selected ?? uefnProject?.path ?? deps.state.connection?.projectPath;
-    if (memoryPath) sections.push(await memoryCard(memoryPath));
+    if (target && details.some(Boolean)) {
+      const card = sections.find((node) => sameProjectPath(node?.dataset?.path, target));
+      card?.classList.add('editor-card--selected');
+      const panel = el('div', { className: 'project-details' }, ...details.filter(Boolean));
+      // Un proyecto que no está en las listas (elegido a mano y aún sin recordar) enseña sus detalles arriba.
+      sections.splice(card ? sections.indexOf(card) + 1 : 1, 0, panel);
+    }
     host.replaceChildren(...sections.filter(Boolean));
+  }
+
+  /** Tras «Seleccionar»: la tarjeta elegida a la vista, con sus detalles debajo, y el foco en su botón. */
+  function reveal() {
+    const card = host.querySelector('.editor-card--selected');
+    card?.querySelector('button:last-of-type')?.focus({ preventScroll: true });
+    card?.scrollIntoView?.({ block: 'start' });
   }
 
   /**

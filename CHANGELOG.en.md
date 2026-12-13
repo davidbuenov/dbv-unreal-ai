@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **The top bar is no longer cut off** in narrow windows or at high zoom: it wraps to two rows.
 
 ### Changed
+- **The *Project* view is easier to follow (REQ-34, REQ-131):** when you select a project, its diagnostics and its memory appear right below its card, not after all the lists. The UEFNKit tools are folded under "Copy, share or delete the project", and each button says what it does. Exporting opens the folder of the `.zip`.
 - **On Windows, Microsoft Store only:** the GitHub Release no longer carries the `.exe` and `.msi` installers (also removed from v0.9.0), and the README and the website no longer link to them. The macOS and Linux ones stay in Releases.
 
 ## [0.9.0] - 2026-12-13

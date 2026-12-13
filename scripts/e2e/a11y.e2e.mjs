@@ -34,11 +34,23 @@ const ok = (name, cond, detail = '') => {
   if (!cond) failed++;
 };
 
+// Un proyecto abierto en UEFN, para ver sus detalles en la vista Proyecto.
+const ISLAND = { title: 'Isla', path: 'D:/UEFN/Isla/Isla.uefnproject', dir: 'D:/UEFN/Isla', linked: false, compatibilityVersion: '44.00', open: true, newerThanInstalled: false };
+const uefn = {
+  uefn_overview: { install: { root: 'C:/Fortnite', version: { version: '44.00' } }, running: true, projects: [ISLAND, { ...ISLAND, title: 'Otra', path: 'D:/UEFN/Otra/Otra.uefnproject', dir: 'D:/UEFN/Otra', open: false }] },
+  uefn_diagnostics: [],
+  uefn_skill_status: { installed: null, updateAvailable: false, repository: 'https://github.com/x/verse-skill' },
+  uefn_kit_info: { version: '2.4.0', commit: '431cf6c', repository: 'https://github.com/x/UEFNKit' },
+  unreal_recent_projects: ['D:/P/Uno/Uno.uproject', 'D:/P/Dos/Dos.uproject'],
+};
+const replies = JSON.stringify({ ...JSON.parse(extra([connection], true)), ...uefn });
+
 const view = (id) => `document.querySelector('.nav-item[data-view="${id}"]').click(); await wait(700);`;
 const type = (text) => `{ const i = document.querySelector('.ai-panel__input'); i.value = ${JSON.stringify(text)}; document.querySelector('.ai-panel__composer-actions .button--primary').click(); }`;
 /** Cada pantalla: cómo se abre, cómo se cierra y qué tiene que verse. */
 const SCREENS = [
   ...['project', 'plan', 'generate', 'fab', 'library', 'settings'].map((id) => ({ name: `vista ${id}`, open: view(id) })),
+  { name: 'proyecto UEFN seleccionado', open: `${view('project')} document.querySelector('.editor-card[data-path="${ISLAND.path}"] button').click(); await wait(600); document.querySelector('.kit-card summary').click();`, expect: `document.querySelector('.editor-card--selected + .project-details .kit-card[open]')` },
   // El modelo simulado pide Python: queda la tarjeta de aprobación abierta y, con el turno en marcha, un mensaje en cola.
   { name: 'conversación con una aprobación y un mensaje en cola', open: `${view('chat')} await wait(900); if (!document.querySelector('.ai-queue__item')) { ${type('Calcula')} await wait(1200); ${type('Y en rojo')} await wait(300); }`, expect: `document.querySelector('.unreal-approval') && document.querySelector('.ai-queue__item')` },
   { name: '«Temas y colores»', open: `document.getElementById('btn-themes').click()`, close: `document.querySelector('.dbv-theme__close').click()`, expect: `document.querySelector('.dbv-theme__dialog')` },
@@ -49,7 +61,7 @@ const run = (h, body) => h.eval(`const wait = (ms) => new Promise((r) => setTime
 const audit = (h) => run(h, `const r = await axe.run(document, { runOnly: { type: 'tag', values: ${JSON.stringify(TAGS)} }, rules: { 'target-size': { enabled: true } } });
   return r.violations.flatMap((v) => v.nodes.map((n) => v.id + ' · ' + n.target.join(' ') + ' · ' + (n.any[0]?.message ?? n.all[0]?.message ?? n.none[0]?.message ?? v.help)))`);
 
-const h = await launch({ appDir, docPath: 'C:/x.md', docContent: '', extraInvoke: extra([connection], true), customInvoke, width: 1280, height: 820 });
+const h = await launch({ appDir, docPath: 'C:/x.md', docContent: '', extraInvoke: replies, customInvoke, width: 1280, height: 820 });
 try {
   await h.sleep(1200);
   await h.eval(`${AXE}\n;window.axe = window.axe || axe; document.documentElement.style.setProperty('--transition', '0ms')`);

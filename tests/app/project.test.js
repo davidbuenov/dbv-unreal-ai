@@ -73,6 +73,20 @@ describe('Vista Proyecto', () => {
     expect(text.indexOf('Otra.uefnproject')).toBeGreaterThan(text.indexOf('Proyectos UEFN'));
   });
 
+  it('los detalles del proyecto elegido salen justo debajo de su tarjeta, con la memoria antes que UEFNKit @spec REQ-34, REQ-131', async () => {
+    const island = { title: 'Mia', path: ISLAND, dir: 'E:/Islas/Mia', compatibilityVersion: '44.00', open: true };
+    const { host } = await pick(ISLAND, { uefn_add_project: island, unreal_editors: [], unreal_recent_projects: [PROJECT], uefn_overview: { install: { root: 'C:/F', version: { version: '44.00' } }, running: true, projects: [island] }, uefn_diagnostics: [], uefn_skill_status: null });
+    await vi.waitFor(() => expect(host.querySelector('.project-details')).toBeTruthy());
+    const details = host.querySelector('.project-details');
+    expect(details.previousElementSibling.dataset.path).toBe(ISLAND);
+    expect(details.previousElementSibling.classList.contains('editor-card--selected')).toBe(true);
+    const text = details.textContent;
+    expect(text.indexOf('Memoria del proyecto')).toBeGreaterThan(0);
+    expect(text.indexOf('Memoria del proyecto')).toBeLessThan(text.indexOf('Copiar, compartir o eliminar'));
+    expect(details.querySelector('.kit-card').open).toBe(false);
+    expect(host.textContent.split('Activar memoria del proyecto')).toHaveLength(2);
+  });
+
   it('un proyecto UEFN también permite activar la memoria, seleccionado o solo conectado @spec REQ-34', async () => {
     const island = { title: 'Mia', path: ISLAND, dir: 'E:/Islas/Mia', compatibilityVersion: '44.00' };
     const { host, deps } = await pick(ISLAND, { uefn_add_project: island, uefn_overview: { install: null, running: false, projects: [island] }, uefn_diagnostics: [], uefn_skill_status: null });

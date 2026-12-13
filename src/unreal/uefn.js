@@ -37,7 +37,7 @@ function projectCard(row, { version, running }, actions) {
   const warning = row.newer ? el('p', { className: 'warning', text: t('uefn.newerProject', { project: row.compatibilityVersion, installed: version }) }) : null;
   return el(
     'div',
-    { className: 'card editor-card' },
+    { className: 'card editor-card', attrs: { 'data-path': row.path } },
     el(
       'div',
       { className: 'row' },
@@ -286,8 +286,11 @@ function removeButton(open, onRemove) {
   return remove;
 }
 
+/** Un botón de UEFNKit con lo que hace al lado. */
+const kitAction = (node, what) => el('li', {}, node, el('span', { className: 'hint', text: t(what) }));
+
 /**
- * Tarjeta «Proyecto UEFN» (REQ-131, DESIGN.md v0.7.0): copia de pruebas, ejemplo de Epic, exportar y eliminar (este,
+ * Tarjeta plegada «Copiar, compartir o eliminar» (REQ-131, DESIGN.md v0.7.0): es opcional y no interviene en la IA. Copia de pruebas, ejemplo de Epic, exportar y eliminar (este,
  * con el diálogo de acciones destructivas). Dice que UEFNKit es de Epic Games y que conviene cerrar UEFN.
  * @param {{title: string, open: boolean}} project
  * @param {{version: string, commit: string, repository: string} | null} kit
@@ -300,11 +303,19 @@ export function uefnKitCard(project, kit, actions) {
     actions.openUrl?.(kit.repository);
   });
   return el(
-    'div',
-    { className: 'card' },
-    el('h3', { text: t('kit.title') }),
+    'details',
+    { className: 'card kit-card' },
+    el('summary', { text: t('kit.title') }),
+    el('p', { className: 'hint', text: t('kit.intro') }),
     project.open ? el('p', { className: 'warning', text: t('kit.closeUefn') }) : null,
-    el('div', { className: 'row' }, button(t('kit.duplicate'), actions.duplicate, 'btn-primary'), button(t('kit.install'), actions.install), button(t('kit.export'), actions.exportZip), removeButton(project.open, actions.remove)),
+    el(
+      'ul',
+      { className: 'kit-actions' },
+      kitAction(button(t('kit.duplicate'), actions.duplicate), 'kit.duplicateWhat'),
+      kitAction(button(t('kit.install'), actions.install), 'kit.installWhat'),
+      kitAction(button(t('kit.export'), actions.exportZip), 'kit.exportWhat'),
+      kitAction(removeButton(project.open, actions.remove), 'kit.removeWhat'),
+    ),
     kit ? el('p', { className: 'hint' }, el('span', { text: `${t('kit.by', { version: kit.version, commit: kit.commit })} · ` }), link) : null,
   );
 }
