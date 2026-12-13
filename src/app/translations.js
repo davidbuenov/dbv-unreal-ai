@@ -13,7 +13,6 @@ export const APP_TRANSLATIONS = {
   'zh-CN': ZH_APP,
   es: {
     'unreal.pill.offline': 'Sin editor',
-    'unreal.preview': 'Preview',
     'unreal.autonomy.hint': 'Cuánto puede hacer la IA sin preguntarte. El coste de Tripo o World Labs se confirma siempre.',
     'unreal.autonomy.ask': '🛡 Preguntar todo',
     'unreal.autonomy.read': '👁 Solo lectura',
@@ -199,6 +198,8 @@ export const APP_TRANSLATIONS = {
     'step.editorFix': 'Ábrelo con «Abrir en Unreal».',
     'step.mcp': 'Servidor MCP del editor respondiendo (puerto {port})',
     'step.mcpFix': 'El editor está abierto, pero su servidor MCP no responde: pulsa «Preparar proyecto…» y reinicia el editor.',
+    'step.enginePreview': 'Unreal {version} es una Preview',
+    'step.enginePreviewFix': 'La versión final ya está en el Epic Games Launcher: actualízala. El plugin C++ que trae la app es para la final y no carga en la Preview.',
     'step.cppCompiled': 'Plugin C++ compilado para este motor (Fab, splats)',
     'step.cppNeedsCompile': 'Plugin C++ sin compilar para este motor (Fab, splats)',
     'step.cppFixPrepare': 'Pulsa «Preparar proyecto…» con la variante C++: la app lo instala ya compilado.',
@@ -702,7 +703,6 @@ export const APP_TRANSLATIONS = {
   },
   en: {
     'unreal.pill.offline': 'No editor',
-    'unreal.preview': 'Preview',
     'unreal.autonomy.hint': 'How much the AI can do without asking you. Tripo or World Labs costs are always confirmed.',
     'unreal.autonomy.ask': '🛡 Ask for everything',
     'unreal.autonomy.read': '👁 Read only',
@@ -888,6 +888,8 @@ export const APP_TRANSLATIONS = {
     'step.editorFix': 'Open it with "Open in Unreal".',
     'step.mcp': 'Editor MCP server answering (port {port})',
     'step.mcpFix': 'The editor is open but its MCP server does not answer: click "Prepare project…" and restart the editor.',
+    'step.enginePreview': 'Unreal {version} is a Preview',
+    'step.enginePreviewFix': 'The final version is already in the Epic Games Launcher: update it. The C++ plugin shipped with the app is for the final version and does not load in the Preview.',
     'step.cppCompiled': 'C++ plugin compiled for this engine (Fab, splats)',
     'step.cppNeedsCompile': 'C++ plugin not compiled for this engine (Fab, splats)',
     'step.cppFixPrepare': 'Click "Prepare project…" with the C++ variant: the app installs it already compiled.',

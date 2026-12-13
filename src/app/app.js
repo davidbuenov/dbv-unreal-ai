@@ -22,7 +22,6 @@ import { fabCardStrip } from './fabCards.js';
 import { createFabView } from './fabView.js';
 import { openExternalUrl } from '../ai/backend.js';
 import { sendToUnreal } from '../unreal/sendToUnreal.js';
-import { isPreview } from '../unreal/engineVersion.js';
 import { needsAttention } from './attention.js';
 import { createChatJobs } from '../generation/chatJobs.js';
 import { createGenerationTools } from '../generation/generationTools.js';
@@ -94,7 +93,7 @@ export async function pastedAttachments(files, { saveImage, onError }) {
 /** Texto de la píldora de conexión con Unreal. */
 export function pillState(connection) {
   const version = connection?.engineVersion ?? '';
-  const vars = { project: connection?.projectName ?? '', version: isPreview(version) ? `${version} ${t('unreal.preview')}` : version, port: String(connection?.endpoint?.port ?? '') };
+  const vars = { project: connection?.projectName ?? '', version, port: String(connection?.endpoint?.port ?? '') };
   const status = connection?.status ?? 'offline';
   const text = status === 'offline' ? t('unreal.pill.offline') : t(`unreal.pill.${status}`, vars);
   const className = { online: 'pill pill--online', prep: 'pill pill--prep', connecting: 'pill pill--prep pill--busy' }[status] ?? 'pill';

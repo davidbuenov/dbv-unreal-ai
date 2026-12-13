@@ -12,7 +12,6 @@
 
 export const ZH_APP = {
   'unreal.pill.offline': '未连接编辑器',
-  'unreal.preview': '预览版',
   'unreal.autonomy.hint': 'AI 无需询问你即可执行的范围。Tripo 或 World Labs 的费用始终需要确认。',
   'unreal.autonomy.ask': '🛡 全部询问',
   'unreal.autonomy.read': '👁 只读',
@@ -198,6 +197,8 @@ export const ZH_APP = {
   'step.editorFix': '用“在 Unreal 中打开”打开它。',
   'step.mcp': '编辑器 MCP 服务器正在响应（端口 {port}）',
   'step.mcpFix': '编辑器已打开，但其 MCP 服务器没有响应：点击“准备项目…”并重启编辑器。',
+  'step.enginePreview': 'Unreal {version} 是预览版',
+  'step.enginePreviewFix': '正式版已在 Epic Games 启动器中提供：请更新。应用自带的 C++ 插件适用于正式版，无法在预览版中加载。',
   'step.cppCompiled': 'C++ 插件已为此引擎编译（Fab、Splat）',
   'step.cppNeedsCompile': 'C++ 插件未为此引擎编译（Fab、Splat）',
   'step.cppFixPrepare': '使用 C++ 版本点击“准备项目…”：应用会安装已编译好的插件。',

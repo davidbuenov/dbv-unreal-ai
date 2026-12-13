@@ -206,6 +206,13 @@ describe('Diagnóstico en lenguaje llano (REQ-120)', () => {
     expect(steps.find((s) => s.label.startsWith('Plugin C++ compilado')).ok).toBe(true);
   });
 
+  it('con una Preview de la 5.9 propone pasar a la final; con la final no dice nada @spec REQ-143', () => {
+    const step = (enginePreview) => diagnosticSteps({ ...readiness, engine: { version: '5.9.0' }, enginePreview }, null).find((s) => s.label.includes('Preview'));
+    expect(step(true)).toMatchObject({ ok: false, label: 'Unreal 5.9.0 es una Preview' });
+    expect(step(true).fix).toContain('Epic Games Launcher');
+    expect(step(false)).toBeUndefined();
+  });
+
   it('el texto copiado lleva los pasos legibles y el informe', () => {
     const text = diagnosticsText('Demo', diagnosticSteps(readiness, null), { version: '0.6.1', project: { engineAssociation: '{95B798E8}' } });
     expect(text.startsWith('# Diagnóstico de DBV Unreal AI · Demo')).toBe(true);

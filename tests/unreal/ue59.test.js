@@ -6,7 +6,7 @@
 // =============================================================================
 //
 // Lo que se protege: con un editor 5.9 la app aprueba por la marca de cada herramienta (`accessMode`) sin empeorar
-// 5.8, avisa si el proyecto está abierto con otra versión del motor, marca la Preview y le dice a la IA dónde están
+// 5.8, avisa si el proyecto está abierto con otra versión del motor y le dice a la IA dónde están
 // las herramientas que cambiaron. Las herramientas y el toolset vienen del fixture grabado en `PruebaUnreal59`.
 
 import { readFileSync } from 'node:fs';
@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { classifyTool } from '../../src/unreal/permissions.js';
 import { createUnrealTools, editorInstructionsPrompt, EDITOR_INSTRUCTIONS_LIMIT, ue59Prompt, unrealPrompt } from '../../src/unreal/unrealTools.js';
-import { isPreview, majorMinor, shortVersion, versionMismatch } from '../../src/unreal/engineVersion.js';
+import { majorMinor, shortVersion, versionMismatch } from '../../src/unreal/engineVersion.js';
 import { checkLabel } from '../../src/app/projectView.js';
 import { pillState } from '../../src/app/app.js';
 
@@ -78,24 +78,24 @@ describe('aprobaciones con la marca de UE 5.9 (REQ-112, REQ-12)', () => {
   });
 });
 
-describe('versión del editor conectado y Preview (REQ-109)', () => {
+describe('versión del editor conectado (REQ-109, REQ-143)', () => {
   /** @spec REQ-109 */
-  it('lee la versión, marca la Preview y detecta un editor de otra versión que el proyecto', () => {
+  it('lee la versión y detecta un editor de otra versión que el proyecto', () => {
     expect(majorMinor('5.9.0-60351404')).toBe('5.9');
     expect(shortVersion('5.9.0-60351404')).toBe('5.9.0');
     expect(majorMinor('')).toBeNull();
-    expect(isPreview('5.9.0')).toBe(true);
-    expect(isPreview('5.8.4')).toBe(false);
     expect(versionMismatch('5.8', '5.9.0-60351404')).toEqual({ project: '5.8', editor: '5.9' });
     expect(versionMismatch('5.9', '5.9.0-60351404')).toBeNull();
     expect(versionMismatch('5.8', '')).toBeNull();
   });
 
-  /** @spec REQ-109 */
-  it('la píldora de conexión dice Preview con la 5.9 y no con la 5.8', () => {
+  /** La 5.9 final salió en diciembre de 2026: ni la píldora ni el prompt la llaman Preview. @spec REQ-143 */
+  it('la píldora de conexión no dice Preview ni con la 5.9 ni con la 5.8', () => {
     const online = (engineVersion) => pillState({ status: 'online', projectName: 'Demo', engineVersion, endpoint: { port: 8000 } }).text;
-    expect(online('5.9.0')).toContain('Preview');
-    expect(online('5.8.4')).not.toContain('Preview');
+    for (const version of ['5.9.0', '5.8.4']) {
+      expect(online(version)).toContain(version);
+      expect(online(version)).not.toContain('Preview');
+    }
   });
 
   /** @spec REQ-110 */
@@ -109,7 +109,7 @@ describe('prompt según la versión (REQ-112)', () => {
   /** @spec REQ-112 */
   it('solo con 5.9 le dice a la IA dónde están la captura, el PIE y los toolsets nativos', () => {
     for (const version of ['5.9.0', '5.10.1', '6.0.0']) expect(ue59Prompt(version)).toContain('SceneCaptureToolset.CaptureEditorViewport');
-    expect(ue59Prompt('5.9.0')).toContain('Preview');
+    expect(ue59Prompt('5.9.0')).not.toContain('Preview');
     for (const version of ['5.8.4', '', '5.8']) expect(ue59Prompt(version)).toBe('');
     expect(unrealPrompt({ projectName: 'P', engineVersion: '5.9.0' })).toContain('StartPIE');
     expect(unrealPrompt({ projectName: 'P', engineVersion: '5.8.4' })).not.toContain('StartPIE');

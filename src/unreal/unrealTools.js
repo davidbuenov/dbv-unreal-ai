@@ -16,7 +16,7 @@
 // (REQ-26); solo entonces pide permiso enseñando el código (REQ-12).
 
 import { classifyTool, createPermissionMemory } from './permissions.js';
-import { isPreview, majorMinor } from './engineVersion.js';
+import { majorMinor } from './engineVersion.js';
 import { isPre59, mentionsKimodo, NO_KIMODO_HERE } from './animationTools.js';
 
 /** Reintentos de corrección de un Python que no pasa la validación. */
@@ -710,7 +710,7 @@ export function ue59Prompt(engineVersion = '') {
   const is59 = major > 5 || (major === 5 && minor >= 9);
   return is59
     ? [
-        `This editor is Unreal Engine ${engineVersion}${isPreview(engineVersion) ? ' (a Preview: tools may change before the final release)' : ''}. Its toolsets are richer than in 5.8 and some moved:`,
+        `This editor is Unreal Engine ${engineVersion}. Its toolsets are richer than in 5.8 and some moved:`,
         'the viewport capture is SceneCaptureToolset.CaptureEditorViewport (unreal_capture_viewport already uses it; SceneCaptureToolset also records the viewport to MP4 and captures the PIE viewport);',
         'Play In Editor is EditorToolset.EditorAppToolset StartPIE / StopPIE / IsPIERunning;',
         'there are native toolsets for Blueprints (BlueprintToolsets), performance (PerfToolset), the console (ConsoleToolset), input (InputToolset), materials, data tables and MetaHumans.',

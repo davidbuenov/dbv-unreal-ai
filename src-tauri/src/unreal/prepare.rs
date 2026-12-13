@@ -167,6 +167,8 @@ pub struct Readiness {
     /// El plugin C++ en el proyecto: `absent` (no está), `compiled` (sus DLL casan con el motor) o `needsCompile` (solo
     /// el código, o DLL de otro motor). Informativo: no cuenta en `ready`. @spec REQ-120, REQ-121
     pub cpp_plugin: String,
+    /// El motor es una Preview de una versión que ya tiene final. Informativo: no cuenta en `ready`. @spec REQ-143
+    pub engine_preview: bool,
     pub mcp: McpSettings,
     pub proposed_port: u16,
     /// En el último arranque del editor, su servidor MCP no pudo abrir este puerto porque ya lo usaba otro editor
@@ -359,6 +361,7 @@ pub fn readiness_with_engine(uproject: &Path, source: &Path, engine: Option<Engi
         project,
         cpp_binaries: matching_binaries(source, engine.as_ref()).is_some(),
         cpp_plugin: cpp_plugin_state(dir, engine.as_ref()).to_string(),
+        engine_preview: engine.as_ref().is_some_and(is_superseded_preview),
         engine,
         engine_source: None,
         mcp,
@@ -488,13 +491,23 @@ fn json_number(path: &Path, field: &str) -> Option<u64> {
 
 /// El `BuildId` con el que el motor acepta módulos: el de su propio `Engine/Binaries/Win64/UnrealEditor.modules`, que
 /// es lo que compara Unreal al cargar un plugin. En 5.8.4 del Launcher es el `CompatibleChangelist` (55116800); en la
-/// 5.9 Preview, cuyo `CompatibleChangelist` es 0, es su `Changelist` (60351404). Si no se puede leer, el
+/// 5.9, cuyo `CompatibleChangelist` es 0, es su `Changelist` (60351404 en la Preview, 61469031 en la final). Si no se puede leer, el
 /// `CompatibleChangelist` distinto de 0. @spec REQ-121
 pub fn engine_build_id(engine: &EngineInstall) -> Option<u64> {
     let root = Path::new(&engine.root).join("Engine");
     let id = json_number(&root.join("Binaries").join("Win64").join("UnrealEditor.modules"), "BuildId")
         .or_else(|| json_number(&root.join("Build").join("Build.version"), "CompatibleChangelist").filter(|cl| *cl != 0));
     id
+}
+
+/// `Changelist` de la 5.9.0 final. La instalación no dice si es una Preview: la MegaJam Preview (60351404) tiene el mismo
+/// `Build.version` que la final salvo este número.
+const FINAL_5_9_CHANGELIST: u64 = 61469031;
+
+/// ¿Es `engine` una Preview de la 5.9? Un motor compilado desde código lleva `Changelist` 0 y no lo es. @spec REQ-143
+pub fn is_superseded_preview(engine: &EngineInstall) -> bool {
+    let changelist = json_number(&Path::new(&engine.root).join("Engine").join("Build").join("Build.version"), "Changelist").unwrap_or(0);
+    (engine.major, engine.minor, engine.patch) == (5, 9, 0) && changelist != 0 && changelist < FINAL_5_9_CHANGELIST
 }
 
 /// Los binarios del plugin C++ que trae la app para `engine`, solo si su `BuildId` es el del motor (el mismo en todas
@@ -1180,6 +1193,22 @@ mod tests {
         let value: Value = serde_json::from_str(&uproject_after(&path)).unwrap();
         let fab = value["Plugins"].as_array().unwrap().iter().find(|p| p["Name"] == "Fab").unwrap().clone();
         assert_eq!(fab["Enabled"], json!(true), "«Preparar» lo vuelve a activar");
+    }
+
+    /// La Preview de la 5.9 se distingue de la final solo por su `Changelist`; un motor propio (0) no cuenta. @spec REQ-143
+    #[test]
+    fn distingue_la_preview_de_la_5_9_de_la_final() {
+        let temp = tempfile::tempdir().unwrap();
+        let build = temp.path().join("Engine").join("Build");
+        std::fs::create_dir_all(&build).unwrap();
+        let preview = |minor: u32, changelist: u64| {
+            std::fs::write(build.join("Build.version"), format!("{{\"MajorVersion\": 5, \"MinorVersion\": {minor}, \"PatchVersion\": 0, \"Changelist\": {changelist}}}")).unwrap();
+            is_superseded_preview(&discovery::engines_from(vec![temp.path().to_path_buf()])[0])
+        };
+        assert!(preview(9, 60351404));
+        assert!(!preview(9, 61469031));
+        assert!(!preview(9, 0));
+        assert!(!preview(8, 55116800));
     }
 
     /// Con binarios de la app para el motor (mismo BuildId que su CompatibleChangelist), el plugin C++ va compilado y sin

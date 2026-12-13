@@ -53,6 +53,8 @@ export function diagnosticSteps(readiness, editor) {
   const port = String(editor?.mcp?.port ?? readiness?.mcp?.port ?? '');
   steps.push({ ok: Boolean(editor), label: t('step.editor'), fix: editor ? '' : t('step.editorFix') });
   steps.push({ ok: Boolean(editor?.listening), label: t('step.mcp', { port }), fix: editor?.listening ? '' : t(editor ? 'step.mcpFix' : 'step.editorFix') });
+  // @spec REQ-143 — la 5.9 final ya está: con una Preview, los binarios del plugin C++ no casan.
+  if (readiness?.enginePreview) steps.push({ ok: false, label: t('step.enginePreview', { version: readiness.engine?.version ?? '' }), fix: t('step.enginePreviewFix') });
   if (readiness?.cppPlugin && readiness.cppPlugin !== 'absent') {
     const compiled = readiness.cppPlugin === 'compiled';
     steps.push({ ok: compiled, label: t(compiled ? 'step.cppCompiled' : 'step.cppNeedsCompile'), fix: compiled ? '' : t(readiness.cppBinaries ? 'step.cppFixPrepare' : 'step.cppFixCompile') });

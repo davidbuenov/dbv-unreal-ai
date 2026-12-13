@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Subscription agents work in a mode that asks for permission (REQ-139, S182):** Claude Code starts in `auto` by default, which edits files without asking, and the app did not change it. Each message is now sent in the mode your autonomy level needs: one that does not edit in *Read only*, and one that asks in the others (the app still answers by itself whatever your level allows). If the agent has no read-only mode, the message is not sent and the reason is shown; if it has none that asks, you are warned.
 
 ### Changed
+- **Final Unreal Engine 5.9 (REQ-143, S188):** the C++ plugin is recompiled with the final 5.9.0 (`BuildId` 61469031), so it still loads without Visual Studio. The app no longer calls 5.9 a "Preview"; if you still have the Preview installed, the diagnostics suggest updating it. 5.8.4 keeps working as before and its binaries do not change.
 - **`dbv-specs-ops` updated from 3.2.0 to 3.3.1 (S180):** freshness, security and platform documents, per-phase skills and roles, and dependency, documentation and instruction audits. Nothing changes in the app.
 - **"Recommended" check level:** `dbv-lint`, `doc-audit`, `dep-audit` and `agent-audit` run before every commit and in CI. Enable it in each clone with `git config core.hooksPath .githooks`.
 - **The CHANGELOG (Spanish and English) moves to the project root**, as `dbv-specs-ops` 3.3 asks.
