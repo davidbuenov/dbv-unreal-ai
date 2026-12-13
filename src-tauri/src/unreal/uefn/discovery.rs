@@ -5,7 +5,7 @@
 // Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
 // =============================================================================
 //
-// @spec REQ-122, REQ-140
+// @spec REQ-122, REQ-140, REQ-141
 //
 // Lo que se vio en esta máquina (spike P-14, 2026-11-20):
 //   · Versión: el `Build.version` de la instalación es la fuente exacta (`BranchName: ++Fortnite+Release-43.12`,
@@ -21,6 +21,7 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use serde_json::Value;
 
+use super::choice;
 use crate::unreal::launcher::{self, Installation};
 use crate::unreal::{io_error, UnrealError};
 
@@ -48,6 +49,8 @@ pub struct UefnVersion {
 pub struct UefnInstall {
     pub root: String,
     pub version: UefnVersion,
+    /// La carpeta la eligió el usuario a mano (REQ-141).
+    pub chosen: bool,
 }
 
 /// Un proyecto UEFN (`<Nombre>.uefnproject` + `.uplugin`).
@@ -171,6 +174,11 @@ pub fn editor_log() -> Option<PathBuf> {
     file
 }
 
+/// Lo que el usuario eligió a mano (REQ-141).
+fn manual_choice() -> choice::Choice {
+    choice::choice_file().map(|file| choice::load(&file)).unwrap_or_default()
+}
+
 /// Carpetas donde buscar UEFN si el Launcher no lo dice: los motores registrados (el registro de Epic apunta también a
 /// Fortnite) y la carpeta habitual de cada disco.
 fn fallback_roots() -> Vec<PathBuf> {
@@ -179,16 +187,22 @@ fn fallback_roots() -> Vec<PathBuf> {
     registered.chain(usual).collect()
 }
 
-/// UEFN a partir de lo que dice el Launcher y, si no dice nada, de la primera de `others` que de verdad lo tiene. La
-/// versión es la más nueva entre la de la carpeta, la del Launcher y la del log.
-pub fn locate(installed: &[Installation], others: &[PathBuf], log_version: Option<UefnVersion>) -> Option<UefnInstall> {
-    let (root, launcher_version) = match studio_from_launcher(installed).filter(|(root, _)| root.is_dir()) {
-        Some((root, version)) => (root, Some(version)),
-        None => (others.iter().find(|root| root.join(STUDIO_EXE).is_file())?.clone(), None),
-    };
+/// ¿Es la raíz de una instalación de Fortnite que tiene UEFN (y no solo el juego)?
+pub fn is_studio_root(dir: &Path) -> bool {
+    dir.join(STUDIO_EXE).is_file()
+}
+
+/// UEFN, por este orden: la carpeta elegida a mano (si sigue teniendo UEFN), la que dice el Launcher y la primera de
+/// `others` que de verdad lo tiene. La versión es la más nueva entre la de la carpeta, la del Launcher y la del log.
+pub fn locate(chosen: Option<&Path>, installed: &[Installation], others: &[PathBuf], log_version: Option<UefnVersion>) -> Option<UefnInstall> {
+    let chosen = chosen.filter(|root| is_studio_root(root)).map(Path::to_path_buf);
+    let is_chosen = chosen.is_some();
+    let from_launcher = || studio_from_launcher(installed).filter(|(root, _)| root.is_dir()).map(|(root, version)| (root, Some(version)));
+    let from_others = || others.iter().find(|root| is_studio_root(root)).map(|root| (root.clone(), None));
+    let (root, launcher_version) = chosen.map(|root| (root, None)).or_else(from_launcher).or_else(from_others)?;
     let build = std::fs::read_to_string(root.join("Engine").join("Build").join("Build.version")).ok().and_then(|text| version_from_build_file(&text));
     let candidates: Vec<UefnVersion> = [build, launcher_version, log_version].into_iter().flatten().collect();
-    newest(candidates).map(|version| UefnInstall { root: root.to_string_lossy().into_owned(), version })
+    newest(candidates).map(|version| UefnInstall { root: root.to_string_lossy().into_owned(), version, chosen: is_chosen })
 }
 
 /// UEFN instalado en esta máquina, con la versión más fiable. `None` fuera de Windows o si no está.
@@ -197,7 +211,7 @@ pub fn find_uefn() -> Option<UefnInstall> {
         return None;
     }
     let log_version = editor_log().and_then(|path| std::fs::read_to_string(path).ok()).and_then(|text| version_from_log(&text));
-    locate(&launcher::installations(), &fallback_roots(), log_version)
+    locate(manual_choice().folder.as_deref(), &launcher::installations(), &fallback_roots(), log_version)
 }
 
 // ─── Proyectos ──────────────────────────────────────────────────────
@@ -291,11 +305,23 @@ pub fn projects_in(folders: &[PathBuf]) -> Vec<UefnProject> {
     projects
 }
 
-/// Proyectos UEFN de esta máquina, según el `.ini` del usuario.
+/// Añade a `projects` los elegidos a mano que no estén ya; los que se movieron o borraron se saltan. @spec REQ-141
+pub fn with_chosen(mut projects: Vec<UefnProject>, chosen: &[PathBuf]) -> Vec<UefnProject> {
+    let key = |path: &str| path.replace('\\', "/").to_lowercase();
+    for project in chosen.iter().filter_map(|path| read_uefnproject(path).ok()) {
+        if !projects.iter().any(|known| key(&known.path) == key(&project.path)) {
+            projects.push(project);
+        }
+    }
+    projects.sort_by_key(|p| p.title.to_lowercase());
+    projects
+}
+
+/// Proyectos UEFN de esta máquina: los de las carpetas del `.ini` del usuario y los elegidos a mano.
 pub fn find_projects() -> Vec<UefnProject> {
     let ini_text = user_ini().and_then(|p| std::fs::read_to_string(p).ok()).unwrap_or_default();
     let documents = dirs::document_dir();
-    projects_in(&project_folders(&ini_text, documents.as_deref()))
+    with_chosen(projects_in(&project_folders(&ini_text, documents.as_deref())), &manual_choice().projects)
 }
 
 /// ¿Es más nueva la versión del proyecto (`43.20`) que la instalada (`43.12`)? Compara número a número.
@@ -382,7 +408,7 @@ pub fn overview() -> UefnOverview {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
 
     const LAUNCHER: &str = include_str!("../../../../tests/fixtures/launcher/installations.jsonl");
@@ -426,7 +452,7 @@ mod tests {
     }
 
     /// Una carpeta de Fortnite de mentira, con UEFN o solo con el juego.
-    fn fake_fortnite(root: &Path, with_editor: bool) -> PathBuf {
+    pub fn fake_fortnite(root: &Path, with_editor: bool) -> PathBuf {
         std::fs::create_dir_all(root.join("Engine/Build")).unwrap();
         std::fs::write(root.join("Engine/Build/Build.version"), BUILD_VERSION).unwrap();
         if with_editor {
@@ -443,9 +469,9 @@ mod tests {
         let temp = tempfile::tempdir().unwrap();
         let game = fake_fortnite(&temp.path().join("SoloJuego"), false);
         let studio = fake_fortnite(&temp.path().join("ConUefn"), true);
-        assert!(locate(&[], &[], None).is_none());
-        assert!(locate(&[], std::slice::from_ref(&game), None).is_none(), "solo el juego no es UEFN");
-        let found = locate(&[], &[game, studio.clone()], None).unwrap();
+        assert!(locate(None, &[], &[], None).is_none());
+        assert!(locate(None, &[], std::slice::from_ref(&game), None).is_none(), "solo el juego no es UEFN");
+        let found = locate(None, &[], &[game, studio.clone()], None).unwrap();
         assert_eq!(found.root, studio.to_string_lossy());
         assert_eq!((found.version.version.as_str(), found.version.source.as_str()), ("43.12", "build"));
     }
@@ -458,10 +484,36 @@ mod tests {
         let other = fake_fortnite(&temp.path().join("Otra"), true);
         let mut entries = installed();
         entries.iter_mut().for_each(|i| i.dir = studio.clone());
-        let found = locate(&entries, std::slice::from_ref(&other), None).unwrap();
+        let found = locate(None, &entries, std::slice::from_ref(&other), None).unwrap();
         assert_eq!((found.root.as_str(), found.version.version.as_str()), (studio.to_string_lossy().as_ref(), "44.00"));
         entries.iter_mut().for_each(|i| i.dir = temp.path().join("borrada"));
-        assert_eq!(locate(&entries, std::slice::from_ref(&other), None).unwrap().root, other.to_string_lossy());
+        assert_eq!(locate(None, &entries, std::slice::from_ref(&other), None).unwrap().root, other.to_string_lossy());
+    }
+
+    #[test]
+    fn la_carpeta_elegida_a_mano_va_por_delante_mientras_tenga_uefn() {
+        // @spec REQ-141
+        let temp = tempfile::tempdir().unwrap();
+        let mine = fake_fortnite(&temp.path().join("Mia"), true);
+        let launcher_dir = fake_fortnite(&temp.path().join("Launcher"), true);
+        let mut entries = installed();
+        entries.iter_mut().for_each(|i| i.dir = launcher_dir.clone());
+        let found = locate(Some(&mine), &entries, &[], None).unwrap();
+        assert_eq!((found.root.as_str(), found.chosen), (mine.to_string_lossy().as_ref(), true));
+        let gone = locate(Some(&temp.path().join("ya-no-esta")), &entries, &[], None).unwrap();
+        assert_eq!((gone.root.as_str(), gone.chosen), (launcher_dir.to_string_lossy().as_ref(), false));
+    }
+
+    #[test]
+    fn los_proyectos_elegidos_a_mano_se_suman_sin_repetirse() {
+        // @spec REQ-141
+        let temp = tempfile::tempdir().unwrap();
+        let listed = write_project(temp.path(), "Listado", "Listado", "");
+        let mine = write_project(temp.path(), "Elegido", "Elegido", "");
+        let known = vec![read_uefnproject(&listed).unwrap()];
+        let repeated = PathBuf::from(listed.to_string_lossy().replace('\\', "/"));
+        let all = with_chosen(known, &[mine, repeated, temp.path().join("borrado.uefnproject")]);
+        assert_eq!(all.iter().map(|p| p.title.as_str()).collect::<Vec<_>>(), vec!["Elegido", "Listado"]);
     }
 
     #[test]
@@ -491,7 +543,7 @@ mod tests {
         assert_eq!(project_folders("", Some(Path::new("C:/Docs"))), vec![PathBuf::from("C:/Docs/Fortnite Projects")]);
     }
 
-    fn write_project(root: &Path, folder: &str, plugin: &str, verse_path: &str) -> PathBuf {
+    pub fn write_project(root: &Path, folder: &str, plugin: &str, verse_path: &str) -> PathBuf {
         let dir = root.join(folder);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join(format!("{plugin}.uplugin")), "{}").unwrap();
@@ -538,7 +590,7 @@ mod tests {
         let mut newer = read_uefnproject(&newer_file).unwrap();
         newer.compatibility_version = "43.20".into();
         let open = read_uefnproject(&open_file).unwrap();
-        let install = UefnInstall { root: "C:/F".into(), version: UefnVersion { version: "43.12".into(), changelist: 1, source: "build".into() } };
+        let install = UefnInstall { root: "C:/F".into(), version: UefnVersion { version: "43.12".into(), changelist: 1, source: "build".into() }, chosen: false };
         let overview = build_overview(Some(install.clone()), true, vec![open.clone(), newer.clone()], Some(&open_file));
         assert_eq!(overview.projects.iter().map(|p| (p.open, p.newer_than_installed)).collect::<Vec<_>>(), vec![(true, false), (false, true)]);
         // Con UEFN cerrado, `LastProjectFileName` no dice qué está abierto.

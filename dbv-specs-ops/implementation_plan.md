@@ -1086,7 +1086,7 @@ Un commit por rebanada.
 | S184 | P-40 | Prueba en vivo con UEFN 44.00 y grabación de respuestas | `tests/fixtures/unreal-mcp/uefn-44.00/` |
 | S185 | REQ-142 | `uefn/toolsets.rs`, `is_uefn` por `Valkyrie*`, `parse_build` estricto, escribir, borrar y compilar con el toolset resuelto, diagnóstico | Todo con 43.10 y 44.00; respuesta desconocida = error |
 | S186 | REQ-142 | Recetas y prompt de UEFN con los toolsets nuevos | Recetas sin nombres fijos; eval de Verse |
-| S187 | REQ-141 | Elegir la carpeta de UEFN y el `.uefnproject` | Rust (validar, guardar, quitar) y Vitest |
+| S187 | REQ-141 | (**hecho**; falta probarlo en vivo) Elegir la carpeta de UEFN y el `.uefnproject` | Rust (validar, guardar, quitar) y Vitest |
 | S188 | REQ-143 | Quitar la marca de Preview, recompilar las DLL de la 5.9 y aviso si queda una Preview | `BuildId` igual al del motor; «Preparar» sin compilar |
 | S189 | REQ-144, P-41 | Revisión en vivo de la app en la 5.9 final, matriz y arreglos | Una rebanada por fallo, con su test |
 | S190 | REQ-143 | Textos, ayuda, web, README, `docs/IA*` y fichas de la Store; agradecimiento a Rafael Rodríguez Camero en README ES/EN, web y notas | Vitest de textos; `doc-audit.py` |

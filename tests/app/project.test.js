@@ -35,6 +35,40 @@ beforeEach(() => {
 });
 
 describe('Vista Proyecto', () => {
+  const ISLAND = 'E:/Islas/Mia/Mia.uefnproject';
+  /** Pulsa «Elegir proyecto…» con `picked` en el diálogo. */
+  async function pick(picked, replies) {
+    const base = window.__TAURI__.core.invoke.getMockImplementation();
+    window.__TAURI__.core.invoke.mockImplementation(async (command, args) => {
+      if (!(command in replies)) return base(command, args);
+      invoked.push([command, args]);
+      if (replies[command] instanceof Error) throw { kind: 'format', message: replies[command].message };
+      return replies[command];
+    });
+    window.__TAURI__.dialog = { open: vi.fn(async () => picked) };
+    const host = document.createElement('div');
+    const deps = { state: { connection: null, setConnection: vi.fn() }, toast: vi.fn(), openModal: vi.fn(), closeModal: vi.fn(), onMemoryChanged: vi.fn(), showView: vi.fn() };
+    await createProjectView(host, deps).render();
+    [...host.querySelectorAll('button')].find((b) => b.textContent === 'Elegir proyecto…').click();
+    return { host, deps };
+  }
+
+  it('«Elegir proyecto…» admite un .uefnproject, lo recuerda y lo selecciona como proyecto UEFN @spec REQ-141', async () => {
+    const island = { title: 'Mia', path: ISLAND, dir: 'E:/Islas/Mia', compatibilityVersion: '44.00' };
+    const { host } = await pick(ISLAND, { uefn_add_project: island, uefn_overview: { install: null, running: false, projects: [island] }, uefn_diagnostics: [], uefn_skill_status: null });
+    await vi.waitFor(() => expect(invoked.some(([c]) => c === 'uefn_diagnostics')).toBe(true));
+    expect(window.__TAURI__.dialog.open.mock.calls[0][0].filters[0].extensions).toEqual(['uproject', 'uefnproject']);
+    expect(invoked.find(([c]) => c === 'uefn_add_project')[1]).toEqual({ path: ISLAND });
+    expect(invoked.some(([c]) => c === 'unreal_readiness' || c === 'unreal_remember_project')).toBe(false);
+    expect(host.textContent).toContain('Mia.uefnproject');
+  });
+
+  it('un .uefnproject que no se puede leer se explica y no cambia nada @spec REQ-141', async () => {
+    const { deps } = await pick(ISLAND, { uefn_add_project: new Error('no se puede leer') });
+    await vi.waitFor(() => expect(deps.toast).toHaveBeenCalledWith('no se puede leer', 'error'));
+    expect(invoked.some(([c]) => c === 'uefn_diagnostics')).toBe(false);
+  });
+
   /**
    * Regresión (2026-10-26, la vio el usuario): con un proyecto seleccionado la vista se quedaba en blanco porque la
    * tarjeta de memoria usaba `dirName` sin importarlo.

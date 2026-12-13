@@ -348,6 +348,12 @@ pub fn run() {
             #[cfg(desktop)]
             unreal::commands::uefn_open,
             #[cfg(desktop)]
+            unreal::commands::uefn_pick_install,
+            #[cfg(desktop)]
+            unreal::commands::uefn_clear_install,
+            #[cfg(desktop)]
+            unreal::commands::uefn_add_project,
+            #[cfg(desktop)]
             unreal::commands::uefn_diagnostics,
             #[cfg(desktop)]
             unreal::commands::uefn_enable_python,

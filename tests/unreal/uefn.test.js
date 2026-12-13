@@ -35,6 +35,20 @@ describe('UEFN en la vista Proyecto (REQ-122)', () => {
     expect(text).not.toContain('Abrir UEFN');
   });
 
+  it('sin encontrar UEFN ofrece elegir su carpeta; elegida a mano, la enseña y deja volver a la automática', () => {
+    // @spec REQ-141
+    const pickInstall = vi.fn();
+    const clearInstall = vi.fn();
+    const press = (nodes, text) => nodes.flatMap((n) => [...n.querySelectorAll('button')]).find((b) => b.textContent === text)?.click();
+    press(uefnSection({ install: null, running: false, projects: [project('Uno')] }, { select: vi.fn(), pickInstall, clearInstall }), 'Elegir la carpeta de UEFN…');
+    expect(pickInstall).toHaveBeenCalledOnce();
+    const found = overview([project('Uno')]);
+    const chosen = uefnSection({ ...found, install: { ...found.install, root: 'E:/Juegos/Fortnite', chosen: true } }, { select: vi.fn(), pickInstall, clearInstall });
+    expect(chosen.map((n) => n.textContent).join(' ')).toContain('E:/Juegos/Fortnite');
+    press(chosen, 'Volver a la detección automática');
+    expect(clearInstall).toHaveBeenCalledOnce();
+  });
+
   it('sin UEFN ni proyectos (o fuera de Windows) no muestra nada', () => {
     // @spec REQ-122
     expect(uefnSection({ install: null, running: false, projects: [] }, { select: vi.fn() })).toEqual([]);

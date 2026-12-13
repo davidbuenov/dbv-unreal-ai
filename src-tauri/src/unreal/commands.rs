@@ -66,6 +66,31 @@ pub async fn uefn_overview() -> Result<super::uefn::discovery::UefnOverview, Unr
     blocking(|| Ok(super::uefn::discovery::overview())).await
 }
 
+/// Dónde se guarda lo elegido a mano de UEFN.
+fn uefn_choice_file() -> Result<PathBuf, UnrealError> {
+    super::uefn::choice::choice_file().ok_or_else(|| UnrealError::Io("no encuentro la carpeta Documentos".into()))
+}
+
+/// Elige a mano la carpeta de UEFN: se comprueba que lo tiene y se guarda. @spec REQ-141
+#[tauri::command]
+pub fn uefn_pick_install(folder: String) -> Result<super::uefn::discovery::UefnInstall, UnrealError> {
+    let install = super::uefn::choice::validate(Path::new(&folder))?;
+    super::uefn::choice::set_folder(&uefn_choice_file()?, Some(Path::new(&install.root)))?;
+    Ok(install)
+}
+
+/// Vuelve a la detección automática de UEFN. @spec REQ-141
+#[tauri::command]
+pub fn uefn_clear_install() -> Result<(), UnrealError> {
+    super::uefn::choice::set_folder(&uefn_choice_file()?, None)
+}
+
+/// Recuerda un `.uefnproject` elegido a mano, aunque su carpeta no sea una de las de UEFN. @spec REQ-141
+#[tauri::command]
+pub fn uefn_add_project(path: String) -> Result<super::uefn::discovery::UefnProject, UnrealError> {
+    super::uefn::choice::add_project(&uefn_choice_file()?, Path::new(&path))
+}
+
 /// Abre UEFN a través del Epic Games Launcher (con la sesión de Epic); el usuario elige el proyecto en UEFN. @spec REQ-122
 #[tauri::command]
 pub fn uefn_open() -> Result<(), UnrealError> {

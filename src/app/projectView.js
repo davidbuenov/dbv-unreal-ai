@@ -349,6 +349,22 @@ export function createProjectView(host, deps) {
     deps.toast(opened.ok ? t('uefn.opening', { title }) : opened.error.message, opened.ok ? undefined : 'error');
   }
 
+  /** Elige a mano la carpeta de UEFN cuando la app no la encuentra. @spec REQ-141 */
+  async function pickUefn() {
+    const folder = await window.__TAURI__.dialog.open({ directory: true, multiple: false, title: t('uefn.pickInstall') });
+    if (typeof folder !== 'string') return;
+    const picked = await api.uefnPickInstall(folder);
+    if (!picked.ok) return deps.toast(picked.error.message, 'error');
+    deps.toast(t('uefn.installChosen', { version: picked.value.version.version }));
+    await render();
+  }
+
+  async function clearUefn() {
+    const cleared = await api.uefnClearInstall();
+    if (!cleared.ok) return deps.toast(cleared.error.message, 'error');
+    await render();
+  }
+
   async function selectUefn(path) {
     selected = null;
     readiness = null;
@@ -389,7 +405,7 @@ export function createProjectView(host, deps) {
       sections.push(el('div', { className: 'subheading', text: t('project.recents') }));
       for (const path of recentList) sections.push(projectCard(path, button(t('project.openInUnreal'), () => openInUnreal(path))));
     }
-    sections.push(...uefnSection(uefn.ok ? uefn.value : null, { select: selectUefn, open: openUefn }));
+    sections.push(...uefnSection(uefn.ok ? uefn.value : null, { select: selectUefn, open: openUefn, pickInstall: pickUefn, clearInstall: clearUefn }));
     const uefnProject = selectedUefn && uefn.ok ? uefn.value.projects.find((p) => sameProjectPath(p.path, selectedUefn)) : null;
     if (uefnProject) sections.push(await uefnPanel(uefnProject, uefn.value.install), await kitPanel(uefnProject));
     if (selected && readiness) {
@@ -553,8 +569,13 @@ export function createProjectView(host, deps) {
   }
 
   async function pickFile() {
-    const picked = await window.__TAURI__.dialog.open({ multiple: false, filters: [{ name: 'Unreal Engine', extensions: ['uproject'] }] });
-    if (typeof picked === 'string') {
+    const picked = await window.__TAURI__.dialog.open({ multiple: false, filters: [{ name: 'Unreal Engine, UEFN', extensions: ['uproject', 'uefnproject'] }] });
+    if (typeof picked === 'string' && /\.uefnproject$/i.test(picked)) {
+      // REQ-141: un proyecto UEFN de cualquier carpeta; la app lo recuerda en la lista.
+      const added = await api.uefnAddProject(picked);
+      if (!added.ok) return deps.toast(added.error.message, 'error');
+      await selectUefn(added.value.path);
+    } else if (typeof picked === 'string') {
       await api.unrealRememberProject(picked);
       await select(picked);
     }

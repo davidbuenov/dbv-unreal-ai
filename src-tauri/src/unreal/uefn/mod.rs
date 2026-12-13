@@ -15,6 +15,7 @@
 //
 // UEFN solo existe para Windows: en macOS y Linux las funciones devuelven «no hay UEFN».
 
+pub mod choice;
 pub mod discovery;
 pub mod external;
 #[cfg(test)]

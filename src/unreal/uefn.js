@@ -32,13 +32,20 @@ export function uefnRows(overview) {
  * proyecto pide una UEFN más nueva que la instalada. Si hay proyectos y no se encuentra UEFN, salen igual con un
  * aviso (REQ-140).
  * @param {object | null} overview Respuesta de `uefn_overview`.
- * @param {{select: (path: string) => void, open?: (title: string) => void}} actions `open`: «Abrir UEFN» por el Launcher.
+ * @param {{select: (path: string) => void, open?: (title: string) => void, pickInstall?: () => void, clearInstall?: () => void}} actions `open`: «Abrir UEFN» por el Launcher;
+ * `pickInstall` y `clearInstall`: elegir a mano la carpeta de UEFN y volver a la detección automática (REQ-141).
  * @returns {HTMLElement[]}
  */
 export function uefnSection(overview, actions) {
   const { version, rows } = uefnRows(overview);
   const nodes = version || rows.length ? [el('div', { className: 'subheading', text: version ? t('uefn.projects', { version }) : t('uefn.projectsOnly') })] : [];
-  if (!version && rows.length) nodes.push(el('p', { className: 'warning', text: t('uefn.notFound') }));
+  if (!version && rows.length) {
+    nodes.push(el('div', { className: 'card stack' }, el('p', { className: 'warning', text: t('uefn.notFound') }), actions.pickInstall ? el('div', { className: 'row' }, button(t('uefn.pickInstall'), actions.pickInstall, 'btn-primary')) : null));
+  }
+  // REQ-141: la carpeta elegida a mano se ve y se puede quitar.
+  if (overview?.install?.chosen) {
+    nodes.push(el('div', { className: 'row' }, el('span', { className: 'hint', text: t('uefn.chosenFolder', { folder: overview.install.root }) }), actions.clearInstall ? button(t('uefn.autoInstall'), actions.clearInstall, 'btn-ghost') : null));
+  }
   if (version && !rows.length) nodes.push(el('p', { className: 'empty', text: t('uefn.noProjects') }));
   for (const row of rows) {
     // Con UEFN cerrado se puede abrir por el Launcher (si está instalado); abierto en otro proyecto, se cambia desde UEFN.
