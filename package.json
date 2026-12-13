@@ -20,5 +20,5 @@
     "jsdom": "^29.1.1",
     "vitest": "^5.0.5"
   },
-  "description": "DBV Unreal AI — copiloto de IA nativo para Unreal Engine 5.8"
+  "description": "DBV Unreal AI — copiloto de IA nativo para Unreal Engine 5.9, 5.8.4 y UEFN"
 }

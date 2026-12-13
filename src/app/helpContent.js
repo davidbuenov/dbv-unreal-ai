@@ -124,7 +124,7 @@ const TEXTS = {
   es: {
     loading: 'Cargando la guía…',
     ue: {
-      title: 'Requisitos de Unreal Engine 5.8',
+      title: 'Requisitos de Unreal Engine',
       intro: 'DBV Unreal AI se comunica de forma bidireccional y nativa mediante el servidor MCP HTTP integrado en el motor (puerto 8000 por defecto).',
       plugins: 'Plugins del motor necesarios:',
       prepare: 'Para conectar un proyecto sin editar archivos manualmente, usa el botón <strong>«Preparar proyecto»</strong> en la vista <em>Proyecto</em>. La app activará los plugins, configurará el arranque automático y realizará una copia de seguridad reversible.',
@@ -217,7 +217,7 @@ const TEXTS = {
   en: {
     loading: 'Loading the guide…',
     ue: {
-      title: 'Unreal Engine 5.8 Requirements',
+      title: 'Unreal Engine Requirements',
       intro: 'DBV Unreal AI communicates natively and bidirectionally via the built-in MCP HTTP server in the engine (default port 8000).',
       plugins: 'Required Engine Plugins:',
       prepare: 'To prepare a project without manual editing, click <strong>«Prepare project»</strong> in the <em>Project</em> view. The app activates plugins, sets auto-start and creates a reversible backup.',
@@ -310,7 +310,7 @@ const TEXTS = {
   'zh-CN': {
     loading: '正在加载指南…',
     ue: {
-      title: 'Unreal Engine 5.8 要求',
+      title: 'Unreal Engine 要求',
       intro: 'DBV Unreal AI 通过引擎内置的 MCP HTTP 服务器（默认端口 8000）与编辑器进行原生的双向通信。',
       plugins: '需要的引擎插件：',
       prepare: '无需手动编辑文件即可连接项目：在<em>项目</em>视图中点击 <strong>«准备项目»</strong>。应用会启用插件、设置自动启动，并创建可撤销的备份。',

@@ -6,17 +6,17 @@
 
 ## Description *
 
-(4104 / 10000)
+(4103 / 10000)
 
 ```text
-DBV Unreal AI is a native artificial intelligence copilot for Unreal Engine 5.8 and 5.9, and for UEFN with Verse: lightweight, fast, local-first, and privacy-respecting — with no forced subscriptions, no ads, and no tracking telemetry.
+DBV Unreal AI is a native artificial intelligence copilot for Unreal Engine 5.9 and 5.8.4, and for UEFN with Verse: lightweight, fast, local-first, and privacy-respecting — with no forced subscriptions, no ads, and no tracking telemetry.
 
 It connects directly to your running Unreal Engine editor using its native Model Context Protocol (MCP) HTTP server. Create, inspect, and modify 3D scenes using natural language, generate photorealistic worlds and 3D assets with AI, and run automated workflows safely and reversibly.
 
 All core interactions with your engine run 100% locally on your machine. The AI assistant is flexible and completely optional: use local models with Ollama or LM Studio (100% offline), connect your active subscriptions via CLI agents (Claude Code, Google Antigravity, GitHub Copilot, Codex, Gemini, Cursor, OpenCode), or provide cloud API keys (Anthropic, OpenAI, Google AI Studio, OpenRouter) with complete cost control.
 
 Key Features:
-• Bidirectional native communication with Unreal Engine 5.8 and 5.9 via MCP HTTP (port 8000)
+• Bidirectional native communication with Unreal Engine 5.9 and 5.8.4 via MCP HTTP (port 8000)
 • UEFN and Verse: the AI writes Verse with the real API of your version, the app compiles it with BuildAll and each error goes back to the AI until it compiles; tests in a UEFN session, Scene Graph recipes and test copies with UEFNKit
 • Text-to-animation with Epic's Kimodo in Unreal Engine 5.9: the AI generates the animation, bakes it with its root motion and saves it to the Library; it is then imported into 5.8.4 or 5.9 and moved to another character, MetaHumans included
 • Fab content on Unreal Engine 5.8.4 and 5.9: search and look at each product with its thumbnail and link before installing it; only free or already owned products compatible with your editor, Quixel Megascans included
@@ -39,8 +39,8 @@ Key Features:
 • Safe, one-click turn and transaction undo directly within Unreal Engine
 • Persistent, disk-versioned Project Memory and Task Planning system
 • Automatic detection of multiple Unreal Engine instances and parallel projects
-• Interactive Help Center (F1) with Unreal Engine 5.8 guides, shortcuts, and the full guide to connect each AI, available offline
-• Interface in English, Spanish and Simplified Chinese, with a warm design, dark mode and high-contrast support
+• Interactive Help Center (F1) with Unreal Engine guides, shortcuts, and the full guide to connect each AI, available offline
+• Interface in English, Spanish and Simplified Chinese, with ten themes, high contrast included, plus your own
 • Completely private: your projects, levels, and code never leave your machine
 • Open-source under the MIT license
 ```
@@ -49,25 +49,26 @@ Key Features:
 
 ## What's new in this version
 
-(850 / 1500)
+(813 / 1500)
 
 ```text
-v0.8.0: text-to-animation with Epic's Kimodo
-• In an Unreal Engine 5.9 project with Kimodo, ask the AI "make Manny walk and wave": it writes the text, generates the animation in the background, bakes it with its root motion and saves it to the Library as FBX.
-• Use those animations in 5.8.4 or 5.9: "Send to Unreal" imports them onto a skeleton that already exists, chosen by its bones, and the AI moves them to another character (a MetaHuman too) with the engine's IK Retargeter.
-• Kimodo in the Project view: state of the plugins and the token, the step-by-step "How to set up Kimodo" guide and "Prepare with Kimodo". The token is pasted only in the editor; the app never asks for it.
-• "Animations" tab in the Library, with the text sent and "Copy text".
-• In 5.8.4 the app does not let it generate and explains how to do it in 5.9 and import it.
+v0.9.0: up to date with Unreal Engine 5.9, UEFN 44 and the new Epic Games Launcher
+• The final Unreal Engine 5.9 is the reference version: the plugin is rebuilt and the whole app was reviewed on it. 5.8.4 is still supported.
+• UEFN 44: the app finds UEFN and your projects again with the new Epic Games Launcher, and the AI writes and compiles Verse on 43 and 44. If it cannot find UEFN, choose the folder or the project yourself.
+• Themes and colors: ten themes, including Nord, Dracula, Catppuccin, Solarized and Gruvbox, plus your own with a contrast warning.
+• More control: subscription agents always work in the permission mode that matches your autonomy level.
+• More reliable Kimodo: it respects the length you ask for and takes one step less to set up.
+• If the editor is busy, the app waits and retries.
 ```
 
 ---
 
 ## Product features (up to 20)
 
-**1.** (56 / 200)
+**1.** (58 / 200)
 
 ```text
-Native Unreal Engine 5.8 and 5.9 connection via MCP HTTP
+Native Unreal Engine 5.9 and 5.8.4 connection via MCP HTTP
 ```
 
 **2.** (60 / 200)
@@ -234,10 +235,10 @@ UEFN Verse
 
 ## Short description (up to 270 characters) *
 
-(242 / 270)
+(244 / 270)
 
 ```text
-Native AI copilot for Unreal Engine 5.8, 5.9 and UEFN with Verse. Connects via MCP HTTP to assist with 3D scene creation, world building, and characters and animations from text, prioritizing local execution, open standards, and user privacy.
+Native AI copilot for Unreal Engine 5.9, 5.8.4 and UEFN with Verse. Connects via MCP HTTP to assist with 3D scene creation, world building, and characters and animations from text, prioritizing local execution, open standards, and user privacy.
 ```
 
 ---
@@ -247,7 +248,7 @@ Native AI copilot for Unreal Engine 5.8, 5.9 and UEFN with Verse. Connects via M
 (5848)
 
 ```text
-The application communicates locally with the Unreal Engine 5.8 or 5.9 editor via a local Model Context Protocol HTTP server on localhost (port 8000).
+The application communicates locally with the Unreal Engine 5.9 or 5.8.4 editor via a local Model Context Protocol HTTP server on localhost (port 8000).
 
 Artificial Intelligence features are 100% optional and disabled by default:
 - The app is completely functional without AI configured (project preparation, viewport inspection, 3D library and asset management).

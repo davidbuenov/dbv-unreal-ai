@@ -6,17 +6,17 @@
 
 ## Descripción *
 
-(4238 / 10000)
+(4240 / 10000)
 
 ```text
-DBV Unreal AI es un copiloto de inteligencia artificial nativo para Unreal Engine 5.8 y 5.9, y para UEFN con Verse: ligero, rápido, local por defecto y respetuoso con tu privacidad — sin suscripciones forzosas, sin publicidad y sin telemetría invasiva.
+DBV Unreal AI es un copiloto de inteligencia artificial nativo para Unreal Engine 5.9 y 5.8.4, y para UEFN con Verse: ligero, rápido, local por defecto y respetuoso con tu privacidad — sin suscripciones forzosas, sin publicidad y sin telemetría invasiva.
 
 Conecta directamente con tu editor de Unreal Engine en marcha mediante su servidor nativo Model Context Protocol (MCP) HTTP. Permite crear, modificar y analizar escenas 3D mediante lenguaje natural, generar mundos y objetos con IA y ejecutar secuencias de comandos automatizadas de forma reversible y segura.
 
 Todo el flujo de trabajo con el motor es 100% local. El asistente de IA es flexible y opcional: puedes usar modelos locales con Ollama o LM Studio (sin salir de tu máquina), conectar tus suscripciones existentes a través de agentes CLI (Claude Code, Google Antigravity, GitHub Copilot, Codex, Gemini, Cursor, OpenCode) o usar claves de API en la nube (Anthropic, OpenAI, Google AI Studio, OpenRouter) con control total de costes.
 
 Características principales:
-• Comunicación nativa bidireccional con Unreal Engine 5.8 y 5.9 mediante MCP HTTP (puerto 8000)
+• Comunicación nativa bidireccional con Unreal Engine 5.9 y 5.8.4 mediante MCP HTTP (puerto 8000)
 • UEFN y Verse: la IA escribe Verse con la API real de tu versión, la app lo compila con BuildAll y cada error vuelve a la IA hasta que compila; pruebas en una sesión de UEFN, recetas con Scene Graph y copias de pruebas con UEFNKit
 • Animaciones a partir de texto con el Kimodo de Epic en Unreal Engine 5.9: la IA genera la animación, la hornea con su root motion y la guarda en la Biblioteca; después se importa en la 5.8.4 o en la 5.9 y se lleva a otro personaje, MetaHumans incluidos
 • Contenido de Fab en Unreal Engine 5.8.4 y 5.9: busca y mira cada producto con su miniatura y su enlace antes de instalarlo; solo lo gratuito o lo que ya tienes y compatible con tu editor, Quixel Megascans incluidos
@@ -39,8 +39,8 @@ Características principales:
 • Deshacer seguro de turnos y acciones con un solo clic en Unreal Engine
 • Sistema de Memoria y Plan del Proyecto independiente y versionable en disco
 • Detección automática de múltiples instancias y proyectos de Unreal Engine en paralelo
-• Centro de Ayuda interactivo (F1) con guías de Unreal Engine 5.8, atajos y la guía completa para conectar cada IA, disponible sin conexión
-• Interfaz en español, inglés y chino simplificado, con diseño cálido, modo oscuro y temas de alto contraste
+• Centro de Ayuda interactivo (F1) con guías de Unreal Engine, atajos y la guía completa para conectar cada IA, disponible sin conexión
+• Interfaz en español, inglés y chino simplificado, con diez temas, alto contraste incluido, y uno a tu medida
 • Totalmente privado: tus proyectos y niveles no salen de tu equipo
 • Licencia de código abierto MIT
 ```
@@ -49,25 +49,26 @@ Características principales:
 
 ## Novedades de esta versión
 
-(866 / 1500)
+(813 / 1500)
 
 ```text
-v0.8.0: animaciones a partir de texto con el Kimodo de Epic
-• En un proyecto de Unreal Engine 5.9 con Kimodo, pide a la IA «haz que Manny camine y salude»: escribe el texto, genera la animación en segundo plano, la hornea con su root motion y la guarda en la Biblioteca como FBX.
-• Usa esas animaciones en la 5.8.4 o en la 5.9: «Enviar a Unreal» las importa sobre un esqueleto que ya exista, elegido por sus huesos, y la IA las lleva a otro personaje (también a un MetaHuman) con el IK Retargeter del motor.
-• Kimodo en la vista Proyecto: estado de los plugins y del token, la guía «Cómo configurar Kimodo» paso a paso y «Preparar con Kimodo». El token se pega solo en el editor; la app nunca lo pide.
-• Pestaña «Animaciones» en la Biblioteca, con el texto enviado y «Copiar texto».
-• En la 5.8.4 la app no deja generar y explica cómo hacerlo en la 5.9 e importarlo.
+v0.9.0: al día con Unreal Engine 5.9, UEFN 44 y el nuevo Epic Games Launcher
+• Unreal Engine 5.9 final es la versión de referencia: plugin recompilado y toda la app revisada en ella. La 5.8.4 sigue siendo compatible.
+• UEFN 44: la app vuelve a encontrar UEFN y tus proyectos con el nuevo Epic Games Launcher, y la IA escribe y compila Verse en la 43 y en la 44. Si no encuentra UEFN, elige tú la carpeta o el proyecto.
+• Temas y colores: diez temas, incluidos Nord, Dracula, Catppuccin, Solarized y Gruvbox, y uno a tu medida con aviso de contraste.
+• Más control: los agentes por suscripción trabajan siempre en el modo de permisos que corresponde a tu nivel de autonomía.
+• Kimodo más fiable: respeta la duración que pides y se configura en un paso menos.
+• Si el editor está ocupado, la app espera y reintenta.
 ```
 
 ---
 
 ## Características del producto (hasta 20)
 
-**1.** (56 / 200)
+**1.** (58 / 200)
 
 ```text
-Conexión nativa con Unreal Engine 5.8 y 5.9 vía MCP HTTP
+Conexión nativa con Unreal Engine 5.9 y 5.8.4 vía MCP HTTP
 ```
 
 **2.** (61 / 200)
@@ -234,10 +235,10 @@ UEFN Verse
 
 ## Descripción corta (hasta 270 caracteres) *
 
-(255 / 270)
+(257 / 270)
 
 ```text
-Copiloto nativo de IA para Unreal Engine 5.8, 5.9 y UEFN con Verse. Conecta vía MCP HTTP, asiste en la creación y modificación de escenas 3D, genera mundos, personajes y animaciones a partir de texto, respetando tu privacidad y funcionando de forma local.
+Copiloto nativo de IA para Unreal Engine 5.9, 5.8.4 y UEFN con Verse. Conecta vía MCP HTTP, asiste en la creación y modificación de escenas 3D, genera mundos, personajes y animaciones a partir de texto, respetando tu privacidad y funcionando de forma local.
 ```
 
 ---
@@ -247,7 +248,7 @@ Copiloto nativo de IA para Unreal Engine 5.8, 5.9 y UEFN con Verse. Conecta vía
 (6112)
 
 ```text
-La aplicación se comunica de forma local con el editor de Unreal Engine 5.8 o 5.9 a través de un servidor HTTP Model Context Protocol en localhost (puerto 8000).
+La aplicación se comunica de forma local con el editor de Unreal Engine 5.9 o 5.8.4 a través de un servidor HTTP Model Context Protocol en localhost (puerto 8000).
 
 Las funciones de Inteligencia Artificial son 100% opcionales y están desactivadas por defecto:
 - La app funciona plenamente sin IA configurada (preparación de proyectos, inspección, visualización 3D y biblioteca de assets).

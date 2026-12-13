@@ -1,7 +1,7 @@
 [package]
 name = "dbv-unreal-ai"
 version = "0.8.0"
-description = "DBV Unreal AI — copiloto de IA nativo para Unreal Engine 5.8"
+description = "DBV Unreal AI — copiloto de IA nativo para Unreal Engine 5.9, 5.8.4 y UEFN"
 authors = ["David Bueno Vallejo", "David Bueno Carmona"]
 edition = "2021"
 

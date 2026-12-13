@@ -6,17 +6,17 @@
 
 ## 描述 / Description *
 
-(1933 / 10000)
+(1935 / 10000)
 
 ```text
-DBV Unreal AI 是一款面向 Unreal Engine 5.8、5.9 以及 UEFN（Verse）的原生 AI 助手：轻量、快速、默认在本地运行，并尊重你的隐私——没有强制订阅、没有广告，也没有侵入性的遥测。
+DBV Unreal AI 是一款面向 Unreal Engine 5.9、5.8.4 以及 UEFN（Verse）的原生 AI 助手：轻量、快速、默认在本地运行，并尊重你的隐私——没有强制订阅、没有广告，也没有侵入性的遥测。
 
 它通过 Unreal 编辑器自带的 Model Context Protocol（MCP）HTTP 服务器，直接连接正在运行的编辑器。你可以用自然语言创建、修改和分析 3D 场景，用 AI 生成世界和物体，并以可撤销、安全的方式执行自动化脚本。
 
 与引擎相关的整个工作流程都在本地完成。AI 助手灵活且可选：你可以使用 Ollama 或 LM Studio 运行本地模型（数据不离开你的电脑），通过命令行智能体使用你已有的订阅（Claude Code、Google Antigravity、GitHub Copilot、Codex、Gemini、Cursor、OpenCode），或使用云端 API 密钥（Anthropic、OpenAI、Google AI Studio、OpenRouter），并完全掌控费用。
 
 主要功能：
-• 通过 MCP HTTP（端口 8000）与 Unreal Engine 5.8 和 5.9 原生双向通信
+• 通过 MCP HTTP（端口 8000）与 Unreal Engine 5.9 和 5.8.4 原生双向通信
 • UEFN 与 Verse：AI 依据你所用版本的真实 API 编写 Verse，应用用 BuildAll 编译，每个错误都返回给 AI 直到编译通过；可在 UEFN 会话中测试，提供 Scene Graph 配方，并可用 UEFNKit 制作测试副本
 • 在 Unreal Engine 5.9 中使用 Epic 的 Kimodo 从文本生成动画：AI 生成动画、烘焙根运动并保存到资源库；之后可导入 5.8.4 或 5.9，并转到其他角色（包括 MetaHuman）
 • Unreal Engine 5.8.4 和 5.9 中的 Fab 内容：安装前可查看每个产品的缩略图和链接；只安装免费或已拥有且与你的编辑器兼容的内容，包括 Quixel Megascans
@@ -39,8 +39,8 @@ DBV Unreal AI 是一款面向 Unreal Engine 5.8、5.9 以及 UEFN（Verse）的�
 • 在 Unreal Engine 中一键安全撤销整轮操作
 • 独立、可版本化的项目记忆与计划，保存在磁盘上
 • 自动检测多个同时运行的 Unreal Engine 实例和项目
-• 交互式帮助中心（F1）：Unreal Engine 5.8 指南、快捷键以及连接每种 AI 的完整指南，可离线使用
-• 界面支持简体中文、英语和西班牙语，设计温暖，提供深色模式和高对比度主题
+• 交互式帮助中心（F1）：Unreal Engine 指南、快捷键以及连接每种 AI 的完整指南，可离线使用
+• 界面支持简体中文、英语和西班牙语，提供十种主题（含高对比度）以及自定义主题
 • 完全私密：你的项目和关卡不会离开你的电脑
 • MIT 开源许可证
 ```
@@ -49,25 +49,26 @@ DBV Unreal AI 是一款面向 Unreal Engine 5.8、5.9 以及 UEFN（Verse）的�
 
 ## 此版本的新增功能 / What's new in this version
 
-(377 / 1500)
+(390 / 1500)
 
 ```text
-v0.8.0：使用 Epic 的 Kimodo 从文本生成动画
-• 在装有 Kimodo 的 Unreal Engine 5.9 项目中，让 AI“让 Manny 向前走并挥手”：它会编写文本、在后台生成动画、烘焙根运动，并以 FBX 保存到资源库。
-• 在 5.8.4 或 5.9 中使用这些动画：“发送到 Unreal”会按骨骼选择项目中已有的骨架并导入；AI 还可用引擎的 IK Retargeter 把动画转到其他角色（包括 MetaHuman）。
-• 项目视图中的 Kimodo：插件和令牌状态、分步的“如何配置 Kimodo”指南，以及“使用 Kimodo 准备”。令牌只粘贴到编辑器中，应用从不索要。
-• 资源库新增“动画”标签页，显示发送的文本并可“复制文本”。
-• 在 5.8.4 中应用不允许生成，并说明如何在 5.9 中生成后导入。
+v0.9.0：适配 Unreal Engine 5.9、UEFN 44 和新版 Epic Games Launcher
+• 以 Unreal Engine 5.9 正式版为基准版本：插件已重新编译，并在其上检查了整个应用。仍然兼容 5.8.4。
+• UEFN 44：在新版 Epic Games Launcher 下，应用能重新找到 UEFN 和你的项目；AI 可在 43 和 44 中编写并编译 Verse。如果找不到 UEFN，可手动选择文件夹或项目。
+• 主题与颜色：十种主题（包括 Nord、Dracula、Catppuccin、Solarized 和 Gruvbox），以及带对比度提醒的自定义主题。
+• 更多控制：订阅类智能体始终在与你的自主级别相符的权限模式下工作。
+• Kimodo 更可靠：遵循你要求的时长，配置也少了一步。
+• 编辑器繁忙时，应用会等待并重试。
 ```
 
 ---
 
 ## 产品功能 / Product features (hasta 20)
 
-**1.** (40 / 200)
+**1.** (42 / 200)
 
 ```text
-通过 MCP HTTP 原生连接 Unreal Engine 5.8 和 5.9
+通过 MCP HTTP 原生连接 Unreal Engine 5.9 和 5.8.4
 ```
 
 **2.** (24 / 200)
@@ -234,8 +235,8 @@ UEFN Verse
 
 ## 简短描述 / Short description (hasta 270 caracteres) *
 
-(112 / 270)
+(114 / 270)
 
 ```text
-面向 Unreal Engine 5.8、5.9 和 UEFN（Verse）的原生 AI 助手。通过 MCP HTTP 连接编辑器，协助创建和修改 3D 场景，生成世界、角色以及基于文本的动画，默认在本地运行并尊重你的隐私。
+面向 Unreal Engine 5.9、5.8.4 和 UEFN（Verse）的原生 AI 助手。通过 MCP HTTP 连接编辑器，协助创建和修改 3D 场景，生成世界、角色以及基于文本的动画，默认在本地运行并尊重你的隐私。
 ```
