@@ -16,7 +16,7 @@ y el proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 - **Zoom con el teclado (REQ-145):** Ctrl y + o − (Cmd en Mac) agrandan o reducen toda la ventana.
 
 ### Corregido
-- **El Plan funciona en los proyectos de UEFN (REQ-34, REQ-141):** la vista decía «no existe el proyecto…» porque la app solo sabía sacar la carpeta de un `.uproject`, no de un `.uefnproject`. La caja negra y el recuento de uso de herramientas tenían el mismo fallo.
+- **El Plan funciona en los proyectos de UEFN (REQ-34, REQ-141):** la vista decía «no existe el proyecto…» porque la app solo sabía sacar la carpeta de un `.uproject`, no de un `.uefnproject`. La caja negra y el recuento de uso de herramientas tenían el mismo fallo. Además, la vista *Proyecto* ya ofrece activar la memoria en estos proyectos; antes solo aparecía con un `.uproject`.
 - **Las preguntas de Antigravity enseñan sus respuestas:** todos los botones decían «Permitir una vez» y la respuesta solo se veía al pasar el ratón. Ahora cada botón lleva su respuesta y la tarjeta se titula «El agente te pregunta». Los permisos con varias opciones del mismo tipo también se distinguen.
 - **En el nivel *Total*, la app ya no contesta por ti (REQ-115):** elegía sola la primera respuesta de esas preguntas.
 - **Accesibilidad (REQ-145):** al revisar los cambios de la IA, la casilla de cada fichero se puede marcar con el teclado sin desplegarlo y no se pierde el foco. Los botones que solo llevan un icono tienen nombre para los lectores de pantalla, los bordes de los campos se distinguen en todos los temas y las animaciones se quitan si el sistema lo pide. Sigue sin probarse con un lector de pantalla.

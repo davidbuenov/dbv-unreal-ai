@@ -423,7 +423,9 @@ export function createProjectView(host, deps) {
       const kimodo = live?.ok ? live.value : readiness.kimodo;
       sections.push(kimodoCard(kimodo, { connected, prepare: () => showPlan(readiness.cppBinaries ? 'cpp' : 'python', readiness.proposedPort ?? readiness.mcp?.port ?? null, true) }));
     }
-    if (selected) sections.push(await memoryCard(selected));
+    // También en un proyecto UEFN, y en el conectado si no hay ninguno seleccionado (así se llega desde Plan).
+    const memoryPath = selected ?? uefnProject?.path ?? deps.state.connection?.projectPath;
+    if (memoryPath) sections.push(await memoryCard(memoryPath));
     host.replaceChildren(...sections.filter(Boolean));
   }
 

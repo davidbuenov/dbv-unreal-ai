@@ -63,6 +63,22 @@ describe('Vista Proyecto', () => {
     expect(host.textContent).toContain('Mia.uefnproject');
   });
 
+  it('un proyecto UEFN también permite activar la memoria, seleccionado o solo conectado @spec REQ-34', async () => {
+    const island = { title: 'Mia', path: ISLAND, dir: 'E:/Islas/Mia', compatibilityVersion: '44.00' };
+    const { host, deps } = await pick(ISLAND, { uefn_add_project: island, uefn_overview: { install: null, running: false, projects: [island] }, uefn_diagnostics: [], uefn_skill_status: null });
+    const activate = (root) => [...root.querySelectorAll('button')].find((b) => b.textContent === 'Activar memoria del proyecto');
+    await vi.waitFor(() => expect(activate(host)).toBeTruthy());
+    activate(host).click();
+    const modal = document.createElement('div');
+    modal.append(...deps.openModal.mock.calls[0][0]);
+    activate(modal).click();
+    await vi.waitFor(() => expect(invoked.find(([c]) => c === 'memory_activate')?.[1]).toEqual({ project: ISLAND }));
+
+    const other = document.createElement('div');
+    await createProjectView(other, { ...deps, state: { connection: { status: 'online', projectPath: ISLAND, uefn: true } } }).render();
+    expect(activate(other)).toBeTruthy();
+  });
+
   it('un .uefnproject que no se puede leer se explica y no cambia nada @spec REQ-141', async () => {
     const { deps } = await pick(ISLAND, { uefn_add_project: new Error('no se puede leer') });
     await vi.waitFor(() => expect(deps.toast).toHaveBeenCalledWith('no se puede leer', 'error'));
