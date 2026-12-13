@@ -26,10 +26,10 @@ describe.each(PAGES)('%s', (path) => {
     levels.slice(1).forEach((level, i) => expect(level - levels[i], `encabezado ${i + 2}`).toBeLessThanOrEqual(1));
   });
 
-  it('toda imagen tiene alt y ninguna un src vacío; los enlaces internos existen', () => {
+  it('toda imagen tiene alt y ninguna está sin src; los enlaces internos existen', () => {
     for (const img of page.querySelectorAll('img')) {
       expect(img.hasAttribute('alt')).toBe(true);
-      expect(img.getAttribute('src')).not.toBe('');
+      expect(img.getAttribute('src')).toBeTruthy();
     }
     for (const link of page.querySelectorAll('a[href^="#"]')) expect(page.querySelector(link.getAttribute('href')), link.getAttribute('href')).not.toBeNull();
   });

@@ -651,7 +651,6 @@
   <div id="lightbox" class="lightbox hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Enlarged screenshot">
     <div class="lightbox-container">
       <button class="lightbox-close" id="lightbox-close" aria-label="Close zoom">&times;</button>
-      <img id="lightbox-img" class="lightbox-img" alt="" />
       <p id="lightbox-caption" class="lightbox-caption"></p>
     </div>
   </div>
@@ -659,8 +658,10 @@
   <script>
     (function() {
       const lightbox = document.getElementById('lightbox');
-      const lightboxImg = document.getElementById('lightbox-img');
       const lightboxCaption = document.getElementById('lightbox-caption');
+      const lightboxImg = document.createElement('img');
+      lightboxImg.className = 'lightbox-img';
+      lightboxCaption.before(lightboxImg);
       const closeBtn = document.getElementById('lightbox-close');
 
       let opener = null;

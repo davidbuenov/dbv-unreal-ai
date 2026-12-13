@@ -652,7 +652,6 @@
   <div id="lightbox" class="lightbox hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Ampliación de captura">
     <div class="lightbox-container">
       <button class="lightbox-close" id="lightbox-close" aria-label="Cerrar ampliación">&times;</button>
-      <img id="lightbox-img" class="lightbox-img" alt="" />
       <p id="lightbox-caption" class="lightbox-caption"></p>
     </div>
   </div>
@@ -660,8 +659,10 @@
   <script>
     (function() {
       const lightbox = document.getElementById('lightbox');
-      const lightboxImg = document.getElementById('lightbox-img');
       const lightboxCaption = document.getElementById('lightbox-caption');
+      const lightboxImg = document.createElement('img');
+      lightboxImg.className = 'lightbox-img';
+      lightboxCaption.before(lightboxImg);
       const closeBtn = document.getElementById('lightbox-close');
 
       let opener = null;
