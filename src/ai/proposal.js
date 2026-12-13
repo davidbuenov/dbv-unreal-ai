@@ -17,7 +17,7 @@
 // Las dos vías acaban en `applyChange`.
 //
 
-import { isDocumentPath, isSafeRelativePath } from './paths.js';
+import { DOCUMENT_EXTENSIONS, isDocumentPath, isSafeRelativePath } from './paths.js';
 import { applyRegions, countChanges, diffRegions } from './diff.js';
 
 let nextProposalId = 1;
@@ -87,7 +87,7 @@ function occurrences(text, needle) {
 function pathProblem(path, original) {
   if (!isSafeRelativePath(path)) return `ruta no válida o fuera de la carpeta del documento: ${original}`;
   if (path.split('/').some((part) => part.startsWith('.'))) return `no se pueden tocar ficheros ni carpetas ocultos: ${path}`;
-  if (!isDocumentPath(path)) return `solo se pueden proponer documentos de texto (.md, .markdown, .txt): ${path}`;
+  if (!isDocumentPath(path)) return `solo se pueden proponer ficheros de texto (${DOCUMENT_EXTENSIONS.map((e) => `.${e}`).join(', ')}): ${path}`;
   return null;
 }
 

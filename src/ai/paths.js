@@ -11,8 +11,9 @@
 //
 
 /** Extensiones de los documentos con los que trabaja la IA (las mismas que abre la app). */
-// DBV Unreal AI: las mismas que `TEXT_EXTENSIONS` de `src-tauri/src/ai/files.rs` (código y configuración de Unreal).
-export const DOCUMENT_EXTENSIONS = ['md', 'markdown', 'txt', 'ini', 'py', 'h', 'hpp', 'cpp', 'cs', 'uproject', 'uplugin', 'json', 'usf', 'ush'];
+// DBV Unreal AI: las mismas que `TEXT_EXTENSIONS` de `src-tauri/src/ai/files.rs` (código y configuración de Unreal, Verse
+// y documentación). `tests/app/documentExtensions.test.js` comprueba que no se separen.
+export const DOCUMENT_EXTENSIONS = ['md', 'markdown', 'txt', 'ini', 'py', 'h', 'hpp', 'cpp', 'c', 'inl', 'cs', 'uproject', 'uplugin', 'json', 'usf', 'ush', 'verse', 'typ', 'toml', 'bib', 'csv', 'svg'];
 
 /** ¿Es una ruta relativa que no sale de la carpeta del documento? */
 export function isSafeRelativePath(value) {

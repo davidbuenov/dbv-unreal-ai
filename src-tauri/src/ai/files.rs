@@ -24,7 +24,9 @@ use super::AiError;
 /// Extensiones de los documentos con los que trabaja la IA (las mismas que abre la app).
 /// ADAPTAR a tu app (docs/IA.md, «Qué adaptar»): es la barrera de verdad; `src/ai/paths.js` es solo la primera.
 // DBV Unreal AI: además del Markdown, el código y la configuración de un proyecto de Unreal (REQ-13), y Verse en UEFN (REQ-127).
-pub const TEXT_EXTENSIONS: [&str; 15] = ["md", "markdown", "txt", "ini", "py", "h", "hpp", "cpp", "cs", "uproject", "uplugin", "json", "usf", "ush", "verse"];
+// y la documentación auxiliar (REQ-22). Todo lo que `code_policy.rs` deja cambiar tiene que estar aquí.
+pub const TEXT_EXTENSIONS: [&str; 22] =
+    ["md", "markdown", "txt", "ini", "py", "h", "hpp", "cpp", "c", "inl", "cs", "uproject", "uplugin", "json", "usf", "ush", "verse", "typ", "toml", "bib", "csv", "svg"];
 /// Tope de lectura de un fichero.
 pub const MAX_READ_BYTES: u64 = 2 * 1024 * 1024;
 /// Niveles de carpeta que se recorren como máximo al listar o buscar.
@@ -228,7 +230,7 @@ pub async fn ai_list_files(root: String) -> Result<Vec<String>, AiError> {
 pub async fn ai_read_file(root: String, relative: String) -> Result<String, AiError> {
     let path = resolve_inside(&root, &relative)?;
     if !is_text_document(&path) {
-        return Err(AiError::BadRequest(format!("«{relative}» no es un documento de texto (.md, .markdown, .txt)")));
+        return Err(AiError::BadRequest(format!("«{relative}» no es un fichero de texto que la app pueda cambiar o leer")));
     }
     tauri::async_runtime::spawn_blocking(move || read_limited(&path)).await.map_err(|e| AiError::Server(e.to_string()))?
 }
@@ -245,7 +247,7 @@ pub async fn ai_search_files(root: String, query: String) -> Result<Vec<Hit>, Ai
 pub async fn ai_write_file(root: String, relative: String, content: String) -> Result<(), AiError> {
     let path = resolve_inside(&root, &relative)?;
     if !is_text_document(&path) {
-        return Err(AiError::BadRequest(format!("«{relative}» no es un documento de texto (.md, .markdown, .txt)")));
+        return Err(AiError::BadRequest(format!("«{relative}» no es un fichero de texto que la app pueda cambiar o leer")));
     }
     // DBV Unreal AI (REQ-127): un `.verse` de un proyecto abierto en UEFN se escribe por su MCP (`WriteFile`).
     tauri::async_runtime::spawn_blocking(move || match crate::unreal::uefn::verse::editor_write(Path::new(&root), &relative, &content) {

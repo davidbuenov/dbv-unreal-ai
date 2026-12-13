@@ -162,6 +162,15 @@ mod tests {
         }
     }
 
+    /// Regresión (2026-12-13, la vio el usuario): la regla ya dejaba cambiar un `.typ`, pero la barrera de extensiones lo
+    /// rechazaba después. Todo lo permitido aquí tiene que poder leerse y escribirse. @spec REQ-22, REQ-127
+    #[test]
+    fn todo_lo_permitido_pasa_tambien_la_barrera_de_extensiones() {
+        for extension in SOURCE_EXTENSIONS.iter().chain(&DOC_EXTENSIONS).chain(&["py", "ini", "verse"]) {
+            assert!(crate::ai::files::TEXT_EXTENSIONS.contains(extension), "falta .{extension} en TEXT_EXTENSIONS");
+        }
+    }
+
     #[test]
     fn en_uefn_solo_verse_de_content_y_documentacion() {
         // @spec REQ-127
