@@ -101,7 +101,9 @@ export function createReviewCard({ proposal, check, apply, onDone, openFile }) {
         recheck();
       });
       toggle.append(box, el('span', '', t('ai.hunkLine').replace('{n}', String(region.baseStart + 1))));
+      box.dataset.focusKey = `${file.path}#${region.id}`;
       const pre = el('pre', 'ai-hunk__diff');
+      pre.tabIndex = 0;
       for (const line of region.removed) pre.append(el('span', 'ai-hunk__del', `- ${line}\n`));
       for (const line of region.added) pre.append(el('span', 'ai-hunk__add', `+ ${line}\n`));
       hunk.append(toggle, pre);
@@ -110,17 +112,26 @@ export function createReviewCard({ proposal, check, apply, onDone, openFile }) {
   }
 
   function renderFiles() {
+    // Se reconstruye con cada casilla: se conservan los ficheros abiertos y el control que tenía el foco.
+    const openPaths = new Set([...list.querySelectorAll('details[open]')].map((node) => node.dataset.path));
+    const focusKey = list.contains(document.activeElement) ? document.activeElement.dataset.focusKey : null;
     list.replaceChildren();
     for (const file of proposal.files.values()) {
-      const row = el('details', 'ai-file');
+      // La casilla va al lado del desplegable, no dentro de su `<summary>`: un control dentro de otro no se anuncia.
+      const card = el('div', 'ai-file ai-file--selectable');
+      const row = el('details', 'ai-file__details');
+      row.dataset.path = file.path;
+      row.open = openPaths.has(file.path);
       const summary = el('summary', 'ai-file__summary');
       const box = document.createElement('input');
       box.type = 'checkbox';
+      box.className = 'ai-file__accept';
       box.title = t('ai.acceptFile');
+      box.setAttribute('aria-label', `${t('ai.acceptFile')}: ${file.path}`);
+      box.dataset.focusKey = file.path;
       const all = file.regions.filter((r) => r.type === 'change').length;
       box.checked = file.accepted.size > 0;
       box.indeterminate = file.accepted.size > 0 && file.accepted.size < all;
-      box.addEventListener('click', (event) => event.stopPropagation());
       box.addEventListener('change', () => {
         setAll(file, box.checked);
         renderFiles();
@@ -129,7 +140,7 @@ export function createReviewCard({ proposal, check, apply, onDone, openFile }) {
       const kind = el('span', `ai-file__kind ai-file__kind--${file.kind}`, t(`ai.kind.${file.kind}`));
       const name = el('span', 'ai-file__path', file.path);
       const { added, removed } = fileStats(file);
-      summary.append(box, kind, name, el('span', 'ai-file__stats', `+${added} −${removed}`));
+      summary.append(kind, name, el('span', 'ai-file__stats', `+${added} −${removed}`));
       row.append(summary);
       const body = el('div', 'ai-file__body');
       const hunks = el('div', 'ai-file__hunks');
@@ -139,6 +150,7 @@ export function createReviewCard({ proposal, check, apply, onDone, openFile }) {
         button(t('ai.retouch'), () => {
           const area = document.createElement('textarea');
           area.className = 'ai-file__editor';
+          area.setAttribute('aria-label', `${t('ai.retouch')}: ${file.path}`);
           area.value = file.proposed;
           area.spellcheck = false;
           const save = button(t('ai.retouchSave'), () => {
@@ -147,13 +159,16 @@ export function createReviewCard({ proposal, check, apply, onDone, openFile }) {
             recheck();
           }, 'button button--primary button--compact');
           body.replaceChildren(area, save);
+          area.focus();
         }),
       );
       if (file.kind !== 'create') tools.append(button(t('ai.openFile'), () => openFile(file.path)));
       body.append(hunks, tools);
       row.append(body);
-      list.append(row);
+      card.append(box, row);
+      list.append(card);
     }
+    if (focusKey) [...list.querySelectorAll('[data-focus-key]')].find((node) => node.dataset.focusKey === focusKey)?.focus();
   }
 
   const applyButton = button(
@@ -189,6 +204,7 @@ export function createReviewCard({ proposal, check, apply, onDone, openFile }) {
       text.append(el('p', 'ai-review__done', t(done ? 'ai.undone' : 'ai.undoPartial')));
     });
     actions.replaceChildren(text, undoButton);
+    undoButton.focus(); // «Aplicar», que tenía el foco, ya no está
   }
 
   renderFiles();

@@ -7,7 +7,7 @@
 //
 // CANÓNICO: se lleva a cada app con `scripts/sync-ai.mjs`. No depende de la configuración de ninguna app.
 //
-// @spec RF-10
+// @spec RF-10, RF-13
 
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -46,22 +46,32 @@ describe('catálogo', () => {
     expect(T.CUSTOM_THEME_KEYS).toHaveLength(18);
   });
 
+  // WCAG 2.2 AA: 4,5:1 en todo texto (1.4.3) y 3:1 en lo que delimita un control y en el foco (1.4.11).
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const tint = (color, ground) => `#${rgb(ground).map((v, i) => Math.round(v + (rgb(color)[i] - v) * 0.15).toString(16).padStart(2, '0')).join('')}`;
   for (const id of T.ALL_THEME_IDS) {
-    it(`${id}: todos los colores valen y se leen`, () => {
+    it(`${id}: todos los colores valen y cumplen WCAG AA`, () => {
       const { tokens } = T.describe(id);
       for (const key of T.CUSTOM_THEME_KEYS) expect(tokens[key], key).toMatch(/^#[0-9a-f]{6}$/);
       for (const bg of ['--bg-primary', '--bg-secondary', '--bg-tertiary']) {
         expect(ratio(tokens, '--text-primary', bg), `texto sobre ${bg}`).toBeGreaterThanOrEqual(4.5);
-        expect(ratio(tokens, '--text-secondary', bg), `secundario sobre ${bg}`).toBeGreaterThanOrEqual(3);
-        expect(ratio(tokens, '--text-muted', bg), `apagado sobre ${bg}`).toBeGreaterThanOrEqual(3);
+        expect(ratio(tokens, '--text-secondary', bg), `secundario sobre ${bg}`).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(tokens, '--text-muted', bg), `apagado sobre ${bg}`).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(tokens, '--accent-text', bg), `enlace sobre ${bg}`).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(tokens, '--control-border', bg), `borde de un campo sobre ${bg}`).toBeGreaterThanOrEqual(3);
+        expect(ratio(tokens, '--accent', bg), `foco sobre ${bg}`).toBeGreaterThanOrEqual(3);
       }
       for (const key of T.CUSTOM_THEME_KEYS.filter((k) => /^--code-(?!bg)/.test(k))) {
-        expect(ratio(tokens, key, '--code-bg'), key).toBeGreaterThanOrEqual(3);
+        expect(ratio(tokens, key, '--code-bg'), key).toBeGreaterThanOrEqual(4.5);
       }
-      for (const key of ['--status-ok', '--status-warn', '--status-error', '--alert-important', '--accent']) {
-        expect(ratio(tokens, key, '--bg-primary'), key).toBeGreaterThanOrEqual(3);
+      const badges = ['--status-ok', '--status-warn', '--status-warning', '--status-error', '--alert-note', '--alert-tip', '--alert-important', '--alert-warning', '--alert-caution', '--accent-text'];
+      for (const key of badges) {
+        for (const bg of ['--bg-primary', '--bg-secondary']) {
+          expect(ratio(tokens, key, bg), `${key} sobre ${bg}`).toBeGreaterThanOrEqual(4.5);
+          expect(T.contrastRatio(tokens[key], tint(tokens[key], tokens[bg])), `distintivo ${key} en ${bg}`).toBeGreaterThanOrEqual(4.5);
+        }
       }
-      expect(ratio(tokens, '--on-accent', '--accent'), 'botón principal').toBeGreaterThanOrEqual(4.5);
+      for (const button of ['--accent', '--accent-hover']) expect(ratio(tokens, '--on-accent', button), `botón principal ${button}`).toBeGreaterThanOrEqual(4.5);
     });
   }
 });
@@ -114,6 +124,15 @@ describe('arranque', () => {
     expect(active()).toBe('light');
     on.storage({ key: themes.STORAGE_KEY });
     expect(active()).toBe('dracula');
+  });
+
+  it('los colores que elige quien lo usa no se cambian, aunque se lean mal; los que se deducen de ellos, sí', () => {
+    const { themes } = boot();
+    themes.setCustom({ '--bg-primary': '#ffffff', '--bg-secondary': '#ffffff', '--bg-tertiary': '#ffffff', '--text-muted': '#dddddd', '--accent': '#ffcc00' });
+    const { tokens } = themes.describe('custom');
+    expect(tokens['--text-muted']).toBe('#dddddd');
+    expect(tokens['--accent']).toBe('#ffcc00');
+    expect(T.contrastRatio(tokens['--accent-text'], '#ffffff')).toBeGreaterThanOrEqual(4.5);
   });
 
   it('no pone estilos en línea en <html>, que ganarían a los de impresión', () => {

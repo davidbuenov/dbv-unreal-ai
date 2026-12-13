@@ -30,7 +30,11 @@ function el(tag, className, text) {
 function button(label, onClick, className = 'icon-button icon-button--small', title = '') {
   const node = el('button', className, label);
   node.type = 'button';
-  if (title) node.title = title;
+  if (title) {
+    node.title = title;
+    // Un icono no dice nada en un lector de pantalla. Con texto, el nombre es el texto: si no, no responde al control por voz.
+    if (!/\p{L}/u.test(label)) node.setAttribute('aria-label', title);
+  }
   node.addEventListener('click', onClick);
   return node;
 }

@@ -31,11 +31,11 @@
     - [x] Preguntas de Antigravity: cada botón con su respuesta, y nunca se contestan solas (`isAgentQuestion`).
     - [x] Escribir a la IA mientras trabaja (REQ-146): cola, *Enviar ahora* y `_session/steering`.
     - [ ] Probar las tres cosas en la app con el proyecto UEFN y Antigravity; REQ-146, también con Claude Code y con un modelo integrado.
-    - [ ] Llevar a `dbv-tauri-starter` lo de `src/ai/`: `isAgentQuestion`, `optionLabel`, la cola de mensajes, `steer` y `takeMessages`.
-  - **Siguiente versión (accesibilidad, anotado el 2026-12-13):** ya resuelto en `dbv-tauri-starter` `template-v0.7.0`; traerlo de allí:
-    - [ ] Sacar la casilla de cada fichero fuera del `<summary>` en `src/ai/reviewView.js`: un lector de pantalla no la anuncia. Al marcarla, conservar el foco y el fichero desplegado.
-    - [ ] Activar el zoom con Ctrl y + o −: `zoomHotkeysEnabled: true` en la ventana de `tauri.conf.json` y el permiso `core:webview:allow-set-webview-zoom`.
-    - [ ] Pasar `node scripts/sync-ai.mjs --check-all ..` desde el starter y traer el resto de ficheros comunes (temas, Markdown, guía, `dialogFocus.js`).
+    - [ ] Llevar a `dbv-tauri-starter` lo de `src/ai/`: `isAgentQuestion`, `optionLabel`, la cola de mensajes, `steer`, `takeMessages` y el `aria-label` de `chatPanel.js` solo en botones de icono. Hasta entonces, **no usar `sync-ai.mjs --apply` en esta app**: pisaría `acpSession.js` y sus tests.
+  - **Siguiente versión (accesibilidad, anotado el 2026-12-13):** traído de `dbv-tauri-starter` `template-v0.7.0`; comprobado con axe en los 10 temas (`npm run test:e2e`, nuevo `a11y.e2e.mjs`), falta verlo en la app real:
+    - [x] Sacar la casilla de cada fichero fuera del `<summary>` en `src/ai/reviewView.js`: un lector de pantalla no la anuncia. Al marcarla, conservar el foco y el fichero desplegado.
+    - [x] Activar el zoom con Ctrl y + o −: `zoomHotkeysEnabled: true` en la ventana de `tauri.conf.json` y el permiso `core:webview:allow-set-webview-zoom`.
+    - [x] Pasar `node scripts/sync-ai.mjs --check-all ..` desde el starter y traer el resto de ficheros comunes (temas, Markdown, guía, `dialogFocus.js`).
     - [ ] Probar con un lector de pantalla real (NVDA o Narrador). Hasta entonces, la web dice «revisada con WCAG 2.2 AA», no «cumple».
     - [ ] Actualizar `dbv-specs-ops` a la 3.4.0, que hace obligatoria la revisión de accesibilidad en `/test`.
   - **Propuesto:** llevar al starter el `timeout` de `connectWizard.test.js`; archivar `task.md` (152 KB) y `memory.md` (123 KB).

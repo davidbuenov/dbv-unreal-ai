@@ -13,11 +13,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 - **Write to the AI while it works (REQ-146):** the *Send* button is no longer blocked. The built-in assistant reads your message before its next step, and Claude Code and Codex receive it in the middle of the task. With other agents, such as Antigravity, it waits in a visible queue and is sent when they finish; *Send now* interrupts what they are doing so they read it right away, without losing the conversation. If the agent has asked you a question, what you write is the answer. With *Stop*, anything in the queue goes back to the text box.
+- **Keyboard zoom (REQ-145):** Ctrl and + or − (Cmd on Mac) make the whole window larger or smaller.
 
 ### Fixed
 - **The Plan works in UEFN projects (REQ-34, REQ-141):** the view said the project did not exist because the app could only get the folder from a `.uproject`, not from a `.uefnproject`. The black box and the tool usage count had the same bug.
 - **Antigravity's questions show their answers:** every button said "Allow once" and the answer was only visible on hover. Each button now carries its answer and the card is titled "The agent is asking you". Permissions with several options of the same kind can also be told apart.
 - **At the *Full* level, the app no longer answers for you (REQ-115):** it picked the first answer to those questions on its own.
+- **Accessibility (REQ-145):** when reviewing the AI's changes, each file's checkbox can be ticked from the keyboard without expanding the file, and focus is not lost. Icon-only buttons have a name for screen readers, field borders stand out in every theme, and animations are removed if the system asks for it. Still not tested with a screen reader.
+- **The top bar is no longer cut off** in narrow windows or at high zoom: it wraps to two rows.
 
 ### Changed
 - **On Windows, Microsoft Store only:** the GitHub Release no longer carries the `.exe` and `.msi` installers (also removed from v0.9.0), and the README and the website no longer link to them. The macOS and Linux ones stay in Releases.

@@ -266,6 +266,7 @@ export function createInlineAi({ host, complete }) {
     });
     const closeButton = button('✕', close, 'icon-button icon-button--small');
     closeButton.title = t('action.close');
+    closeButton.setAttribute('aria-label', t('action.close'));
     const top = el('div', 'ai-inline-bar__top');
     top.append(input, closeButton);
     bar.append(top, actionsRow, result);

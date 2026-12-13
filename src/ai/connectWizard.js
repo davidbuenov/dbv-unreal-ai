@@ -329,6 +329,7 @@ export function createConnectWizard({ host, backend, onChanged, onAgent, notify 
       notify(t('ai.agentModelsRefreshed'));
     }, 'button button--compact button--ghost ai-agent-refresh');
     refreshBtn.title = t('ai.agentRefreshModels');
+    refreshBtn.setAttribute('aria-label', t('ai.agentRefreshModels'));
 
     modelControl.append(modelSelect, refreshBtn);
     rowModel.append(labelModel, modelControl);
@@ -481,6 +482,7 @@ export function createConnectWizard({ host, backend, onChanged, onAgent, notify 
           if (conn) {
             const gearBtn = button('⚙️', () => toggleAgentSettings(item, conn, agentKey), 'button button--compact button--ghost ai-agent-gear');
             gearBtn.title = t('ai.agentSettings');
+            gearBtn.setAttribute('aria-label', `${t('ai.agentSettings')}: ${conn.name || agentKey}`);
             item.append(gearBtn);
           }
         } else if (onAgent) {
@@ -584,7 +586,9 @@ export function createConnectWizard({ host, backend, onChanged, onAgent, notify 
         }
       });
       const provider = providers.find((p) => p.provider === connection.provider);
-      radio.setAttribute('aria-label', `${t('ai.makeActive')}: ${connection.name || connection.id}`);
+      // Con varias conexiones, cada control dice de cuál es.
+      const which = connection.name || connection.id;
+      radio.setAttribute('aria-label', `${t('ai.makeActive')}: ${which}`);
 
       // Badge semántico de categoría
       let badgeClass = 'ai-badge--local';
@@ -613,21 +617,24 @@ export function createConnectWizard({ host, backend, onChanged, onAgent, notify 
       if (connection.provider === 'agent') {
         const gearBtn = button('⚙️', () => toggleAgentSettings(item, connection, agentKey), 'button button--compact button--ghost ai-agent-gear');
         gearBtn.title = t('ai.agentSettings');
+        gearBtn.setAttribute('aria-label', `${t('ai.agentSettings')}: ${which}`);
         item.append(gearBtn);
       } else {
-        item.append(button(t('ai.edit'), () => openForm(form, connection), 'button button--compact button--ghost'));
+        const editBtn = button(t('ai.edit'), () => openForm(form, connection), 'button button--compact button--ghost');
+        editBtn.setAttribute('aria-label', `${t('ai.edit')}: ${which}`);
+        item.append(editBtn);
       }
-      item.append(
-        button(t('ai.delete'), async () => {
-          const deleted = await backend.aiDeleteConnection(connection.id);
-          if (deleted.ok) {
-            file = deleted.value;
-            onChanged(file);
-            renderConnections(section, form);
-            if (detectedSection && formSection) renderDetection(detectedSection, formSection);
-          } else notify(deleted.error.message, 'error');
-        }, 'button button--compact button--ghost'),
-      );
+      const deleteBtn = button(t('ai.delete'), async () => {
+        const deleted = await backend.aiDeleteConnection(connection.id);
+        if (deleted.ok) {
+          file = deleted.value;
+          onChanged(file);
+          renderConnections(section, form);
+          if (detectedSection && formSection) renderDetection(detectedSection, formSection);
+        } else notify(deleted.error.message, 'error');
+      }, 'button button--compact button--ghost');
+      deleteBtn.setAttribute('aria-label', `${t('ai.delete')}: ${which}`);
+      item.append(deleteBtn);
       list.append(item);
     }
     section.append(list);

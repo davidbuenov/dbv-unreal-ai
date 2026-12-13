@@ -147,8 +147,14 @@ export async function launch({ appDir, docPath, docContent, extraInvoke = '{}', 
       }
     },
     async key(key, code, vk, modifiers = 0) {
-      await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key, code, windowsVirtualKeyCode: vk, modifiers });
+      // Sin su texto, Enter no pulsa el botón que tiene el foco.
+      const press = key === 'Enter' ? { type: 'keyDown', text: '\r' } : { type: 'rawKeyDown' };
+      await send('Input.dispatchKeyEvent', { ...press, key, code, windowsVirtualKeyCode: vk, modifiers });
       await send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: vk, modifiers });
+    },
+    /** Cambia el tamaño de la página sin el mínimo que impone la ventana. */
+    async viewport(width, height) {
+      await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
     },
     sleep,
     async screenshot(file) {

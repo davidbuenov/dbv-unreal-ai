@@ -13,8 +13,7 @@
 
   /** Contraste mínimo de un color que se usa como texto (WCAG AA). */
   var MIN_CONTRAST = 4.5;
-  var TINT = 0.14;
-  var STATUS_KEYS = ['--status-ok', '--status-warn', '--status-warning', '--status-error'];
+  var TINT = 0.15;
 
   function channels(hex) {
     return [1, 3, 5].map(function (i) { return parseInt(hex.slice(i, i + 2), 16); });
@@ -38,7 +37,7 @@
     return '#' + rgb.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
   }
 
-  /** El fondo de un distintivo o un aviso: `color` al 14 % sobre `ground`, como en `styles.css`. */
+  /** El fondo de un distintivo o un aviso: `color` al 15 % sobre `ground`, como en `styles.css`. */
   function tinted(color, ground) {
     return ground.map(function (v, i) { return Math.round(v + (color[i] - v) * TINT); });
   }
@@ -65,7 +64,7 @@
 
   /**
    * Colores con significado propio (DESIGN.md), deducidos de los del tema para que existan en los 11.
-   * También ajusta los de estado: aquí son texto sobre tarjetas, y en Sepia los del catálogo no llegan a AA.
+   * Los demás (estado, enlaces, texto apagado y código) ya salen legibles de `themes.js`.
    */
   function extraTokens(tokens, isDark) {
     var sources = {
@@ -76,19 +75,13 @@
       '--unreal-online': tokens['--status-ok'],
       '--unreal-needs-prep': tokens['--status-warn'],
       '--unreal-offline': tokens['--text-muted'],
-      '--accent-text': tokens['--accent'],
       '--action-modify': isDark ? '#f0883e' : '#bc4c00',
     };
-    STATUS_KEYS.forEach(function (key) { sources[key] = tokens[key]; });
     var backgrounds = [tokens['--bg-primary'], tokens['--bg-secondary'], tokens['--bg-tertiary']];
     var result = {};
     // Los distintivos y avisos van sobre la página o una tarjeta, no sobre el tercer fondo (botones).
     var cards = backgrounds.slice(0, 2);
     Object.keys(sources).forEach(function (key) { result[key] = legible(sources[key], backgrounds, isDark, cards); });
-    // El texto apagado es un color de la paleta: se lee sobre los tres fondos, pero nunca lleva distintivo.
-    result['--text-muted'] = legible(tokens['--text-muted'], backgrounds, isDark);
-    Object.keys(tokens).filter(function (key) { return /^--code-(?!bg)/.test(key); })
-      .forEach(function (key) { result[key] = legible(tokens[key], [tokens['--code-bg']], isDark); });
     return result;
   }
 

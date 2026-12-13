@@ -77,6 +77,39 @@
     return l1 === null || l2 === null ? 1 : (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
   }
 
+  /** Contraste mínimo de un texto y de lo que delimita un control (WCAG 2.2 AA, 1.4.3 y 1.4.11). */
+  var MIN_TEXT = 4.5;
+  var MIN_CONTROL = 3;
+  /** Cuánto se rebaja un color para hacer el fondo de su propio distintivo o aviso (lo más que usan las hojas de estilo). */
+  var TINT = 0.15;
+
+  /** `color` rebajado sobre `ground`: el fondo de un distintivo. */
+  function tinted(color, ground) {
+    return ground.map(function (v, i) { return Math.round(v + (color[i] - v) * TINT); });
+  }
+
+  function toHex(rgb) {
+    return '#' + rgb.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
+  }
+
+  /**
+   * `hex` aclarado (tema oscuro) u oscurecido (tema claro) lo justo para distinguirse de todos los `grounds` y, si se
+   * pasan `badgeGrounds`, también de sí mismo rebajado sobre ellos. Si ya cumple, no cambia.
+   */
+  function legible(hex, grounds, isDark, badgeGrounds, min) {
+    var start = channels(hex);
+    var target = isDark ? 255 : 0;
+    var current = hex;
+    function unreadable() {
+      var own = (badgeGrounds || []).map(function (bg) { return toHex(tinted(channels(current), channels(bg))); });
+      return grounds.concat(own).some(function (bg) { return contrastRatio(current, bg) < (min || MIN_TEXT); });
+    }
+    for (var step = 1; step <= 20 && unreadable(); step += 1) {
+      current = toHex(start.map(function (v) { return Math.round(v + ((target - v) * step) / 20); }));
+    }
+    return current;
+  }
+
   function isDarkHex(hex) {
     var lum = relativeLuminance(hex);
     return lum === null ? true : lum <= 0.18;
@@ -85,8 +118,13 @@
   /** Todos los colores de un tema: los 18 de la paleta, los avisos y los que se deducen de ellos. */
   function buildTokens(base, isDark, alerts) {
     var tokens = {};
+    var pages = [base['--bg-primary'], base['--bg-secondary']];
+    var grounds = pages.concat(base['--bg-tertiary']);
     CUSTOM_THEME_KEYS.forEach(function (k) { tokens[k] = base[k]; });
-    ALERT_KEYS.forEach(function (k, i) { tokens[k] = alerts[i]; });
+    // Los avisos y los enlaces son texto, y los avisos van además sobre su propio color rebajado.
+    ALERT_KEYS.forEach(function (k, i) { tokens[k] = legible(alerts[i], grounds, isDark, pages); });
+    tokens['--accent-text'] = legible(base['--accent'], grounds, isDark, pages);
+    tokens['--control-border'] = legible(base['--border'], grounds, isDark, null, MIN_CONTROL);
     tokens['--status-ok'] = tokens['--alert-tip'];
     tokens['--status-warn'] = tokens['--alert-warning'];
     tokens['--status-warning'] = tokens['--alert-warning'];
@@ -102,6 +140,10 @@
   function curated(id, icon, nameKey, isDark, values, alerts) {
     var base = {};
     CUSTOM_THEME_KEYS.forEach(function (k, i) { base[k] = values[i]; });
+    // Solo en los curados: los 18 del Personalizado los elige quien lo usa, y el editor ya avisa si se leen mal.
+    var grounds = [base['--bg-primary'], base['--bg-secondary'], base['--bg-tertiary']];
+    ['--text-secondary', '--text-muted'].forEach(function (k) { base[k] = legible(base[k], grounds, isDark); });
+    CUSTOM_THEME_KEYS.forEach(function (k) { if (/^--code-(?!bg)/.test(k)) base[k] = legible(base[k], [base['--code-bg']], isDark); });
     return { id: id, icon: icon, nameKey: nameKey, isDark: isDark, tokens: buildTokens(base, isDark, alerts) };
   }
 

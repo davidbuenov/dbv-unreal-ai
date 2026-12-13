@@ -23,6 +23,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root { --transition: 0ms; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
 * { box-sizing: border-box; }
@@ -78,7 +79,7 @@ input[type='text'], input[type='password'], input[type='number'], input[type='se
   font: inherit;
   color: var(--text-primary);
   background: var(--bg-primary);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 6px;
   padding: 8px 10px;
 }
@@ -87,8 +88,9 @@ textarea { resize: vertical; min-height: 72px; width: 100%; }
 label { display: grid; gap: 4px; font-size: 12px; font-weight: 500; color: var(--text-secondary); }
 
 /* ─── Estructura de la ventana ──────────────────────────────────────── */
-.app { display: grid; grid-template-columns: 168px 1fr; grid-template-rows: 44px 1fr; height: 100vh; }
+.app { display: grid; grid-template-columns: 168px 1fr; grid-template-rows: minmax(44px, auto) minmax(0, 1fr); height: 100vh; }
 .topbar {
+  flex-wrap: wrap; /* con la ventana estrecha o el zoom alto, los botones pasan a otra línea */
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
@@ -215,7 +217,7 @@ label { display: grid; gap: 4px; font-size: 12px; font-weight: 500; color: var(-
 .unreal-approval--deny { border-left-color: var(--unreal-offline); }
 /* Tarjeta «¿Guardar en la memoria del proyecto?» (REQ-35): acento, no «modificar», porque no cambia el editor (DESIGN.md v0.2). */
 .memory-save { background: var(--bg-secondary); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 12px; margin: 8px 0; display: grid; gap: 6px; }
-.memory-save__entry { width: 100%; resize: vertical; background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
+.memory-save__entry { width: 100%; resize: vertical; background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--control-border); border-radius: 6px; padding: 6px 8px; }
 .memory-save--discard { border-left-color: var(--unreal-offline); }
 .memory-save__row { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: start; }
 .memory-save__row input[type=checkbox] { margin-top: 4px; }

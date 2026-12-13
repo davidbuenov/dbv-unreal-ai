@@ -17,6 +17,7 @@
   "devDependencies": {
     "@choochmeque/tauri-windows-bundle": "^0.1.29",
     "@tauri-apps/cli": "^2",
+    "axe-core": "^4.14.1",
     "jsdom": "^29.1.1",
     "vitest": "^5.0.5"
   },

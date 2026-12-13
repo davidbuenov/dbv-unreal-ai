@@ -37,7 +37,7 @@ import { improvePrompt } from '../generation/promptImprover.js';
 import { createBlackboxBar } from './blackboxBar.js';
 import { createRecipeTools, localized, recipesCard } from './recipes.js';
 import { autoAllow } from '../unreal/agentPermissions.js';
-import { manageDialogFocus } from './dialogFocus.js';
+import '../a11y/dialogFocus.js'; // deja `DBVDialogFocus` en `globalThis`
 import { button, dirName, el } from './dom.js';
 import { confirmCost, createGenerateView } from './generateView.js';
 import { assetThumbnail, createLibraryView, sendBackend } from './libraryView.js';
@@ -791,7 +791,7 @@ export function start() {
     }
   });
 
-  document.querySelectorAll('.modal-overlay').forEach(manageDialogFocus);
+  document.querySelectorAll('.modal-overlay').forEach((overlay) => globalThis.DBVDialogFocus.manage(overlay));
 
   refreshSpent();
   views.project.autoConnect();

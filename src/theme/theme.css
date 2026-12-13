@@ -49,7 +49,7 @@
 /* ─── Botones rápidos y Personalizado ────────────────────────────────── */
 .dbv-theme__slot { display: flex; flex-direction: column; gap: 4px; color: var(--text-secondary); }
 .dbv-theme__select, .dbv-theme__btn {
-  min-width: 0; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px;
+  min-width: 0; min-height: 28px; padding: 5px 8px; border: 1px solid var(--control-border); border-radius: 6px;
   background: var(--bg-secondary); color: var(--text-primary); font: inherit;
 }
 .dbv-theme__btn { padding: 5px 12px; background: var(--bg-tertiary); cursor: pointer; }
@@ -60,7 +60,7 @@
 .dbv-theme__contrast.is-low { color: var(--status-warn); }
 .dbv-theme__colors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; }
 .dbv-theme__color { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--text-secondary); }
-.dbv-theme__color input { flex: none; width: 40px; height: 24px; padding: 1px; border: 1px solid var(--border); border-radius: 4px; background: none; cursor: pointer; }
+.dbv-theme__color input { flex: none; width: 40px; height: 24px; padding: 1px; border: 1px solid var(--control-border); border-radius: 4px; background: none; cursor: pointer; }
 
 @media (max-width: 560px) {
   .dbv-theme__cards, .dbv-theme__slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -9,6 +9,7 @@
     "core:window:allow-set-always-on-top",
     "core:window:allow-request-user-attention",
     "core:app:allow-version",
+    "core:webview:allow-set-webview-zoom",
     "opener:default",
     "dialog:default"
   ]
