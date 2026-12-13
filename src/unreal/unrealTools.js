@@ -728,7 +728,7 @@ export const EDITOR_INSTRUCTIONS_LIMIT = 4000;
 
 /** Dónde va la documentación auxiliar y que hay que decírselo a la persona (REQ-22; igual en UE y en UEFN). */
 export const AUX_DOCS_RULE =
-  'Documentation that is not part of the game (manuals, guides, design notes, in Markdown or Typst) goes in dbv-unreal-ai/docs/, unless the user names another folder or it already lives in docs/. Write it with your file tools, never with shell commands. The first time you create something there, tell the user where it is and that they can add their own documents to that folder. Scripts and generated files (PDF) are not text edits: ask before running anything that creates them.';
+  'Documentation that is not part of the game (manuals, guides, design notes, as .md or .typ) goes in dbv-unreal-ai/docs/, unless the user names another folder or it already lives in docs/. Write it with your file tools, never with shell commands. The first time you create something there, tell the user where it is and that they can put their own files in that folder too. Scripts and generated files (PDF) are not text edits: ask before running anything that creates them.';
 
 /**
  * Las instrucciones que el usuario puso en el MCP del editor (UE 5.9, Project Settings › MCP Server › Instructions),
