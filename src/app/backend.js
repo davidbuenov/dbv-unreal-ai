@@ -157,6 +157,9 @@ export const libraryEntryDir = (id) => call('library_entry_dir', { id });
 export const librarySaveThumbnail = (id, png) => call('library_save_thumbnail', { id, png });
 export const librarySaveOutfitFromUnreal = (stagingDir, name) => call('library_save_outfit_from_unreal', { stagingDir, name: name || null });
 export const generationAllowReference = (path) => call('generation_allow_reference', { path });
+/** Control de versiones del proyecto y punto de guardado en Git. @spec REQ-147 */
+export const projectVersioning = (project) => call('project_versioning', { project });
+export const projectCheckpoint = (project, expected) => call('project_checkpoint', { project, expected });
 // Memoria y tareas del proyecto (`dbv-unreal-ai/` junto al `.uproject`, REQ-34..REQ-38).
 export const memoryStatus = (project) => call('memory_status', { project });
 export const memoryActivate = (project) => call('memory_activate', { project });

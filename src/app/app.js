@@ -13,6 +13,7 @@
 
 import { getLanguage, registerTranslations, t } from '../ai/i18nBridge.js';
 import { createApprovalCard } from '../unreal/approvalCard.js';
+import { createVersioning, createVersionReminder } from '../unreal/versioning.js';
 import { AUTONOMY_LEVELS, autonomyDecision, createPermissionMemory, loadAutonomy, requestKind, requiredMode, saveAutonomy } from '../unreal/permissions.js';
 import { createUnrealTools, describeCapture, pythonNudge, unrealPrompt } from '../unreal/unrealTools.js';
 import { createFabTools } from '../unreal/fabTools.js';
@@ -209,7 +210,10 @@ export function start() {
   document.body.append(blackboxBar.node);
   blackboxBar.start();
   const projectMemory = createProjectMemory({ api, getProject: () => state.connection?.projectPath ?? null, onChange: () => current === 'plan' && views.plan?.render() });
-  views.project = createProjectView($('#view-project'), { state, toast, confirm, openModal, closeModal, onMemoryChanged: () => projectMemory.refresh(), showView: (name) => show(name) });
+  // Control de versiones (REQ-147): tarjeta en Proyecto y recordatorio antes de que trabaje un agente.
+  const versioning = createVersioning({ api, getConnection: () => state.connection, toast, confirm, openModal, closeModal });
+  const remindVersion = createVersionReminder({ versioning, confirm });
+  views.project = createProjectView($('#view-project'), { versioning, state, toast, confirm, openModal, closeModal, onMemoryChanged: () => projectMemory.refresh(), showView: (name) => show(name) });
   /** Lo que se ve de un trabajo terminado: el modelo girando (o su miniatura) y el camino a la biblioteca (REQ-31). */
   async function renderJobResult(record, slot) {
     const listed = record.entryId ? await api.libraryList() : null;
@@ -478,6 +482,8 @@ export function start() {
       formatUsage,
       // Con Convai en el editor, una sugerencia más al empezar (REQ-56, receta inicial de REQ-23).
       extraSuggestions: () => (state.connection?.status === 'online' && state.connection?.convai ? [t('unreal.suggestConvai')] : []),
+      // En «Solo lectura» el agente no cambia nada: no hay de qué avisar (REQ-147).
+      beforeAgentTurn: async () => (loadAutonomy() === 'read' || state.connection?.status !== 'online' ? true : remindVersion(state.connection.projectPath)),
       afterAgentTurn: async ({ startedAt }) => {
         const project = state.connection?.projectPath;
         const read = project ? await api.toolUsageSince(project, startedAt) : null;

@@ -415,7 +415,7 @@ export function createProjectView(host, deps) {
     // Los detalles van justo debajo de la tarjeta del proyecto elegido o, si no hay ninguno elegido, del conectado.
     const target = selected ?? uefnProject?.path ?? deps.state.connection?.projectPath;
     const details = [];
-    const memory = target ? await memoryCard(target) : null;
+    const memory = target ? el('div', { className: 'stack' }, deps.versioning?.card(target), await memoryCard(target)) : null;
     if (uefnProject) details.push(await uefnPanel(uefnProject, uefn.value.install), memory, await kitPanel(uefnProject));
     else if (!selected || !readiness) details.push(memory);
     if (selected && readiness) {

@@ -443,6 +443,25 @@ pub async fn uefn_diagnostics(app: AppHandle, path: String) -> Result<Vec<super:
     .await
 }
 
+// ─── Control de versiones (REQ-147) ────────────────────────────────
+
+/// Control de versiones del proyecto y, si es Git, lo que está sin guardar. Solo lee. @spec REQ-147
+#[tauri::command]
+pub async fn project_versioning(project: String) -> Result<super::versioning::Versioning, UnrealError> {
+    use super::versioning;
+    blocking(move || Ok(versioning::status(&project, crate::ai::detect::which("git").as_deref(), versioning::uefn_config_dir().as_deref()))).await
+}
+
+/// Crea un punto de guardado en Git con los ficheros que la persona ha visto y aceptado. @spec REQ-147
+#[tauri::command]
+pub async fn project_checkpoint(project: String, expected: Vec<String>) -> Result<super::versioning::Checkpoint, UnrealError> {
+    blocking(move || {
+        let git = crate::ai::detect::which("git").ok_or_else(|| UnrealError::NotFound("noGit".into()))?;
+        super::versioning::checkpoint(&git, &crate::paths::project_folder(&project), &expected)
+    })
+    .await
+}
+
 // ─── Skill de Verse de Epic (REQ-124) ──────────────────────────────
 
 fn home_dir() -> PathBuf {

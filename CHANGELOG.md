@@ -13,6 +13,10 @@ y el proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Añadido
 - **Escribir a la IA mientras trabaja (REQ-146):** el botón *Enviar* ya no se bloquea. El asistente integrado lee tu mensaje antes de su siguiente paso, y Claude Code y Codex lo reciben en mitad de la tarea. Con los demás agentes, como Antigravity, queda en una cola a la vista y se envía al acabar; con *Enviar ahora* se interrumpe lo que hace y lo lee ya, sin perder la conversación. Si el agente te ha hecho una pregunta, lo que escribas es la respuesta. Con *Detener*, lo que estuviera en cola vuelve al cuadro de texto.
+- **Control de versiones del proyecto (REQ-147):** la vista *Proyecto* dice si usas Lore, Git, Perforce u otro sistema, y avisa si no tienes ninguno.
+  - **Con Lore en UEFN**, guarda una versión desde la app, y lo activa en un proyecto que aún no lo tenga. Lo hace a través de UEFN, con el proyecto abierto y conectado.
+  - **Con Git**, crea un punto de guardado: un commit en tu rama con los ficheros que te enseña antes. No se sube.
+  - **Antes de que trabaje un agente**, te recuerda guardar una versión si hay cambios pendientes o si el proyecto no tiene control de versiones. Sale una vez por proyecto cada vez que abres la app y se puede desactivar.
 - **Zoom con el teclado (REQ-145):** Ctrl y + o − (Cmd en Mac) agrandan o reducen toda la ventana.
 
 ### Corregido

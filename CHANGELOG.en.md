@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 - **Write to the AI while it works (REQ-146):** the *Send* button is no longer blocked. The built-in assistant reads your message before its next step, and Claude Code and Codex receive it in the middle of the task. With other agents, such as Antigravity, it waits in a visible queue and is sent when they finish; *Send now* interrupts what they are doing so they read it right away, without losing the conversation. If the agent has asked you a question, what you write is the answer. With *Stop*, anything in the queue goes back to the text box.
+- **Project version control (REQ-147):** the *Project* view says whether you use Lore, Git, Perforce or another system, and warns you if you have none.
+  - **With Lore in UEFN**, it saves a version from the app, and turns Lore on in a project that does not have it yet. It works through UEFN, with the project open and connected.
+  - **With Git**, it creates a checkpoint: a commit on your branch with the files it shows you first. Nothing is pushed.
+  - **Before an agent works**, it reminds you to save a version if there are pending changes or the project has no version control. It appears once per project each time you open the app, and you can turn it off.
 - **Keyboard zoom (REQ-145):** Ctrl and + or − (Cmd on Mac) make the whole window larger or smaller.
 
 ### Fixed

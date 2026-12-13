@@ -36,6 +36,8 @@
     - [x] Documentación en Typst editable en `dbv-unreal-ai/docs/**` y `docs/**` (`code_policy.rs`).
     - [x] Preguntas de Antigravity: cada botón con su respuesta, y nunca se contestan solas (`isAgentQuestion`).
     - [x] Escribir a la IA mientras trabaja (REQ-146): cola, *Enviar ahora* y `_session/steering`.
+    - [x] Control de versiones (REQ-147): detección, Lore a través de UEFN, punto de guardado en Git y recordatorio (`versioning.rs`, `src/unreal/versioning.js`). `host.beforeAgentTurn` en `aiApp.js`, **llevar al starter**.
+    - [ ] Probar REQ-147 en vivo: el contrato de `ValkyrieRevisionControl` solo está grabado en UEFN 43.10; falta confirmar en la 44 `GetRevisionControlStatus`, activar Lore y `CheckIn`.
     - [ ] Probar las tres cosas en la app con el proyecto UEFN y Antigravity; REQ-146, también con Claude Code y con un modelo integrado.
     - [ ] Llevar a `dbv-tauri-starter` lo de `src/ai/`: `isAgentQuestion`, `optionLabel`, la cola de mensajes, `steer`, `takeMessages` y el `aria-label` de `chatPanel.js` solo en botones de icono. Hasta entonces, **no usar `sync-ai.mjs --apply` en esta app**: pisaría `acpSession.js` y sus tests.
   - **Siguiente versión (accesibilidad, anotado el 2026-12-13):** traído de `dbv-tauri-starter` `template-v0.7.0`; comprobado con axe en los 10 temas (`npm run test:e2e`, nuevo `a11y.e2e.mjs`), falta verlo en la app real:

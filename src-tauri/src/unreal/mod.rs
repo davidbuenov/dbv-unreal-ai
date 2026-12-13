@@ -33,6 +33,7 @@ pub mod animation_tools;
 pub mod mcp_client;
 pub mod prepare;
 pub mod uefn;
+pub mod versioning;
 
 use serde::Serialize;
 

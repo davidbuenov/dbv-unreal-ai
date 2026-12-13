@@ -1375,6 +1375,14 @@ El problema de UEFN lo diagnosticó **Rafael Rodríguez Camero** (entrada del La
   - ***Detener*, un error o cambiar de conversación** no envían la cola: el texto vuelve al cuadro.
   - Los adjuntos añadidos durante el turno van con el mensaje siguiente, no con el que está en marcha.
   - *Aceptación:* `tests/app/messageWhileBusy.test.js` en verde y, en vivo, los tres caminos con Antigravity, Claude Code y un modelo con herramientas.
+- [ ] **REQ-147 · Control de versiones del proyecto** *(pedido por el usuario el 2026-12-13; hecho y con tests, falta probarlo en vivo)*:
+  - **Problema:** R-03 prometía avisar si el proyecto no tiene control de versiones y no estaba hecho. Con un agente, la app no puede deshacer lo que cambia en el nivel o en los assets.
+  - **Detección (solo lee):** Git por su repositorio, salvo que ignore el proyecto; en UEFN, `SourceControlProviderName` de `VK_Projects/<projectId>.ini`; en UE, `SourceControlSettings.ini` o las carpetas `.lore`, `.urc`, `.p4config`, `.plastic` y `.svn`. En UEFN manda lo elegido en el editor aunque quede una carpeta `.lore`. Si el editor aún no guardó nada, se dice que no se sabe.
+  - **Lore en UEFN (prioritario: es lo habitual y puede ser el estándar):** estado, guardar versión y activar, con `ValkyrieEditor.ValkyrieRevisionControl` (`GetRevisionControlStatus`, `CheckIn`, `SetProjectRevisionControlProvider`). Nunca con `lore.exe`: Epic pide no usarlo con el proyecto abierto. Antes de cambiar nada se comprueba que UEFN tiene abierto ese proyecto, y se avisa de que la versión se sube.
+  - **Git:** un commit local en la rama actual con la lista exacta que se enseñó. Si cambió, no se guarda. No entran `Intermediate`, `Saved` ni `DerivedDataCache`, ni lo que esté preparado fuera del proyecto. No se salta los hooks ni sube nada. Se rechaza con una fusión a medias, sin rama o sin identidad.
+  - **Recordatorio:** antes del primer turno de un agente por proyecto y arranque, si hay algo que hacer. *Cancelar* devuelve el texto al cuadro. No sale en *Solo lectura*.
+  - **Fuera de alcance:** volver a una versión anterior desde la app, subir a un remoto, crear repositorios Git y guardar versiones de Lore o Perforce en Unreal Engine.
+  - *Aceptación:* `tests/unreal/versioning.test.js` y `unreal::versioning` en verde; en vivo, activar Lore y guardar una versión en un proyecto UEFN de prueba, y un punto de guardado en un proyecto con Git.
 
 ## 🏗️ 4. Propuesta de Solución Técnica (Resumen)
 

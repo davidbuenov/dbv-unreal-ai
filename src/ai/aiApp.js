@@ -768,6 +768,11 @@ export function createAiApp(deps) {
       return;
     }
     if (!(await confirmCloud(connection))) return;
+    // El host puede parar el turno antes de que un agente toque nada (en DBV Unreal AI, REQ-147): el texto no se pierde.
+    if (connection.provider === 'agent' && (await host.beforeAgentTurn?.()) === false) {
+      panel.returnToInput(options.label ?? text);
+      return;
+    }
     host.showPanel(true);
     interrupted = false;
     lastTurn = 'failed';

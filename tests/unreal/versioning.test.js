@@ -1,0 +1,177 @@
+// =============================================================================
+// DBV Unreal AI — Tests del control de versiones: estado, guardar y recordatorio
+// Copyright (c) 2026 David Bueno Vallejo and David Bueno Carmona
+// Licensed under the MIT License. See LICENSE for details.
+// Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
+// =============================================================================
+
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { APP_TRANSLATIONS } from '../../src/app/translations.js';
+import { createVersioning, createVersionReminder, timeAgo, versioningLines, versioningSummary } from '../../src/unreal/versioning.js';
+
+const ISLAND = 'E:/Islas/Mia/Mia.uefnproject';
+const GAME = 'D:/Unreal/Demo/Demo.uproject';
+const ok = (value) => ({ ok: true, value });
+const gitState = (extra = {}) => ({ root: 'D:/Unreal', branch: 'main', lastCommit: 1000, changes: ['Demo/a.uasset'], bytes: 2 * 1024 * 1024, large: [], problem: null, detail: '', ...extra });
+const status = (extra = {}) => ({ bProjectRevisionControlEnabled: true, activeProvider: 'Lore', userProvider: 'Lore', bConnected: true, bHasChangesToCheckIn: true, ...extra });
+
+beforeAll(() => {
+  window.DBV_I18N.register(APP_TRANSLATIONS);
+  window.DBV_I18N.setLang('es');
+});
+
+beforeEach(() => localStorage.clear());
+
+/** `live`: lo que contesta UEFN; `choice`: botón que se pulsa en cada confirmación. */
+function setup({ disk, live = null, project = ISLAND, open = project, choice = () => 'save', toolResult = ok({ isError: false, text: '', value: null }) }) {
+  const calls = [];
+  const modal = { nodes: null, onClose: null };
+  const api = {
+    projectVersioning: vi.fn(async () => ok(disk)),
+    projectCheckpoint: vi.fn(async (_project, files) => ok({ commit: 'abc1234', files: files.length })),
+    uefnOverview: vi.fn(async () => ok({ projects: [{ path: open, open: true }] })),
+    unrealCallTool: vi.fn(async (_endpoint, toolset, tool, args) => {
+      calls.push([tool, args]);
+      if (tool === 'GetRevisionControlStatus') return live ? ok({ isError: false, value: live }) : { ok: false, error: { message: 'no responde' } };
+      return toolResult;
+    }),
+  };
+  const toast = vi.fn();
+  const confirm = vi.fn(async (options) => choice(options));
+  const versioning = createVersioning({
+    api,
+    toast,
+    confirm,
+    getConnection: () => ({ status: 'online', uefn: project === ISLAND, projectPath: project.replace(/\//g, '\\'), endpoint: { port: 8000 } }),
+    openModal: (nodes, { onClose }) => Object.assign(modal, { nodes: nodes.filter(Boolean), onClose }),
+    closeModal: () => modal.onClose?.(),
+  });
+  return { api, calls, toast, confirm, versioning, modal };
+}
+
+const uefnDisk = (extra = {}) => ({ git: null, provider: null, known: true, uefn: true, ...extra });
+const unrealDisk = (extra = {}) => ({ git: null, provider: null, known: true, uefn: false, ...extra });
+
+describe('Control de versiones: qué se enseña', () => {
+  it('distingue Git, Lore, ninguno y no se sabe', () => {
+    expect(versioningSummary({ ...unrealDisk({ git: gitState() }), live: null })).toMatchObject({ kind: 'git', save: 'git' });
+    expect(versioningSummary({ ...uefnDisk({ provider: 'Lore' }), live: null })).toMatchObject({ kind: 'editor', provider: 'Lore', save: null });
+    expect(versioningSummary({ ...uefnDisk(), live: null })).toMatchObject({ kind: 'none', canEnableLore: false });
+    expect(versioningSummary({ ...uefnDisk({ known: false }), live: null }).kind).toBe('unknown');
+  });
+
+  it('con una fusión a medias explica por qué no se puede guardar', () => {
+    const state = { ...unrealDisk({ git: gitState({ problem: 'busy' }) }), live: null };
+    expect(versioningSummary(state).save).toBeNull();
+    expect(versioningLines(state).map((l) => l.text).join(' ')).toContain('fusión');
+  });
+
+  it('ningún estado enseña una clave sin traducir', () => {
+    const states = [
+      ...['noGit', 'busy', 'detached', 'noIdentity', 'error', null].map((problem) => unrealDisk({ git: gitState({ problem }) })),
+      unrealDisk(), unrealDisk({ provider: 'Perforce', git: gitState() }), uefnDisk(), uefnDisk({ known: false }), uefnDisk({ provider: 'Lore' }),
+    ];
+    for (const state of states) for (const line of versioningLines({ ...state, live: null })) expect(line.text).not.toMatch(/vcs\.|\{/);
+  });
+
+  it('dice cuánto hace del último commit', () => {
+    expect(timeAgo(0, 3 * 3600 * 1000)).toBe('hace 3 horas');
+  });
+});
+
+describe('Guardar una versión', () => {
+  it('en UEFN la guarda con Lore a través del editor, tras confirmarlo', async () => {
+    const { versioning, calls, confirm } = setup({ disk: uefnDisk({ provider: 'Lore' }), live: status() });
+    expect(await versioning.save(ISLAND)).toBe(true);
+    expect(confirm.mock.calls[0][0].text).toContain('Se sube al servidor de Lore');
+    expect(calls.map(([tool]) => tool)).toEqual(['GetRevisionControlStatus', 'CheckIn']);
+  });
+
+  it('no toca nada si se cancela o si UEFN tiene abierto otro proyecto', async () => {
+    const cancelled = setup({ disk: uefnDisk({ provider: 'Lore' }), live: status(), choice: () => 'cancel' });
+    expect(await cancelled.versioning.save(ISLAND)).toBe(false);
+    const other = setup({ disk: uefnDisk({ provider: 'Lore' }), live: status(), open: 'E:/Islas/Otra/Otra.uefnproject' });
+    expect(await other.versioning.save(ISLAND)).toBe(false);
+    for (const { calls } of [cancelled, other]) expect(calls.map(([tool]) => tool)).not.toContain('CheckIn');
+  });
+
+  it('un error de la herramienta no cuenta como guardado', async () => {
+    const { versioning, toast } = setup({ disk: uefnDisk({ provider: 'Lore' }), live: status(), toolResult: ok({ isError: true, text: 'sin conexión' }) });
+    expect(await versioning.save(ISLAND)).toBe(false);
+    expect(toast).toHaveBeenLastCalledWith('sin conexión', 'error');
+  });
+
+  it('activa Lore y ofrece subir la primera versión', async () => {
+    const { versioning, calls } = setup({ disk: uefnDisk(), live: status({ activeProvider: 'None', userProvider: '', bConnected: false }), choice: ({ choices }) => choices.at(-1).key });
+    expect(versioningSummary(await versioning.read(ISLAND)).canEnableLore).toBe(true);
+    expect(await versioning.enableLore(ISLAND)).toBe(true);
+    expect(calls.slice(1)).toEqual([['SetProjectRevisionControlProvider', { provider: 'Lore' }], ['CheckIn', { description: 'Punto de guardado (DBV Unreal AI)' }]]);
+  });
+
+  it('en Git enseña la lista y guarda justo esos ficheros', async () => {
+    const { versioning, api, modal } = setup({ disk: unrealDisk({ git: gitState() }), project: GAME });
+    const saving = versioning.save(GAME);
+    await vi.waitFor(() => expect(modal.nodes).not.toBeNull());
+    expect(modal.nodes.map((n) => n.textContent).join(' ')).toContain('Demo/a.uasset');
+    modal.nodes.at(-1).querySelector('.btn-primary').click();
+    expect(await saving).toBe(true);
+    expect(api.projectCheckpoint).toHaveBeenCalledWith(GAME, ['Demo/a.uasset']);
+  });
+
+  it('en Git, cerrar la ventana no guarda nada', async () => {
+    const { versioning, api, modal } = setup({ disk: unrealDisk({ git: gitState() }), project: GAME });
+    const saving = versioning.save(GAME);
+    await vi.waitFor(() => expect(modal.nodes).not.toBeNull());
+    modal.onClose();
+    expect(await saving).toBe(false);
+    expect(api.projectCheckpoint).not.toHaveBeenCalled();
+  });
+
+  it('la tarjeta ofrece activar Lore en un proyecto de UEFN sin nada', async () => {
+    const { versioning } = setup({ disk: uefnDisk(), live: status({ activeProvider: 'None', userProvider: 'None' }) });
+    const card = versioning.card(ISLAND);
+    await vi.waitFor(() => expect(card.textContent).toContain('Activar Lore'));
+    expect(card.textContent).toContain('no tiene control de versiones');
+  });
+});
+
+describe('Recordatorio antes de que trabaje un agente', () => {
+  const remind = (state, choice, saved = true) => {
+    const versioning = { read: vi.fn(async () => state), save: vi.fn(async () => saved), enableLore: vi.fn(async () => saved) };
+    const confirm = vi.fn(async () => choice);
+    return { versioning, confirm, before: createVersionReminder({ versioning, confirm }) };
+  };
+  const pending = { ...unrealDisk({ git: gitState() }), live: null };
+
+  it('avisa una sola vez por proyecto', async () => {
+    const { before, confirm } = remind(pending, 'go');
+    expect(await before(GAME)).toBe(true);
+    expect(await before(GAME)).toBe(true);
+    expect(confirm).toHaveBeenCalledTimes(1);
+  });
+
+  it('«Guardar y continuar» solo continúa si se guardó', async () => {
+    expect(await remind(pending, 'act').before(GAME)).toBe(true);
+    const failed = remind(pending, 'act', false);
+    expect(await failed.before(GAME)).toBe(false);
+    await failed.before(GAME);
+    expect(failed.confirm).toHaveBeenCalledTimes(2);
+  });
+
+  it('cancelar para el turno y «No avisar más» se recuerda', async () => {
+    expect(await remind(pending, 'cancel').before(GAME)).toBe(false);
+    expect(await remind(pending, 'mute').before(GAME)).toBe(true);
+    const later = remind(pending, 'cancel');
+    expect(await later.before(GAME)).toBe(true);
+    expect(later.confirm).not.toHaveBeenCalled();
+  });
+
+  it('calla si todo está guardado, no se sabe o no se puede leer', async () => {
+    const quiet = [{ ...unrealDisk({ git: gitState({ changes: [] }) }), live: null }, { ...uefnDisk({ known: false }), live: null }, null];
+    for (const state of quiet) {
+      const { before, confirm } = remind(state, 'cancel');
+      expect(await before(GAME)).toBe(true);
+      expect(confirm).not.toHaveBeenCalled();
+    }
+  });
+});
