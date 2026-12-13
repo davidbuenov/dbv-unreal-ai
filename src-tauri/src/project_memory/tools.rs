@@ -104,7 +104,7 @@ pub fn specs() -> Vec<Value> {
         ),
         tool(
             "project_task_update",
-            "Mark a task of the plan as done (or reopen it) when you finished it. If the task says how to check it (done when: asset exists …, actor exists …, level is …), the app checks it in the editor and only marks it done if the check passes; if it does not, you get what failed. A task checked by a sentence is confirmed by the user, not by you.",
+            "Mark a task of the plan as done (or reopen it) when you finished it. If the task says how to check it (done when: asset exists …, actor exists …, level is …), the app checks it in the editor and only marks it done if the check passes; if it does not, you get what failed. In UEFN projects the app cannot check the editor, so the user confirms any task with a \"done when\". A task checked by a sentence is confirmed by the user, not by you.",
             json!({ "task": { "type": "string", "description": "The task title (project_tasks_list)." }, "done": { "type": "boolean", "description": "true to mark it done (default), false to reopen it." } }),
             &["task"],
         ),

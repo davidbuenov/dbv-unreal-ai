@@ -3740,6 +3740,9 @@ unreal.AnimGenOfflineMixerExtensions.add_generated_animation_section_async(None,
         let listed = rpc(&mut s, "tools/list", json!({}));
         let names: Vec<&str> = listed["result"]["tools"].as_array().unwrap().iter().filter_map(|t| t["name"].as_str()).collect();
         assert!(names.contains(&"unreal_call_tool") && names.contains(&"generate_3d_model"), "{names:?}");
+        for plan in ["project_tasks_list", "project_tasks_propose", "project_task_update"] {
+            assert!(names.contains(&plan), "el plan del proyecto también: {plan} (REQ-36)");
+        }
         assert!(names.contains(&"verse_reference"), "las de Verse solo aparecen con UEFN (REQ-125)");
         assert!(names.contains(&"uefn_session_start") && names.contains(&"uefn_verse_output"), "las de sesión también (REQ-128)");
         assert!(names.contains(&"uefn_recipes_list") && !names.contains(&"recipes_list"), "con UEFN, sus recetas y no las de UE (REQ-129)");

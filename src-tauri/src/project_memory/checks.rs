@@ -130,13 +130,19 @@ pub fn find_task<'a>(tasks: &'a [Task], title: &str) -> Result<&'a Task, String>
     found
 }
 
+/// ¿Es un proyecto UEFN? Allí no corre nuestro plugin, así que el editor no puede comprobar nada por la app.
+fn is_uefn(project_dir: &Path) -> bool {
+    std::fs::read_dir(project_dir).is_ok_and(|entries| entries.flatten().any(|e| e.path().extension().is_some_and(|x| x.eq_ignore_ascii_case("uefnproject"))))
+}
+
 /// Marca (`done`) o reabre una tarea. Con un criterio comprobable, solo se marca si `run` (el editor) lo confirma;
-/// con uno en texto libre, la IA no la marca: lo confirma la persona en la vista Plan (REQ-37).
+/// con uno en texto libre, la IA no la marca: lo confirma la persona en la vista Plan (REQ-37). En UEFN, todos los
+/// criterios los confirma la persona.
 pub fn update_task(project_dir: &Path, title: &str, done: bool, by_ai: bool, run: impl FnOnce(&str) -> Result<Value, String>) -> Result<Update, String> {
     let snapshot = read(project_dir, Doc::Tasks).map_err(|e| e.to_string())?;
     let tasks = parse_tasks(&snapshot.text);
     let task = find_task(&tasks, title)?.clone();
-    let check = task.criterion.as_deref().and_then(parse);
+    let check = task.criterion.as_deref().and_then(parse).filter(|_| !is_uefn(project_dir));
     let free_text = task.criterion.is_some() && check.is_none();
     let outcome = match (&check, done) {
         (Some(c), true) => Some(run(&python(c)).map(|v| interpret(&v)).unwrap_or_else(|error| Outcome { passed: None, detail: error })),
@@ -219,6 +225,17 @@ mod tests {
         assert!(task(dir.path(), "Build the cabin").done);
         let reopened = update_task(dir.path(), "Build the cabin", false, true, |_| panic!("reabrir no comprueba")).unwrap();
         assert!(reopened.saved && !task(dir.path(), "Build the cabin").done);
+    }
+
+    /// En UEFN no hay plugin que compruebe: el criterio lo confirma la persona, no se queda sin poder marcar.
+    /// @spec REQ-37, REQ-123
+    #[test]
+    fn en_uefn_un_criterio_comprobable_lo_confirma_la_persona() {
+        let dir = project_with_plan();
+        std::fs::write(dir.path().join("Isla.uefnproject"), "{}").unwrap();
+        let by_ai = update_task(dir.path(), "Build the cabin", true, true, |_| panic!("en UEFN no se comprueba en el editor")).unwrap();
+        assert!(!by_ai.saved && by_ai.message.contains("Ask them to confirm"));
+        assert!(update_task(dir.path(), "Build the cabin", true, false, |_| panic!()).unwrap().saved, "la persona sí");
     }
 
     /// El texto libre lo confirma la persona; sin criterio, la IA puede marcarla. @spec REQ-37
