@@ -18,7 +18,7 @@ import { convaiCard, convaiLive, directAccessBanner, hasConvaiToolsets } from '.
 import { kimodoCard } from './kimodoCard.js';
 import { isDbvToolset } from '../unreal/unrealTools.js';
 import { shortVersion, versionMismatch } from '../unreal/engineVersion.js';
-import { uefnDiagnosticCard, uefnKitCard, uefnSection, validKitName } from '../unreal/uefn.js';
+import { uefnDiagnosticCard, uefnKitCard, uefnOpenCards, uefnSection, validKitName } from '../unreal/uefn.js';
 
 const BACKUP_KEY = 'dbv-unreal-ai:lastBackup:';
 
@@ -396,11 +396,13 @@ export function createProjectView(host, deps) {
     const open = editors.ok ? editors.value.filter((e) => e.project) : [];
     const sections = [el('div', { className: 'view-header' }, el('h2', { text: t('project.title') }), el('span', { className: 'spacer' }), button(t('project.refresh'), () => render()), button(t('project.openFile'), pickFile))];
     sections.push(el('div', { className: 'subheading', text: t('project.editors') }));
-    if (!open.length) sections.push(el('p', { className: 'empty', text: t('project.noEditors') }));
+    const openInUefn = uefnOpenCards(uefn.ok ? uefn.value : null, { select: selectUefn });
+    if (!open.length && !openInUefn.length) sections.push(el('p', { className: 'empty', text: t('project.noEditors') }));
     for (const editor of open) {
       const status = el('span', { className: `pill ${editor.listening ? 'pill--online' : 'pill--prep'}`, text: editor.listening ? t('project.listening', { port: String(editor.mcp?.port ?? '') }) : t('project.notListening', { port: String(editor.mcp?.port ?? 8000) }) });
       sections.push(projectCard(editor.editor.project, status));
     }
+    sections.push(...openInUefn);
     const openPaths = new Set(open.map((e) => e.editor.project.toLowerCase()));
     const recentList = recents.ok ? recents.value.filter((p) => !openPaths.has(p.toLowerCase())) : [];
     if (recentList.length) {

@@ -25,7 +25,7 @@ export const ZH_APP = {
   'project.title': '项目',
   'project.refresh': '刷新',
   'project.editors': '已打开的编辑器',
-  'project.noEditors': '没有打开的 Unreal Editor。请打开最近的项目或选择一个项目（.uproject 或 .uefnproject）。',
+  'project.noEditors': '没有打开的 Unreal Editor 或 UEFN。请打开最近的项目或选择一个项目（.uproject 或 .uefnproject）。',
   'project.recents': '最近的项目',
   'uefn.projects': 'UEFN 项目 · UEFN {version}',
   'uefn.projectsOnly': 'UEFN 项目',

@@ -27,8 +27,39 @@ export function uefnRows(overview) {
   return { version, rows };
 }
 
+/** Tarjeta de un proyecto UEFN, con su estado y «Seleccionar». */
+function projectCard(row, { version, running }, actions) {
+  // Con UEFN cerrado se puede abrir por el Launcher (si está instalado); abierto en otro proyecto, se cambia desde UEFN.
+  let status = null;
+  if (row.open) status = el('span', { className: 'pill pill--online', text: t('uefn.open') });
+  else if (running) status = el('span', { className: 'hint', text: t('uefn.switchInUefn') });
+  else if (version && actions.open) status = button(t('uefn.openUefn'), () => actions.open(row.title));
+  const warning = row.newer ? el('p', { className: 'warning', text: t('uefn.newerProject', { project: row.compatibilityVersion, installed: version }) }) : null;
+  return el(
+    'div',
+    { className: 'card editor-card' },
+    el(
+      'div',
+      { className: 'row' },
+      el('div', {}, el('strong', { text: row.title }), ' ', el('span', { className: 'badge badge--accent', text: `[UEFN] ${version}`.trim() }), el('div', { className: 'hint mono', text: row.path }), warning),
+      el('div', { className: 'row' }, status, button(t('project.select'), () => actions.select(row.path))),
+    ),
+  );
+}
+
 /**
- * Sección UEFN de la vista Proyecto (DESIGN.md v0.7.0): `[UEFN]` y la versión junto al nombre, y un aviso si el
+ * Proyectos abiertos en UEFN: van en «Editores abiertos», con los de Unreal, y no en la sección UEFN.
+ * @param {object | null} overview Respuesta de `uefn_overview`.
+ * @param {{select: (path: string) => void}} actions
+ * @returns {HTMLElement[]}
+ */
+export function uefnOpenCards(overview, actions) {
+  const { version, rows } = uefnRows(overview);
+  return rows.filter((row) => row.open).map((row) => projectCard(row, { version, running: true }, actions));
+}
+
+/**
+ * Sección UEFN de la vista Proyecto, con los proyectos que no están abiertos (DESIGN.md v0.7.0): `[UEFN]` y la versión junto al nombre, y un aviso si el
  * proyecto pide una UEFN más nueva que la instalada. Si hay proyectos y no se encuentra UEFN, salen igual con un
  * aviso (REQ-140).
  * @param {object | null} overview Respuesta de `uefn_overview`.
@@ -38,6 +69,9 @@ export function uefnRows(overview) {
  */
 export function uefnSection(overview, actions) {
   const { version, rows } = uefnRows(overview);
+  const closed = rows.filter((row) => !row.open);
+  // Con todo abierto (ya está arriba) y nada que avisar, la sección sobra.
+  if (version && rows.length && !closed.length && !overview.install.chosen) return [];
   const nodes = version || rows.length ? [el('div', { className: 'subheading', text: version ? t('uefn.projects', { version }) : t('uefn.projectsOnly') })] : [];
   if (!version && rows.length) {
     nodes.push(el('div', { className: 'card stack' }, el('p', { className: 'warning', text: t('uefn.notFound') }), actions.pickInstall ? el('div', { className: 'row' }, button(t('uefn.pickInstall'), actions.pickInstall, 'btn-primary')) : null));
@@ -47,26 +81,7 @@ export function uefnSection(overview, actions) {
     nodes.push(el('div', { className: 'row' }, el('span', { className: 'hint', text: t('uefn.chosenFolder', { folder: overview.install.root }) }), actions.clearInstall ? button(t('uefn.autoInstall'), actions.clearInstall, 'btn-ghost') : null));
   }
   if (version && !rows.length) nodes.push(el('p', { className: 'empty', text: t('uefn.noProjects') }));
-  for (const row of rows) {
-    // Con UEFN cerrado se puede abrir por el Launcher (si está instalado); abierto en otro proyecto, se cambia desde UEFN.
-    let status = null;
-    if (row.open) status = el('span', { className: 'pill pill--online', text: t('uefn.open') });
-    else if (overview.running) status = el('span', { className: 'hint', text: t('uefn.switchInUefn') });
-    else if (version && actions.open) status = button(t('uefn.openUefn'), () => actions.open(row.title));
-    const warning = row.newer ? el('p', { className: 'warning', text: t('uefn.newerProject', { project: row.compatibilityVersion, installed: version }) }) : null;
-    nodes.push(
-      el(
-        'div',
-        { className: 'card editor-card' },
-        el(
-          'div',
-          { className: 'row' },
-          el('div', {}, el('strong', { text: row.title }), ' ', el('span', { className: 'badge badge--accent', text: `[UEFN] ${version}`.trim() }), el('div', { className: 'hint mono', text: row.path }), warning),
-          el('div', { className: 'row' }, status, button(t('project.select'), () => actions.select(row.path))),
-        ),
-      ),
-    );
-  }
+  for (const row of closed) nodes.push(projectCard(row, { version, running: overview.running }, actions));
   return nodes;
 }
 

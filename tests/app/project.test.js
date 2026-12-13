@@ -63,6 +63,16 @@ describe('Vista Proyecto', () => {
     expect(host.textContent).toContain('Mia.uefnproject');
   });
 
+  it('el proyecto abierto en UEFN sale en «Editores abiertos» y no se repite abajo @spec REQ-122', async () => {
+    const island = { title: 'Mia', path: ISLAND, dir: 'E:/Islas/Mia', compatibilityVersion: '44.00', open: true };
+    const { host } = await pick(null, { unreal_editors: [], uefn_overview: { install: { root: 'C:/F', version: { version: '44.00' } }, running: true, projects: [island, { ...island, title: 'Otra', path: 'E:/Islas/Otra/Otra.uefnproject', open: false }] } });
+    const text = host.textContent;
+    expect(text).not.toContain('No hay ningún editor');
+    expect(text.indexOf('Mia.uefnproject')).toBeLessThan(text.indexOf('Proyectos UEFN'));
+    expect(text.split('Mia.uefnproject')).toHaveLength(2);
+    expect(text.indexOf('Otra.uefnproject')).toBeGreaterThan(text.indexOf('Proyectos UEFN'));
+  });
+
   it('un proyecto UEFN también permite activar la memoria, seleccionado o solo conectado @spec REQ-34', async () => {
     const island = { title: 'Mia', path: ISLAND, dir: 'E:/Islas/Mia', compatibilityVersion: '44.00' };
     const { host, deps } = await pick(ISLAND, { uefn_add_project: island, uefn_overview: { install: null, running: false, projects: [island] }, uefn_diagnostics: [], uefn_skill_status: null });

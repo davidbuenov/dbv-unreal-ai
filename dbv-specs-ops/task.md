@@ -29,6 +29,7 @@
   - **Siguiente versión (fallos vistos por el usuario con UEFN y Antigravity, 2026-12-13):** arreglados en el código y con tests; falta probarlos en la app y publicar.
     - [x] Plan, caja negra y uso de herramientas con un `.uefnproject` (`paths::project_folder`).
     - [x] Activar la memoria desde la vista Proyecto en un proyecto UEFN (la tarjeta solo salía con un `.uproject`).
+    - [x] El proyecto abierto en UEFN, en «Editores abiertos».
     - [x] Preguntas de Antigravity: cada botón con su respuesta, y nunca se contestan solas (`isAgentQuestion`).
     - [x] Escribir a la IA mientras trabaja (REQ-146): cola, *Enviar ahora* y `_session/steering`.
     - [ ] Probar las tres cosas en la app con el proyecto UEFN y Antigravity; REQ-146, también con Claude Code y con un modelo integrado.
