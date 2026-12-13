@@ -17,7 +17,12 @@ const CRLF: &str = "\r\n";
 
 /// `result` grabado de un fichero de `tests/fixtures/unreal-mcp/uefn-43.10/`.
 pub fn recorded_result(file: &str) -> Value {
-    let text = std::fs::read_to_string(format!("{}/../tests/fixtures/unreal-mcp/uefn-43.10/{file}", env!("CARGO_MANIFEST_DIR"))).unwrap_or_default();
+    recorded_from("uefn-43.10", file)
+}
+
+/// `result` grabado de un fichero de `tests/fixtures/unreal-mcp/<version>/`.
+pub fn recorded_from(version: &str, file: &str) -> Value {
+    let text = std::fs::read_to_string(format!("{}/../tests/fixtures/unreal-mcp/{version}/{file}", env!("CARGO_MANIFEST_DIR"))).unwrap_or_default();
     serde_json::from_str::<Value>(&text).map(|v| v["result"].clone()).unwrap_or(Value::Null)
 }
 

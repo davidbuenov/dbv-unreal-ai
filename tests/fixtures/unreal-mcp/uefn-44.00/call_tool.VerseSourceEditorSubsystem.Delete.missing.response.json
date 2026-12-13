@@ -1,0 +1,13 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "'/ca8492f4-e5f2-4e71-8517-ab9056326ef8/dbv_probe_44.verse' does not exist."
+      }
+    ],
+    "isError": true
+  }
+}

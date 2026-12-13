@@ -1331,13 +1331,14 @@ El problema de UEFN lo diagnosticó **Rafael Rodríguez Camero** (entrada del La
     - Nunca se escribe en el registro, en los ficheros de Epic ni en el proyecto.
   - *Aceptación:* tests de validar, guardar, quitar y de rutas que ya no existen; Vitest del selector y del aviso; en vivo, con una carpeta elegida a mano.
 
-- [ ] **REQ-142 · UEFN 44: identificarlo y trabajar con sus toolsets nuevos:**
+- [x] **REQ-142 · UEFN 44: identificarlo y trabajar con sus toolsets nuevos:**
   - **Ámbito:**
     - Se reconoce UEFN por cualquier toolset `Valkyrie*`, no por una lista exacta: Epic los cambia entre versiones.
     - Un solo sitio decide qué toolset cumple cada función (Verse, entidades, dispositivos), entre los nombres conocidos y según lo que publica el editor. Lo usan escribir, borrar, compilar, las recetas y el prompt.
-    - `BuildAll` de la 44 devuelve un objeto con los diagnósticos, no una lista: se admiten las dos formas. Una respuesta que no se entiende es un **error**, nunca «compila».
+    - `BuildAll` de la 44 devuelve una lista, como la 43.10 (P-40; antes se creía que era un objeto): se admiten las dos formas. Una respuesta que no se entiende es un **error**, nunca «compila».
     - Si falta el toolset de Verse, el diagnóstico lo dice con su nombre y no habla de «otro editor».
-    - Las recetas y los textos para la IA dejan de citar toolsets fijos.
+    - Las recetas no citan toolsets fijos; el prompt da los de la 43 y la 44 y pide usar los que publica el editor.
+    - Tras compilar, la 44 rechaza las llamadas unos segundos («Not run: the Unreal Editor is running a slow task»): se reintentan hasta 2 minutos, porque el editor garantiza que no ha hecho nada.
   - *Aceptación:* respuestas grabadas en vivo en `tests/fixtures/unreal-mcp/uefn-44.00/`; los tests pasan con 43.10 y 44.00; en vivo en `DBVUnrealAITest`: escribir un `.verse` con un error, compilar y verlo, corregirlo, compilar sin errores y borrarlo.
 
 - [ ] **REQ-143 · UE 5.9 final como versión de referencia:**
@@ -1649,6 +1650,7 @@ El problema de UEFN lo diagnosticó **Rafael Rodríguez Camero** (entrada del La
   3. si `SessionToolset` conserva sus firmas;
   4. si la dirección `com.epicgames.launcher://apps/...` sigue abriendo UEFN con el Launcher nuevo;
   5. qué devuelve `BuildAll` si el proyecto aún se está cargando.
+  - **Respuestas (2026-12-13):** (1) las mismas herramientas y argumentos que `VerseToolset`, con el nombre nuevo; (2) `SceneGraphEditorSubsystem` para entidades y prefabs y `CreativeDeviceSubsystem` para dispositivos, que se colocan con `LevelToolset.AddToSceneFromAsset`; (3) publica las mismas herramientas, sin arrancar una sesión en la 44; (4) **pendiente**, necesita UEFN cerrado; (5) no probado con el proyecto cargando; con el editor ocupado rechaza la llamada.
 - [ ] **P-41 · Cambios de la 5.9 Preview a la final (REQ-143, REQ-144).** Comparar toolsets, plugins y API de Python, y comprobar que Kimodo, splats y Fab siguen igual.
 
 ## 🧪 8. Criterios de Evaluación y Evals (No Deterministas)

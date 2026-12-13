@@ -5,6 +5,7 @@
 // Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
 // =============================================================================
 
+import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { APP_TRANSLATIONS } from '../../src/app/translations.js';
 import { canEnablePython, uefnKitCard, validKitName, createSessionTools, createVerseTools, skillAttribution, toolsForUefn, uefnDiagnosticCard, uefnPrompt, uefnRows, uefnSection, VERSE_RULES, verseHeader } from '../../src/unreal/uefn.js';
@@ -198,6 +199,14 @@ describe('conocimiento de Verse para cualquier IA (REQ-125)', () => {
     expect(prompt).toContain('BuildAll');
     expect(prompt).toContain('verse_reference');
     expect(prompt).toContain('verse_api_search');
+  });
+
+  it('el prompt vale para la 43 y la 44, y solo cita toolsets que existen', () => {
+    // @spec REQ-142
+    const published = ['uefn-43.10', 'uefn-44.00'].map((version) => readFileSync(`tests/fixtures/unreal-mcp/${version}/list_toolsets.response.json`, 'utf8')).join('');
+    const cited = uefnPrompt({}).match(/\b\w+\.\w+(?:Toolset|Subsystem)\b/g);
+    expect(cited).toEqual(expect.arrayContaining(['SolarisEditor.VerseSourceEditorSubsystem', 'VerseToolset.VerseToolset', 'EntityEditor.SceneGraphEditorSubsystem', 'CreativeDeviceTools.CreativeDeviceSubsystem']));
+    expect(cited.filter((name) => !published.includes(name))).toEqual([]);
   });
 
   it('no enseña creative_device como plantilla de jugabilidad ni habla de Python del motor', () => {

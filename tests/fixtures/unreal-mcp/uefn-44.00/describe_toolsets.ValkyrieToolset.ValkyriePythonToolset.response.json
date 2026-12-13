@@ -1,0 +1,12 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"toolsets\":{\"ValkyrieToolset.ValkyriePythonToolset\":{\"name\":\"ValkyrieToolset.ValkyriePythonToolset\",\"version\":\"1.0\",\"description\":\"Enables Python for the main UEFN project and reports Python content readiness for its editor session.\\nEnabling also saves the local preference and allows project Python code to run without a consent prompt.\",\"tools\":[{\"name\":\"ValkyrieToolset.ValkyriePythonToolset.IsPythonReadyForMainProject\",\"inputSchema\":{\"type\":\"object\",\"additionalProperties\":false},\"outputSchema\":{\"type\":\"object\",\"properties\":{\"returnValue\":{\"type\":\"boolean\",\"description\":\"True when Python content initialization has completed for the main-project session, Python is initialized, and Python is enabled locally. A loaded dependency can enable the session while the main project's own setting remains off. False also covers no main project, unavailable settings, disabled Python, or a disabled local preference; it does not necessarily mean loading is in progress.\"}},\"required\":[\"returnValue\"]},\"annotations\":{\"accessMode\":\"execute\"}},{\"description\":\"Enables the main UEFN project's Python setting and saves its local Python preference as enabled.\\nAllows project Python code, including startup scripts, to run. No consent prompt is shown.\\nCall only when the user has explicitly requested Python for this project and understands that its code\\nwill run. If that intent or understanding is unclear, explain the effect and obtain confirmation first.\\nContent initialization is deferred; returning does not mean Python is ready.\",\"name\":\"ValkyrieToolset.ValkyriePythonToolset.EnablePythonForMainProject\",\"inputSchema\":{\"type\":\"object\",\"additionalProperties\":false},\"annotations\":{\"accessMode\":\"execute\"}}]}},\"errors\":{}}"
+      }
+    ]
+  }
+}

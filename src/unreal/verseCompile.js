@@ -7,7 +7,7 @@
 //
 // @spec REQ-127
 //
-// Al aplicar una propuesta que toca `.verse` con UEFN conectado, la app compila con `VerseToolset.BuildAll` y enseña
+// Al aplicar una propuesta que toca `.verse` con UEFN conectado, la app compila con `BuildAll` y enseña
 // el resultado. Los errores vuelven a la IA solos hasta el tope de intentos (5 por defecto, de 1 a 10); cada intento
 // sigue pasando por la aprobación de la propuesta. «Compila» solo con la lista vacía. Si el mismo error vuelve tal cual
 // tras un arreglo, se compila otra vez desde cero; si sigue, se sugiere reiniciar UEFN (su compilación y su LSP a veces
@@ -39,7 +39,7 @@ export const diagnosticLine = (d) => `${d.relative || d.versePath}:${d.line} · 
 /** Errores para la IA (en inglés: lo lee el modelo). */
 export function errorsForAi(build, attempt, max) {
   const errors = build.errors.map((d) => `- ${diagnosticLine(d)}`).join('\n');
-  return `UEFN did not compile your Verse (VerseToolset BuildAll, attempt ${attempt} of ${max}). Compiler errors:\n${errors}\nRead verse_reference "error-codes" for these codes if needed, check signatures with verse_api_search, and fix them with propose_changes, changing only what the errors need.`;
+  return `UEFN did not compile your Verse (BuildAll, attempt ${attempt} of ${max}). Compiler errors:\n${errors}\nRead verse_reference "error-codes" for these codes if needed, check signatures with verse_api_search, and fix them with propose_changes, changing only what the errors need.`;
 }
 
 /**

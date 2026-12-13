@@ -58,10 +58,11 @@ fn english(texts: &BTreeMap<String, String>) -> String {
 pub fn prompt(recipe: &UefnRecipe) -> String {
     let components = if recipe.components.is_empty() { String::new() } else { format!("\n\nComponents (one responsibility each):\n- {}", recipe.components.join("\n- ")) };
     format!(
-        "Follow the DBV Unreal AI UEFN recipe \"{}\" (id {}). Scene Graph first: gameplay in components, never in creative_device classes. Ask for approval before each change.{components}\n\n{}\n\nWhen you finish, call {CHECK} with id \"{}\" and tell the user what passed and what is still missing.",
+        "Follow the DBV Unreal AI UEFN recipe \"{}\" (id {}). Scene Graph first: gameplay in components, never in creative_device classes. Ask for approval before each change.{components}\n\n{}\n\n{}\n\nWhen you finish, call {CHECK} with id \"{}\" and tell the user what passed and what is still missing.",
         english(&recipe.title),
         recipe.id,
         recipe.steps,
+        super::toolsets::GUIDE,
         recipe.id
     )
 }
@@ -70,6 +71,7 @@ fn list_text() -> String {
     all()
         .iter()
         .map(|r| format!("- {} — {}: {}\n  Steps: {}", r.id, english(&r.title), english(&r.summary), r.steps))
+        .chain([super::toolsets::GUIDE.to_string()])
         .collect::<Vec<_>>()
         .join("\n")
 }
@@ -134,6 +136,9 @@ mod tests {
             for lang in ["es", "en", "zh-CN"] {
                 assert!(recipe.title.contains_key(lang) && recipe.summary.contains_key(lang), "{} {lang}", recipe.id);
             }
+            for renamed in ["VerseToolset", "EntityToolset", "PrefabToolset", "DeviceToolset"] {
+                assert!(!recipe.steps.contains(renamed), "{}: {renamed} cambia de nombre entre versiones (REQ-142)", recipe.id);
+            }
             assert!(recipe.components.iter().all(|c| c.contains("class<final_super>(component)")), "{}", recipe.id);
             let text = format!("{} {}", recipe.steps, recipe.components.join(" "));
             assert!(!text.contains("class(creative_device)") && !text.contains(":= class<concrete>(creative_device)"), "{}: sin creative_device para la jugabilidad", recipe.id);
@@ -149,6 +154,7 @@ mod tests {
         // @spec REQ-129
         let text = prompt(&find("uefn_scoring_zone").unwrap());
         assert!(text.contains("never in creative_device") && text.contains(CHECK) && text.contains("zz_scoring_zone_component"));
+        assert!(text.contains("SceneGraphEditorSubsystem") && text.contains("EntityToolset"), "vale para la 43 y la 44 (REQ-142)");
     }
 
     fn build(ok: bool, session: bool) -> VerseBuild {

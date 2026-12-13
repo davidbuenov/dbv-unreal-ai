@@ -28,7 +28,9 @@
   - **S182 hecho:** modos de permisos de los agentes (REQ-139). `sync-ai.mjs --check` solo difiere en `connectWizard.test.js` (nuestro `timeout: 5000`, pendiente de llevar al starter).
   - **S183 hecho:** `unreal/launcher.rs` (REQ-140). Visto en vivo: UEFN 44.00, los 4 proyectos y los motores 5.9, 5.8.4 y 5.6 (`cargo test --lib uefn_en_vivo -- --ignored --nocapture`). Falta pulsar «Abrir UEFN» con UEFN cerrado.
   - **S187 hecho (antes que S184, que espera a UEFN):** `uefn/choice.rs` (REQ-141), guardado en `Documentos/DBV Unreal AI/uefn.json`.
-  - **Siguiente:** S184 y S185; S184 necesita UEFN 44 abierto con `DBVUnrealAITest`.
+  - **S188 hecho:** UE 5.9 final como referencia y DLL recompiladas (REQ-143). Falta ver que cargan en el editor (S189).
+  - **S184, S185 y S186 hechos:** UEFN 44 (REQ-142), con `uefn/toolsets.rs` y `tests/fixtures/unreal-mcp/uefn-44.00/`. Ciclo real visto en vivo: `cargo test --lib verse_en_vivo -- --ignored --nocapture`, con UEFN abierto en `DBVUnrealAITest`.
+  - **Siguiente:** S189 (revisión en vivo en la 5.9) y S190 (textos). Pendiente de UEFN cerrado: pulsar «Abrir UEFN».
 * **(Anterior, 2026-11-30, tarde) — v0.8.0 publicada (`/ship`, push y Release Latest):**
   - **Entregado:** animaciones a partir de texto con el Kimodo de Epic (REQ-132..REQ-137): generar en la 5.9, Biblioteca en FBX con metadatos, importar en la 5.8.4 o la 5.9, retarget (también a MetaHuman), sección Kimodo en la vista Proyecto y pestaña «Animaciones». El usuario lo probó a mano en la app: «funciona todo perfecto»; las animaciones mejoran con mejores textos.
   - **Toolset de Python en 0.8.0** (`Version` 10) para que el diagnóstico proponga «Preparar» en los proyectos ya preparados; el plugin C++ sigue en 0.6.1 con los mismos binarios.

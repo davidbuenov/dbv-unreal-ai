@@ -242,22 +242,20 @@ fn uefn_mcp_url() -> String {
     crate::unreal::mcp_client::endpoint_url(settings.port, &settings.path)
 }
 
-/// Escribe un `.verse` con `VerseToolset.WriteFile` en el editor de `url`. Comprueba antes que es UEFN.
+/// Escribe un `.verse` con el `WriteFile` del toolset de Verse en el editor de `url`. Comprueba antes que es UEFN.
 pub fn write_via_mcp(url: &str, verse: &str, content: &str) -> Result<(), String> {
-    let session = crate::unreal::mcp_client::McpSession::connect(url).map_err(|e| e.to_string())?;
-    let toolsets = session.list_toolsets().map_err(|e| e.to_string())?;
-    super::server::is_uefn(&toolsets).then_some(()).ok_or_else(|| "the editor on the MCP port is not UEFN".to_string())?;
+    let (session, toolset) = super::toolsets::connect_verse(url)?;
     let args = json!({ "path": verse, "content": content, "span": null, "bCreateIfMissing": true });
-    let called = session.call_toolset_tool("VerseToolset.VerseToolset", "WriteFile", args, crate::unreal::mcp_client::DEFAULT_TIMEOUT).map_err(|e| e.to_string())?;
+    let called = session.call_toolset_tool(toolset, "WriteFile", args, crate::unreal::mcp_client::DEFAULT_TIMEOUT).map_err(|e| e.to_string())?;
     let result = if called.is_error { Err(format!("UEFN did not write {verse}: {}", called.text)) } else { Ok(()) };
     result
 }
 
-/// Borra un `.verse` con `VerseToolset.Delete`. Con el editor abierto, borrar en disco rompe las compilaciones hasta
+/// Borra un `.verse` con el `Delete` del toolset de Verse. Con el editor abierto, borrar en disco rompe las compilaciones hasta
 /// reiniciar UEFN (REQ-127): por eso no hay plan B en disco.
 pub fn delete_via_mcp(url: &str, verse: &str) -> Result<(), String> {
-    let session = crate::unreal::mcp_client::McpSession::connect(url).map_err(|e| e.to_string())?;
-    let called = session.call_toolset_tool("VerseToolset.VerseToolset", "Delete", json!({ "path": verse, "bRecursive": false }), crate::unreal::mcp_client::DEFAULT_TIMEOUT).map_err(|e| e.to_string())?;
+    let (session, toolset) = super::toolsets::connect_verse(url)?;
+    let called = session.call_toolset_tool(toolset, "Delete", json!({ "path": verse, "bRecursive": false }), crate::unreal::mcp_client::DEFAULT_TIMEOUT).map_err(|e| e.to_string())?;
     let result = if called.is_error { Err(format!("UEFN did not delete {verse}: {}", called.text)) } else { Ok(()) };
     result
 }
@@ -327,16 +325,21 @@ pub fn relative_of(module: &str, verse: &str) -> String {
     relative
 }
 
-/// Interpreta la lista de `BuildAll` (`returnValue`: `[{severity, code, message, filePath, span}]`).
-pub fn parse_build(value: &Value, module: &str) -> VerseBuild {
-    let list = value.as_array().cloned().unwrap_or_default();
+/// Gravedades que no impiden compilar. Cualquier otra, también una desconocida, cuenta como error.
+const NOT_ERRORS: [&str; 3] = ["Warning", "Information", "Hint"];
+
+/// Interpreta la respuesta de `BuildAll`: la lista de diagnósticos (`[{severity, code, message, filePath, span}]`) o un
+/// objeto que la lleve en `diagnostics`. Cualquier otra cosa es un error: nunca «compila» por no entenderla. @spec REQ-142
+pub fn parse_build(value: &Value, module: &str) -> Result<VerseBuild, String> {
+    let list = value.as_array().or_else(|| value.get("diagnostics").and_then(Value::as_array)).filter(|list| list.iter().all(Value::is_object));
+    let list = list.ok_or_else(|| format!("UEFN answered BuildAll in a format the app does not know, so it cannot tell whether the Verse compiles: {}", value.to_string().chars().take(300).collect::<String>()))?;
     let all: Vec<VerseDiagnostic> = list
         .iter()
         .map(|d| {
             let verse = d.get("filePath").and_then(Value::as_str).unwrap_or("").to_string();
             let number = |pointer: &str| d.pointer(pointer).and_then(Value::as_u64).unwrap_or(0) as u32 + 1;
             VerseDiagnostic {
-                severity: d.get("severity").and_then(Value::as_str).unwrap_or("Error").to_string(),
+                severity: d.get("severity").and_then(Value::as_str).and_then(|s| s.rsplit("::").next()).unwrap_or("Error").to_string(),
                 code: d.get("code").and_then(Value::as_i64).unwrap_or(0),
                 message: d.get("message").and_then(Value::as_str).unwrap_or("").to_string(),
                 relative: relative_of(module, &verse),
@@ -347,23 +350,23 @@ pub fn parse_build(value: &Value, module: &str) -> VerseBuild {
         })
         .collect();
     let experimental = all.iter().any(|d| d.code == EXPERIMENTAL_CODE);
-    let (errors, rest): (Vec<_>, Vec<_>) = all.into_iter().partition(|d| d.severity == "Error");
+    let (errors, rest): (Vec<_>, Vec<_>) = all.into_iter().partition(|d| !NOT_ERRORS.contains(&d.severity.as_str()));
     let warnings = rest.into_iter().filter(|d| d.severity == "Warning").collect();
-    VerseBuild { ok: errors.is_empty(), session_running: false, errors, warnings, experimental }
+    Ok(VerseBuild { ok: errors.is_empty(), session_running: false, errors, warnings, experimental })
 }
 
 /// Compila todo el Verse del proyecto abierto en el UEFN de `url`. Con una sesión de juego conectada no compila: la
 /// spec pide ofrecer enviar los cambios o parar la sesión (REQ-127, REQ-128).
 pub fn build_all(url: &str, module: &str) -> Result<VerseBuild, String> {
-    let session = crate::unreal::mcp_client::McpSession::connect(url).map_err(|e| e.to_string())?;
+    let (session, toolset) = super::toolsets::connect_verse(url)?;
     let status = session.call_toolset_tool("ValkyrieFortniteToolset.SessionToolset", "GetSessionStatus", json!({}), crate::unreal::mcp_client::DEFAULT_TIMEOUT).ok().and_then(|r| r.value).and_then(|v| v.as_str().map(str::to_string)).unwrap_or_default();
     let result = if status == "Connected" {
         Ok(VerseBuild { ok: false, session_running: true, errors: Vec::new(), warnings: Vec::new(), experimental: false })
     } else {
         // `BuildAll` compila todo el proyecto: con proyectos grandes tarda; 5 minutos de margen.
-        let called = session.call_toolset_tool("VerseToolset.VerseToolset", "BuildAll", json!({}), std::time::Duration::from_secs(300)).map_err(|e| e.to_string())?;
+        let called = session.call_toolset_tool(toolset, "BuildAll", json!({}), std::time::Duration::from_secs(300)).map_err(|e| e.to_string())?;
         match (called.is_error, called.value) {
-            (false, Some(value)) => Ok(parse_build(&value, module)),
+            (false, Some(value)) => parse_build(&value, module),
             _ => Err(format!("BuildAll did not answer as expected: {}", called.text)),
         }
     };
@@ -593,7 +596,7 @@ mod tests {
     fn interpreta_el_error_grabado_con_la_linea_desde_1_y_la_ruta_del_disco() {
         // @spec REQ-127 — `BuildAll` real del spike P-14 (error 3509 en la línea 8, columna 26, contadas desde 0).
         let module = "ca8492f4-e5f2-4e71-8517-ab9056326ef8";
-        let build = parse_build(&recorded("call_tool.VerseToolset.BuildAll.disk-file-with-error.response.json"), module);
+        let build = parse_build(&recorded("call_tool.VerseToolset.BuildAll.disk-file-with-error.response.json"), module).unwrap();
         assert!(!build.ok);
         assert_eq!(build.errors.len(), 1);
         let error = &build.errors[0];
@@ -605,7 +608,7 @@ mod tests {
     #[test]
     fn solo_dice_que_compila_con_la_lista_vacia() {
         // @spec REQ-127
-        let build = parse_build(&recorded("call_tool.VerseToolset.BuildAll.ok.response.json"), "m");
+        let build = parse_build(&recorded("call_tool.VerseToolset.BuildAll.ok.response.json"), "m").unwrap();
         assert!(build.ok && build.errors.is_empty());
     }
 
@@ -613,11 +616,92 @@ mod tests {
     fn los_avisos_no_impiden_compilar_y_el_2304_marca_api_experimental() {
         // @spec REQ-127
         let value = json!([{ "severity": "Warning", "code": 2304, "message": "experimental", "filePath": "/m/a.verse", "span": { "startLine": 0, "startCharacter": 0 } }, { "severity": "Hint", "code": 1, "message": "h", "filePath": "/Fortnite.com/x", "span": {} }]);
-        let build = parse_build(&value, "m");
+        let build = parse_build(&value, "m").unwrap();
         assert!(build.ok && build.experimental);
         assert_eq!(build.warnings.len(), 1);
         assert_eq!(build.warnings[0].relative, "Content/a.verse");
         assert_eq!(relative_of("m", "/Fortnite.com/x"), "");
+    }
+
+    #[test]
+    fn una_respuesta_desconocida_de_build_all_es_un_error_y_no_compila() {
+        // @spec REQ-142
+        let diagnostic = json!({ "severity": "EVerseBuildDiagnosticSeverity::Error", "code": 3510, "message": "x", "filePath": "/m/a.verse", "span": { "startLine": -1 } });
+        let wrapped = parse_build(&json!({ "diagnostics": [diagnostic] }), "m").unwrap();
+        assert!(!wrapped.ok && wrapped.errors[0].severity == "Error");
+        assert!(parse_build(&json!({ "diagnostics": [] }), "m").unwrap().ok);
+        assert!(!parse_build(&json!([{ "severity": "Fatal" }]), "m").unwrap().ok, "una gravedad nueva no se ignora");
+        for unknown in [json!({}), json!({ "result": [diagnostic] }), json!(null), json!("Success"), json!(["error"])] {
+            assert!(parse_build(&unknown, "m").unwrap_err().contains("BuildAll"), "{unknown}");
+        }
+    }
+
+    /// UEFN 44 de mentira con las respuestas grabadas: rechaza la primera llamada de cada herramienta por estar ocupado.
+    fn fake_uefn_44(build: &'static str) -> (String, std::sync::Arc<std::sync::Mutex<Vec<String>>>) {
+        use crate::unreal::uefn::fake_mcp::{recorded_from, serve, tool_name};
+        let calls = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let log = calls.clone();
+        let url = serve(move |body| {
+            let file = |name: &str| recorded_from("uefn-44.00", name);
+            let tool = tool_name(body);
+            let toolset = body["params"]["arguments"]["toolset_name"].as_str().unwrap_or("").to_string();
+            let mut log = log.lock().unwrap();
+            let verse = matches!(tool.as_str(), "WriteFile" | "Delete" | "BuildAll");
+            let first = verse && !log.contains(&format!("{toolset}/{tool}"));
+            log.push(format!("{toolset}/{tool}"));
+            match tool.as_str() {
+                "" => file("tools_list.response.json"),
+                "list_toolsets" => file("list_toolsets.response.json"),
+                "GetSessionStatus" => file("call_tool.SessionToolset.GetSessionStatus.response.json"),
+                _ if first => file("call_tool.VerseSourceEditorSubsystem.BuildAll.busy.response.json"),
+                "BuildAll" => file(build),
+                _ => file("call_tool.VerseSourceEditorSubsystem.WriteFile.response.json"),
+            }
+        });
+        (url, calls)
+    }
+
+    #[test]
+    fn en_la_44_escribe_compila_y_borra_con_su_toolset_y_reintenta_si_el_editor_esta_ocupado() {
+        // @spec REQ-142
+        let (url, calls) = fake_uefn_44("call_tool.VerseSourceEditorSubsystem.BuildAll.error.response.json");
+        write_via_mcp(&url, "/m/a.verse", "x").unwrap();
+        let build = build_all(&url, "ca8492f4-e5f2-4e71-8517-ab9056326ef8").unwrap();
+        let error = &build.errors[0];
+        assert_eq!((error.code, error.line, error.relative.as_str()), (3510, 4, "Content/dbv_probe_44.verse"));
+        delete_via_mcp(&url, "/m/a.verse").unwrap();
+        let calls = calls.lock().unwrap();
+        for tool in ["WriteFile", "BuildAll", "Delete"] {
+            let expected = format!("SolarisEditor.VerseSourceEditorSubsystem/{tool}");
+            assert_eq!(calls.iter().filter(|c| **c == expected).count(), 2, "{tool}: una vez ocupado y otra bien");
+        }
+        let (url, _) = fake_uefn_44("call_tool.VerseSourceEditorSubsystem.BuildAll.ok.response.json");
+        assert!(build_all(&url, "m").unwrap().ok);
+    }
+
+    /// En vivo, con UEFN abierto en `DBVUnrealAITest` (módulo `ca8492f4…`): escribe un error, lo ve, lo corrige, compila y
+    /// borra el fichero. `cargo test --lib verse_en_vivo -- --ignored --nocapture`. @spec REQ-142
+    #[test]
+    #[ignore]
+    fn verse_en_vivo() {
+        let (url, module) = (uefn_mcp_url(), "ca8492f4-e5f2-4e71-8517-ab9056326ef8");
+        let open = super::super::discovery::open_project().expect("UEFN con un proyecto abierto");
+        assert_eq!(open.title, "DBVUnrealAITest", "solo en el proyecto de pruebas");
+        let file = format!("/{module}/zz_dbv_live.verse");
+        let source = |body: &str| format!("using {{ /Verse.org/Simulation }}\n\nzz_dbv_live():int =\n    {body}\n");
+        let cycle = || -> Result<(VerseBuild, VerseBuild), String> {
+            write_via_mcp(&url, &file, &source("\"no es un entero\""))?;
+            let broken = build_all(&url, module)?;
+            write_via_mcp(&url, &file, &source("42"))?;
+            Ok((broken, build_all(&url, module)?))
+        };
+        let result = cycle();
+        let deleted = delete_via_mcp(&url, &file);
+        println!("{result:#?}\nborrado: {deleted:?}");
+        let (broken, fixed) = result.unwrap();
+        assert_eq!((broken.ok, broken.errors[0].relative.as_str()), (false, "Content/zz_dbv_live.verse"));
+        assert!(fixed.ok);
+        deleted.unwrap();
     }
 
     #[test]

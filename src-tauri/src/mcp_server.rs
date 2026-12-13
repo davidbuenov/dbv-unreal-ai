@@ -516,7 +516,7 @@ impl McpServer {
 
     /// ¿El editor conectado es UEFN? Sin editor no se sabe y no se oculta nada. @spec REQ-123
     fn editor_is_uefn(&mut self) -> bool {
-        let uefn = self.toolset_list(false).map(|list| crate::unreal::uefn::server::is_uefn(&list)).unwrap_or(false);
+        let uefn = self.toolset_list(false).map(|list| crate::unreal::uefn::toolsets::is_uefn(&list)).unwrap_or(false);
         uefn
     }
 

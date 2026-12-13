@@ -97,6 +97,7 @@ export const ZH_APP = {
   'uefn.fix.portBusy': 'UEFN 启动时端口 {detail} 被其他程序占用，UEFN 显示“Running”但并未监听。请关闭其他编辑器，然后在 UEFN 中依次点击 Stop Server 和 Start Server。',
   'uefn.fix.otherEditor': '端口 {detail} 上响应的是其他编辑器（Unreal Engine），不是 UEFN。请关闭它，或在 UEFN 的 MCP 偏好设置中更改端口。',
   'uefn.fix.toolsets': '没有 UEFN 工具：需要先让它的 MCP 服务器响应。',
+  'uefn.fix.noVerse': '此版本的 UEFN 没有提供应用已知的 Verse 工具集（SolarisEditor.VerseSourceEditorSubsystem 或 VerseToolset.VerseToolset）。请查找更新版本的 DBV Unreal AI。',
   'uefn.connect': '连接 UEFN',
   'uefn.connected': '已连接 UEFN',
   'uefn.enablePython': '启用 Python',

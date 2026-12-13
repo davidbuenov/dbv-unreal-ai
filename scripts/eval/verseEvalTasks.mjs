@@ -24,6 +24,9 @@
 
 import { createVerseTools } from '../../src/unreal/uefn.js';
 
+/** El toolset de Verse del UEFN simulado: el de la 44.00. El de la 43.10 también se admite. @spec REQ-142 */
+const VERSE_TOOLSET = 'SolarisEditor.VerseSourceEditorSubsystem';
+
 export const MAX_ATTEMPTS = 5;
 
 /** Digest simulado: firmas reales de UEFN 43.12 (recortadas) que `verse_api_search` puede encontrar. */
@@ -162,7 +165,7 @@ export function createSimulatedUefn(task) {
   const code = () => [...files.values()].join('\n');
   function call(toolset, tool, args) {
     calls.push({ toolset, tool, args });
-    if (!/VerseToolset/.test(toolset)) return { ok: true, value: `error: in this evaluation only VerseToolset is available (got ${toolset}).` };
+    if (!/VerseToolset|VerseSourceEditorSubsystem/.test(toolset)) return { ok: true, value: `error: in this evaluation only ${VERSE_TOOLSET} is available (got ${toolset}).` };
     if (tool === 'WriteFile') {
       files.set(String(args?.path ?? ''), String(args?.content ?? ''));
       return { ok: true, value: '{"returnValue":null}' };
@@ -203,7 +206,7 @@ export function evalTools(task) {
   });
   const callTool = {
     name: 'unreal_call_tool',
-    description: 'Call a tool of a UEFN editor toolset. Here: VerseToolset.VerseToolset with WriteFile {path, content, bCreateIfMissing}, ReadFile {path}, ListFiles {path, bRecursive} and BuildAll {}. Verse paths start with /zz_eval/.',
+    description: `Call a tool of a UEFN editor toolset. Here: ${VERSE_TOOLSET} with WriteFile {path, content, bCreateIfMissing}, ReadFile {path}, ListFiles {path, bRecursive} and BuildAll {}. Verse paths start with /zz_eval/.`,
     parameters: { type: 'object', properties: { toolset: { type: 'string' }, tool: { type: 'string' }, arguments: { type: 'object' } }, required: ['toolset', 'tool'], additionalProperties: false },
     label: (args) => `UEFN: ${args.tool}`,
     run: async ({ toolset = '', tool = '', arguments: args = {} }) => uefn.call(toolset, tool, args).value,

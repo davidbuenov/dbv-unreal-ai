@@ -1,0 +1,28 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":[{\"severity\":\"Error\",\"code\":3510,\"message\":\"This function returns a value of type int, but the function body's result is an incompatible value of type []char.\",\"filePath\":\"/ca8492f4-e5f2-4e71-8517-ab9056326ef8/dbv_probe_44.verse\",\"span\":{\"startLine\":3,\"startCharacter\":5,\"endLine\":3,\"endCharacter\":20}}]}"
+      }
+    ],
+    "structuredContent": {
+      "returnValue": [
+        {
+          "severity": "Error",
+          "code": 3510,
+          "message": "This function returns a value of type int, but the function body's result is an incompatible value of type []char.",
+          "filePath": "/ca8492f4-e5f2-4e71-8517-ab9056326ef8/dbv_probe_44.verse",
+          "span": {
+            "startLine": 3,
+            "startCharacter": 5,
+            "endLine": 3,
+            "endCharacter": 20
+          }
+        }
+      ]
+    }
+  }
+}

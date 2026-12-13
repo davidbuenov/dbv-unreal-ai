@@ -1083,9 +1083,9 @@ Un commit por rebanada.
 | S181 | REQ-138 | (**hecho**) `src/theme/` desde el starter, `themeConfig.js`, cabecera con tres botones y 🎨, tarjeta en Ajustes, 中文; fuera las paletas de `styles.css` y el código de temas de `main.js` | Canónicos del starter, claves antiguas, tokens y contraste en los 11 temas, e2e |
 | S182 | REQ-139 | (**hecho**) Sincronizar la IA con el starter, revisando cada diferencia, y modo de permisos según la autonomía | Modos por nivel y agente; `sync-ai.mjs --check` |
 | S183 | REQ-140 | (**hecho**; falta probar «Abrir UEFN» en vivo) `unreal/launcher.rs`, `find_uefn` con todas las fuentes, proyectos visibles sin instalación, `open_uri` | Fixture anonimizado y los cuatro casos de fuentes |
-| S184 | P-40 | Prueba en vivo con UEFN 44.00 y grabación de respuestas | `tests/fixtures/unreal-mcp/uefn-44.00/` |
-| S185 | REQ-142 | `uefn/toolsets.rs`, `is_uefn` por `Valkyrie*`, `parse_build` estricto, escribir, borrar y compilar con el toolset resuelto, diagnóstico | Todo con 43.10 y 44.00; respuesta desconocida = error |
-| S186 | REQ-142 | Recetas y prompt de UEFN con los toolsets nuevos | Recetas sin nombres fijos; eval de Verse |
+| S184 | P-40 | (**hecho**; falta «Abrir UEFN») Prueba en vivo con UEFN 44.00 y grabación de respuestas | `tests/fixtures/unreal-mcp/uefn-44.00/` |
+| S185 | REQ-142 | (**hecho**, visto en vivo) `uefn/toolsets.rs`, `is_uefn` por `Valkyrie*`, `parse_build` estricto, escribir, borrar y compilar con el toolset resuelto, diagnóstico | Todo con 43.10 y 44.00; respuesta desconocida = error |
+| S186 | REQ-142 | (**hecho**) Recetas y prompt de UEFN con los toolsets nuevos | Recetas sin nombres fijos; eval de Verse |
 | S187 | REQ-141 | (**hecho**; falta probarlo en vivo) Elegir la carpeta de UEFN y el `.uefnproject` | Rust (validar, guardar, quitar) y Vitest |
 | S188 | REQ-143 | (**hecho**; la carga de las DLL se ve en S189) Quitar la marca de Preview, recompilar las DLL de la 5.9 y aviso si queda una Preview | `BuildId` igual al del motor; «Preparar» sin compilar |
 | S189 | REQ-144, P-41 | Revisión en vivo de la app en la 5.9 final, matriz y arreglos | Una rebanada por fallo, con su test |

@@ -1,0 +1,20 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":{\"name\":\"DBVUnrealAITest\",\"rootPath\":\"/ca8492f4-e5f2-4e71-8517-ab9056326ef8\",\"contentDirectory\":\"D:/UEFN/DBVUnrealAITest/Content\",\"bIsActive\":true}}"
+      }
+    ],
+    "structuredContent": {
+      "returnValue": {
+        "name": "DBVUnrealAITest",
+        "rootPath": "/ca8492f4-e5f2-4e71-8517-ab9056326ef8",
+        "contentDirectory": "D:/UEFN/DBVUnrealAITest/Content",
+        "bIsActive": true
+      }
+    }
+  }
+}

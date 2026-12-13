@@ -10,7 +10,7 @@
 // Lo que se vio en el spike P-14 (2026-11-20, fixtures en `tests/fixtures/unreal-mcp/uefn-43.10/`):
 //   · UEFN habla el MCP de UE 5.8 (metaherramientas, `describe_toolset` en singular), así que el cliente MCP no cambia.
 //   · `serverInfo` llega vacío: lo que distingue a UEFN de un editor de UE en el mismo puerto son sus toolsets
-//     (`ValkyrieFortniteToolset.SessionToolset`, `VerseToolset.VerseToolset`). Las `instructions` no sirven: el usuario
+//     `Valkyrie*` (`toolsets.rs`). Las `instructions` no sirven: el usuario
 //     puede escribir las suyas.
 //   · Si otro editor tenía el puerto al arrancar UEFN, el log dice `HttpListener unable to bind to 127.0.0.1:8000` y el
 //     panel sigue marcando «Running».
@@ -26,19 +26,10 @@ use serde::Serialize;
 use serde_json::Value;
 
 use crate::unreal::discovery::{McpSettings, DEFAULT_MCP_PATH, DEFAULT_MCP_PORT, MCP_SECTION, MCP_SECTION_59};
-use crate::unreal::mcp_client::ToolsetSummary;
 use crate::unreal::{ini, io_error, UnrealError};
-
-/// Toolsets que solo tiene UEFN y que hacen falta para la v0.7.0 (compilar y probar).
-pub const UEFN_TOOLSETS: [&str; 2] = ["ValkyrieFortniteToolset.SessionToolset", "VerseToolset.VerseToolset"];
 
 /// Lo más que se lee del log de una vez, para no cargar varios MB tras una mañana de trabajo.
 const MAX_LOG_READ: u64 = 2 * 1024 * 1024;
-
-/// ¿Es UEFN el editor que responde? Por sus toolsets, no por `serverInfo` (vacío) ni por `instructions`.
-pub fn is_uefn(toolsets: &[ToolsetSummary]) -> bool {
-    UEFN_TOOLSETS.iter().all(|wanted| toolsets.iter().any(|t| t.name == *wanted))
-}
 
 /// Puerto y ruta del MCP de UEFN, desde el `.ini` del usuario (solo aparecen si se cambiaron: por defecto, 8000 y `/mcp`).
 pub fn mcp_settings(ini_text: &str) -> McpSettings {
@@ -74,7 +65,7 @@ pub fn available_in_uefn(name: &str) -> bool {
 
 /// Respuesta cuando se pide en UEFN una herramienta que necesita nuestro plugin de Unreal Engine.
 pub fn not_in_uefn(name: &str) -> String {
-    format!("error: {name} is not available with UEFN: it needs the DBV Unreal AI plugin, which only runs in Unreal Engine. In UEFN use the editor's own toolsets (unreal_list_toolsets, unreal_call_tool), for example VerseToolset, LevelToolset or StaticMeshToolset.")
+    format!("error: {name} is not available with UEFN: it needs the DBV Unreal AI plugin, which only runs in Unreal Engine. In UEFN use the editor's own toolsets (unreal_list_toolsets, unreal_call_tool), for example LevelToolset, StaticMeshToolset or the Verse one. {}", super::toolsets::GUIDE)
 }
 
 // ─── Python ─────────────────────────────────────────────────────────
@@ -180,6 +171,8 @@ pub fn bind_failed(log: &str, port: u16) -> bool {
 pub struct ServerProbe {
     pub responding: bool,
     pub uefn: bool,
+    /// Publica un toolset de Verse que la app conoce. @spec REQ-142
+    pub verse: bool,
     pub toolsets: usize,
 }
 
@@ -231,7 +224,7 @@ pub fn diagnostic_rows(input: &DiagnosticInput) -> Vec<DiagnosticRow> {
         row(3, "projectOpen", input.running && input.open_is_selected, false, input.open_title.clone().unwrap_or_default(), "openProject"),
         row(4, "python", input.python.enabled(), true, String::new(), "enablePython"),
         row(5, "server", input.server.responding && input.server.uefn, false, input.port.to_string(), server_fix),
-        row(6, "toolsets", input.server.uefn && input.server.toolsets > 0, false, input.server.toolsets.to_string(), "toolsets"),
+        row(6, "toolsets", input.server.uefn && input.server.verse, false, input.server.toolsets.to_string(), if input.server.uefn { "noVerse" } else { "toolsets" }),
         row(7, "skill", input.skill.is_some(), true, input.skill.clone().unwrap_or_default(), "installSkill"),
     ];
     rows
@@ -244,24 +237,6 @@ mod tests {
     fn fixture(name: &str) -> Value {
         let path = format!("{}/../tests/fixtures/unreal-mcp/{name}", env!("CARGO_MANIFEST_DIR"));
         serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
-    }
-
-    /// Toolsets de un `list_toolsets` grabado: líneas `- <nombre>: <descripción>`.
-    fn toolsets_of(name: &str) -> Vec<ToolsetSummary> {
-        let value = fixture(name);
-        let text = value.pointer("/result/content/0/text").and_then(Value::as_str).unwrap().to_string();
-        text.lines().filter_map(|l| l.strip_prefix("- ")).filter_map(|l| l.split_once(':')).map(|(n, d)| ToolsetSummary { name: n.trim().to_string(), description: d.trim().to_string() }).collect()
-    }
-
-    #[test]
-    fn reconoce_uefn_por_sus_toolsets_y_no_confunde_un_editor_de_ue() {
-        // @spec REQ-123
-        let uefn = toolsets_of("uefn-43.10/list_toolsets.response.json");
-        assert!(uefn.len() > 50, "{}", uefn.len());
-        assert!(is_uefn(&uefn));
-        let ue = toolsets_of("ue-5.8.4/list_toolsets.response.json");
-        assert!(!ue.is_empty());
-        assert!(!is_uefn(&ue));
     }
 
     #[test]
@@ -281,7 +256,7 @@ mod tests {
         for hidden in ["unreal_run_python", "unreal_dress_metahuman", "unreal_playtest", "library_send_to_unreal", "level_zones_propose", "session_start", "fab_install", "convai_characters", "unreal_capture_viewport"] {
             assert!(!available_in_uefn(hidden), "{hidden}");
         }
-        assert!(not_in_uefn("unreal_run_python").contains("VerseToolset"));
+        assert!(not_in_uefn("unreal_run_python").contains("VerseSourceEditorSubsystem"));
     }
 
     #[test]
@@ -351,7 +326,7 @@ mod tests {
             open_title: Some("DBVUnrealAITest".into()),
             python: PythonState { project: true, local: true },
             port: 8000,
-            server: ServerProbe { responding: true, uefn: true, toolsets: 63 },
+            server: ServerProbe { responding: true, uefn: true, verse: true, toolsets: 63 },
             bind_failed: false,
             skill: Some("abc1234 · 2026-10-14".into()),
         };
@@ -363,9 +338,14 @@ mod tests {
         let busy = DiagnosticInput { bind_failed: true, server: ServerProbe::default(), ..ready.clone() };
         let rows = diagnostic_rows(&busy);
         assert_eq!(rows[4].fix.as_deref(), Some("uefn.fix.portBusy"));
-        let other = DiagnosticInput { server: ServerProbe { responding: true, uefn: false, toolsets: 40 }, ..ready };
+        let other = DiagnosticInput { server: ServerProbe { responding: true, uefn: false, verse: false, toolsets: 40 }, ..ready.clone() };
         let rows = diagnostic_rows(&other);
         assert_eq!(rows[4].fix.as_deref(), Some("uefn.fix.otherEditor"));
         assert!(!rows[5].ok);
+        // @spec REQ-142 — un UEFN con los toolsets renombrados no es «otro editor».
+        let renamed = DiagnosticInput { server: ServerProbe { verse: false, toolsets: 97, ..ready.server.clone() }, ..ready };
+        let rows = diagnostic_rows(&renamed);
+        assert!(rows[4].ok && !rows[5].ok);
+        assert_eq!(rows[5].fix.as_deref(), Some("uefn.fix.noVerse"));
     }
 }

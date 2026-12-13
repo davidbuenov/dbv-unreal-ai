@@ -26,6 +26,7 @@ y el proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ### Corregido
 - **UEFN y sus proyectos vuelven a aparecer con el Epic Games Launcher nuevo (REQ-140, S183):** el Launcher de diciembre de 2026 guarda lo instalado en otro fichero y la app solo leía el antiguo. Ahora lee los dos, para UEFN y para los motores de Unreal. Si el Launcher no dice nada, busca UEFN en los motores registrados y en su carpeta habitual de cada disco. Los proyectos UEFN salen aunque no se encuentre la instalación, con un aviso; antes se escondían.
+- **UEFN 44 vuelve a funcionar con la app (REQ-142, S184 a S186):** la 44.00 cambió de nombre los toolsets de Verse, Scene Graph y dispositivos, y la app tomaba UEFN por otro editor. Ahora lo reconoce y escribe, compila y borra Verse en la 43 y en la 44; las recetas y las instrucciones para la IA valen para las dos. Si UEFN está ocupado justo después de compilar, la app espera y repite la llamada. Si no entiende la respuesta de una compilación, lo dice; antes podía darla por buena.
 - **Los tests de Python vuelven a pasar juntos en el CI:** `test_animation.py` cambiaba el módulo `unreal` simulado y no lo devolvía, y los de `test_editor.py` que corrían después fallaban. Ahora lo restaura al acabar. Solo afecta a los tests: los binarios de la v0.8.0 son los mismos.
 
 ## [0.8.0] - 2026-11-30

@@ -281,13 +281,31 @@ impl McpSession {
         info
     }
 
-    /// Llama a una herramienta de un toolset (`call_tool`); las del toolset virtual, con `tools/call`. @spec REQ-113
+    /// Llama a una herramienta de un toolset (`call_tool`); las del toolset virtual, con `tools/call`. Si el editor está
+    /// ocupado (UEFN 44, justo después de compilar) la repite hasta que la atienda: él mismo dice que no la ha hecho.
+    /// @spec REQ-113, REQ-142
     pub fn call_toolset_tool(&self, toolset: &str, tool: &str, arguments: Value, timeout: Duration) -> Result<ToolResult, UnrealError> {
         if toolset == TOP_LEVEL_TOOLSET {
             return self.call(tool, arguments, timeout);
         }
-        self.call("call_tool", json!({ "toolset_name": toolset, "tool_name": tool, "arguments": arguments }), timeout)
+        let deadline = std::time::Instant::now() + timeout.min(BUSY_WAIT);
+        loop {
+            let result = self.call("call_tool", json!({ "toolset_name": toolset, "tool_name": tool, "arguments": arguments }), timeout)?;
+            if !is_busy(&result) || std::time::Instant::now() >= deadline {
+                return Ok(result);
+            }
+            std::thread::sleep(BUSY_RETRY);
+        }
     }
+}
+
+/// Cuánto se espera a un editor ocupado (35 s medidos en UEFN 44 tras compilar) y cada cuánto se le pregunta.
+const BUSY_WAIT: Duration = Duration::from_secs(120);
+const BUSY_RETRY: Duration = Duration::from_millis(1000);
+
+/// ¿El editor rechazó la llamada sin ejecutarla por tener una tarea lenta en marcha?
+fn is_busy(result: &ToolResult) -> bool {
+    result.is_error && result.text.starts_with("Not run: the Unreal Editor is running a slow task")
 }
 
 /// Lista de `tools/list` (o de un toolset) tolerante con campos ausentes.

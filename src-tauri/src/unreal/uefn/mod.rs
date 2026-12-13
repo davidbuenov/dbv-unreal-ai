@@ -23,4 +23,5 @@ pub mod fake_mcp;
 pub mod recipes;
 pub mod server;
 pub mod session;
+pub mod toolsets;
 pub mod verse;

@@ -1,0 +1,32 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {
+      "resources": {},
+      "tools": {
+        "listChanged": true
+      }
+    },
+    "serverInfo": {
+      "name": "unreal-mcp",
+      "title": "",
+      "version": "6.0.0-61384392"
+    },
+    "instructions": "Tools with a client_id parameter can run on a game client connected to the play-in-client session: get ids from ValkyrieFortniteToolset.SessionToolset.ListClients. Omit client_id to run the tool in the editor.\n\nFor questions about a material's performance, cost, complexity or optimization (Fortnite runs on mobile devices), read the skill /Script/MaterialCostTools.MaterialCostOptimizationSkill first, and use MaterialCostTools.MaterialCostToolset: GetCost measures a material and compares it with the open map's materials, GetGraph returns its whole graph in one call.\n\nThe editor is displaying positions and rotations to the user in LUF (Left-Up-Forward, the Verse/UEFN coordinate convention), but tool calls do not convert: they still take and return the engine's native XYZ (Forward-Right-Up) coordinates directly, so translate to/from LUF yourself when describing them to the user.",
+    "_meta": {
+      "com.epicgames.unrealengine/instance": {
+        "instanceId": "00000000-0000-0000-0000-000000000000",
+        "processId": 1,
+        "engineVersion": "6.0.0-61384392",
+        "engineBranch": "//Fortnite/Release-44.00",
+        "engineChangelist": 61384392,
+        "projectName": "FortniteGame",
+        "engineDirectory": "C:/Program Files/Epic Games/Fortnite/Engine/",
+        "projectDirectory": "C:/Program Files/Epic Games/Fortnite/FortniteGame/",
+        "projectFile": "C:/Program Files/Epic Games/Fortnite/FortniteGame/FortniteGame.uproject"
+      }
+    }
+  }
+}

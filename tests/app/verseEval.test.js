@@ -22,7 +22,8 @@ const scripted = (steps, answer) => {
 };
 
 const write = (content) => ['unreal_call_tool', { toolset: 'VerseToolset.VerseToolset', tool: 'WriteFile', arguments: { path: '/zz_eval/zz_task.verse', content, bCreateIfMissing: true } }];
-const build = ['unreal_call_tool', { toolset: 'VerseToolset.VerseToolset', tool: 'BuildAll', arguments: {} }];
+// Uno con el nombre de la 43.10 y otro con el de la 44.00: valen los dos (REQ-142).
+const build = ['unreal_call_tool', { toolset: 'SolarisEditor.VerseSourceEditorSubsystem', tool: 'BuildAll', arguments: {} }];
 
 async function run(taskId, steps, answer = 'Done.') {
   const task = TASKS.find((t) => t.id === taskId);
