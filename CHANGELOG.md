@@ -23,6 +23,7 @@ y el proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 - **El CHANGELOG (español e inglés) pasa a la raíz del proyecto**, como pide `dbv-specs-ops` 3.3.
 
 ### Corregido
+- **UEFN y sus proyectos vuelven a aparecer con el Epic Games Launcher nuevo (REQ-140, S183):** el Launcher de diciembre de 2026 guarda lo instalado en otro fichero y la app solo leía el antiguo. Ahora lee los dos, para UEFN y para los motores de Unreal. Si el Launcher no dice nada, busca UEFN en los motores registrados y en su carpeta habitual de cada disco. Los proyectos UEFN salen aunque no se encuentre la instalación, con un aviso; antes se escondían.
 - **Los tests de Python vuelven a pasar juntos en el CI:** `test_animation.py` cambiaba el módulo `unreal` simulado y no lo devolvía, y los de `test_editor.py` que corrían después fallaban. Ahora lo restaura al acabar. Solo afecta a los tests: los binarios de la v0.8.0 son los mismos.
 
 ## [0.8.0] - 2026-11-30

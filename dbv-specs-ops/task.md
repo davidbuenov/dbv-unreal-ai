@@ -26,7 +26,8 @@
   - **S180 hecho en disco:** `dbv-specs-ops` 3.3.1. Nivel de comprobaciones: **Recomendado** (elegido por el usuario; hook y CI configurados). CHANGELOG movido a la raíz.
   - **S181 hecho:** temas (REQ-138). El e2e admite otro puerto con `E2E_PORT` si el 9333 está ocupado.
   - **S182 hecho:** modos de permisos de los agentes (REQ-139). `sync-ai.mjs --check` solo difiere en `connectWizard.test.js` (nuestro `timeout: 5000`, pendiente de llevar al starter).
-  - **Siguiente:** S183; S184 necesita UEFN 44 abierto con `DBVUnrealAITest`.
+  - **S183 hecho:** `unreal/launcher.rs` (REQ-140). Visto en vivo: UEFN 44.00, los 4 proyectos y los motores 5.9, 5.8.4 y 5.6 (`cargo test --lib uefn_en_vivo -- --ignored --nocapture`). Falta pulsar «Abrir UEFN» con UEFN cerrado.
+  - **Siguiente:** S184 y S185; S184 necesita UEFN 44 abierto con `DBVUnrealAITest`.
 * **(Anterior, 2026-11-30, tarde) — v0.8.0 publicada (`/ship`, push y Release Latest):**
   - **Entregado:** animaciones a partir de texto con el Kimodo de Epic (REQ-132..REQ-137): generar en la 5.9, Biblioteca en FBX con metadatos, importar en la 5.8.4 o la 5.9, retarget (también a MetaHuman), sección Kimodo en la vista Proyecto y pestaña «Animaciones». El usuario lo probó a mano en la app: «funciona todo perfecto»; las animaciones mejoran con mejores textos.
   - **Toolset de Python en 0.8.0** (`Version` 10) para que el diagnóstico proponga «Preparar» en los proyectos ya preparados; el plugin C++ sigue en 0.6.1 con los mismos binarios.

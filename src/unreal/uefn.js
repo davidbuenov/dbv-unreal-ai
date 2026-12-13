@@ -21,8 +21,7 @@ import { editorInstructionsPrompt } from './unrealTools.js';
  */
 export function uefnRows(overview) {
   const version = overview?.install?.version?.version ?? '';
-  const projects = version ? (overview?.projects ?? []) : [];
-  const rows = projects
+  const rows = (overview?.projects ?? [])
     .map((p) => ({ title: p.title, path: p.path, open: Boolean(p.open), newer: Boolean(p.newerThanInstalled), linked: Boolean(p.linked), compatibilityVersion: p.compatibilityVersion ?? '' }))
     .sort((a, b) => Number(b.open) - Number(a.open));
   return { version, rows };
@@ -30,22 +29,23 @@ export function uefnRows(overview) {
 
 /**
  * Sección UEFN de la vista Proyecto (DESIGN.md v0.7.0): `[UEFN]` y la versión junto al nombre, y un aviso si el
- * proyecto pide una UEFN más nueva que la instalada.
+ * proyecto pide una UEFN más nueva que la instalada. Si hay proyectos y no se encuentra UEFN, salen igual con un
+ * aviso (REQ-140).
  * @param {object | null} overview Respuesta de `uefn_overview`.
  * @param {{select: (path: string) => void, open?: (title: string) => void}} actions `open`: «Abrir UEFN» por el Launcher.
  * @returns {HTMLElement[]}
  */
 export function uefnSection(overview, actions) {
   const { version, rows } = uefnRows(overview);
-  const nodes = version ? [el('div', { className: 'subheading', text: t('uefn.projects', { version }) })] : [];
+  const nodes = version || rows.length ? [el('div', { className: 'subheading', text: version ? t('uefn.projects', { version }) : t('uefn.projectsOnly') })] : [];
+  if (!version && rows.length) nodes.push(el('p', { className: 'warning', text: t('uefn.notFound') }));
   if (version && !rows.length) nodes.push(el('p', { className: 'empty', text: t('uefn.noProjects') }));
   for (const row of rows) {
-    // Con UEFN cerrado se puede abrir por el Launcher; con UEFN abierto en otro proyecto, se cambia desde UEFN.
-    const status = row.open
-      ? el('span', { className: 'pill pill--online', text: t('uefn.open') })
-      : !overview.running && actions.open
-        ? button(t('uefn.openUefn'), () => actions.open(row.title))
-        : el('span', { className: 'hint', text: t('uefn.switchInUefn') });
+    // Con UEFN cerrado se puede abrir por el Launcher (si está instalado); abierto en otro proyecto, se cambia desde UEFN.
+    let status = null;
+    if (row.open) status = el('span', { className: 'pill pill--online', text: t('uefn.open') });
+    else if (overview.running) status = el('span', { className: 'hint', text: t('uefn.switchInUefn') });
+    else if (version && actions.open) status = button(t('uefn.openUefn'), () => actions.open(row.title));
     const warning = row.newer ? el('p', { className: 'warning', text: t('uefn.newerProject', { project: row.compatibilityVersion, installed: version }) }) : null;
     nodes.push(
       el(
@@ -54,7 +54,7 @@ export function uefnSection(overview, actions) {
         el(
           'div',
           { className: 'row' },
-          el('div', {}, el('strong', { text: row.title }), ' ', el('span', { className: 'badge badge--accent', text: `[UEFN] ${version}` }), el('div', { className: 'hint mono', text: row.path }), warning),
+          el('div', {}, el('strong', { text: row.title }), ' ', el('span', { className: 'badge badge--accent', text: `[UEFN] ${version}`.trim() }), el('div', { className: 'hint mono', text: row.path }), warning),
           el('div', { className: 'row' }, status, button(t('project.select'), () => actions.select(row.path))),
         ),
       ),

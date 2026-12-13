@@ -5,11 +5,11 @@
 // Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
 // =============================================================================
 //
-// @spec REQ-122
+// @spec REQ-122, REQ-140
 //
 // Lo que se vio en esta máquina (spike P-14, 2026-11-20):
 //   · Versión: el `Build.version` de la instalación es la fuente exacta (`BranchName: ++Fortnite+Release-43.12`,
-//     `Changelist`). `LauncherInstalled.dat` puede ir por detrás tras un parche (decía 43.10 con el editor en 43.12),
+//     `Changelist`). El Launcher puede ir por detrás tras un parche (decía 43.10 con el editor en 43.12),
 //     y el log del editor (`LogInit: Build:`) solo existe si UEFN se abrió alguna vez. Gana el changelist más alto.
 //   · La entrada `Fortnite` del Launcher es el juego; la de UEFN es `Fortnite_Studio`.
 //   · Proyecto abierto: `LastProjectFileName` del `.ini` del usuario. NUNCA la línea de comandos del proceso: lleva el
@@ -21,10 +21,16 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use serde_json::Value;
 
+use crate::unreal::launcher::{self, Installation};
 use crate::unreal::{io_error, UnrealError};
 
 const INI_SECTION: &str = "/Script/ValkyrieEditor.ValkyrieEditorConfig";
 const STUDIO_APP: &str = "Fortnite_Studio";
+/// Ficha de UEFN en la tienda de Epic, la misma para todo el mundo: sirve si el Launcher no tiene su entrada.
+const STUDIO_NAMESPACE: &str = "fn";
+const STUDIO_ITEM: &str = "1e8bda5cfbb641b9a9aea8bd62285f73";
+/// Lo que distingue una carpeta con UEFN de una que solo tiene el juego.
+const STUDIO_EXE: &str = "FortniteGame/Binaries/Win64/UnrealEditorFortnite-Win64-Shipping.exe";
 
 /// Versión de UEFN (`43.12`) con su changelist, y de dónde salió.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -86,30 +92,34 @@ pub fn version_from_build_file(text: &str) -> Option<UefnVersion> {
     Some(UefnVersion { version, changelist, source: "build".into() })
 }
 
-/// Carpeta de instalación y versión de la entrada `Fortnite_Studio` de `LauncherInstalled.dat` (la entrada
-/// `Fortnite` es el juego y se ignora).
-pub fn studio_from_launcher(text: &str) -> Option<(PathBuf, UefnVersion)> {
-    let parsed: Value = serde_json::from_str(text.trim_start_matches('\u{feff}')).ok()?;
-    let entry = parsed.get("InstallationList")?.as_array()?.iter().find(|e| e.get("AppName").and_then(Value::as_str) == Some(STUDIO_APP))?;
-    let root = PathBuf::from(entry.get("InstallLocation").and_then(Value::as_str)?);
-    let (version, changelist) = parse_release(entry.get("AppVersion").and_then(Value::as_str)?)?;
-    Some((root, UefnVersion { version, changelist, source: "launcher".into() }))
+/// La entrada de UEFN entre lo instalado con el Launcher (la entrada `Fortnite` es el juego y se ignora).
+fn studio_entry(installed: &[Installation]) -> Option<&Installation> {
+    installed.iter().find(|i| i.artifact_id == STUDIO_APP)
+}
+
+/// Carpeta de instalación y versión de UEFN según el Launcher.
+pub fn studio_from_launcher(installed: &[Installation]) -> Option<(PathBuf, UefnVersion)> {
+    let entry = studio_entry(installed)?;
+    let (version, changelist) = parse_release(&entry.version)?;
+    Some((entry.dir.clone(), UefnVersion { version, changelist, source: "launcher".into() }))
 }
 
 /// Dirección del Epic Games Launcher que abre UEFN, como su acceso directo:
 /// `com.epicgames.launcher://apps/fn%3A<ItemId>%3AFortnite_Studio?action=launch&silent=true`. UEFN no se puede lanzar
-/// directamente: lo arranca el Launcher con la sesión de Epic. Las tres partes solo pueden tener letras, cifras y `_`.
-pub fn launcher_uri(launcher_text: &str) -> Option<String> {
-    let parsed: Value = serde_json::from_str(launcher_text.trim_start_matches('\u{feff}')).ok()?;
-    let entry = parsed.get("InstallationList")?.as_array()?.iter().find(|e| e.get("AppName").and_then(Value::as_str) == Some(STUDIO_APP))?;
-    let part = |key: &str| entry.get(key).and_then(Value::as_str).filter(|v| !v.is_empty() && v.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')).map(str::to_string);
-    let uri = format!("com.epicgames.launcher://apps/{}%3A{}%3A{}?action=launch&silent=true", part("NamespaceId")?, part("ItemId")?, part("ArtifactId")?);
-    Some(uri)
+/// directamente: lo arranca el Launcher con la sesión de Epic. Las partes solo pueden tener letras, cifras y `_`; si el
+/// Launcher no tiene la entrada, o trae algo raro, se usa la ficha conocida de UEFN.
+pub fn launcher_uri(installed: &[Installation]) -> String {
+    let clean = |text: &str| !text.is_empty() && text.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+    let (namespace, item) = studio_entry(installed)
+        .filter(|entry| clean(&entry.namespace) && clean(&entry.item_id))
+        .map(|entry| (entry.namespace.as_str(), entry.item_id.as_str()))
+        .unwrap_or((STUDIO_NAMESPACE, STUDIO_ITEM));
+    format!("com.epicgames.launcher://apps/{namespace}%3A{item}%3A{STUDIO_APP}?action=launch&silent=true")
 }
 
-/// Dirección del Launcher para abrir UEFN en esta máquina.
+/// Dirección del Launcher para abrir UEFN en esta máquina. `None` si UEFN no está.
 pub fn open_uri() -> Option<String> {
-    let uri = std::fs::read_to_string(launcher_file()).ok().and_then(|text| launcher_uri(&text));
+    let uri = find_uefn().map(|_| launcher_uri(&launcher::installations()));
     uri
 }
 
@@ -161,9 +171,24 @@ pub fn editor_log() -> Option<PathBuf> {
     file
 }
 
-fn launcher_file() -> PathBuf {
-    let program_data = std::env::var_os("PROGRAMDATA").map(PathBuf::from).unwrap_or_else(|| PathBuf::from(r"C:\ProgramData"));
-    program_data.join("Epic").join("UnrealEngineLauncher").join("LauncherInstalled.dat")
+/// Carpetas donde buscar UEFN si el Launcher no lo dice: los motores registrados (el registro de Epic apunta también a
+/// Fortnite) y la carpeta habitual de cada disco.
+fn fallback_roots() -> Vec<PathBuf> {
+    let registered = crate::unreal::discovery::registered_builds().into_iter().map(|(_, path)| path);
+    let usual = (b'C'..=b'Z').map(|letter| PathBuf::from(format!("{}:\\Program Files\\Epic Games\\Fortnite", letter as char)));
+    registered.chain(usual).collect()
+}
+
+/// UEFN a partir de lo que dice el Launcher y, si no dice nada, de la primera de `others` que de verdad lo tiene. La
+/// versión es la más nueva entre la de la carpeta, la del Launcher y la del log.
+pub fn locate(installed: &[Installation], others: &[PathBuf], log_version: Option<UefnVersion>) -> Option<UefnInstall> {
+    let (root, launcher_version) = match studio_from_launcher(installed).filter(|(root, _)| root.is_dir()) {
+        Some((root, version)) => (root, Some(version)),
+        None => (others.iter().find(|root| root.join(STUDIO_EXE).is_file())?.clone(), None),
+    };
+    let build = std::fs::read_to_string(root.join("Engine").join("Build").join("Build.version")).ok().and_then(|text| version_from_build_file(&text));
+    let candidates: Vec<UefnVersion> = [build, launcher_version, log_version].into_iter().flatten().collect();
+    newest(candidates).map(|version| UefnInstall { root: root.to_string_lossy().into_owned(), version })
 }
 
 /// UEFN instalado en esta máquina, con la versión más fiable. `None` fuera de Windows o si no está.
@@ -171,15 +196,8 @@ pub fn find_uefn() -> Option<UefnInstall> {
     if !cfg!(target_os = "windows") {
         return None;
     }
-    let read = |path: &Path| std::fs::read_to_string(path).ok();
-    let launcher = read(&launcher_file()).and_then(|text| studio_from_launcher(&text));
-    let log_version = editor_log().and_then(|p| read(&p)).and_then(|text| version_from_log(&text));
-    let found = launcher.and_then(|(root, launcher_version)| {
-        let build = read(&root.join("Engine").join("Build").join("Build.version")).and_then(|text| version_from_build_file(&text));
-        let candidates: Vec<UefnVersion> = [build, Some(launcher_version), log_version].into_iter().flatten().collect();
-        newest(candidates).map(|version| UefnInstall { root: root.to_string_lossy().into_owned(), version })
-    });
-    found
+    let log_version = editor_log().and_then(|path| std::fs::read_to_string(path).ok()).and_then(|text| version_from_log(&text));
+    locate(&launcher::installations(), &fallback_roots(), log_version)
 }
 
 // ─── Proyectos ──────────────────────────────────────────────────────
@@ -352,12 +370,13 @@ pub fn build_overview(install: Option<UefnInstall>, running: bool, projects: Vec
     UefnOverview { install, running, projects }
 }
 
-/// Resumen de UEFN en esta máquina. Sin UEFN instalado (o fuera de Windows) no hay proyectos que mostrar.
+/// Resumen de UEFN en esta máquina. Los proyectos salen aunque no se encuentre la instalación (REQ-140): esconderlos
+/// parecía que se habían perdido. Fuera de Windows no hay UEFN.
 pub fn overview() -> UefnOverview {
     let install = find_uefn();
     let ini_text = user_ini().and_then(|p| std::fs::read_to_string(p).ok()).unwrap_or_default();
-    let projects = if install.is_some() { find_projects() } else { Vec::new() };
-    let running = install.is_some() && uefn_running();
+    let projects = if cfg!(target_os = "windows") { find_projects() } else { Vec::new() };
+    let running = uefn_running();
     let open_file = last_project_file(&ini_text);
     build_overview(install, running, projects, open_file.as_deref())
 }
@@ -366,11 +385,11 @@ pub fn overview() -> UefnOverview {
 mod tests {
     use super::*;
 
-    const LAUNCHER: &str = r#"{"InstallationList": [
-        {"InstallLocation": "C:\\Program Files\\Epic Games\\Fortnite", "NamespaceId": "fn", "ItemId": "4fe75bbc5a674f4f9b356b5c90567da5", "ArtifactId": "Fortnite", "AppVersion": "++Fortnite+Release-43.10-CL-60118918-Windows", "AppName": "Fortnite"},
-        {"InstallLocation": "C:\\Program Files\\Epic Games\\Fortnite", "NamespaceId": "fn", "ItemId": "1e8bda5cfbb641b9a9aea8bd62285f73", "ArtifactId": "Fortnite_Studio", "AppVersion": "++Fortnite+Release-43.10-CL-60458657-Windows", "AppName": "Fortnite_Studio"},
-        {"InstallLocation": "D:\\Epic\\UE_5.8", "AppVersion": "5.8.4-1+++UE5+Release-5.8", "AppName": "UE_5.8"}
-    ]}"#;
+    const LAUNCHER: &str = include_str!("../../../../tests/fixtures/launcher/installations.jsonl");
+
+    fn installed() -> Vec<Installation> {
+        launcher::parse_jsonl(LAUNCHER)
+    }
 
     const BUILD_VERSION: &str = r#"{"MajorVersion": 6, "MinorVersion": 0, "PatchVersion": 0, "Changelist": 60598086,
         "BranchName": "++Fortnite+Release-43.12"}"#;
@@ -378,25 +397,27 @@ mod tests {
     #[test]
     fn lee_la_version_de_fortnite_studio_y_no_la_del_juego() {
         // @spec REQ-122
-        let (root, version) = studio_from_launcher(LAUNCHER).unwrap();
+        let (root, version) = studio_from_launcher(&installed()).unwrap();
         assert_eq!(root, PathBuf::from(r"C:\Program Files\Epic Games\Fortnite"));
-        assert_eq!(version, UefnVersion { version: "43.10".into(), changelist: 60458657, source: "launcher".into() });
+        assert_eq!(version, UefnVersion { version: "44.00".into(), changelist: 61384392, source: "launcher".into() });
     }
 
     #[test]
     fn abre_uefn_por_el_launcher_con_la_entrada_de_fortnite_studio() {
-        // @spec REQ-122 — «Abrir UEFN»: la del acceso directo de UEFN, no la del juego.
-        assert_eq!(launcher_uri(LAUNCHER).as_deref(), Some("com.epicgames.launcher://apps/fn%3A1e8bda5cfbb641b9a9aea8bd62285f73%3AFortnite_Studio?action=launch&silent=true"));
-        let injected = LAUNCHER.replace("\"NamespaceId\": \"fn\", \"ItemId\": \"1e8bda5cfbb641b9a9aea8bd62285f73\"", "\"NamespaceId\": \"fn\", \"ItemId\": \"x&action=uninstall\"");
-        assert!(launcher_uri(&injected).is_none(), "un ItemId raro no se mete en la dirección");
-        assert!(launcher_uri(r#"{"InstallationList": []}"#).is_none());
+        // @spec REQ-122, REQ-140 — «Abrir UEFN»: la del acceso directo de UEFN, no la del juego.
+        let expected = "com.epicgames.launcher://apps/fn%3A1e8bda5cfbb641b9a9aea8bd62285f73%3AFortnite_Studio?action=launch&silent=true";
+        assert_eq!(launcher_uri(&installed()), expected);
+        assert_eq!(launcher_uri(&[]), expected, "sin entrada en el Launcher, la ficha conocida");
+        let mut injected = installed();
+        injected.iter_mut().for_each(|i| i.item_id = "x&action=uninstall".into());
+        assert_eq!(launcher_uri(&injected), expected, "un ItemId raro no se mete en la dirección");
     }
 
     #[test]
     fn gana_la_version_con_el_changelist_mas_alto() {
         // @spec REQ-122 — el Launcher iba por detrás (43.10) del editor parcheado (43.12).
         let build = version_from_build_file(BUILD_VERSION).unwrap();
-        let (_, launcher) = studio_from_launcher(LAUNCHER).unwrap();
+        let launcher = UefnVersion { version: "43.10".into(), changelist: 60458657, source: "launcher".into() };
         let log = version_from_log("LogInit: Display: x\nLogInit: Build: ++Fortnite+Release-43.12-CL-60598086\n").unwrap();
         assert_eq!(log.version, "43.12");
         let best = newest(vec![build.clone(), launcher, log]).unwrap();
@@ -404,11 +425,54 @@ mod tests {
         assert_eq!(best.version, "43.12");
     }
 
+    /// Una carpeta de Fortnite de mentira, con UEFN o solo con el juego.
+    fn fake_fortnite(root: &Path, with_editor: bool) -> PathBuf {
+        std::fs::create_dir_all(root.join("Engine/Build")).unwrap();
+        std::fs::write(root.join("Engine/Build/Build.version"), BUILD_VERSION).unwrap();
+        if with_editor {
+            let exe = root.join(STUDIO_EXE);
+            std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
+            std::fs::write(exe, b"").unwrap();
+        }
+        root.to_path_buf()
+    }
+
     #[test]
-    fn sin_entrada_del_launcher_no_hay_uefn() {
-        // @spec REQ-122
-        assert!(studio_from_launcher(r#"{"InstallationList": [{"AppName": "Fortnite", "InstallLocation": "C:\\F", "AppVersion": "++Fortnite+Release-43.10-CL-1"}]}"#).is_none());
-        assert!(studio_from_launcher("no es json").is_none());
+    fn sin_entrada_del_launcher_vale_una_carpeta_que_de_verdad_tiene_uefn() {
+        // @spec REQ-140
+        let temp = tempfile::tempdir().unwrap();
+        let game = fake_fortnite(&temp.path().join("SoloJuego"), false);
+        let studio = fake_fortnite(&temp.path().join("ConUefn"), true);
+        assert!(locate(&[], &[], None).is_none());
+        assert!(locate(&[], std::slice::from_ref(&game), None).is_none(), "solo el juego no es UEFN");
+        let found = locate(&[], &[game, studio.clone()], None).unwrap();
+        assert_eq!(found.root, studio.to_string_lossy());
+        assert_eq!((found.version.version.as_str(), found.version.source.as_str()), ("43.12", "build"));
+    }
+
+    #[test]
+    fn la_entrada_del_launcher_va_primero_salvo_que_su_carpeta_ya_no_exista() {
+        // @spec REQ-140
+        let temp = tempfile::tempdir().unwrap();
+        let studio = fake_fortnite(&temp.path().join("Launcher"), true);
+        let other = fake_fortnite(&temp.path().join("Otra"), true);
+        let mut entries = installed();
+        entries.iter_mut().for_each(|i| i.dir = studio.clone());
+        let found = locate(&entries, std::slice::from_ref(&other), None).unwrap();
+        assert_eq!((found.root.as_str(), found.version.version.as_str()), (studio.to_string_lossy().as_ref(), "44.00"));
+        entries.iter_mut().for_each(|i| i.dir = temp.path().join("borrada"));
+        assert_eq!(locate(&entries, std::slice::from_ref(&other), None).unwrap().root, other.to_string_lossy());
+    }
+
+    #[test]
+    fn los_proyectos_se_ensenan_aunque_no_se_encuentre_uefn() {
+        // @spec REQ-140
+        let temp = tempfile::tempdir().unwrap();
+        let file = write_project(temp.path(), "Isla", "Isla", "");
+        let overview = build_overview(None, false, vec![read_uefnproject(&file).unwrap()], None);
+        assert!(overview.install.is_none());
+        assert_eq!(overview.projects.len(), 1);
+        assert!(!overview.projects[0].newer_than_installed);
     }
 
     #[test]
@@ -480,6 +544,17 @@ mod tests {
         // Con UEFN cerrado, `LastProjectFileName` no dice qué está abierto.
         let closed = build_overview(Some(install), false, vec![open], Some(&open_file));
         assert!(!closed.projects[0].open);
+    }
+
+    /// En vivo, en un equipo con UEFN: `cargo test --lib uefn_en_vivo -- --ignored --nocapture`. Solo lee.
+    /// @spec REQ-140
+    #[test]
+    #[ignore]
+    fn uefn_en_vivo() {
+        let found = overview();
+        println!("{:#?}\nabrir: {:?}", found, open_uri());
+        println!("motores: {:?}", crate::unreal::discovery::find_engines().iter().map(|e| format!("{} {}", e.version, e.root)).collect::<Vec<_>>());
+        assert!(found.install.is_some());
     }
 
     #[test]

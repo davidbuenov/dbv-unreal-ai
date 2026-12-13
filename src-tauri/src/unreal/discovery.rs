@@ -8,10 +8,10 @@
 // @spec REQ-01, REQ-03, REQ-118
 //
 // Hechos de la máquina de desarrollo que condicionan este código (2026-10-24):
-//   · `LauncherInstalled.dat` NO lista siempre el motor: en ella, la carpeta de
-//     UE_5.8 solo aparecía como `QuixelBridge_5.8`. Por eso no se filtra por
-//     `AppName`: vale cualquier `InstallLocation` con `Engine/Build/Build.version`,
-//     más una búsqueda en las carpetas típicas de Epic.
+//   · El Launcher NO nombra siempre el motor: la carpeta de UE_5.8 solo aparecía
+//     como `QuixelBridge_5.8`. Por eso no se filtra por nombre: vale cualquier
+//     carpeta con `Engine/Build/Build.version` (`launcher.rs`, REQ-140), más una
+//     búsqueda en las carpetas típicas de Epic.
 //   · La línea de comandos del editor es `UnrealEditor.exe "<ruta>.uproject"`. Cuando el editor se reinicia solo
 //     (al activar plugins), la ruta llega RELATIVA a su carpeta `Engine/Binaries/Win64`
 //     (`"../../../../../../Programacion/Unreal/P/P.uproject"`, visto el 2026-10-31): se resuelve contra ella.
@@ -115,13 +115,6 @@ pub fn read_build_version(root: &Path) -> Option<(u32, u32, u32)> {
     Some((field("MajorVersion")?, field("MinorVersion")?, field("PatchVersion").unwrap_or(0)))
 }
 
-/// `InstallLocation` de cada entrada de `LauncherInstalled.dat`.
-pub fn parse_launcher_installed(text: &str) -> Vec<PathBuf> {
-    let parsed: Option<Value> = serde_json::from_str(text.trim_start_matches('\u{feff}')).ok();
-    let list = parsed.as_ref().and_then(|v| v.get("InstallationList")).and_then(Value::as_array).cloned().unwrap_or_default();
-    list.iter().filter_map(|entry| entry.get("InstallLocation").and_then(Value::as_str)).map(PathBuf::from).collect()
-}
-
 /// Ruta del ejecutable del editor dentro de una instalación, según la plataforma.
 pub fn editor_executable(root: &Path) -> PathBuf {
     let binaries = root.join("Engine").join("Binaries");
@@ -137,26 +130,19 @@ pub fn editor_executable(root: &Path) -> PathBuf {
 /// Carpetas candidatas: lista del launcher de Epic + carpetas típicas `UE_*`.
 fn candidate_roots() -> Vec<PathBuf> {
     let mut roots = Vec::new();
-    let mut launcher_files = Vec::new();
     let mut parents = Vec::new();
     if cfg!(target_os = "windows") {
-        let program_data = std::env::var_os("PROGRAMDATA").map(PathBuf::from).unwrap_or_else(|| PathBuf::from(r"C:\ProgramData"));
-        launcher_files.push(program_data.join("Epic").join("UnrealEngineLauncher").join("LauncherInstalled.dat"));
         for letter in b'C'..=b'Z' {
             parents.push(PathBuf::from(format!("{}:\\Program Files\\Epic Games", letter as char)));
         }
     } else if let Some(home) = std::env::var_os("HOME").map(PathBuf::from) {
-        launcher_files.push(home.join("Library/Application Support/Epic/UnrealEngineLauncher/LauncherInstalled.dat"));
         parents.push(PathBuf::from("/Users/Shared/Epic Games"));
         parents.push(home.join("UnrealEngine"));
     }
     // Motores registrados (GUID o nombre → carpeta): compilados desde código o registrados a mano (REQ-118).
     roots.extend(registered_builds().into_iter().map(|(_, path)| path));
-    for file in launcher_files {
-        if let Ok(text) = std::fs::read_to_string(&file) {
-            roots.extend(parse_launcher_installed(&text));
-        }
-    }
+    // Lo instalado con el Launcher, el nuevo o el antiguo (REQ-140).
+    roots.extend(super::launcher::installations().into_iter().map(|i| i.dir));
     for parent in parents.iter().filter(|p| p.is_dir()) {
         if let Ok(entries) = std::fs::read_dir(parent) {
             roots.extend(entries.flatten().map(|e| e.path()).filter(|p| p.file_name().is_some_and(|n| n.to_string_lossy().starts_with("UE_"))));
@@ -485,14 +471,6 @@ mod tests {
         std::fs::create_dir_all(&build).unwrap();
         std::fs::write(build.join("Build.version"), format!("{{\"MajorVersion\": {}, \"MinorVersion\": {}, \"PatchVersion\": {}}}", version.0, version.1, version.2)).unwrap();
         dir.to_path_buf()
-    }
-
-    /// @spec REQ-01
-    #[test]
-    fn lee_las_rutas_de_la_lista_del_launcher_aunque_no_digan_ue() {
-        let text = "\u{feff}{\"InstallationList\":[{\"InstallLocation\":\"d:\\\\Program Files\\\\Epic Games\\\\UE_5.8\",\"AppName\":\"QuixelBridge_5.8\"},{\"AppName\":\"x\"}]}";
-        assert_eq!(parse_launcher_installed(text), vec![PathBuf::from(r"d:\Program Files\Epic Games\UE_5.8")]);
-        assert!(parse_launcher_installed("no es json").is_empty());
     }
 
     /// @spec REQ-118 GUID (con o sin llaves y en otra caja), nombre con espacios, versión y asociación vacía.

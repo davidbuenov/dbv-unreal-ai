@@ -29,6 +29,8 @@ export const ZH_APP = {
   'project.noEditors': '没有打开的 Unreal Editor。请打开最近的项目或选择一个 .uproject。',
   'project.recents': '最近的项目',
   'uefn.projects': 'UEFN 项目 · UEFN {version}',
+  'uefn.projectsOnly': 'UEFN 项目',
+  'uefn.notFound': '在这台电脑上找不到 UEFN：Epic Games 启动器和常用文件夹中都没有。',
   'uefn.noProjects': '已安装 UEFN，但在其文件夹中未找到任何项目。',
   'uefn.open': '已在 UEFN 中打开',
   'uefn.openUefn': '打开 UEFN',

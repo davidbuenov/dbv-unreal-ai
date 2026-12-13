@@ -25,9 +25,19 @@ describe('UEFN en la vista Proyecto (REQ-122)', () => {
     expect(rows.map((r) => r.title)).toEqual(['Abierto', 'Uno']);
   });
 
-  it('sin UEFN instalado (o fuera de Windows) no muestra nada', () => {
+  it('si no encuentra UEFN enseña los proyectos con un aviso, sin ofrecer abrirlo', () => {
+    // @spec REQ-140
+    const open = vi.fn();
+    const nodes = uefnSection({ install: null, running: false, projects: [project('Uno')] }, { select: vi.fn(), open });
+    const text = nodes.map((n) => n.textContent).join(' ');
+    expect(text).toContain('Uno.uefnproject');
+    expect(text).toContain('No encuentro UEFN');
+    expect(text).not.toContain('Abrir UEFN');
+  });
+
+  it('sin UEFN ni proyectos (o fuera de Windows) no muestra nada', () => {
     // @spec REQ-122
-    expect(uefnSection({ install: null, running: false, projects: [project('Uno')] }, { select: vi.fn() })).toEqual([]);
+    expect(uefnSection({ install: null, running: false, projects: [] }, { select: vi.fn() })).toEqual([]);
     expect(uefnSection(null, { select: vi.fn() })).toEqual([]);
   });
 

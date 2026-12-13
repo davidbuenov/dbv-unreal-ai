@@ -390,7 +390,7 @@ pub async fn uefn_diagnostics(app: AppHandle, path: String) -> Result<Vec<super:
         let project = uefn_discovery::read_uefnproject(&project_file)?;
         let ini_text = uefn_discovery::user_ini().and_then(|p| std::fs::read_to_string(p).ok()).unwrap_or_default();
         let install = uefn_discovery::find_uefn();
-        let running = install.is_some() && uefn_discovery::uefn_running();
+        let running = uefn_discovery::uefn_running();
         let open_file = uefn_discovery::last_project_file(&ini_text).filter(|_| running);
         let open_project = open_file.as_deref().and_then(|p| uefn_discovery::read_uefnproject(p).ok());
         let settings = server::mcp_settings(&ini_text);
