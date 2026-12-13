@@ -3,6 +3,21 @@
 > **Fecha:** 2026-11-30 · **Versión:** 0.8.0 (Minor: animaciones a partir de texto con el Kimodo de Epic) · **Autores:** David Bueno Vallejo y David Bueno Carmona
 > **Especificación:** [`docs/SPECIFICATIONS.md`](./docs/SPECIFICATIONS.md) (§3.27, REQ-132..REQ-137) · **Changelog:** [`CHANGELOG.md`](../CHANGELOG.md) · **Notas:** [`releases/v0.8.0.md`](./releases/v0.8.0.md) · **Plan:** [`implementation_plan.md`](./implementation_plan.md) §22
 
+## Revisión `/code-simplify` de la v0.9.0 (2026-12-13)
+
+Diff completo contra `master`, en la misma sesión. Temas y parte de `src/ai/` vienen del starter y solo se revisaron sus cambios locales.
+
+### Bugs
+- [Importante, corregido] `kimodo.rs`, `run_generation`: el tope de 45 minutos contaba vueltas y no tiempo. Ahora cuenta tiempo, con test.
+
+### Seguridad
+- Sin hallazgos. Revisado: credenciales del Launcher (`launchCommand` no se lee y el fixture es inventado; CWE-532), dirección «Abrir UEFN» con lista cerrada de caracteres (CWE-88), rutas elegidas a mano validadas (CWE-22), tokens `hf_…` ocultos en mensajes (CWE-532), modos de permisos de los agentes y `ShellToolset` (LLM06), colores guardados validados (CWE-79). Ningún secreto en el diff.
+
+### Cumplimiento
+- [Nit] `uefn/choice.rs`: un `uefn.json` ilegible se trata como vacío y la siguiente elección lo sobrescribe.
+- [Nit] `uefn/discovery.rs`: sin datos del Launcher se mira la carpeta habitual en todas las letras de disco; una unidad de red desconectada puede tardar unos segundos.
+- [Nit] `app.js`: si un diálogo cambia su contenido estando abierto, el foco no vuelve a entrar solo.
+
 ## Fase `/test` de la v0.9.0 (2026-12-13)
 
 | Comprobación | Resultado |

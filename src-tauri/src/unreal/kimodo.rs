@@ -275,25 +275,38 @@ fn animgen(editor: &mut impl KimodoEditor, tool: &str, arguments: Value) -> Resu
 }
 
 /// Lanza la generación de la sección y espera a que acabe, con un aviso por vuelta: así el trabajo nunca parece parado,
-/// aunque cargar el modelo la primera vez tarde minutos. Repetir `GenerateAnimationsAsync` sin forzar no la relanza.
+/// aunque cargar el modelo la primera vez tarde minutos. Repetir `GenerateAnimationsAsync` sin forzar no la relanza. Si
+/// el editor contesta antes de agotar la espera pedida, se completa aquí: el tope cuenta tiempo, no vueltas.
 /// @spec REQ-134, REQ-143
 fn run_generation(editor: &mut impl KimodoEditor, section: &Value, report: &mut impl FnMut(GenerateProgress)) -> Result<(), String> {
-    for _ in 0..(GENERATION_TIMEOUT_SECS / GENERATION_SLICE_SECS) as u32 {
+    let mut spent = 0.0;
+    let mut outcome = None;
+    while outcome.is_none() && spent < GENERATION_TIMEOUT_SECS {
+        let started = std::time::Instant::now();
         let answer = animgen(editor, "GenerateAnimationsAsync", serde_json::json!({ "sections": [section], "maxWaitSeconds": GENERATION_SLICE_SECS }))?;
         let state = &answer["sections"][0];
-        match state["status"].as_str().unwrap_or_default() {
-            "generated" | "up_to_date" => return Ok(()),
+        outcome = match state["status"].as_str().unwrap_or_default() {
+            "generated" | "up_to_date" => Some(Ok(())),
             "queued" | "running" => {
-                let now = animgen(editor, "GetGenerationStatus", serde_json::json!({ "section": section })).unwrap_or(Value::Null);
-                let text = now["status_text"].as_str().filter(|t| !t.is_empty()).or(state["stage"].as_str()).unwrap_or("working");
-                report(GenerateProgress { stage: "running", progress: now["progress"].as_f64().map(|p| 5.0 + p.clamp(0.0, 1.0) * 70.0), note: format!("Kimodo: {text}") });
+                report(generation_progress(editor, section, state));
+                let used = started.elapsed().as_secs_f64();
+                editor.wait((GENERATION_SLICE_SECS - used).max(0.0));
+                spent += used.max(GENERATION_SLICE_SECS);
+                None
             }
-            "canceled" => return Err("the generation was cancelled in the editor".into()),
-            "" => return Err(format!("unexpected answer from the editor: {}", redact(&answer.to_string()).chars().take(300).collect::<String>())),
-            other => return Err(format!("Kimodo {other}: {}", explain_failure(state["error"].as_str().unwrap_or_default()))),
-        }
+            "canceled" => Some(Err("the generation was cancelled in the editor".into())),
+            "" => Some(Err(format!("unexpected answer from the editor: {}", redact(&answer.to_string()).chars().take(300).collect::<String>()))),
+            other => Some(Err(format!("Kimodo {other}: {}", explain_failure(state["error"].as_str().unwrap_or_default())))),
+        };
     }
-    Err(format!("Kimodo did not finish in {} minutes", GENERATION_TIMEOUT_SECS / 60.0))
+    outcome.unwrap_or_else(|| Err(format!("Kimodo did not finish in {} minutes", GENERATION_TIMEOUT_SECS / 60.0)))
+}
+
+/// Avance de una generación en marcha: el texto y el porcentaje de Epic, o la fase si no los da.
+fn generation_progress(editor: &mut impl KimodoEditor, section: &Value, state: &Value) -> GenerateProgress {
+    let now = animgen(editor, "GetGenerationStatus", serde_json::json!({ "section": section })).unwrap_or(Value::Null);
+    let text = now["status_text"].as_str().filter(|t| !t.is_empty()).or(state["stage"].as_str()).unwrap_or("working");
+    GenerateProgress { stage: "running", progress: now["progress"].as_f64().map(|p| 5.0 + p.clamp(0.0, 1.0) * 70.0), note: format!("Kimodo: {text}") }
 }
 
 /// Genera una animación de punta a punta con el Kimodo de Epic: secuencia propia, duración y texto, generación
@@ -577,6 +590,32 @@ mod tests {
         }
 
         fn wait(&mut self, _seconds: f64) {}
+    }
+
+    /// Un editor que contesta «en cola» al instante, sin esperar lo que se le pide; suma lo que espera la app.
+    struct Queued(f64);
+
+    impl KimodoEditor for Queued {
+        fn python(&mut self, _code: &str) -> Result<Value, String> {
+            Err("no se usa".into())
+        }
+
+        fn tool(&mut self, _toolset: &str, _tool: &str, _arguments: Value) -> Result<Value, String> {
+            Ok(serde_json::json!({ "sections": [{ "status": "queued" }] }))
+        }
+
+        fn wait(&mut self, seconds: f64) {
+            self.0 += seconds;
+        }
+    }
+
+    /// El tope de 45 minutos es de tiempo, aunque el editor conteste al instante. @spec REQ-134
+    #[test]
+    fn no_da_por_caducada_una_generacion_en_cola_antes_de_tiempo() {
+        let mut editor = Queued(0.0);
+        let error = run_generation(&mut editor, &Value::Null, &mut |_| {}).unwrap_err();
+        assert!(error.contains("45 minutes"), "{error}");
+        assert!(editor.0 > GENERATION_TIMEOUT_SECS * 0.95, "solo esperó {} s", editor.0);
     }
 
     fn request(root_motion: bool) -> GenerateRequest {
