@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Security
 - **Subscription agents work in a mode that asks for permission (REQ-139, S182):** Claude Code starts in `auto` by default, which edits files without asking, and the app did not change it. Each message is now sent in the mode your autonomy level needs: one that does not edit in *Read only*, and one that asks in the others (the app still answers by itself whatever your level allows). If the agent has no read-only mode, the message is not sent and the reason is shown; if it has none that asks, you are warned.
+- **System commands in the final 5.9 always ask (REQ-143, S189):** Epic adds `ShellToolset`, which runs programs. An agent at the *Automatic* level could have used it without permission; now only *Full* allows it without asking.
 
 ### Changed
 - **Final Unreal Engine 5.9 (REQ-143, S188):** the C++ plugin is recompiled with the final 5.9.0 (`BuildId` 61469031), so it still loads without Visual Studio. The app no longer calls 5.9 a "Preview"; if you still have the Preview installed, the diagnostics suggest updating it. 5.8.4 keeps working as before and its binaries do not change.
@@ -27,6 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Fixed
 - **UEFN and its projects show up again with the new Epic Games Launcher (REQ-140, S183):** the December 2026 Launcher stores what is installed in another file, and the app only read the old one. It now reads both, for UEFN and for the Unreal engines. If the Launcher says nothing, it looks for UEFN in the registered engines and in its usual folder on each drive. UEFN projects are listed even when the installation is not found, with a warning; they used to be hidden.
 - **UEFN 44 works with the app again (REQ-142, S184 to S186):** 44.00 renamed the Verse, Scene Graph and device toolsets, and the app took UEFN for another editor. It now recognizes it, and writes, builds and deletes Verse in both 43 and 44; the recipes and the AI instructions cover both. If UEFN is busy right after a build, the app waits and repeats the call. If it does not understand a build response, it says so; before, it could treat it as a success.
+- **Projects coming from the 5.9 Preview (REQ-143, S189):** the final version no longer ships the `ConsoleToolset` plugin. The editor warned on opening and C++ projects did not compile. The diagnostics detect it and "Prepare" disables it.
+- **Kimodo with the final 5.9 (REQ-143, S189):** the app uses the editor's log and console under their new names.
+- **Busy editor (REQ-143, S189):** right after opening, the final 5.9 rejects calls for a while. The app waits and retries; before, it connected "with no tools" or switched to another open editor, such as UEFN.
 - **The Python tests pass together again in CI:** `test_animation.py` replaced the simulated `unreal` module and did not put it back, so the `test_editor.py` tests that ran afterwards failed. It now restores it when done. Only the tests are affected: the v0.8.0 binaries are the same.
 
 ## [0.8.0] - 2026-11-30

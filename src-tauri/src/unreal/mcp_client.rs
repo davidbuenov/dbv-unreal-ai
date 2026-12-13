@@ -225,16 +225,26 @@ impl McpSession {
         Ok(parse_tool_list(result.get("tools").unwrap_or(&Value::Null)))
     }
 
-    /// `tools/call` de una herramienta MCP de primer nivel.
+    /// `tools/call` de una herramienta MCP de primer nivel. Si el editor está ocupado (UE 5.9 y UEFN 44: al arrancar,
+    /// tras compilar…) la repite hasta que la atienda: él mismo dice que no la ha ejecutado. @spec REQ-142, REQ-143
     pub fn call(&self, name: &str, arguments: Value, timeout: Duration) -> Result<ToolResult, UnrealError> {
-        let result = self.request("tools/call", json!({ "name": name, "arguments": arguments }), timeout)?;
-        Ok(tool_result(&result))
+        let deadline = std::time::Instant::now() + timeout.min(BUSY_WAIT);
+        loop {
+            let result = tool_result(&self.request("tools/call", json!({ "name": name, "arguments": arguments }), timeout)?);
+            if !is_busy(&result) || std::time::Instant::now() >= deadline {
+                return Ok(result);
+            }
+            std::thread::sleep(BUSY_RETRY);
+        }
     }
 
     /// Toolsets disponibles (`list_toolsets`) y, en UE 5.9 o posterior, el toolset virtual con las herramientas de
     /// primer nivel si las hay (`TOP_LEVEL_TOOLSET`). Si `tools/list` falla, la lista sigue sin él. @spec REQ-113
     pub fn list_toolsets(&self) -> Result<Vec<ToolsetSummary>, UnrealError> {
         let result = self.call("list_toolsets", json!({}), DEFAULT_TIMEOUT)?;
+        if is_busy(&result) {
+            return Err(UnrealError::Timeout(format!("el editor está ocupado con una tarea larga y aún no atiende ({})", self.url)));
+        }
         let mut toolsets = parse_toolset_list(&result.text);
         let top_level = if self.may_have_top_level_tools() { self.top_level_tools().unwrap_or_default() } else { Vec::new() };
         if !top_level.is_empty() {
@@ -281,21 +291,12 @@ impl McpSession {
         info
     }
 
-    /// Llama a una herramienta de un toolset (`call_tool`); las del toolset virtual, con `tools/call`. Si el editor está
-    /// ocupado (UEFN 44, justo después de compilar) la repite hasta que la atienda: él mismo dice que no la ha hecho.
-    /// @spec REQ-113, REQ-142
+    /// Llama a una herramienta de un toolset (`call_tool`); las del toolset virtual, con `tools/call`. @spec REQ-113
     pub fn call_toolset_tool(&self, toolset: &str, tool: &str, arguments: Value, timeout: Duration) -> Result<ToolResult, UnrealError> {
         if toolset == TOP_LEVEL_TOOLSET {
             return self.call(tool, arguments, timeout);
         }
-        let deadline = std::time::Instant::now() + timeout.min(BUSY_WAIT);
-        loop {
-            let result = self.call("call_tool", json!({ "toolset_name": toolset, "tool_name": tool, "arguments": arguments }), timeout)?;
-            if !is_busy(&result) || std::time::Instant::now() >= deadline {
-                return Ok(result);
-            }
-            std::thread::sleep(BUSY_RETRY);
-        }
+        self.call("call_tool", json!({ "toolset_name": toolset, "tool_name": tool, "arguments": arguments }), timeout)
     }
 }
 
@@ -538,6 +539,19 @@ pub(crate) mod tests {
         assert!(seen[1].contains("notifications/initialized"));
         assert!(seen[1].to_lowercase().contains("mcp-session-id: abc123"));
         assert!(seen[2].to_lowercase().contains("mcp-protocol-version: 2025-06-18"));
+    }
+
+    /// Recién abierta, la 5.9 final rechaza hasta `list_toolsets`: se repite, y nunca se toma por una lista vacía.
+    /// @spec REQ-143
+    #[test]
+    fn con_el_editor_ocupado_repite_la_llamada() {
+        let init = r#"{"jsonrpc":"2.0","id":{{ID}},"result":{"protocolVersion":"2025-06-18"}}"#;
+        let busy = r#"{"jsonrpc":"2.0","id":{{ID}},"result":{"content":[{"type":"text","text":"Not run: the Unreal Editor is running a slow task, which blocks editor tools."}],"isError":true}}"#;
+        let list = r#"{"jsonrpc":"2.0","id":{{ID}},"result":{"content":[{"type":"text","text":"- A.B: x"}]}}"#;
+        let (url, handle) = fake_server(vec![http("200 OK", "Mcp-Session-Id: s\r\n", init), http("202 Accepted", "", ""), http("200 OK", "", busy), http("200 OK", "", list)]);
+        let toolsets = McpSession::connect(&url).unwrap().list_toolsets().unwrap();
+        assert_eq!(toolsets.iter().map(|t| t.name.as_str()).collect::<Vec<_>>(), ["A.B"]);
+        assert_eq!(handle.join().unwrap().len(), 4);
     }
 
     /// @spec REQ-02

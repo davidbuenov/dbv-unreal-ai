@@ -101,6 +101,22 @@ fn disabled_fab_plugins(project: &UProject) -> Vec<&'static str> {
     disabled
 }
 
+/// Plugins de Epic que traía la Preview de la 5.9 y quitó la final. Un proyecto que los tenga activos abre con un aviso y,
+/// si tiene C++, no compila: el «Yes» del editor los desactiva solo en memoria. @spec REQ-143
+pub const RETIRED_PLUGINS: [&str; 1] = ["ConsoleToolset"];
+
+/// Los de [`RETIRED_PLUGINS`] que el proyecto tiene activos y su motor (5.9 o posterior) no trae.
+fn retired_plugins(project: &UProject, engine: Option<&EngineInstall>) -> Vec<&'static str> {
+    let active: Vec<&'static str> = RETIRED_PLUGINS.into_iter().filter(|name| project.plugins.iter().any(|p| p.name == *name && p.enabled)).collect();
+    match engine.filter(|e| (e.major, e.minor) >= (5, 9) && !active.is_empty()) {
+        Some(engine) => {
+            let present = engine_plugins_present(Path::new(&engine.root), &active);
+            active.into_iter().filter(|name| !present.contains(name)).collect()
+        }
+        None => Vec::new(),
+    }
+}
+
 /// Plugins que necesita este proyecto.
 fn required_plugins(has_cpp: bool, dressing: &[&'static str]) -> Vec<&'static str> {
     let mut plugins = REQUIRED_PLUGINS.to_vec();
@@ -146,7 +162,7 @@ impl Variant {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Check {
-    /// `engine`, `plugin:<Nombre>`, `autoStart`, `toolset`.
+    /// `engine`, `plugin:<Nombre>`, `retired:<Nombre>`, `autoStart`, `toolset`.
     pub id: String,
     pub ok: bool,
     /// Dato para la interfaz (versión encontrada, versión instalada…). El texto lo pone el frontend.
@@ -232,12 +248,17 @@ struct BackedUp {
 // ─── Origen del toolset ──────────────────────────────────────────────
 
 /// Carpeta `unreal-plugin/` que acompaña a la app: variable `DBV_UNREAL_PLUGIN_DIR`, junto al
-/// ejecutable (recursos de Tauri en Windows/Linux), `Resources/` en macOS o el repo en desarrollo.
+/// ejecutable (recursos de Tauri en Windows/Linux), `Resources/` en macOS o el repo en desarrollo. En desarrollo el repo
+/// va antes que la copia de `target/debug/`: los cargo nuevos ya no la actualizan y «Preparar» instalaba una vieja (S189).
 pub fn toolset_source() -> Result<PathBuf, UnrealError> {
     let mut candidates: Vec<PathBuf> = std::env::var_os("DBV_UNREAL_PLUGIN_DIR")
         .map(PathBuf::from)
         .into_iter()
         .collect();
+    let repo = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("unreal-plugin");
+    if cfg!(debug_assertions) {
+        candidates.push(repo.clone());
+    }
     if let Some(exe_dir) = std::env::current_exe()
         .ok()
         .and_then(|p| p.parent().map(Path::to_path_buf))
@@ -252,11 +273,7 @@ pub fn toolset_source() -> Result<PathBuf, UnrealError> {
                 .join("unreal-plugin"),
         );
     }
-    candidates.push(
-        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("..")
-            .join("unreal-plugin"),
-    );
+    candidates.push(repo);
     candidates
         .into_iter()
         .find(|dir| dir.join(PYTHON_PLUGIN).join(format!("{PYTHON_PLUGIN}.uplugin")).is_file())
@@ -323,6 +340,9 @@ pub fn readiness_with_engine(uproject: &Path, source: &Path, engine: Option<Engi
     }
     for name in FAB_PLUGINS {
         checks.push(Check { id: format!("plugin:{name}"), ok: !disabled_fab_plugins(&project).contains(&name), detail: String::new() });
+    }
+    for name in retired_plugins(&project, engine.as_ref()) {
+        checks.push(Check { id: format!("retired:{name}"), ok: false, detail: name.into() });
     }
     let mcp = discovery::read_mcp_settings(dir);
     checks.push(Check {
@@ -441,6 +461,11 @@ pub fn unreal_json(value: &Value, newline: &str) -> Result<String, UnrealError> 
 
 /// `.uproject` con `plugins` activados (los que falten se añaden al final, en orden).
 pub fn enable_plugins(text: &str, plugins: &[&str]) -> Result<String, UnrealError> {
+    edit_plugins(text, plugins, &[])
+}
+
+/// [`enable_plugins`] y, además, deja desactivados los de `disable` que estén en la lista.
+fn edit_plugins(text: &str, plugins: &[&str], disable: &[&str]) -> Result<String, UnrealError> {
     let newline = if text.contains("\r\n") { "\r\n" } else { "\n" };
     let mut value: Value = serde_json::from_str(text.trim_start_matches('\u{feff}'))
         .map_err(|error| UnrealError::Format(format!(".uproject: {error}")))?;
@@ -451,6 +476,9 @@ pub fn enable_plugins(text: &str, plugins: &[&str]) -> Result<String, UnrealErro
     let entries = list
         .as_array_mut()
         .ok_or_else(|| UnrealError::Format("Plugins no es una lista".into()))?;
+    for entry in entries.iter_mut().filter(|p| p.get("Name").and_then(Value::as_str).is_some_and(|name| disable.contains(&name))) {
+        entry["Enabled"] = json!(false);
+    }
     for name in plugins {
         // Los plugins propios son solo Editor siempre; los de vestir, solo si los añadimos nosotros: si el usuario ya
         // los tenía, su lista de destinos es decisión suya (D66).
@@ -661,7 +689,7 @@ fn plan_full(
     wanted.extend(disabled_fab_plugins(&project));
     let kimodo = kimodo_plugins(engine, kimodo);
     wanted.extend_from_slice(&kimodo);
-    let after = enable_plugins(&before, &wanted)?;
+    let after = edit_plugins(&before, &wanted, &retired_plugins(&project, engine))?;
     if after != before {
         changes.push(FileChange {
             relative: relative_of(dir, uproject),
@@ -1080,6 +1108,27 @@ mod tests {
         }
         let engine = EngineInstall { version: "5.8.4".into(), major: 5, minor: 8, patch: 4, root: root.path().to_string_lossy().into_owned(), editor: String::new(), editor_exists: false };
         (root, engine)
+    }
+
+    /// La 5.9 final no trae `ConsoleToolset`: «Preparar» lo desactiva; si el motor lo trae, no lo toca. @spec REQ-143
+    #[test]
+    fn desactiva_un_plugin_que_la_5_9_final_ya_no_trae() {
+        let temp = tempfile::tempdir().unwrap();
+        let uproject = temp.path().join("Demo.uproject");
+        std::fs::write(&uproject, r#"{"FileVersion":3,"EngineAssociation":"5.9","Plugins":[{"Name":"ConsoleToolset","Enabled":true}]}"#).unwrap();
+        let source = toolset_source().unwrap();
+        let review = |engine: &EngineInstall| {
+            let text = plan_with_engine(&uproject, &source, Variant::Python, None, Some(engine)).unwrap().changes.into_iter().find(|c| c.relative == "Demo.uproject").unwrap().after;
+            let value: Value = serde_json::from_str(&text).unwrap();
+            let enabled = value["Plugins"].as_array().unwrap().iter().find(|p| p["Name"] == "ConsoleToolset").unwrap()["Enabled"].clone();
+            let warned = readiness_with_engine(&uproject, &source, Some(engine.clone())).unwrap().checks.iter().any(|c| c.id == "retired:ConsoleToolset" && !c.ok);
+            (enabled, warned)
+        };
+        let (_final, mut without) = fake_engine(&[]);
+        let (_preview, mut with) = fake_engine(&[("Experimental/Toolsets", "ConsoleToolset")]);
+        (without.minor, with.minor) = (9, 9);
+        assert_eq!(review(&without), (json!(false), true));
+        assert_eq!(review(&with), (json!(true), false));
     }
 
     /// Vestir a un MetaHuman necesita `GeometryScripting`, la tela y las librerías de cálculo: «Preparar» los activa

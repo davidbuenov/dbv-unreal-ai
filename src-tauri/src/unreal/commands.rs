@@ -340,6 +340,8 @@ pub async fn unreal_connect(app: AppHandle, endpoint: Endpoint) -> Result<Connec
 
         let (toolsets, active_endpoint, server_version, instructions) = match initial_res {
             Ok(pair) => pair,
+            // El editor está en su puerto pero ocupado: buscar en otros conectaría el proyecto con otro editor (UEFN).
+            Err(busy @ UnrealError::Timeout(_)) => return Err(busy),
             Err(first_err) => {
                 crate::logging::info(&format!("connect failed on {}: {}; probing ports 8000..=8005", initial_url, first_err));
                 let mut found = None;

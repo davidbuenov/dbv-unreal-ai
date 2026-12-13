@@ -77,12 +77,12 @@ export function autonomyDecision(level, kind) {
 
 /**
  * Herramientas de UE 5.9 que ejecutan código o comandos aunque el editor no lo diga (los agentes no ven `accessMode`):
- * el Python de Epic (sin la validación de la app), la consola y Live Coding. @spec REQ-115
+ * el Python de Epic (sin la validación de la app), la consola, los comandos del sistema y Live Coding. @spec REQ-115, REQ-143
  */
-export const EXECUTE_TOOLS = new Set(['execute_python', 'runconsolecommand', 'compilelivecoding', 'enablelivecoding']);
+export const EXECUTE_TOOLS = new Set(['execute_python', 'runconsolecommand', 'runshellcommand', 'runprocess', 'compilelivecoding', 'enablelivecoding']);
 
-/** Toolsets cuyas herramientas que no solo leen tocan ficheros de cualquier ruta del disco (UE 5.9). */
-const FILE_TOOLSETS = /(^|\.)FileSystemToolset(\.|$)/i;
+/** Toolsets que tocan ficheros de cualquier ruta del disco o lanzan programas (`ShellToolset`, en la 5.9 final). */
+const SYSTEM_TOOLSETS = /(^|\.)(FileSystem|Shell)Toolset(\.|$)/i;
 
 /**
  * ¿Ejecuta código o comandos, o toca ficheros? Lo que el nivel *Automático* sigue preguntando: la marca
@@ -94,7 +94,7 @@ const FILE_TOOLSETS = /(^|\.)FileSystemToolset(\.|$)/i;
  */
 export function isExecution(toolset, tool, accessMode = null) {
   const bare = String(tool ?? '').split('.').pop().toLowerCase();
-  return ALWAYS_ASK.has(bare) || EXECUTE_TOOLS.has(bare) || String(accessMode ?? '').toLowerCase() === 'execute' || FILE_TOOLSETS.test(String(toolset ?? ''));
+  return ALWAYS_ASK.has(bare) || EXECUTE_TOOLS.has(bare) || String(accessMode ?? '').toLowerCase() === 'execute' || SYSTEM_TOOLSETS.test(String(toolset ?? ''));
 }
 
 /** Tipo de una petición de aprobación: `execute` si ejecuta código o toca ficheros; si no, `modify`. @spec REQ-115 */

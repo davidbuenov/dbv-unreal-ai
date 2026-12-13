@@ -45,7 +45,10 @@ describe('niveles de autonomía (REQ-115)', () => {
     const consoleCommand = { kind: 'tool', toolset: 'EditorMcp.TopLevelTools', tool: 'RunConsoleCommand' };
     const writeFile = { kind: 'tool', toolset: 'FileSystemToolset.FileSystemToolset', tool: 'WriteTextFile', accessMode: 'write' };
     const markedOnly = { kind: 'tool', toolset: 'X.Y', tool: 'DoSomething', accessMode: 'execute' };
-    for (const request of [python, consoleCommand, writeFile, markedOnly]) {
+    // @spec REQ-143 — la 5.9 final lanza programas; los agentes no ven `accessMode`.
+    const shell = { kind: 'tool', toolset: 'ShellToolset.ShellToolset', tool: 'RunShellCommand' };
+    const shellUnknown = { kind: 'tool', toolset: 'ShellToolset.ShellToolset', tool: 'SomethingNew' };
+    for (const request of [python, consoleCommand, writeFile, markedOnly, shell, shellUnknown]) {
       expect(requestKind(request)).toBe('execute');
       expect(autonomyDecision('auto', requestKind(request))).toBe('ask');
     }
@@ -109,6 +112,7 @@ describe('autonomía de los agentes (REQ-115, REQ-12)', () => {
     expect(autoAllow(viaCallTool('editor_toolset.toolsets.python_scripting.PythonScriptingTools', 'execute_python'), READ_ONLY, 'auto')).toBeNull();
     expect(autoAllow(viaCallTool('TopLevelTools', 'RunConsoleCommand'), READ_ONLY, 'auto')).toBeNull();
     expect(autoAllow(viaCallTool('FileSystemToolset.FileSystemToolset', 'DeleteFile'), READ_ONLY, 'auto')).toBeNull();
+    for (const tool of ['RunShellCommand', 'RunProcess']) expect(autoAllow(viaCallTool('ShellToolset.ShellToolset', tool), READ_ONLY, 'auto'), tool).toBeNull();
     expect(autoAllow(viaCallTool('FileSystemToolset.FileSystemToolset', 'DeleteFile'), READ_ONLY, 'full')).toMatchObject({ optionId: 'once' });
   });
 

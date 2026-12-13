@@ -713,7 +713,7 @@ export function ue59Prompt(engineVersion = '') {
         `This editor is Unreal Engine ${engineVersion}. Its toolsets are richer than in 5.8 and some moved:`,
         'the viewport capture is SceneCaptureToolset.CaptureEditorViewport (unreal_capture_viewport already uses it; SceneCaptureToolset also records the viewport to MP4 and captures the PIE viewport);',
         'Play In Editor is EditorToolset.EditorAppToolset StartPIE / StopPIE / IsPIERunning;',
-        'there are native toolsets for Blueprints (BlueprintToolsets), performance (PerfToolset), the console (ConsoleToolset), input (InputToolset), materials, data tables and MetaHumans.',
+        'there are native toolsets for Blueprints (BlueprintToolsets), performance (PerfToolset), the console (Engine.ConsoleSubsystem), the output log (Engine.LogSubsystem), input (InputToolset), IK Rig and retargeting (IKRigEditor), materials, data tables and MetaHumans.',
         'Prefer these native tools over unreal_run_python when one does the job. Each 5.9 tool says whether it reads or writes, and unreal_describe_toolset lists the read-only ones from that mark.',
         // REQ-113: Canvas se usa desde su app; aquí solo sus herramientas del editor, que la IA no veía.
         // REQ-115: la Knowledge Base de Epic (plugins KnowledgeBase y KnowledgeBaseToolset, desactivados por defecto).

@@ -173,12 +173,17 @@ const AFTER_OPEN_SECS: f64 = 3.0;
 /// Cada cuánto se pregunta al editor.
 const POLL_SECS: f64 = 2.0;
 
+/// Log y consola del editor en la 5.9 final; en la Preview eran `ConsoleToolset.LogsToolset` y `ConsoleToolset.ConsoleToolset`,
+/// con las mismas herramientas. @spec REQ-143
+const LOG_TOOLSET: &str = "Engine.LogSubsystem";
+const CONSOLE_TOOLSET: &str = "Engine.ConsoleSubsystem";
+
 /// Lo que el orquestador necesita del editor. Se implementa con una sesión MCP real y, en los tests, con un editor
 /// simulado que responde como los grabados en P-38.
 pub trait KimodoEditor {
     /// Ejecuta código Python FIJO de la app con `run_python` del toolset DBV y devuelve su `result`.
     fn python(&mut self, code: &str) -> Result<Value, String>;
-    /// Llama a una herramienta de Epic (`EditorToolset.ObjectToolset`, `ConsoleToolset.LogsToolset`…).
+    /// Llama a una herramienta de Epic (`EditorToolset.ObjectToolset`, `Engine.LogSubsystem`…).
     fn tool(&mut self, toolset: &str, tool: &str, arguments: Value) -> Result<Value, String>;
     /// Espera; los tests no esperan.
     fn wait(&mut self, seconds: f64);
@@ -294,7 +299,7 @@ fn timestamp(line: &str) -> Option<&str> {
 
 /// Líneas del log del editor posteriores a `since`, por MCP (el fichero tarda en volcarse: lección de S171).
 fn new_log_lines(editor: &mut impl KimodoEditor, since: &str) -> Result<Vec<String>, String> {
-    let value = editor.tool("ConsoleToolset.LogsToolset", "GetLogEntries", json_args(&[("pattern", "(?i)\\[Kimodo\\]|AnimGenOffline|gated|hugging face".into()), ("maxEntries", 200.into()), ("maxCharsPerEntry", 600.into())]))?;
+    let value = editor.tool(LOG_TOOLSET, "GetLogEntries", json_args(&[("pattern", "(?i)\\[Kimodo\\]|AnimGenOffline|gated|hugging face".into()), ("maxEntries", 200.into()), ("maxCharsPerEntry", 600.into())]))?;
     let lines = match value {
         Value::Array(items) => items.into_iter().filter_map(|v| v.as_str().map(str::to_string)).collect::<Vec<_>>(),
         Value::String(text) => serde_json::from_str::<Vec<String>>(&text).unwrap_or_default(),
@@ -306,7 +311,7 @@ fn new_log_lines(editor: &mut impl KimodoEditor, since: &str) -> Result<Vec<Stri
 /// Marca de tiempo de la última línea del log ahora mismo: solo cuentan las líneas posteriores.
 fn log_marker(editor: &mut impl KimodoEditor) -> String {
     let value = editor
-        .tool("ConsoleToolset.LogsToolset", "GetLogEntries", json_args(&[("maxEntries", 1.into()), ("maxCharsPerEntry", 40.into())]))
+        .tool(LOG_TOOLSET, "GetLogEntries", json_args(&[("maxEntries", 1.into()), ("maxCharsPerEntry", 40.into())]))
         .unwrap_or(Value::Null);
     let last = match value {
         Value::Array(items) => items.last().and_then(Value::as_str).map(str::to_string),
@@ -364,15 +369,15 @@ pub const THROTTLE_CVAR: &str = "UnrealCanvas.ThrottleInBackground";
 /// falla. Sin esa variable, sigue con las esperas largas. @spec REQ-134
 pub fn generate(editor: &mut impl KimodoEditor, request: &GenerateRequest, staging_dir: &Path, report: &mut impl FnMut(GenerateProgress)) -> Result<GenerateOutcome, String> {
     let previous = editor
-        .tool("ConsoleToolset.ConsoleToolset", "GetCVarValue", serde_json::json!({ "name": THROTTLE_CVAR }))
+        .tool(CONSOLE_TOOLSET, "GetCVarValue", serde_json::json!({ "name": THROTTLE_CVAR }))
         .ok()
         .and_then(|v| v.as_str().map(str::to_string));
     if previous.is_some() {
-        let _ = editor.tool("ConsoleToolset.ConsoleToolset", "SetCVarValue", serde_json::json!({ "name": THROTTLE_CVAR, "value": "false" }));
+        let _ = editor.tool(CONSOLE_TOOLSET, "SetCVarValue", serde_json::json!({ "name": THROTTLE_CVAR, "value": "false" }));
     }
     let outcome = generate_steps(editor, request, staging_dir, report);
     if let Some(value) = previous {
-        let _ = editor.tool("ConsoleToolset.ConsoleToolset", "SetCVarValue", serde_json::json!({ "name": THROTTLE_CVAR, "value": value }));
+        let _ = editor.tool(CONSOLE_TOOLSET, "SetCVarValue", serde_json::json!({ "name": THROTTLE_CVAR, "value": value }));
     }
     outcome
 }
@@ -694,8 +699,8 @@ mod tests {
                     self.cvars.push(arguments["value"].as_str().unwrap_or("").to_string());
                     Value::Null
                 }
-                (_, "GetLogEntries") if arguments["maxEntries"] == 1 => serde_json::json!(["[2026.11.29-20.03.59:605][282]LogAssetEditorSubsystem: Opening Asset editor"]),
-                (_, "GetLogEntries") => {
+                (LOG_TOOLSET, "GetLogEntries") if arguments["maxEntries"] == 1 => serde_json::json!(["[2026.11.29-20.03.59:605][282]LogAssetEditorSubsystem: Opening Asset editor"]),
+                (LOG_TOOLSET, "GetLogEntries") => {
                     let old = "[2026.11.29-19.37.15:032][240]LogLearning: Display: Subprocess: [Kimodo] Generation complete.";
                     let mut lines = vec![old.to_string()];
                     if self.sets.len() >= self.trigger_on {
@@ -777,13 +782,22 @@ mod tests {
         }
     }
 
+    /// Los toolsets de Epic que usa la generación existen en la 5.9 final (en la Preview tenían otro nombre). @spec REQ-143
+    #[test]
+    fn los_toolsets_que_usa_existen_en_la_5_9_final() {
+        let list = include_str!("../../../tests/fixtures/unreal-mcp/ue-5.9.0/list_toolsets.response.json");
+        for toolset in [LOG_TOOLSET, CONSOLE_TOOLSET, "EditorToolset.ObjectToolset"] {
+            assert!(list.contains(&format!("- {toolset}: ")), "{toolset}");
+        }
+    }
+
     /// EN VIVO, a mano: `cargo test --lib generacion_en_vivo -- --ignored --nocapture` con `PruebaUnreal59` (5.9)
-    /// abierto en el 8000, el toolset con `animation.py` y un actor `zz_Manny_Kimodo`. Recorre el camino real de punta
+    /// abierto en el puerto de `DBV_LIVE_PORT` (8000 si falta), el toolset con `animation.py` y un actor `zz_Manny_Kimodo`. Recorre el camino real de punta
     /// a punta con una sesión MCP propia. @spec REQ-134
     #[test]
     #[ignore]
     fn generacion_en_vivo_en_prueba_unreal_59() {
-        let mut editor = SessionEditor::connect("http://127.0.0.1:8000/mcp").expect("editor 5.9 en el 8000");
+        let mut editor = SessionEditor::connect(&format!("http://127.0.0.1:{}/mcp", std::env::var("DBV_LIVE_PORT").unwrap_or_else(|_| "8000".into()))).expect("editor 5.9 abierto");
         let staging = std::env::temp_dir().join("dbv_kimodo_live");
         let request = GenerateRequest { actor: "zz_Manny_Kimodo".into(), prompt: "A person sits down on the floor and then stands up.".into(), user_text: Some("se sienta en el suelo y se levanta".into()), name: "zz_S173_SitStand".into(), duration_s: 6.0, seed: 5, root_motion: true };
         let outcome = generate(&mut editor, &request, &staging, &mut |p| println!("[{}] {:?} {}", p.stage, p.progress, p.note)).expect("generación");

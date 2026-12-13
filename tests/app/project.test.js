@@ -207,6 +207,9 @@ describe('Diagnóstico en lenguaje llano (REQ-120)', () => {
   });
 
   it('con una Preview de la 5.9 propone pasar a la final; con la final no dice nada @spec REQ-143', () => {
+    const retired = diagnosticSteps({ ...readiness, checks: [{ id: 'retired:ConsoleToolset', ok: false, detail: 'ConsoleToolset' }] }, null).find((s) => s.label.includes('ConsoleToolset'));
+    expect(retired.ok).toBe(false);
+    expect(retired.fix).toContain('.uproject');
     const step = (enginePreview) => diagnosticSteps({ ...readiness, engine: { version: '5.9.0' }, enginePreview }, null).find((s) => s.label.includes('Preview'));
     expect(step(true)).toMatchObject({ ok: false, label: 'Unreal 5.9.0 es una Preview' });
     expect(step(true).fix).toContain('Epic Games Launcher');
