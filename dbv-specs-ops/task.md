@@ -21,12 +21,18 @@
       - Soporte para ficheros binarios (`.uasset`) en `prepare.rs` sin errores UTF-8.
       - Corrección de firma en `setup_cloth_for_character` (`dest_folder`) e importación automática de mallas de tela en `pipeline.py`.
       - Plugin sincronizado a `D:\Programacion\Unreal\DBVMCPFirst\Plugins\DBVUnrealAI` y `Plugins\DBVUnrealAICpp`.
-* **RETOMAR AQUÍ PRIMERO (2026-12-13) — v0.9.0 publicada en GitHub (Latest); falta la Microsoft Store:**
+* **RETOMAR AQUÍ PRIMERO (2026-12-13) — v0.9.0 publicada en GitHub (Latest) y enviada a la Microsoft Store, pendiente de certificación:**
   - **Hecho:** `/build` (S180..S192), `/test`, `/code-simplify` (0 críticos) y versión 0.9.0 en todos los ficheros, notas ES/EN, web, fichas y MSIX (`MICROSOFT_STORE.md` §15). Toolset de Python 0.9.0 (`Version` 11); plugin C++ sin cambios de código, recompilado con la 5.9.0 final.
   - **Publicada (2026-12-13):** `master` y tag `v0.9.0` subidos, CI en verde y Release como Latest.
-  - **Pendiente con el usuario:** subir `src-tauri/target/msix/dbv-unreal-ai_0.9.0.0.msixbundle` a Partner Center (`MICROSOFT_STORE.md` §15). En Windows el único canal es la Store (decidido el 2026-12-13): `.exe` y `.msi` retirados de la Release v0.9.0, de `release.yml`, del README y de la web.
+  - **Store:** `dbv-unreal-ai_0.9.0.0.msixbundle` enviado a certificación el 2026-12-13 (`MICROSOFT_STORE.md` §15); falta confirmar la aprobación. En Windows el único canal es la Store (decidido el 2026-12-13): `.exe` y `.msi` retirados de la Release v0.9.0, de `release.yml`, del README y de la web.
   - **Pendiente de probar:** plugin C++ en un equipo sin Visual Studio (REQ-143 sigue abierto), un lector de pantalla real, Verse con un modelo en la nube, instalar desde Fab y exportar una animación con el MSIX instalado.
-  - **Propuesto:** llevar al starter los arreglos de accesibilidad de `src/ai/`, `dialogFocus.js` y el `timeout` de `connectWizard.test.js`; archivar `task.md` (152 KB) y `memory.md` (123 KB).
+  - **Siguiente versión (accesibilidad, anotado el 2026-12-13):** ya resuelto en `dbv-tauri-starter` `template-v0.7.0`; traerlo de allí:
+    - [ ] Sacar la casilla de cada fichero fuera del `<summary>` en `src/ai/reviewView.js`: un lector de pantalla no la anuncia. Al marcarla, conservar el foco y el fichero desplegado.
+    - [ ] Activar el zoom con Ctrl y + o −: `zoomHotkeysEnabled: true` en la ventana de `tauri.conf.json` y el permiso `core:webview:allow-set-webview-zoom`.
+    - [ ] Pasar `node scripts/sync-ai.mjs --check-all ..` desde el starter y traer el resto de ficheros comunes (temas, Markdown, guía, `dialogFocus.js`).
+    - [ ] Probar con un lector de pantalla real (NVDA o Narrador). Hasta entonces, la web dice «revisada con WCAG 2.2 AA», no «cumple».
+    - [ ] Actualizar `dbv-specs-ops` a la 3.4.0, que hace obligatoria la revisión de accesibilidad en `/test`.
+  - **Propuesto:** llevar al starter el `timeout` de `connectWizard.test.js`; archivar `task.md` (152 KB) y `memory.md` (123 KB).
   - **Rama `feat/v0.9.0`**, un commit por rebanada, sin push. Todo sale en la 0.9.0 (no hay 0.8.1). Spec en §3.28 (REQ-138..REQ-145) y plan en `implementation_plan.md` §23 (S180..S192).
   - **S180 hecho en disco:** `dbv-specs-ops` 3.3.1. Nivel de comprobaciones: **Recomendado** (elegido por el usuario; hook y CI configurados). CHANGELOG movido a la raíz.
   - **S181 hecho:** temas (REQ-138). El e2e admite otro puerto con `E2E_PORT` si el 9333 está ocupado.

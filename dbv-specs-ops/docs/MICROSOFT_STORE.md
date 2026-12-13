@@ -1,6 +1,6 @@
 # 🏬 Publicación en Microsoft Store: DBV Unreal AI
 
-> **Estado:** 📦 Paquete de la `v0.9.0` generado y listo para subir a Partner Center (§15).  
+> **Estado:** ⏳ `v0.9.0` enviada a certificación el 2026-12-13, pendiente de aprobación (§15).  
 > **Versión base:** `v0.9.0`  
 > **Última revisión:** 2026-12-13  
 
@@ -299,3 +299,9 @@ Todos los recuentos se han recalculado (algunos de la v0.7.0 estaban mal).
 2. **Fichas de Store:** pegar los textos de `descripcionStore_es.md`, `descripcionStore_en.md` y `descripcionStore_zh.md`.
 3. **Notas para la certificación:** pegar las de `descripcionStore_en.md`.
 4. **Enviar a certificación.**
+
+**Enviada a certificación el 2026-12-13** (envío 12), pendiente de aprobación. El agente rellenó el borrador desde Chrome y el usuario pulsó «Enviar para certificación».
+
+- **Cambiado en las tres fichas:** novedades, descripción, descripción corta y características 1 y 13. La descripción y la característica 13 no incluían Kimodo, pendiente desde la v0.8.0.
+- **Notas para la certificación:** resumidas (2724 caracteres; el campo admite 6000), con el enlace al código. Se editan en «Información adicional sobre pruebas».
+- **Sin cambiar:** las 8 capturas en español son del 2026-10-27; conviene hacer nuevas con la 0.9.0.

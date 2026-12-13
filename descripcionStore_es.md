@@ -246,29 +246,28 @@ Copiloto nativo de IA para Unreal Engine 5.9, 5.8.4 y UEFN con Verse. Conecta v�
 
 ## Notas para la certificación
 
-(6112)
+(3037 / 6000)
 
 ```text
-La aplicación se comunica de forma local con el editor de Unreal Engine 5.9 o 5.8.4 a través de un servidor HTTP Model Context Protocol en localhost (puerto 8000).
+DBV Unreal AI es una app que acompaña al editor de Unreal Engine 5.9 o 5.8.4 (y, opcionalmente, a UEFN). Se comunica con el editor en local mediante un servidor HTTP Model Context Protocol en localhost (puerto 8000).
 
-Las funciones de Inteligencia Artificial son 100% opcionales y están desactivadas por defecto:
-- La app funciona plenamente sin IA configurada (preparación de proyectos, inspección, visualización 3D y biblioteca de assets).
-- Si el usuario decide conectar una IA, puede elegir entre IAs 100% locales (Ollama o LM Studio sin salida a red), agentes CLI con sus propias credenciales, o modelos en la nube mediante su propia clave privada custodiada en el sistema.
-- Ningún dato ni proyecto sale del equipo sin la acción y consentimiento explícito del usuario.
-- Los agentes por suscripción (Claude Code, Codex, Gemini CLI, Google Antigravity, GitHub Copilot CLI, Cursor, OpenCode) son programas aparte que el usuario instala y en los que inicia sesión por su cuenta; la app solo los lanza, con la carpeta del proyecto como directorio de trabajo, cuando el usuario conecta uno. Si un agente pide iniciar sesión, puede abrir el navegador del sistema para que el usuario entre en ese servicio.
-- Cuando la IA cambia el código C++ del proyecto y el usuario acepta el cambio, la app compila con las herramientas de Unreal instaladas por el usuario (Live Coding a través del editor, o Unreal Build Tool con el editor cerrado) y vuelve a abrir el editor. Solo se compila el proyecto que el usuario tiene abierto.
-- La app guarda su biblioteca de assets en Documentos\DBV Unreal AI\Library y un registro local rotativo, sin claves ni datos personales.
-- Las imágenes que el usuario pega (Ctrl+V) o arrastra a la conversación se guardan en la carpeta temporal del sistema (como máximo las 20 últimas) para que la IA pueda usarlas por su ruta; solo llegan a una IA en la nube si el usuario ha conectado una y envía el mensaje.
-- La «Caja negra» (opcional) solo lee el juego que el usuario ejecuta en su editor y guarda sus grabaciones en la carpeta del proyecto de Unreal del usuario (Saved\DBVUnrealAI\Sessions, con un máximo de 20 sesiones); no envía nada a la red. Mientras graba, desactiva en memoria la opción del editor «Usar menos CPU en segundo plano» y la restaura al terminar.
-- Vestir un MetaHuman (opcional) crea los assets de la prenda dentro del proyecto de Unreal del usuario (Content/DBV/MetaHumanOutfits) y una copia del Blueprint del personaje; el original no se modifica. Todo el cálculo es local, sin red.
-- Con Unreal Engine 5.9, la app puede usar las herramientas que publica el propio editor, incluidas las de Unreal Canvas si el usuario lo tiene activo; no genera contenido a través de Canvas.
-- Contenido de Fab (opcional): la app usa la sesión de Fab que el usuario abre en su propio editor con el plugin oficial de Epic (botón Fab del Content Browser); el token de esa sesión no sale del editor. Solo descarga a su proyecto de Unreal contenido gratuito o que el usuario ya tiene en su biblioteca de Fab; nunca compra nada ni acepta licencias por él. Las miniaturas se cargan de media.fab.com y se guarda una por producto instalado en la biblioteca de la app.
-- Para encontrar el motor de Unreal, la app solo lee (no escribe) la clave del registro HKCU\Software\Epic Games\Unreal Engine\Builds. Si el usuario elige a mano la carpeta del motor, se guarda en Documentos\DBV Unreal AI\engine-overrides.json.
-- «Preparar proyecto», cuando el usuario lo acepta, copia en la carpeta Plugins del proyecto de Unreal del usuario el plugin de la app, que incluye dos DLL ya compiladas para su versión del editor (sin ellas habría que compilarlo con Visual Studio).
-- UEFN (opcional, Windows): la app lee la versión de UEFN y los proyectos UEFN del usuario del disco y de los ficheros del Epic Games Launcher, y se conecta al servidor MCP que el propio UEFN abre en localhost:8000. Nunca lee la línea de comandos del proceso de UEFN, porque lleva el código de acceso de Epic del usuario. «Abrir UEFN» lo arranca a través del Epic Games Launcher (enlace com.epicgames.launcher://), como su propio acceso directo.
-- Código Verse: cuando el usuario aprueba un cambio propuesto por la IA, la app escribe el .verse con las herramientas del propio UEFN (o en disco si UEFN está cerrado) y lo compila con BuildAll de UEFN. Solo cambian ficheros .verse y .md del proyecto UEFN abierto.
-- Skill de Verse de Epic (opcional): solo cuando el usuario pulsa «Instalar», la app descarga la skill pública de Verse de Epic (documentación en Markdown) de github.com/magnusenebakk-epic/verse-skill en el proyecto del usuario (.claude/skills/verse) o en su carpeta de usuario, con git o como zip. No va incluida en la app y es documentación para la IA, no código que ejecute la app.
-- UEFNKit (opcional): solo cuando el usuario pide copiar, instalar un ejemplo, exportar o eliminar un proyecto UEFN, la app descarga el script de PowerShell UEFNKit de Epic de github.com/magnusenebakk-epic/UEFNKit, fijado a una versión revisada (2.4.0, commit 431cf6c), comprueba su SHA-256 antes de guardarlo y ejecutarlo, y lo ejecuta con PowerShell sobre los proyectos UEFN del usuario. Eliminar un proyecto exige siempre un diálogo de confirmación. Un script cambiado nunca se ejecuta.
-- «Preparar proyecto» copia ahora siempre el código fuente del plugin C++ junto a sus DLL.
-- Animaciones con Kimodo (opcional, Unreal Engine 5.9): la generación la hace el plugin Kimodo de Epic dentro del editor del usuario, en su equipo. El modelo lo descarga el propio plugin de Epic desde Hugging Face con un token que el usuario pega en las preferencias del editor; la app nunca pide, guarda ni muestra ese token (solo comprueba si existe) y oculta cualquier token que aparezca en el log antes de mostrarlo. Mientras genera, la app pone el editor a ritmo completo en segundo plano (variable de consola UnrealCanvas.ThrottleInBackground) y lo restaura al acabar. La animación se guarda como FBX en la biblioteca de la app. «Preparar con Kimodo», cuando el usuario lo acepta, activa los dos plugins de Epic en el .uproject y una opción del editor en su .ini de usuario; «Revertir» lo deshace.
+El código del proyecto está disponible en: https://github.com/davidbuenov/dbv-unreal-ai/
+
+LA IA ES OPCIONAL Y VIENE DESACTIVADA
+- Sin IA la app sigue funcionando: preparación de proyectos, inspección del viewport, visor 3D y biblioteca de assets.
+- El usuario puede conectar modelos locales (Ollama, LM Studio), modelos en la nube con su propia clave de API (guardada en el almacén de credenciales del sistema) o agentes CLI que ha instalado y en los que ha iniciado sesión por su cuenta (Claude Code, Codex, Gemini CLI, Antigravity, GitHub Copilot CLI, Cursor, OpenCode). Un agente puede abrir el navegador del sistema para iniciar sesión.
+- Ningún dato del proyecto sale del equipo sin la acción explícita del usuario.
+
+FICHEROS QUE ESCRIBE LA APP
+- Documentos\DBV Unreal AI: biblioteca de assets y ajustes. Registro local rotativo, sin claves ni datos personales. Las imágenes pegadas van a la carpeta temporal del sistema (como máximo las 20 últimas).
+- El proyecto de Unreal del usuario, cuando lo acepta: «Preparar proyecto» copia el plugin C++ de la app (código fuente y DLL ya compiladas); el usuario revisa los cambios de código de la IA y se compilan con sus propias herramientas de Unreal; las prendas de MetaHuman se crean como assets nuevos y el personaje original no se modifica.
+- Las grabaciones de la «Caja negra» se quedan en la carpeta Saved del proyecto (20 sesiones como máximo) y nunca se envían.
+- El registro de Windows solo se lee (HKCU\Software\Epic Games\Unreal Engine\Builds), para encontrar el motor.
+
+FUNCIONES OPCIONALES QUE USAN SERVICIOS DE EPIC O DESCARGAS
+- Fab: usa la sesión que el usuario abre en su propio editor; su token no sale del editor. Solo se descarga contenido gratuito o que el usuario ya tiene. La app nunca compra nada ni acepta licencias por él.
+- UEFN y Verse: la app lee los proyectos UEFN del usuario, y solo escribe y compila ficheros .verse después de que el usuario apruebe el cambio. Nunca lee la línea de comandos del proceso de UEFN, que lleva el código de acceso de Epic del usuario.
+- Skill de Verse de Epic: documentación en Markdown, que se descarga de GitHub solo cuando el usuario pulsa «Instalar».
+- UEFNKit: script de PowerShell de Epic, que se descarga de GitHub solo cuando el usuario pide copiar, exportar o eliminar un proyecto UEFN o instalar un ejemplo. Está fijado a una versión revisada y se comprueba su SHA-256 antes de ejecutarlo; un script cambiado nunca se ejecuta. Eliminar un proyecto pide siempre confirmación.
+- Animaciones con Kimodo (Unreal Engine 5.9): las genera el plugin de Epic dentro del editor del usuario. Ese plugin descarga el modelo de Hugging Face con un token que el usuario pega en el editor; la app nunca pide, guarda ni muestra el token. «Preparar con Kimodo» necesita la aprobación del usuario y se puede revertir.
 ```
