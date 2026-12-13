@@ -11,16 +11,23 @@
 
 from __future__ import annotations
 
+import importlib
 import os
+import site
 import sys
 import unittest
 from pathlib import Path
 from typing import Any
 
+_user_site = site.getusersitepackages()
+if os.path.isdir(_user_site) and _user_site not in sys.path:
+    sys.path.append(_user_site)
+
 try:
     import numpy as np
-except ImportError as exc:  # la CI y muchos equipos no lo tienen: el módulo se salta
-    raise unittest.SkipTest("numpy no está instalado") from exc
+    import PIL  # noqa: F401 - lo usa skin.py, no estas pruebas
+except ImportError as exc:  # la CI y muchos equipos no los tienen: el módulo se salta
+    raise unittest.SkipTest("numpy o Pillow no están instalados") from exc
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "unreal-plugin" / "DBVUnrealAI" / "Content" / "Python"))
 
@@ -112,9 +119,11 @@ class TestOutfitSkin(unittest.TestCase):
 
     def setUp(self) -> None:
         from dbv_unreal_ai.outfit import skin
+
+        if skin.np is None:  # otro test lo importó antes de que numpy estuviera accesible
+            skin = importlib.reload(skin)
         self.skin = skin
 
-    @unittest.expectedFailure  # conocido: con numpy falla (S98, piel limpia, sin verificar); ver CHANGELOG «Conocido»
     def test_detect_underwear_layout_detecta_ropa_interior_gris(self) -> None:
         """Verifica que detecta correctamente la zona de ropa interior por verde dominante y gris neutro."""
         h, w = 128, 128
@@ -142,7 +151,6 @@ class TestOutfitSkin(unittest.TestCase):
         self.assertIsNone(mask)
         self.assertLess(pct, 0.5)
 
-    @unittest.expectedFailure  # conocido: con numpy falla (S98, piel limpia, sin verificar); ver CHANGELOG «Conocido»
     def test_clean_texture_maps_rellena_zona_gris_con_piel_suave(self) -> None:
         """Verifica que clean_texture_maps limpia los tres mapas de textura eliminando el gris."""
         h, w = 128, 128
@@ -174,7 +182,6 @@ class TestOutfitSkin(unittest.TestCase):
         center_spec = clean_s[60, 60]
         self.assertLess(int(center_spec[1]) - int(center_spec[0]), 10)
 
-    @unittest.expectedFailure  # conocido: con numpy falla (S98, piel limpia, sin verificar); ver CHANGELOG «Conocido»
     def test_clean_texture_maps_omite_si_no_hay_ropa_interior(self) -> None:
         """Verifica que si no hay ropa interior, no modifica los mapas y avisa en info."""
         h, w = 64, 64
@@ -187,7 +194,6 @@ class TestOutfitSkin(unittest.TestCase):
         self.assertEqual(info.get("notice"), "unrecognized_underwear_layout_skipped")
         np.testing.assert_array_equal(clean_b, base_color)
 
-    @unittest.expectedFailure  # conocido: con numpy falla (S98, piel limpia, sin verificar); ver CHANGELOG «Conocido»
     def test_clean_texture_maps_evita_muestrear_ombligo(self) -> None:
         """Verifica que una mancha en la zona del ombligo no contamina el color de relleno."""
         h, w = 128, 128

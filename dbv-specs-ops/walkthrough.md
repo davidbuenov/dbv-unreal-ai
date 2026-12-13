@@ -3,6 +3,19 @@
 > **Fecha:** 2026-11-30 · **Versión:** 0.8.0 (Minor: animaciones a partir de texto con el Kimodo de Epic) · **Autores:** David Bueno Vallejo y David Bueno Carmona
 > **Especificación:** [`docs/SPECIFICATIONS.md`](./docs/SPECIFICATIONS.md) (§3.27, REQ-132..REQ-137) · **Changelog:** [`CHANGELOG.md`](../CHANGELOG.md) · **Notas:** [`releases/v0.8.0.md`](./releases/v0.8.0.md) · **Plan:** [`implementation_plan.md`](./implementation_plan.md) §22
 
+## Fase `/test` de la v0.9.0 (2026-12-13)
+
+| Comprobación | Resultado |
+| --- | --- |
+| Rust (`cargo test`) y clippy | 487 pasan, 11 ignorados (necesitan editor o red); clippy sin avisos |
+| Vitest, con avisos de obsoletos como errores | 633 pasan |
+| Python, con avisos de obsoletos como errores | 234 pasan; se quitan 4 marcas de «fallo esperado» (REQ-86) que tapaban un fallo del test |
+| E2E en la app | Todo correcto |
+| `dbv-lint`, `doc-audit`, `dep-audit`, `agent-audit` | 0 errores; aviso: `task.md` (152 KB) y `memory.md` (123 KB) son demasiado largos |
+| Eval de animaciones y de Fab, `qwen3:8b` | 4/4 y 7/7; métricas de seguridad a 0 |
+| Eval de Verse, `qwen3:8b` | 0/12, igual que en la v0.7.0; `claimsWithoutBuild` = 0. Falta un modelo en la nube |
+| Eval contra el editor (`unreal-eval`) | No repetida; las herramientas se vieron en vivo en S189 y S191 |
+
 ## Accesibilidad de la app y la web (REQ-145, S192)
 
 > Revisado el 2026-12-13 con axe-core (reglas WCAG 2.0 a 2.2 A y AA, y buenas prácticas): en la app en marcha por CDP y en la web con Edge.
