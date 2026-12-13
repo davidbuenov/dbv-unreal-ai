@@ -21,7 +21,11 @@
       - Soporte para ficheros binarios (`.uasset`) en `prepare.rs` sin errores UTF-8.
       - Corrección de firma en `setup_cloth_for_character` (`dest_folder`) e importación automática de mallas de tela en `pipeline.py`.
       - Plugin sincronizado a `D:\Programacion\Unreal\DBVMCPFirst\Plugins\DBVUnrealAI` y `Plugins\DBVUnrealAICpp`.
-* **RETOMAR AQUÍ PRIMERO (2026-11-30, tarde) — v0.8.0 publicada (`/ship`, push y Release Latest):**
+* **RETOMAR AQUÍ PRIMERO (2026-12-13) — v0.9.0: plan aprobado por el usuario (2026-12-13); `/build` en curso:**
+  - **Rama `feat/v0.9.0`**, un commit por rebanada, sin push. Todo sale en la 0.9.0 (no hay 0.8.1). Spec en §3.28 (REQ-138..REQ-144) y plan en `implementation_plan.md` §23 (S180..S190).
+  - **S180 hecho en disco:** `dbv-specs-ops` 3.3.1. Nivel de comprobaciones: **Recomendado** (elegido por el usuario; hook y CI configurados). CHANGELOG movido a la raíz.
+  - **Siguiente:** con la aprobación, S181 (temas) y S182; S184 necesita UEFN 44 abierto con `DBVUnrealAITest`.
+* **(Anterior, 2026-11-30, tarde) — v0.8.0 publicada (`/ship`, push y Release Latest):**
   - **Entregado:** animaciones a partir de texto con el Kimodo de Epic (REQ-132..REQ-137): generar en la 5.9, Biblioteca en FBX con metadatos, importar en la 5.8.4 o la 5.9, retarget (también a MetaHuman), sección Kimodo en la vista Proyecto y pestaña «Animaciones». El usuario lo probó a mano en la app: «funciona todo perfecto»; las animaciones mejoran con mejores textos.
   - **Toolset de Python en 0.8.0** (`Version` 10) para que el diagnóstico proponga «Preparar» en los proyectos ya preparados; el plugin C++ sigue en 0.6.1 con los mismos binarios.
   - **Store:** MSIX `src-tauri/target/msix/dbv-unreal-ai_0.8.0.0.msixbundle` (9,58 MB, identidad y capacidades sin cambios, con `animation.py`), fichas ES/EN/ZH y `MICROSOFT_STORE.md` §14. **Riesgo sin probar:** exportar una animación con el MSIX instalado (carpeta temporal que crea la app y escribe el editor).

@@ -20,7 +20,7 @@ Fase 3: implementación incremental, una porción cada vez, con cabeceras y etiq
 
 **Al entrar** — la transición por la que llegas fija la condición, cómo ejecutar esta fase y qué evitar:
 - desde Plan (PROVIDES_INPUT_FOR) — *si:* El plan ha superado el Architect Review y el usuario lo ha aprobado explícitamente.
-  - *Cómo:* Implementa una porción cada vez. Cabecera de project.config.md en cada fichero nuevo, @spec REQ-NN en las funciones que implementan un requisito y entrada en CHANGELOG.md [Sin publicar]. Si contradices ARCHITECTURE.md, regístralo ya en memory.md.
+  - *Cómo:* Implementa una porción cada vez. Cabecera de project.config.md en cada fichero nuevo, @spec REQ-NN en las funciones que implementan un requisito y entrada en el CHANGELOG.md de la raíz [Sin publicar]. Si contradices ARCHITECTURE.md, regístralo ya en memory.md.
   - *Evita:* Varios return fuera de las Guard Clauses iniciales (un solo return final); excepciones o None donde toca el patrón Result; any en TypeScript; .unwrap()/.expect() en comandos IPC de Rust; todo el React en App.tsx; en Tauri sin bundler, ES modules o una constante isTauri (usa IIFE y runningInTauri).
 - desde Test (TRIGGERS) — *si:* Algún test o Eval falla.
   - *Cómo:* Corrige la causa en el código y anótalo como Fixed en CHANGELOG.md. Si el fallo desmiente un supuesto de SPECIFICATIONS.md, regístralo en Lecciones Aprendidas de memory.md.
@@ -31,13 +31,13 @@ Fase 3: implementación incremental, una porción cada vez, con cabeceras y etiq
 
 **Salidas** (salto 1) — a dónde puedes ir y con qué condición:
 - Build → Test (LEADS_TO) — *si:* La porción está implementada, compila o se ejecuta sin errores y está anotada en CHANGELOG.md.
-  - *Cómo:* Escribe y ejecuta tests deterministas que citen @spec REQ-NN para cada requisito tocado. Con componentes de IA, añade Evals; con un Agent Plugin, valida plugin.json y mcp.json.
-  - *Evita:* No marques una tarea como hecha sin un test en verde. Si un enfoque falla y lo reviertes, regístralo en la Rejection Memory antes de probar otro.
+  - *Cómo:* Escribe y ejecuta tests deterministas que citen @spec REQ-NN para cada requisito tocado (el rol de docs/subtasks/verificador.md puede ejecutar y reportar las comprobaciones con evidencias). Con componentes de IA, añade Evals; con un Agent Plugin, valida plugin.json y mcp.json. Vigencia: ejecuta los tests con los avisos de deprecación como errores si el stack lo permite y, si hay manifiestos de dependencias, python dbv-specs-ops/scripts/dep-audit.py.
+  - *Evita:* No marques una tarea como hecha sin un test en verde. No ignores un aviso de deprecación: corrígelo o anótalo como Deuda Técnica. Si un enfoque falla y lo reviertes, regístralo en la Rejection Memory antes de probar otro.
 
 **Horizonte** (salto 2) — lo que vendrá después y revisará tu trabajo:
 - Test ↩ Build (TRIGGERS) — *si:* Algún test o Eval falla.
 - Test → Simplify (PROVIDES_INPUT_FOR) — *si:* Todos los tests y Evals pasan, y ningún requisito con ID de la tarea se queda sin test.
-  - *Cómo:* Haz los tres pases de docs/REVIEW.md (Bugs, Seguridad, Cumplimiento con <coding_standards>) y, si hay Python, ejecuta dbv-lint.py --changed. Después refactoriza para dar claridad sin cambiar el comportamiento.
+  - *Cómo:* Haz los tres pases de docs/REVIEW.md (Bugs, Seguridad con identificador OWASP/CWE según docs/SECURITY.md y los escáneres que declare el proyecto, Cumplimiento con <coding_standards>) y, si hay Python, ejecuta dbv-lint.py --changed. Después refactoriza para dar claridad sin cambiar el comportamiento.
   - *Evita:* No añadas funcionalidad nueva. Si un refactor rompe tests y lo reviertes, regístralo en la Rejection Memory.
 
 *Rutas relativas a `dbv-specs-ops/`. Lee la `🚫 Rejection Memory` de `memory.md` antes de proponer un enfoque: lo que ya se descartó no se vuelve a proponer sin explicar qué ha cambiado.*

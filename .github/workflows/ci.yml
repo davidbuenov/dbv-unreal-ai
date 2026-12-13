@@ -59,3 +59,12 @@ jobs:
 
       - name: Linter de dbv-specs-ops
         run: python3 dbv-specs-ops/scripts/dbv-lint.py unreal-plugin tests/python
+
+      - name: Documentación (enlaces rotos)
+        run: python3 dbv-specs-ops/scripts/doc-audit.py
+
+      - name: Dependencias (sin red)
+        run: python3 dbv-specs-ops/scripts/dep-audit.py
+
+      - name: Ficheros de instrucciones para la IA
+        run: python3 dbv-specs-ops/scripts/agent-audit.py

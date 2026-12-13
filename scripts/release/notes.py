@@ -7,7 +7,7 @@
 """Escribe las notas de una versión en DOS ficheros a partir de los dos CHANGELOG.
 
 Regla del proyecto (``project.config.md``): README, CHANGELOG y notas de release van siempre en dos ficheros,
-español e inglés. Este script saca la sección ``## [X.Y.Z]`` de ``dbv-specs-ops/CHANGELOG.md`` y de
+español e inglés. Este script saca la sección ``## [X.Y.Z]`` de ``CHANGELOG.md`` (raíz) y de
 ``CHANGELOG.en.md`` y escribe:
 
 * ``dbv-specs-ops/releases/vX.Y.Z.md`` (español) y ``vX.Y.Z.en.md`` (inglés), que se versionan en ``/ship``;
@@ -29,7 +29,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CHANGELOGS = {"es": ROOT / "dbv-specs-ops" / "CHANGELOG.md", "en": ROOT / "dbv-specs-ops" / "CHANGELOG.en.md"}
+CHANGELOGS = {"es": ROOT / "CHANGELOG.md", "en": ROOT / "CHANGELOG.en.md"}
 TITLES = {"es": "DBV Unreal AI {tag} — Notas de la versión", "en": "DBV Unreal AI {tag} — Release notes"}
 MIRRORS = {"es": "🇪🇸 Español · [🇬🇧 English](./{tag}.en.md)", "en": "[🇪🇸 Español](./{tag}.md) · 🇬🇧 English"}
 

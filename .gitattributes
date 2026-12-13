@@ -7,3 +7,4 @@
 *.icns binary
 *.glb binary
 *.uasset binary
+.githooks/* text eol=lf

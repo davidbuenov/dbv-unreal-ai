@@ -1,8 +1,8 @@
 # 📋 Especificaciones: DBV Unreal AI (`dbv-unreal-ai`)
 
 > **Fase:** `/spec` (Especificación)
-> **Estado:** Borrador `/spec` v0.8.0 (v1.22: **animaciones de esqueleto a partir de texto con el Kimodo de Epic en UE 5.9**, recogidas en la biblioteca e importables en 5.8.4 y 5.9 —REQ-132..REQ-137, §3.27—, a partir de `docs/estudio-animacion-esqueletos.typ` y del código de los plugins `Kimodo` y `AnimGenOffline` de la 5.9; el vídeo se aplaza; v1.21: **UEFN y Verse** —REQ-122..REQ-131, §3.26— a partir del estudio de los repositorios de Epic (`docs/UEFN_VERSE_STUDY.md`); REQ-78 y REQ-79 quedan retirados y sustituidos; v1.20 (v0.6.1): v1.20: encontrar el motor de cualquier proyecto, elegirlo a mano, diagnóstico que se puede copiar y plugin C++ ya compilado para quien no tiene Visual Studio —REQ-118..REQ-121, §3.25—; v1.19: Fab en UE 5.8.4 pasa a la **v0.6.1**; cada resultado de Fab, también en la conversación, lleva miniatura y enlace a fab.com —REQ-117—, y la regla «solo lo gratuito o lo que ya tiene el usuario» se comprueba en el código y no solo en el prompt —REQ-104—; v1.18: la v0.6.0 pasa a ser **compatible con UE 5.8.4 y 5.9** y a hacer desde la app todo lo del asistente de la 5.9 más lo nuestro —REQ-109..REQ-116—, con Fab —REQ-101..REQ-108— como una parte, antes del workshop del 2026-12-10; v1.17: contenido de Fab desde la app; UEFN y Verse pasan a la v0.7.0; v1.16: devolver prendas ajustadas a la biblioteca —REQ-100— e informe de memoria gráfica —REQ-99—; v1.15: prendas ceñidas como carcasa del cuerpo —REQ-98—, holgura medida de verdad en REQ-89 y matriz de 12 casos en REQ-90, tras ver a `Pablo_Deportista` mal vestido (REJECTED-13); v1.14: caja negra, depurar supervisando la partida del usuario —REQ-91..REQ-97—, a partir de `docs/Propuesta_CajaNegra_DBVUnrealAI.md`; v1.13: vestir un MetaHuman de principio a fin desde la app —REQ-83..REQ-90—, y UEFN y Verse pasan a la v0.6.0; v1.12: integración con UEFN y lenguaje Verse —REQ-78, REQ-79—, generación y rigging automático de ropa para MetaHumans con Tripo Quads y GeometryScript —REQ-80, REQ-81—, y Play-testing autónomo en PIE —REQ-82—; v1.11: REQ-76, REQ-77 entregados en v0.4.1; v1.10: REQ-71..REQ-75 en v0.4.0)
-> **Última Revisión:** 2026-11-29
+> **Estado:** Borrador `/spec` v0.9.0 (v1.23: **al día con UE 5.9 final, UEFN 44, el Epic Games Launcher nuevo, `dbv-specs-ops` 3.3.1 y `dbv-tauri-starter` 0.6.0** —REQ-138..REQ-144, §3.28—; v1.22 (v0.8.0): **animaciones de esqueleto a partir de texto con el Kimodo de Epic en UE 5.9**, recogidas en la biblioteca e importables en 5.8.4 y 5.9 —REQ-132..REQ-137, §3.27—, a partir de `docs/estudio-animacion-esqueletos.typ` y del código de los plugins `Kimodo` y `AnimGenOffline` de la 5.9; el vídeo se aplaza; v1.21: **UEFN y Verse** —REQ-122..REQ-131, §3.26— a partir del estudio de los repositorios de Epic (`docs/UEFN_VERSE_STUDY.md`); REQ-78 y REQ-79 quedan retirados y sustituidos; v1.20 (v0.6.1): v1.20: encontrar el motor de cualquier proyecto, elegirlo a mano, diagnóstico que se puede copiar y plugin C++ ya compilado para quien no tiene Visual Studio —REQ-118..REQ-121, §3.25—; v1.19: Fab en UE 5.8.4 pasa a la **v0.6.1**; cada resultado de Fab, también en la conversación, lleva miniatura y enlace a fab.com —REQ-117—, y la regla «solo lo gratuito o lo que ya tiene el usuario» se comprueba en el código y no solo en el prompt —REQ-104—; v1.18: la v0.6.0 pasa a ser **compatible con UE 5.8.4 y 5.9** y a hacer desde la app todo lo del asistente de la 5.9 más lo nuestro —REQ-109..REQ-116—, con Fab —REQ-101..REQ-108— como una parte, antes del workshop del 2026-12-10; v1.17: contenido de Fab desde la app; UEFN y Verse pasan a la v0.7.0; v1.16: devolver prendas ajustadas a la biblioteca —REQ-100— e informe de memoria gráfica —REQ-99—; v1.15: prendas ceñidas como carcasa del cuerpo —REQ-98—, holgura medida de verdad en REQ-89 y matriz de 12 casos en REQ-90, tras ver a `Pablo_Deportista` mal vestido (REJECTED-13); v1.14: caja negra, depurar supervisando la partida del usuario —REQ-91..REQ-97—, a partir de `docs/Propuesta_CajaNegra_DBVUnrealAI.md`; v1.13: vestir un MetaHuman de principio a fin desde la app —REQ-83..REQ-90—, y UEFN y Verse pasan a la v0.6.0; v1.12: integración con UEFN y lenguaje Verse —REQ-78, REQ-79—, generación y rigging automático de ropa para MetaHumans con Tripo Quads y GeometryScript —REQ-80, REQ-81—, y Play-testing autónomo en PIE —REQ-82—; v1.11: REQ-76, REQ-77 entregados en v0.4.1; v1.10: REQ-71..REQ-75 en v0.4.0)
+> **Última Revisión:** 2026-12-13
 
 ---
 
@@ -1280,6 +1280,79 @@ Buena parte se solapa con la app (ver `memory.md`, ADR-V060-002). El usuario dec
     - Tests de Vitest de la tarjeta y del filtro.
     - Eval de la sección 8: con la 5.8.4 conectada, la IA no intenta generar y propone importar de la biblioteca.
 
+### 3.28. Al día con UE 5.9 final, UEFN 44, el Launcher nuevo y los frameworks propios [v0.9.0]
+
+*Por qué:* en diciembre de 2026 cambiaron a la vez cuatro cosas de las que depende la app. Hechos comprobados en el equipo de desarrollo (2026-12-13):
+
+- **Epic Games Launcher nuevo (0.134).** `C:\ProgramData\Epic\UnrealEngineLauncher\LauncherInstalled.dat` ya no existe. Las instalaciones están en `%LOCALAPPDATA%\com.epicgames.eglv2\installations.jsonl`. `HKCU\Software\Epic Games\EpicGamesLauncher\AppDataPath` guarda esa carpeta.
+  - Es un registro por líneas JSON: la primera es la cabecera (`version`, `writtenAt`, `entries`) y las demás, cambios. La última línea de cada `installationId` es la que vale, y `deleted: true` la quita.
+  - Cada entrada trae `dir`, `namespace`, `itemId`, `artifactId`, `version`, `complete` y `launchExecutable`. UEFN sigue siendo `Fortnite_Studio`.
+  - En la misma carpeta está `auth\`, con las credenciales del Launcher.
+- **Por eso no se ve UEFN.** `find_uefn` solo mira `LauncherInstalled.dat`, y `overview` no enseña ningún proyecto si no encuentra la instalación, aunque el `.ini` de UEFN diga dónde están.
+- **UEFN 44.00** (CL 61384392) ya no registra `VerseToolset.VerseToolset`, `ValkyrieToolset.EntityToolset`, `ValkyrieToolset.PrefabToolset` ni `ValkyrieFortniteToolset.DeviceToolset`. Aparecen `SolarisEditor.VerseSourceEditorSubsystem`, `EntityEditor.SceneGraphEditorSubsystem` y `CreativeDeviceTools.CreativeDeviceSubsystem`. `ValkyrieFortniteToolset.SessionToolset` sigue. `is_uefn` pide el de Verse, así que la app toma UEFN por «otro editor».
+- **UE 5.9.0 final** (CL 61469031) ya no es Preview. Nuestras DLL de la 5.9 llevan el `BuildId` de la Preview (60351404): «Preparar» las descarta y el usuario tiene que compilar el plugin.
+- **Frameworks propios:** `dbv-specs-ops` 3.3.1 y `dbv-tauri-starter` `template-v0.6.0`, con el menú «Temas y colores» común (RF-10..RF-12 del starter).
+
+El problema de UEFN lo diagnosticó **Rafael Rodríguez Camero** (entrada del Launcher que falta y cambio de toolsets) y propuso elegir la carpeta o el proyecto a mano.
+
+*Decisiones del usuario (2026-12-13):*
+
+1. **La 5.9 pasa a ser la versión de referencia.** La 5.8.4 se queda como está: funciona con lo que tiene, pero no recibe trabajo nuevo ni pruebas en vivo.
+2. El menú de temas sigue el estándar del starter, también en los tres botones de la cabecera.
+3. UEFN se puede elegir a mano: la carpeta de instalación y el `.uefnproject`.
+
+- [ ] **REQ-138 · Menú «Temas y colores» común:**
+  - **Ámbito:**
+    - La app adopta `src/theme/` del starter: 10 temas y Personalizado, con el diálogo, el editor de 18 colores y el aviso de contraste. Los ficheros canónicos no se editan; lo propio va en `themeConfig.js`.
+    - Conserva la clave `dbv-unreal-ai:theme`: quien tenía Claro, Oscuro o Sepia sigue con el suyo.
+    - Los tres botones de la cabecera son los elegidos por el usuario (por defecto Claro, Oscuro y Sepia), con un botón 🎨 al lado. Ajustes tiene una tarjeta «Temas y colores» que abre el mismo diálogo.
+    - Los tokens propios (`--ai-*`, `--cost`, `--unreal-*`, `--action-modify`) se deducen del tema en `extraTokens`.
+    - Textos en ES, EN y 中文.
+  - *Aceptación:* tests canónicos del starter; test de que las claves antiguas valen y de que ningún token propio queda sin definir en los 11 temas; contraste WCAG AA de los tokens propios en los 10 temas curados; `sync-ai.mjs --check` sin diferencias en el menú; captura de la app en tres temas.
+
+- [ ] **REQ-139 · Permisos de los agentes al día con el starter:**
+  - **Ámbito:** traer `pickPermissionMode` y `setMode` de `acpSession.js`. Claude Code arranca por ACP en el modo `auto`, que edita sin preguntar, y hoy la app no lo cambia. El nivel de autonomía (REQ-115) decide el modo: *Solo lectura* usa el de solo lectura y los demás, el que pregunta; la app sigue contestando sola cuando el nivel lo permite. Nunca se elige un modo que conceda permisos por su cuenta. Si el agente no tiene un modo adecuado, se avisa.
+  - *Aceptación:* tests de cada nivel con los modos de Claude, de Codex y de un agente sin modos; `sync-ai.mjs --check` sin diferencias.
+
+- [ ] **REQ-140 · Encontrar UEFN y los motores con el Launcher nuevo y el antiguo:**
+  - **Ámbito:**
+    - Un único lector da las instalaciones de las dos fuentes: `installations.jsonl` (carpeta del registro y, si falta, la habitual) y `LauncherInstalled.dat`. Lo usan UEFN y los motores de UE.
+    - Las líneas rotas o desconocidas se saltan. Una entrada con `complete: false` pero con `version` cuenta: es una actualización en marcha.
+    - Si ninguna fuente tiene UEFN, se busca en los motores registrados (`HKCU\...\Builds` apunta también a Fortnite) y en `<unidad>:\Program Files\Epic Games\Fortnite`. Solo vale una carpeta con `UnrealEditorFortnite-Win64-Shipping.exe`.
+    - **Los proyectos UEFN se enseñan aunque no se encuentre la instalación**, con un aviso y el botón de REQ-141.
+    - Solo se lee `installations.jsonl`. Nunca `auth\` ni ningún otro fichero de esa carpeta, y nada de `launchCommand` pasa al log, a la interfaz ni a la IA.
+    - «Abrir UEFN» usa `namespace`, `itemId` y `artifactId` de la entrada nueva, con la misma validación de caracteres.
+  - *Aceptación:* tests con un `installations.jsonl` anonimizado (cambios, borrado, actualización a medias, línea rota), con el `.dat` antiguo, con los dos y sin ninguno; en vivo, los proyectos de `D:\Programacion\UEFN-Fornite` aparecen y «Abrir UEFN» funciona.
+
+- [ ] **REQ-141 · Elegir a mano la carpeta de UEFN y el `.uefnproject`:**
+  - **Ámbito:**
+    - «Elegir la carpeta de UEFN…»: vale la de Fortnite o cualquiera de dentro; se valida y se guarda en `Documentos/DBV Unreal AI/`, como la del motor (REQ-119), y se puede quitar. Va por delante de la detección.
+    - El botón de elegir proyecto admite `.uproject` y `.uefnproject`. El proyecto UEFN elegido se recuerda en la lista aunque su carpeta no esté en el `.ini`.
+    - Nunca se escribe en el registro, en los ficheros de Epic ni en el proyecto.
+  - *Aceptación:* tests de validar, guardar, quitar y de rutas que ya no existen; Vitest del selector y del aviso; en vivo, con una carpeta elegida a mano.
+
+- [ ] **REQ-142 · UEFN 44: identificarlo y trabajar con sus toolsets nuevos:**
+  - **Ámbito:**
+    - Se reconoce UEFN por cualquier toolset `Valkyrie*`, no por una lista exacta: Epic los cambia entre versiones.
+    - Un solo sitio decide qué toolset cumple cada función (Verse, entidades, dispositivos), entre los nombres conocidos y según lo que publica el editor. Lo usan escribir, borrar, compilar, las recetas y el prompt.
+    - `BuildAll` de la 44 devuelve un objeto con los diagnósticos, no una lista: se admiten las dos formas. Una respuesta que no se entiende es un **error**, nunca «compila».
+    - Si falta el toolset de Verse, el diagnóstico lo dice con su nombre y no habla de «otro editor».
+    - Las recetas y los textos para la IA dejan de citar toolsets fijos.
+  - *Aceptación:* respuestas grabadas en vivo en `tests/fixtures/unreal-mcp/uefn-44.00/`; los tests pasan con 43.10 y 44.00; en vivo en `DBVUnrealAITest`: escribir un `.verse` con un error, compilar y verlo, corregirlo, compilar sin errores y borrarlo.
+
+- [ ] **REQ-143 · UE 5.9 final como versión de referencia:**
+  - **Ámbito:**
+    - La 5.9 deja de marcarse como Preview.
+    - Plugin C++ recompilado con la 5.9.0 final y comprobado que carga sin Visual Studio. Las DLL de la 5.8 no se tocan.
+    - Textos, ayuda, web, fichas de la Store y documentación hablan de la 5.9; la 5.8.4 figura como compatible, sin novedades.
+    - El mínimo sigue en la 5.8 y sus tests automáticos también: no se rompe a quien la usa.
+    - Con una 5.9 Preview instalada, el diagnóstico propone pasar a la final.
+  - *Aceptación:* el `BuildId` de las DLL es el del motor instalado (lo comprueba el script de compilación); «Preparar» en un proyecto 5.9 final no pide compilar; tests de Rust, Vitest y Python en verde.
+
+- [ ] **REQ-144 · Revisión de la app en la 5.9 final:**
+  - **Ámbito:** recorrer en vivo todas las funciones en un proyecto 5.9 final (conectar, preparar, Python, escena, Biblioteca, splats, Fab, MetaHuman y ropa, caja negra, Kimodo, dos editores a la vez) y comparar los toolsets de la Preview con los de la final. Sale una matriz *función → funciona / se arregla / mejora propuesta*. Los fallos se corrigen en la v0.9.0; las mejoras las decide el usuario.
+  - *Aceptación:* matriz en `walkthrough.md` con evidencia de cada fila, y los fallos corregidos con su test.
+
 ## 🏗️ 4. Propuesta de Solución Técnica (Resumen)
 
 - **Enfoque:** aplicación Tauri v2 (Rust + Vanilla JS sin bundler) que parte del código de **dbv-tauri-starter** (que ya incluye el subsistema de IA genérico extraído de dbv-typst-editor: `src/ai/*`, `src-tauri/src/ai/*`). Sobre esa base se añaden cuatro módulos:
@@ -1465,6 +1538,16 @@ Buena parte se solapa con la app (ver `memory.md`, ADR-V060-002). El usuario dec
   - **Mitigación:** metadatos con fps, frames y lista de huesos; la importación comprueba que coinciden; prueba en vivo comparada en capturas (aceptación de REQ-135).
 - **R-68 · Lanzar la generación depende del modo de edición de AnimGenOffline** (REQ-134): el «auto-generate on change» funciona con Sequencer abierto y ese modo activo.
   - **Mitigación:** P-38 lo decide; si no hay un camino público, REQ-134 no entra y se queda el nivel 1 (decisión 5).
+- **R-69 · El registro del Launcher nuevo no está documentado** (REQ-140): Epic puede cambiar su formato o su carpeta.
+  - **Mitigación:** lector tolerante, varias fuentes y elección a mano (REQ-141).
+- **R-70 · Credenciales junto al fichero que se lee** (REQ-140): la carpeta del Launcher contiene `auth\`.
+  - **Mitigación:** se abre solo `installations.jsonl`, con su nombre fijo y sin recorrer la carpeta; los fixtures se anonimizan.
+- **R-71 · Epic vuelve a mover los toolsets de UEFN** (REQ-142).
+  - **Mitigación:** resolución por función en un solo sitio y mensaje que nombra lo que falta.
+- **R-72 · Dar por compilado lo que no lo está** (REQ-142): `parse_build` trata como «sin errores» cualquier respuesta que no sea una lista, y la 44 devuelve un objeto.
+  - **Mitigación:** una forma desconocida es un error; test con las dos formas.
+- **R-73 · Regresión en la 5.8.4 sin pruebas en vivo** (REQ-143).
+  - **Mitigación:** sus DLL y sus caminos no cambian y sus tests automáticos se mantienen.
 - ~~**R-13 · «Copilot» es una marca registrada de Microsoft.**~~ *Retirado el 2026-10-24: el usuario cambió el nombre visible a «DBV Unreal AI», que no usa la marca.*
 
 ## ❓ 7. Preguntas Abiertas
@@ -1559,6 +1642,14 @@ Buena parte se solapa con la app (ver `memory.md`, ADR-V060-002). El usuario dec
   3. `IKRetargetBatchOperation.duplicate_and_retarget(...)` (marcada como obsoleta en favor de `run_batch_retarget`, que usa un struct, pero funciona).
 
   Resultado: `zz_Kimodo_WalkWave_RM_MH` sobre `metahuman_base_skel`, con 150 frames, 5,0 s y `enable_root_motion` conservado. La raíz va de (0, 0) a (30,5, 624,7) cm, escalada a la proporción del MetaHuman (688 cm en Manny). Queda reproduciéndose en el actor `zz_MH_P39`, junto a `zz_Manny_P38`, para revisarlo a ojo. En `/build` se usará `run_batch_retarget` si su struct se puede rellenar desde Python, y si no, la función obsoleta con un aviso en el log.
+
+- [ ] **P-40 · Prueba en vivo con UEFN 44.00 (REQ-140, REQ-142).** Con `DBVUnrealAITest` abierto, hay que responder:
+  1. nombres, parámetros y respuestas de `VerseSourceEditorSubsystem` (leer, escribir, borrar y compilar);
+  2. qué sustituye a las funciones de entidades, prefabs y dispositivos que usan las recetas;
+  3. si `SessionToolset` conserva sus firmas;
+  4. si la dirección `com.epicgames.launcher://apps/...` sigue abriendo UEFN con el Launcher nuevo;
+  5. qué devuelve `BuildAll` si el proyecto aún se está cargando.
+- [ ] **P-41 · Cambios de la 5.9 Preview a la final (REQ-143, REQ-144).** Comparar toolsets, plugins y API de Python, y comprobar que Kimodo, splats y Fab siguen igual.
 
 ## 🧪 8. Criterios de Evaluación y Evals (No Deterministas)
 

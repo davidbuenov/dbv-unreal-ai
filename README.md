@@ -387,7 +387,7 @@ Contra un editor real abierto (solo lectura): `DBV_UNREAL_MCP_PORT=8000 cargo te
 ├── unreal-plugin/           # Toolset que se instala en el proyecto (Python; plantilla C++)
 ├── tests/                   # Vitest, tests del toolset en Python y respuestas reales del editor
 ├── scripts/e2e/             # Banco de interfaz
-└── dbv-specs-ops/           # Especificaciones, arquitectura, task.md, memory.md y CHANGELOG.md
+└── dbv-specs-ops/           # Especificaciones, arquitectura, task.md y memory.md
 ```
 
 ---
@@ -396,7 +396,7 @@ Contra un editor real abierto (solo lectura): `DBV_UNREAL_MCP_PORT=8000 cargo te
 
 ## 📋 Changelog
 
-Ver [CHANGELOG.md](./dbv-specs-ops/CHANGELOG.md).
+Ver [CHANGELOG.md](./CHANGELOG.md).
 
 Las notas de cada versión están en dos ficheros, [`dbv-specs-ops/releases/vX.Y.Z.md`](./dbv-specs-ops/releases/) (español) y `vX.Y.Z.en.md` (inglés), y la Release de GitHub las lleva las dos.
 

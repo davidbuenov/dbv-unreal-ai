@@ -1,21 +1,18 @@
 ---
-# Frontmatter de la fase vigente: v0.7.0, UEFN y Verse (REQ-122..REQ-131, §21).
+# Frontmatter de la fase vigente: v0.9.0 (REQ-138..REQ-144, §23). El de la v0.7.0 está en el historial de git.
 dependencies:
-  - UEFN 43.10 con DBVUnrealAITest (D:\Programacion\UEFN-Fornite\DBVUnrealAITest), MCP en el 8000, Python activado
-  - Fixtures grabados en el spike P-14 en tests/fixtures/unreal-mcp/uefn-43.10/
-  - Repositorios de Epic sin licencia, descargados en la máquina del usuario y nunca incluidos (verse-skill, UEFNKit)
-  - git opcional (sin git, el zip de GitHub) y PowerShell 5.1+ para UEFNKit
+  - dbv-specs-ops 3.3.1 y dbv-tauri-starter template-v0.6.0, en carpetas hermanas
+  - UE 5.9.0 final (CL 61469031) y Visual Studio para recompilar las DLL del plugin
+  - UEFN 44.00 con DBVUnrealAITest abierto y el MCP encendido (S184 y S185)
+  - Proyecto de pruebas PruebaUnreal59
 risks:
-  - "R-58..R-63 de SPECIFICATIONS.md, y además:"
-  - "Secreto en la línea de comandos de UEFN (-AUTH_PASSWORD) -> running_editors deja de leer argumentos de procesos *Fortnite* (S152)"
-  - "UE y UEFN comparten el puerto 8000 -> se identifica por toolsets Valkyrie* antes de usar nada (S154)"
-  - "StartSession tarda ~2 min y DEFAULT_TIMEOUT es 60 s -> tiempo propio de 5 min y llamada en segundo plano (S161)"
-  - "UEFN contesta solo los diálogos -> leer 'Message dialog closed' en el log tras cada escritura (S161)"
-  - "UEFNKit es un script descargado que se ejecuta con -ExecutionPolicy Bypass -> versión fijada a un commit y actualizar solo a petición del usuario (S163)"
+  - "R-69..R-73 de SPECIFICATIONS.md, y además:"
+  - "parse_build da 'sin errores' con la respuesta de UEFN 44 -> se corrige en la misma rebanada que is_uefn (S185)"
+  - "La carpeta del Launcher nuevo contiene credenciales -> solo se abre installations.jsonl (S183)"
+  - "Las firmas de Verse en UEFN 44 no se han visto -> prueba en vivo antes de escribir código (S184)"
 rollback_strategy: >
-  Un commit por rebanada (S152..S165). Todo es aditivo y solo se activa con un proyecto UEFN: revertir una rebanada
-  deja UE 5.8.4 y 5.9 como en la v0.6.2. La única que toca un camino compartido es S152 (running_editors), que se
-  revierte sola sin afectar a UE.
+  Un commit por rebanada (S180..S190). Se conservan las fuentes y los nombres antiguos (LauncherInstalled.dat,
+  toolsets de la 43.10, DLL de la 5.8), así que revertir una rebanada no afecta a las demás.
 ---
 
 # Plan de implementación — DBV Unreal AI v0.1 → v0.2
@@ -1045,3 +1042,59 @@ Un commit por rebanada.
 - `kimodo.rs` y `animation.py` son nuevos; revertirlos quita la función sin tocar lo demás.
 - S167 añade plugins solo a proyectos 5.9 con el motor que los trae, y «Revertir» ya los quita.
 - S168 es la única rebanada que cambia un comportamiento común (el puerto). Su test de no regresión garantiza que un proyecto ya preparado no cambia de puerto; si algo falla, revertir S168 devuelve el puerto fijo de la v0.7.0.
+
+## 23. Plan v0.9.0 — UE 5.9 final, UEFN 44, Launcher nuevo y frameworks al día (`REQ-138..REQ-144`)
+
+> **Modo:** Orquestador. Rust (`unreal/discovery.rs`, `unreal/uefn/`), JS (`src/theme/`, `src/ai/`, vista Proyecto, Ajustes), binarios del plugin C++, textos y documentación.
+> **Aprobación:** aprobado por el usuario el 2026-12-13.
+> **Origen:** petición del usuario del 2026-12-13 y diagnóstico de Rafael Rodríguez Camero.
+
+### Evidencias (2026-12-13)
+
+1. `uefn/discovery.rs:164` (`launcher_file`) y `discovery.rs:144` leen solo `LauncherInstalled.dat`, que ya no existe. `find_uefn` da `None`.
+2. `uefn/discovery.rs:359`: `if install.is_some() { find_projects() } else { Vec::new() }`. Sin instalación no hay proyectos, aunque el `.ini` los localice.
+3. `installations.jsonl` tiene 34 líneas para 17 instalaciones: estados sucesivos de la misma, tres borradas y una actualización de la 5.9 a medias con `complete: false`.
+4. El log de UEFN 44.00 registra 144 toolsets. Faltan el de Verse, el de entidades, el de prefabs y el de dispositivos de la 43.10.
+5. `uefn/server.rs:39`: `is_uefn` exige los dos nombres de la 43.10. `verse.rs` repite `VerseToolset.VerseToolset` en tres llamadas, y `uefn_recipes.json` y `uefn.js` citan los nombres antiguos.
+6. `verse.rs`, `parse_build`: `value.as_array().unwrap_or_default()` da «0 errores» con un objeto. El binario de la 44.00 describe un `VerseBuildResult` con los diagnósticos dentro.
+7. `unreal-plugin-bin/5.9`: `BuildId` 60351404; motor final, 61469031.
+8. `engineVersion.js:16`: `PREVIEW_VERSIONS = ['5.9']`.
+9. `sync-ai.mjs --check`: 4 ficheros de IA distintos, menú de temas sin adoptar y falta `pickPermissionMode`.
+
+### Architect Review
+
+```xml
+<architect_review>
+  <builder>Un lector común `unreal/launcher.rs` da `Installation { dir, namespace, item_id, artifact_id, version }` desde `installations.jsonl` y `LauncherInstalled.dat`, y lo usan los motores y UEFN (REQ-140). `uefn/toolsets.rs` resuelve función → toolset con la lista del editor (REQ-142). La elección a mano reutiliza el patrón de `engine_choice.rs` (REQ-141). Los temas entran con `sync-ai.mjs --apply` y un `themeConfig.js` propio (REQ-138). Las DLL de la 5.9 salen de `build-cpp-plugin.ps1` (REQ-143).</builder>
+  <adversary>(1) `installations.jsonl` es un registro de cambios: leer la primera línea de UE_5.9 da la versión vieja, y exigir `complete: true` esconde el motor mientras se actualiza. (2) La carpeta contiene `auth\`. (3) Si `is_uefn` se relaja pero `parse_build` no cambia, la app diría «compila» de un Verse con errores: peor que hoy, que no conecta. (4) `BuildAll`, `WriteFile` y `Delete` podrían tener otros nombres o parámetros en `VerseSourceEditorSubsystem`. (5) Con proyectos visibles sin instalación, `newer_than_installed` y «Abrir UEFN» trabajan con datos vacíos. (6) `detect.rs` y `connectWizard.test.js` difieren del starter y alguna diferencia puede ser un arreglo nuestro. (7) Cambiar el modo de permisos puede dejar sin responder a un agente que no acepta `set_mode`.</adversary>
+  <evidence>SPECIFICATIONS.md §3.28 (REQ-140 «la última línea de cada installationId es la que vale», REQ-142 «una respuesta que no se entiende es un error»), R-70 y R-72; `uefn/verse.rs` (`parse_build`, `write_via_mcp`, `delete_via_mcp`, `build_all`); `uefn/discovery.rs:341-363`; `connectWizard.test.js` con `timeout: 5000`, arreglo propio del CI de la v0.7.0.</evidence>
+  <builder>Resolución: (1) se pliega por `installationId` con la última línea y basta con tener `version`. (2) Nombre de fichero fijo, sin listar la carpeta. (3) `parse_build` estricto va en la misma rebanada que `is_uefn`, nunca después. (4) La prueba en vivo P-40 (S184) va antes de escribir esa parte; hasta entonces no se supone ninguna firma. (5) Sin versión instalada no hay aviso de «más nuevo» y «Abrir UEFN» explica qué falta. (6) Se revisa cada diferencia; los 5 s de espera del test se llevan al starter con tu permiso. (7) Si el agente rechaza el cambio de modo, la conversación sigue y se avisa.</builder>
+  <confidence_score edge_cases="medium" security="high" concurrency="high" />
+</architect_review>
+```
+
+*Por qué `edge_cases` es `medium`:* solo hay un equipo con el Launcher nuevo y las firmas de UEFN 44 aún no se han visto en vivo. Rafael puede probar su instalación, que está fuera de la carpeta habitual.
+
+### Rebanadas
+
+| # | Req. | Qué | Test |
+| --- | --- | --- | --- |
+| S180 | — | `dbv-specs-ops` 3.3.1 (**hecho**) y `Deriva de` / `Última sincronización` en `project.config.md` | `pg-guide.py --validate`, `dbv-lint.py`, auditorías |
+| S181 | REQ-138 | `src/theme/` desde el starter, `themeConfig.js`, cabecera con tres botones y 🎨, tarjeta en Ajustes, 中文; fuera las paletas de `styles.css` y el código de temas de `main.js` | Canónicos del starter, claves antiguas, tokens y contraste en los 11 temas, e2e |
+| S182 | REQ-139 | Sincronizar la IA con el starter, revisando cada diferencia, y modo de permisos según la autonomía | Modos por nivel y agente; `sync-ai.mjs --check` |
+| S183 | REQ-140 | `unreal/launcher.rs`, `find_uefn` con todas las fuentes, proyectos visibles sin instalación, `open_uri` | Fixture anonimizado y los cuatro casos de fuentes |
+| S184 | P-40 | Prueba en vivo con UEFN 44.00 y grabación de respuestas | `tests/fixtures/unreal-mcp/uefn-44.00/` |
+| S185 | REQ-142 | `uefn/toolsets.rs`, `is_uefn` por `Valkyrie*`, `parse_build` estricto, escribir, borrar y compilar con el toolset resuelto, diagnóstico | Todo con 43.10 y 44.00; respuesta desconocida = error |
+| S186 | REQ-142 | Recetas y prompt de UEFN con los toolsets nuevos | Recetas sin nombres fijos; eval de Verse |
+| S187 | REQ-141 | Elegir la carpeta de UEFN y el `.uefnproject` | Rust (validar, guardar, quitar) y Vitest |
+| S188 | REQ-143 | Quitar la marca de Preview, recompilar las DLL de la 5.9 y aviso si queda una Preview | `BuildId` igual al del motor; «Preparar» sin compilar |
+| S189 | REQ-144, P-41 | Revisión en vivo de la app en la 5.9 final, matriz y arreglos | Una rebanada por fallo, con su test |
+| S190 | REQ-143 | Textos, ayuda, web, README, `docs/IA*` y fichas de la Store; agradecimiento a Rafael Rodríguez Camero en README ES/EN, web y notas | Vitest de textos; `doc-audit.py` |
+
+**Orden:** S181 y S182 (frameworks) → S183 → S184 → S185 → S186 → S187 → S188 → S189 → S190. Si se quiere publicar antes un arreglo para los usuarios de UEFN, S183 a S187 no dependen de los temas.
+
+**CI y distribución:** sin cambios (`release.yml` compila Windows, macOS y Linux). Las DLL del plugin se compilan en local, como hasta ahora.
+
+### Rollback
+
+Un commit por rebanada. S183 conserva la lectura del `.dat` antiguo. S185 mantiene los nombres de la 43.10. S188 cambia solo `unreal-plugin-bin/5.9`: revertirla devuelve las DLL de la Preview. S181 no borra ninguna clave de `localStorage`.

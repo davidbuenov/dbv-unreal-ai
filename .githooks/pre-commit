@@ -1,0 +1,37 @@
+#!/bin/sh
+# =============================================================================
+# DBV Unreal AI — Comprobaciones antes de cada commit (nivel Recomendado)
+# Copyright (c) 2026 David Bueno Vallejo and David Bueno Carmona
+# Licensed under the MIT License. See LICENSE for details.
+# Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
+# =============================================================================
+# Se activa una vez por copia del repositorio: git config core.hooksPath .githooks
+# Son las mismas que ejecuta la CI. Los avisos no bloquean; los errores, sí.
+
+# En Windows `python3` puede ser el acceso a la Microsoft Store: se prueba que funcione de verdad.
+PY=""
+for candidate in python3 python; do
+  if "$candidate" -c "import sys; sys.exit(sys.version_info < (3, 8))" >/dev/null 2>&1; then
+    PY=$candidate
+    break
+  fi
+done
+if [ -z "$PY" ]; then
+  echo "dbv-specs-ops: sin Python 3.8+, no se hacen las comprobaciones (las hará la CI)."
+  exit 0
+fi
+
+failed=0
+check() {
+  if ! output=$("$PY" "dbv-specs-ops/scripts/$@" 2>&1); then
+    echo "$output" | grep -v '^⚠️' | tail -n 20
+    failed=1
+  fi
+}
+check dbv-lint.py --staged
+check doc-audit.py --changed
+check dep-audit.py
+check agent-audit.py
+
+[ "$failed" -eq 0 ] || echo "dbv-specs-ops: commit detenido; corrige los errores de arriba (❌)."
+exit "$failed"

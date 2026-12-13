@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- **`dbv-specs-ops` updated from 3.2.0 to 3.3.1 (S180):** freshness, security and platform documents, per-phase skills and roles, and dependency, documentation and instruction audits. Nothing changes in the app.
+- **"Recommended" check level:** `dbv-lint`, `doc-audit`, `dep-audit` and `agent-audit` run before every commit and in CI. Enable it in each clone with `git config core.hooksPath .githooks`.
+- **The CHANGELOG (Spanish and English) moves to the project root**, as `dbv-specs-ops` 3.3 asks.
+
 ### Fixed
 - **The Python tests pass together again in CI:** `test_animation.py` replaced the simulated `unreal` module and did not put it back, so the `test_editor.py` tests that ran afterwards failed. It now restores it when done. Only the tests are affected: the v0.8.0 binaries are the same.
 

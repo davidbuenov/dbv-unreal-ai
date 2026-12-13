@@ -27,6 +27,7 @@ desktop.ini
 .idea/
 .claude/*
 !.claude/commands/
+!.claude/agents/
 
 # Claves de firma: NUNCA se versionan
 *.key
