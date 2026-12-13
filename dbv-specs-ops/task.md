@@ -21,10 +21,10 @@
       - Soporte para ficheros binarios (`.uasset`) en `prepare.rs` sin errores UTF-8.
       - Corrección de firma en `setup_cloth_for_character` (`dest_folder`) e importación automática de mallas de tela en `pipeline.py`.
       - Plugin sincronizado a `D:\Programacion\Unreal\DBVMCPFirst\Plugins\DBVUnrealAI` y `Plugins\DBVUnrealAICpp`.
-* **RETOMAR AQUÍ PRIMERO (2026-12-13) — v0.9.0 publicada en GitHub (Latest) y enviada a la Microsoft Store, pendiente de certificación:**
+* **RETOMAR AQUÍ PRIMERO (2026-12-13) — v0.9.0 publicada en GitHub (Latest) y en la Microsoft Store:**
   - **Hecho:** `/build` (S180..S192), `/test`, `/code-simplify` (0 críticos) y versión 0.9.0 en todos los ficheros, notas ES/EN, web, fichas y MSIX (`MICROSOFT_STORE.md` §15). Toolset de Python 0.9.0 (`Version` 11); plugin C++ sin cambios de código, recompilado con la 5.9.0 final.
   - **Publicada (2026-12-13):** `master` y tag `v0.9.0` subidos, CI en verde y Release como Latest.
-  - **Store:** `dbv-unreal-ai_0.9.0.0.msixbundle` enviado a certificación el 2026-12-13 (`MICROSOFT_STORE.md` §15); falta confirmar la aprobación. En Windows el único canal es la Store (decidido el 2026-12-13): `.exe` y `.msi` retirados de la Release v0.9.0, de `release.yml`, del README y de la web.
+  - **Store:** `dbv-unreal-ai_0.9.0.0.msixbundle` enviado a certificación el 2026-12-13 (`MICROSOFT_STORE.md` §15); aprobada y publicada el mismo día (confirmado por el usuario). En Windows el único canal es la Store (decidido el 2026-12-13): `.exe` y `.msi` retirados de la Release v0.9.0, de `release.yml`, del README y de la web.
   - **Pendiente de probar:** plugin C++ en un equipo sin Visual Studio (REQ-143 sigue abierto), un lector de pantalla real, Verse con un modelo en la nube, instalar desde Fab y exportar una animación con el MSIX instalado.
   - **Siguiente versión (accesibilidad, anotado el 2026-12-13):** ya resuelto en `dbv-tauri-starter` `template-v0.7.0`; traerlo de allí:
     - [ ] Sacar la casilla de cada fichero fuera del `<summary>` en `src/ai/reviewView.js`: un lector de pantalla no la anuncia. Al marcarla, conservar el foco y el fichero desplegado.
