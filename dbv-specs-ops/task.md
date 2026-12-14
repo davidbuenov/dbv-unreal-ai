@@ -38,7 +38,8 @@
     - [x] Escribir a la IA mientras trabaja (REQ-146): cola, *Enviar ahora* y `_session/steering`.
     - [x] Control de versiones (REQ-147): detección, Lore a través de UEFN, punto de guardado en Git y recordatorio (`versioning.rs`, `src/unreal/versioning.js`). `host.beforeAgentTurn` en `aiApp.js`, **llevar al starter**.
     - [x] REQ-147 en vivo con UEFN 44.00 (2026-12-14): activar Lore subió la revisión 1 (2.259 ficheros) del proyecto del usuario.
-    - [ ] Probar REQ-147: `CheckIn` con cambios pendientes, el punto de guardado en Git y el recordatorio.
+    - [x] `CheckIn` desde la app con cambios pendientes, en vivo con UEFN 44.00 (2026-12-14): creó la revisión 5.
+    - [ ] Probar REQ-147: el punto de guardado en Git y el recordatorio antes de un agente.
     - [ ] Probar las tres cosas en la app con el proyecto UEFN y Antigravity; REQ-146, también con Claude Code y con un modelo integrado.
     - [ ] Llevar a `dbv-tauri-starter` lo de `src/ai/`: `isAgentQuestion`, `optionLabel`, la cola de mensajes, `steer`, `takeMessages` y el `aria-label` de `chatPanel.js` solo en botones de icono. Hasta entonces, **no usar `sync-ai.mjs --apply` en esta app**: pisaría `acpSession.js` y sus tests.
   - **Siguiente versión (accesibilidad, anotado el 2026-12-13):** traído de `dbv-tauri-starter` `template-v0.7.0`; comprobado con axe en los 10 temas (`npm run test:e2e`, nuevo `a11y.e2e.mjs`), falta verlo en la app real:
