@@ -1402,6 +1402,10 @@ El problema de UEFN lo diagnosticó **Rafael Rodríguez Camero** (entrada del La
   - **Origen:** el `--mcp` anota el principio y el final de cada llamada en `tool-activity.jsonl` (`tool_activity.rs`) y la ventana lo lee cada segundo durante el turno. Solo acción, nombre de lo que toca y error: nunca código ni textos. No depende de lo que cuente cada agente. Las herramientas propias del agente salen con el título que él les pone.
   - **Pie del turno:** qué cambió y cuántos fallos. El tamaño (REQ-51) pasa al detalle, salvo si es mucho.
   - *Aceptación:* `tests/app/agentActivity.test.js` y `tool_activity` en verde; en vivo, un encargo largo con Antigravity se sigue sin abrir ningún registro.
+- [ ] **REQ-151 · ¿Está trabajando la IA?** *(pedido por el usuario el 2026-12-14; hecho y con tests, falta probarlo en vivo)*:
+  - **Problema:** con REQ-146 *Enviar* dejó de bloquearse, que era la única señal de que la IA seguía en marcha.
+  - **Indicador (`src/ai/workStatus.js`):** siempre visible sobre el cuadro de texto. Trabajando (gira; acción o «Pensando», tiempo total y, si lleva 15 s pensando sin señales, desde cuándo), esperando a la persona, y terminada, detenida o con error, con la hora. Un lector de pantalla solo oye el cambio de estado. Sin giro con «reducir movimiento».
+  - *Aceptación:* `tests/app/agentActivity.test.js` en verde y, en vivo, un turno largo en el que nunca haya que mirar el registro de UEFN.
 
 ## 🏗️ 4. Propuesta de Solución Técnica (Resumen)
 

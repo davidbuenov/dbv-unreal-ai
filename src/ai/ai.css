@@ -175,6 +175,20 @@
 .ai-act__list { margin: 2px 0 6px 24px; padding: 0; list-style: none; max-height: 220px; overflow: auto; font-size: 11px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .ai-act__item { overflow-wrap: anywhere; padding: 1px 0; }
 .ai-act__item--error { color: var(--status-error); }
+.ai-status { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 12px; min-width: 0; }
+.ai-status.hidden { display: none; }
+.ai-status__state { font-weight: 600; }
+.ai-status__detail { color: var(--text-muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; min-width: 0; }
+.ai-status__icon { flex: none; width: 14px; height: 14px; box-sizing: border-box; text-align: center; line-height: 14px; }
+.ai-status--working .ai-status__icon { border: 2px solid var(--border); border-top-color: var(--accent, currentColor); border-radius: 50%; }
+.ai-status--asking { color: var(--status-warn); }
+.ai-status--asking .ai-status__icon::before { content: '?'; font-weight: 700; }
+.ai-status--done .ai-status__icon::before { content: '✓'; color: var(--status-ok); }
+.ai-status--stopped .ai-status__icon::before { content: '■'; }
+.ai-status--failed { color: var(--status-error); }
+.ai-status--failed .ai-status__icon::before { content: '⚠'; }
+@media (prefers-reduced-motion: no-preference) { .ai-status--working .ai-status__icon { animation: ai-spin 0.9s linear infinite; } }
+@keyframes ai-spin { to { transform: rotate(360deg); } }
 .ai-failure { display: grid; gap: 8px; justify-items: start; }
 .ai-failure p { margin: 0; }
 

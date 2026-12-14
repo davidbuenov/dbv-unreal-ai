@@ -561,7 +561,8 @@ export function start() {
             const card = createApprovalCard(request);
             panel.addNode(card.node);
             needsAttention();
-            choice = card.choice;
+            panel.setAsking?.(true);
+            choice = card.choice.finally(() => panel.setAsking?.(false));
           }
           return choice;
         };

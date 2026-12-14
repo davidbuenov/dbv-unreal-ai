@@ -927,7 +927,7 @@ export function createAiApp(deps) {
     } finally {
       busy = false;
       cancel = null;
-      panel.setBusy(false);
+      panel.setBusy(false, lastTurn);
       dropOneShotAttachments();
       renderContextPreview();
       activity.finish();
@@ -1067,7 +1067,9 @@ export function createAiApp(deps) {
       permission.question = isAgentQuestion(params) ? String(params.toolCall?.title ?? '') : null;
       pendingPermission = permission;
       panel.addNode(permission.card);
+      panel.setAsking(true);
       const choice = await permission.decision;
+      panel.setAsking(false);
       pendingPermission = null;
       agentTurn?.late?.touch();
       return choice;
@@ -1082,6 +1084,7 @@ export function createAiApp(deps) {
     onUpdate: (update) => {
       if (!agentTurn && !(isNewWork(update) && agentIsWorking())) return;
       agentTurn.late?.touch();
+      panel.signal();
       if (update.type === 'text') agentTurn.bubble.append(update.text);
       else if (update.type === 'tool' && update.title) {
         // Aunque la llamada la cuente el `--mcp`, su sitio en la conversación es este: antes de lo que el agente escriba luego.
@@ -1290,6 +1293,7 @@ export function createAiApp(deps) {
     agentTurn = { proposal: createProposal(), bubble, activity, follow, late: null };
     let finalText = '';
     let failure = null;
+    let broken = false;
     try {
       // El agente trabaja en su propio proceso: el host sigue desde aquí lo que lance (p. ej. trabajos de Tripo).
       host.onTurnStart?.({ panel, agent: true, isBusy: () => busy });
@@ -1306,6 +1310,7 @@ export function createAiApp(deps) {
       if (turn.result.value?.stopReason === 'cancelled') panel.addNote(t(interrupted ? 'ai.interrupted' : 'ai.stopped'));
       diskChanged();
     } catch (error) {
+      broken = !cancelled;
       bubble.finish();
       const message = `${t(`ai.error.${error.kind ?? 'unknown'}`)} ${error.message}`;
       panel.addNote(`${message}\n${t('ai.agentHint')}`, 'error');
@@ -1326,7 +1331,7 @@ export function createAiApp(deps) {
       turnEndedAt = Date.now();
       busy = false;
       cancel = null;
-      panel.setBusy(false);
+      panel.setBusy(false, failure || broken ? 'failed' : lastTurn);
       dropOneShotAttachments();
       renderContextPreview();
       persist();

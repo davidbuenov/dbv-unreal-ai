@@ -22,6 +22,7 @@ y el proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
   - **La vista *Proyecto* lo detecta** y ofrece *Reparar Lore*, con UEFN cerrado. No cambia ningún fichero del proyecto, no necesita conexión y guarda antes una copia de la carpeta de Lore.
   - **La IA ya no puede desconectar Lore ni traer otra versión del proyecto** con las herramientas de la app: eso lo decides tú. También se le pide que guarde una sola vez, al acabar.
 - **Se entiende qué está haciendo la IA (REQ-150):** en vez de decenas de líneas «unreal_call_tool», la conversación enseña una por tipo de acción, como «Colocar objetos en el nivel · 13», y la actualiza mientras trabaja. Al desplegarla ves qué tocó en cada llamada. Los fallos, que antes no salían en ningún sitio, se ven sin desplegar nada. Al acabar, un resumen de lo que ha cambiado. Vale para el asistente integrado y para cualquier agente, y no gasta tokens.
+- **Siempre se sabe si la IA está trabajando (REQ-151):** un indicador sobre el cuadro de texto gira mientras trabaja, con lo que hace, cuánto lleva y desde cuándo no da señales. También dice si espera tu respuesta, y a qué hora terminó, se detuvo o falló.
 - **Zoom con el teclado (REQ-145):** Ctrl y + o − (Cmd en Mac) agrandan o reducen toda la ventana.
 
 ### Corregido

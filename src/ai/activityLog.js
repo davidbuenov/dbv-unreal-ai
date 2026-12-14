@@ -23,9 +23,10 @@ const ICONS = { running: '●', ok: '✓', error: '⚠', denied: '✗', unknown:
 const make = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
 
 /**
- * @param {{append: (node: HTMLElement) => void}} deps Cómo poner un bloque al final de la conversación.
+ * @param {{append: (node: HTMLElement) => void, onRunning?: (label: string) => void}} deps Cómo poner un bloque al final de la
+ *   conversación, y a quién decirle qué está en marcha (vacío si nada).
  */
-export function createActivityLog({ append }) {
+export function createActivityLog({ append, onRunning = () => {} }) {
   const calls = new Map();
   const totals = new Map();
   const autoKeys = new Set();
@@ -128,6 +129,8 @@ export function createActivityLog({ append }) {
     if (change.target) call.target = change.target;
     paintCall(call);
     paintGroup(call.group);
+    const running = [...calls.values()].findLast((other) => other.status === 'running');
+    onRunning(running ? [running.label, running.target].filter(Boolean).join(': ') : '');
     tick();
   }
 

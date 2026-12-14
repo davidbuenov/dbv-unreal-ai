@@ -177,6 +177,48 @@ async function appWithAgent() {
 const panelText = () => document.getElementById('panel').textContent;
 const button = (text) => [...document.querySelectorAll('#panel button')].find((b) => b.textContent === text);
 
+describe('¿está trabajando? @spec REQ-151', () => {
+  const status = () => document.querySelector('#panel .ai-status');
+
+  it('lo dice siempre: pensando, qué hace, cuánto lleva callada y a qué hora acabó', async () => {
+    vi.useFakeTimers();
+    const ctx = await appWithAgent();
+    expect(status().className).toContain('hidden');
+    const done = ctx.app.ask('Hola');
+    await vi.waitFor(() => expect(ctx.prompts).toHaveLength(1));
+    expect(status().textContent).toContain('La IA está trabajando');
+    await vi.advanceTimersByTimeAsync(75_000);
+    expect(status().textContent).toMatch(/Pensando · 1 min 1\d s · sin señales desde hace 1 min 1\d s/);
+    ctx.tool('t1');
+    expect(status().textContent).toContain('Leer ficheros: view_file');
+    expect(status().textContent).not.toContain('sin señales');
+    ctx.ask(5);
+    await vi.advanceTimersByTimeAsync(10);
+    expect(status().textContent).toContain('La IA espera tu respuesta');
+    button('Detener').click();
+    await done;
+    expect(status().textContent).toContain('Detenida');
+    expect(vi.getTimerCount()).toBeLessThanOrEqual(1);
+  });
+
+  it('si el turno acaba con un error del servicio no dice que ha terminado', async () => {
+    vi.useFakeTimers();
+    const ctx = await appWithAgent();
+    for (const [text, expected] of [['Hecho', 'La IA ha terminado'], ['Request contains an invalid argument.', 'se ha parado por un error']]) {
+      const before = ctx.prompts.length;
+      const done = ctx.app.ask('x');
+      await vi.waitFor(() => expect(ctx.prompts).toHaveLength(before + 1));
+      ctx.say(text);
+      ctx.end();
+      await done;
+      expect(status().textContent).toContain(expected);
+    }
+    await vi.advanceTimersByTimeAsync(5000);
+    ctx.tool('t9');
+    expect(status().textContent).toContain('La IA está trabajando');
+  });
+});
+
 describe('el agente sigue trabajando con el turno cerrado @spec REQ-149', () => {
   /** Un turno que Antigravity cierra con el error de su servicio. */
   async function failedTurn() {

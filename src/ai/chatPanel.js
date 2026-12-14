@@ -14,6 +14,7 @@
 
 import { createActivityLog } from './activityLog.js';
 import { t } from './i18nBridge.js';
+import { createWorkStatus } from './workStatus.js';
 import { looksLikeEdit } from './proposal.js';
 
 /** Cada cuántos ms se pinta el razonamiento acumulado (agrupa los trozos que llegan muy seguidos). */
@@ -178,7 +179,8 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
   // Mensajes escritos con la IA trabajando, a la espera de que los lea.
   const queue = el('div', 'ai-panel__queue hidden');
   queue.setAttribute('role', 'status');
-  composer.append(mentionList, queue, input, composerActions);
+  const status = createWorkStatus();
+  composer.append(status.node, mentionList, queue, input, composerActions);
   host.append(header, destination, warning, contextBar, messages, composer);
 
   let files = [];
@@ -376,11 +378,18 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
     setCanAttachSection(can) {
       attachSection.classList.toggle('hidden', !can);
     },
-    setBusy(busy) {
+    /** `outcome`: cómo acabó (`done`, `stopped` o `failed`), para decirlo al parar. */
+    setBusy(busy, outcome = 'done') {
+      if (busy) status.start();
+      else status.end(outcome);
       // Con la IA trabajando se puede seguir escribiendo: el mensaje le llega en cuanto puede leerlo.
       input.placeholder = t(busy ? 'ai.inputBusyPlaceholder' : 'ai.inputPlaceholder');
       stopButton.classList.toggle('hidden', !busy);
     },
+    /** Hay un permiso o una pregunta esperando a la persona (REQ-151). */
+    setAsking: (value) => status.asking(value),
+    /** La IA sigue viva, aunque no haya nada que pintar (p. ej. razona). */
+    signal: () => status.signal(),
     /**
      * Mensajes en cola: `{label, hint, sending}`. «Enviar ahora» solo si hay `onSendNow` (interrumpe lo que hace la IA).
      */
@@ -408,6 +417,7 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
       speed.textContent = text;
     },
     clearMessages() {
+      status.clear();
       messages.replaceChildren();
     },
     /** Sugerencias de inicio. */
@@ -498,6 +508,7 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
         /** El último tramo: lo que el agente escribió tras su último paso. */
         lastText: () => text.slice(segmentStart),
         append(chunk) {
+          status.signal(true);
           continueAtEnd();
           text += chunk;
           body.textContent = text.slice(segmentStart);
@@ -535,6 +546,7 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
             paintSummary();
             timer = setInterval(paintSummary, 1000);
           }
+          status.signal();
           pendingThought += chunk;
           // Un modelo que razona emite cientos de trozos por segundo: se pintan agrupados.
           if (frame === null) frame = setTimeout(flushThought, THOUGHT_PAINT_MS);
@@ -570,6 +582,7 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
     /** La actividad del turno que empieza, agrupada por acción. Queda en `activity` para quien añada algo. @spec REQ-150 */
     startActivity() {
       const log = createActivityLog({
+        onRunning: (label) => status.doing(label),
         append(node) {
           messages.append(node);
           scrollToEnd();
