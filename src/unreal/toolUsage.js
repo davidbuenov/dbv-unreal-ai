@@ -17,6 +17,8 @@ import { t } from '../ai/i18nBridge.js';
 const TOKENS_PER_IMAGE = 1000;
 /** Por encima de esto en un turno, el contador avisa. */
 export const WARN_TEXT_CHARS = 200 * 1024;
+/** Tipos de cambio que caben en el pie. */
+const MAX_CHANGES = 4;
 
 /** Tamaño de un resultado de herramienta: texto, imágenes y si se recortó. */
 export function measureResult(out) {
@@ -63,9 +65,14 @@ export function formatUsage(summary) {
   const tokens = approxTokens(summary);
   const shown = tokens >= 1000 ? `${Math.round(tokens / 1000)} k` : String(tokens);
   const images = summary.images ? t(summary.images === 1 ? 'unreal.usageImage' : 'unreal.usageImages', { images: String(summary.images) }) : '';
-  return {
-    text: t(summary.calls === 1 ? 'unreal.usageOne' : 'unreal.usage', { calls: String(summary.calls), kb: String(kb), images, tokens: shown }),
-    warning: (summary.text ?? 0) > WARN_TEXT_CHARS,
-    title: t('unreal.usageHint'),
-  };
+  const usage = t(summary.calls === 1 ? 'unreal.usageOne' : 'unreal.usage', { calls: String(summary.calls), kb: String(kb), images, tokens: shown });
+  const warning = (summary.text ?? 0) > WARN_TEXT_CHARS;
+  // Qué cambió y qué falló importa más que el tamaño, que pasa al detalle salvo si es mucho (REQ-150).
+  const changes = summary.changes ?? [];
+  const parts = changes.slice(0, MAX_CHANGES).map((change) => `${change.label}: ${change.count}`);
+  if (changes.length > MAX_CHANGES) parts.push(t('unreal.usageMore', { n: String(changes.length - MAX_CHANGES) }));
+  if (summary.changes && !changes.length) parts.push(t('unreal.usageNoChanges'));
+  if (summary.errors) parts.push(t('unreal.usageErrors', { n: String(summary.errors) }));
+  if (!parts.length || warning) parts.push(usage);
+  return { text: parts.join(' · '), warning: warning || Boolean(summary.errors), title: `${usage}\n${t('unreal.usageHint')}` };
 }

@@ -174,6 +174,8 @@ export const zonesToolSpecs = () => call('zones_tool_specs');
 export const zonesPreview = (args) => call('zones_preview', { args });
 export const zonesApply = (endpoint, zones) => call('zones_apply', { endpoint, zones });
 export const zonesList = (endpoint) => call('zones_list', { endpoint });
+/** Principio y final de cada llamada del `--mcp` de un agente, desde `since` (ms). @spec REQ-150 */
+export const toolActivitySince = (project, since) => call('tool_activity_since', { project, since: Math.floor(Number(since) || 0) });
 export const toolUsageSince = (project, since) => call('tool_usage_since', { project, since: Math.floor(Number(since) || 0) });
 export const memoryCheckEntries = (project, entries) => call('memory_check_entries', { project, entries });
 export const memoryToolSpecs = () => call('memory_tool_specs');

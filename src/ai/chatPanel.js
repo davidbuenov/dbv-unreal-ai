@@ -12,6 +12,7 @@
 // y el campo de texto con menciones `@`. Lo que hace cada acción lo decide
 // `aiApp.js` a través de los callbacks.
 
+import { createActivityLog } from './activityLog.js';
 import { t } from './i18nBridge.js';
 import { looksLikeEdit } from './proposal.js';
 
@@ -494,6 +495,8 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
 
       const api = {
         text: () => text,
+        /** El último tramo: lo que el agente escribió tras su último paso. */
+        lastText: () => text.slice(segmentStart),
         append(chunk) {
           continueAtEnd();
           text += chunk;
@@ -564,6 +567,17 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
       return api;
     },
 
+    /** La actividad del turno que empieza, agrupada por acción. Queda en `activity` para quien añada algo. @spec REQ-150 */
+    startActivity() {
+      const log = createActivityLog({
+        append(node) {
+          messages.append(node);
+          scrollToEnd();
+        },
+      });
+      this.activity = log;
+      return log;
+    },
     addStep(label) {
       messages.append(el('div', 'ai-step', `⋯ ${label}`));
       scrollToEnd();

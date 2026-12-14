@@ -111,13 +111,14 @@ function safeLabel(tool, args, fallback) {
  * @param {Message[]} options.messages Conversación hasta ahora (con sistema y contexto).
  * @param {boolean} [options.useTools]
  * @param {number} [options.maxSteps]
- * @param {(step: {tool: string, label: string, result: string}) => void} [options.onStep]
+ * @param {(step: {id: string, tool: string, args: object, label: string}) => void} [options.onStepStart] Antes de cada llamada.
+ * @param {(step: {id: string, tool: string, label: string, result: string}) => void} [options.onStep] Después, con el mismo `id`.
  * @param {() => boolean} [options.isCancelled]
  * @param {() => Promise<Message[]>} [options.takeMessages] Lo que el usuario ha escrito mientras tanto: entra antes de la siguiente llamada al modelo.
  * @param {(notice: {kind: 'empty'|'length'|'lengthText'|'broken', final: boolean}) => void} [options.onNotice]
  *   Una respuesta vacía, cortada por el tope o con una llamada rota: se avisa y se reintenta UNA vez; a la segunda `final` es `true` y el turno acaba como `stalled`.
  */
-export async function runAgent({ callModel, tools, messages, useTools = true, maxSteps = MAX_STEPS, onStep = () => {}, isCancelled = () => false, followUp = () => null, onNotice = () => {}, takeMessages = async () => [] }) {
+export async function runAgent({ callModel, tools, messages, useTools = true, maxSteps = MAX_STEPS, onStepStart = () => {}, onStep = () => {}, isCancelled = () => false, followUp = () => null, onNotice = () => {}, takeMessages = async () => [] }) {
   const added = [];
   const byName = new Map(tools.map((tool) => [tool.name, tool]));
   const specs = useTools ? tools.map(({ name, description, parameters }) => ({ name, description, parameters })) : [];
@@ -196,6 +197,9 @@ export async function runAgent({ callModel, tools, messages, useTools = true, ma
     for (const call of calls) {
       const tool = byName.get(call.name);
       const { args, error } = parseArguments(call.arguments);
+      // Algunos modelos locales repiten el `id` de sus llamadas en cada paso.
+      const id = `${added.length}-${call.id}`;
+      onStepStart({ id, tool: call.name, args, label: safeLabel(tool, args, call.name) });
       let result;
       if (!tool) result = `error: unknown tool "${call.name}"`;
       else if (error) result = `error: ${error}`;
@@ -210,7 +214,7 @@ export async function runAgent({ callModel, tools, messages, useTools = true, ma
         images.push(...(result.images ?? []));
         result = result.text;
       }
-      onStep({ tool: call.name, label: safeLabel(tool, args, call.name), result });
+      onStep({ id, tool: call.name, label: safeLabel(tool, args, call.name), result });
       added.push({ role: 'tool', toolCallId: call.id, content: String(result) });
       if (isCancelled()) break;
     }

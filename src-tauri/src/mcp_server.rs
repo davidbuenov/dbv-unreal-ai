@@ -870,6 +870,18 @@ Thumbnails (show them as images if your client renders Markdown): {}", out.text,
             .ok_or_else(|| format!("unexpected answer from the editor: {}", ran.text))
     }
 
+    /// Anota que empieza una llamada, para que la ventana enseñe qué está haciendo el agente (REQ-150).
+    fn start_activity(&self, tool: &str, arguments: &Value) -> crate::tool_activity::Activity {
+        static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let at = crate::tool_usage::now_ms();
+        // El `pid` se repite entre procesos con el tiempo: la hora completa el identificador.
+        let id = format!("{}-{at}-{}", std::process::id(), NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed));
+        let project = self.config.project_dir.as_ref().map(|p| p.to_string_lossy().to_string()).unwrap_or_default();
+        let entry = crate::tool_activity::started(id, at, &project, tool, arguments);
+        crate::tool_activity::record(&self.config.data_dir, &entry);
+        entry
+    }
+
     /// Anota cuánto devolvió una llamada, para el contador de la ventana (REQ-51). Solo tamaños, nunca contenido.
     fn record_usage(&self, tool: &str, result: &Value) {
         let content = result
@@ -2067,6 +2079,7 @@ Thumbnails (show them as images if your client renders Markdown): {}", out.text,
                     .get("arguments")
                     .cloned()
                     .unwrap_or_else(|| json!({}));
+                let activity = self.start_activity(&name, &arguments);
                 // Con UEFN, una herramienta que necesita nuestro plugin se explica en vez de fallar a medias (REQ-123).
                 let result = if !crate::unreal::uefn::server::available_in_uefn(&name) && self.editor_is_uefn() {
                     text_result(crate::unreal::uefn::server::not_in_uefn(&name), true)
@@ -2110,6 +2123,7 @@ Thumbnails (show them as images if your client renders Markdown): {}", out.text,
                     }
                 };
                 self.record_usage(&name, &result);
+                crate::tool_activity::record(&self.config.data_dir, &crate::tool_activity::finished(&activity, crate::tool_usage::now_ms(), &result));
                 Ok(result)
             }
             other => Err((-32601, format!("method not found: {other}"))),
@@ -3073,6 +3087,10 @@ mod tests {
         assert_eq!(usage.calls, script.len());
         assert_eq!(usage.images, 1);
         assert_eq!(usage.clipped, 0, "el formato compacto evita el recorte");
+        // Y cada llamada deja su principio y su final, para enseñar qué hace el agente (REQ-150).
+        let activity = crate::tool_activity::since(dir.path(), &dir.path().join("Demo").to_string_lossy(), 0);
+        assert_eq!(activity.len(), script.len() * 2);
+        assert!(activity.chunks(2).all(|pair| pair[0].id == pair[1].id && !pair[0].done && pair[1].done));
     }
 
     /// `initialize` le dice al cliente cómo gastar poco contexto. @spec REQ-51

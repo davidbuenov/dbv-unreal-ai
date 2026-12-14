@@ -28,6 +28,7 @@ import { createChatJobs } from '../generation/chatJobs.js';
 import { createGenerationTools } from '../generation/generationTools.js';
 import { mountInlineViewer, viewableFile } from '../generation/preview.js';
 import { createMemoryTools, createPlanCard, createProjectMemory, createSaveCard, memoryPrompt, rememberRequest } from '../memory/memory.js';
+import { describeActivity, followActivity, ownCall } from '../unreal/activityLabels.js';
 import { createUsageCounter, formatUsage, withUsage } from '../unreal/toolUsage.js';
 import { createZoneTools, createZonesCard } from '../unreal/zones.js';
 import { createActionLog } from './actionLog.js';
@@ -512,6 +513,19 @@ export function start() {
         }
       },
       onProposalApplied: (paths) => (state.connection?.uefn ? verseCompiler.afterApply(paths) : codeCompiler.afterApply(paths)),
+      // Lo que hace la IA, con nombres para personas (REQ-150). El agente solo titula «dbv-unreal-ai_unreal_call_tool»: su
+      // `--mcp` anota qué pidió de verdad, y se lee mientras dura el turno.
+      describeActivity: (call) => describeActivity(ownCall(call), readOnlyTools),
+      isOwnTool: (title) => Boolean(ownTool({ toolCall: { title } })),
+      followActivity: ({ since, activity }) => {
+        const project = state.connection?.projectPath;
+        if (!project) return null;
+        return followActivity({
+          since,
+          read: (from) => api.toolActivitySince(project, from),
+          onEntry: (entry) => activity.update({ ...describeActivity(entry, readOnlyTools), id: entry.id, status: entry.error ? 'error' : entry.done ? 'ok' : 'running', error: entry.error }),
+        });
+      },
       autoAllowPermission: (params) => autoAllow(params, readOnlyTools, loadAutonomy()),
       // Un agente espera una aprobación: aviso si la ventana no está delante (REQ-115).
       onAttention: () => needsAttention(),
@@ -536,13 +550,12 @@ export function start() {
           if (turnContext && /Convai/i.test(String(request.toolset ?? ''))) turnContext.convaiSaved = true;
           // El nivel de autonomía decide si se pregunta, se ejecuta o se rechaza sin tarjeta, y lo deja dicho (REQ-115).
           const decision = autonomyDecision(loadAutonomy(), requestKind(request));
-          const label = String(request.tool ?? request.kind ?? '');
+          const described = describeActivity(request.kind === 'python' ? { tool: 'unreal_run_python' } : { tool: String(request.tool ?? request.kind ?? '') }, readOnlyTools);
           let choice;
           if (decision === 'run') {
-            panel.addStep(t('ai.permAuto').replace('{tool}', label));
+            panel.activity?.auto(described.key);
             choice = Promise.resolve('once');
           } else if (decision === 'deny') {
-            panel.addStep(t('ai.permAutoDenied').replace('{tool}', label));
             choice = Promise.resolve('deny');
           } else {
             const card = createApprovalCard(request);

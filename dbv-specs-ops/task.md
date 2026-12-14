@@ -40,7 +40,9 @@
     - [x] REQ-147 en vivo con UEFN 44.00 (2026-12-14): activar Lore subió la revisión 1 (2.259 ficheros) del proyecto del usuario.
     - [x] `CheckIn` desde la app con cambios pendientes, en vivo con UEFN 44.00 (2026-12-14): creó la revisión 5.
     - [x] Lore dañado (REQ-148): detección por el registro, *Reparar Lore* (`unreal/lore.rs`) y acciones reservadas a la persona. Probado con una copia del proyecto dañado: `DBV_LORE_COPY=… cargo test --lib lore_en_vivo -- --ignored --nocapture`.
-    - [ ] REQ-148 en vivo: reparar el proyecto del usuario con UEFN cerrado, abrirlo, activar Lore (quedó desconectado) y guardar una versión.
+    - [x] REQ-148 en vivo: proyecto del usuario reparado con *Reparar Lore* (2026-12-14); el usuario confirma que Lore va bien.
+    - [x] Agente que sigue tras cerrar el turno (REQ-149) y actividad agrupada (REQ-150): `agentFailure.js`, `activityLog.js`, `activityLabels.js`, `tool_activity.rs`. `agentFailure.js`, `activityLog.js` y los cambios de `aiApp.js`, `agentLoop.js`, `acpSession.js` y `chatPanel.js`, **llevar al starter**.
+    - [ ] Probar REQ-149 y REQ-150 en la app con Antigravity y con un modelo integrado.
     - [ ] Probar REQ-147: el punto de guardado en Git y el recordatorio antes de un agente.
     - [ ] Probar las tres cosas en la app con el proyecto UEFN y Antigravity; REQ-146, también con Claude Code y con un modelo integrado.
     - [ ] Llevar a `dbv-tauri-starter` lo de `src/ai/`: `isAgentQuestion`, `optionLabel`, la cola de mensajes, `steer`, `takeMessages` y el `aria-label` de `chatPanel.js` solo en botones de icono. Hasta entonces, **no usar `sync-ai.mjs --apply` en esta app**: pisaría `acpSession.js` y sus tests.

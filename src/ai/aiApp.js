@@ -15,6 +15,7 @@
 // compilador, ni Universe, ni fuentes, ni plantillas, ni páginas que ver.
 //
 
+import { agentFailure } from './agentFailure.js';
 import { APP_NAME, DOCUMENT_KIND } from './appInfo.js';
 import { t, getLanguage, registerTranslations } from './i18nBridge.js';
 import { AI_TRANSLATIONS } from './translations.js';
@@ -117,6 +118,11 @@ export function userMessage(text, images, seen) {
 
 /** Aviso que acompaña a un mensaje escrito con el turno en marcha: se suma a la tarea, no la sustituye. */
 const WHILE_WORKING = 'The user sent this message while you were working. Take it into account and continue with the task, unless it tells you otherwise.';
+
+/** Un texto que llega este tiempo después de cerrar el turno ya no es su cola: el agente sigue trabajando. @spec REQ-149 */
+const LATE_TEXT_AFTER_MS = 2000;
+/** Silencio con el que se da por acabado un trabajo fuera de turno. Entre dos pasos de Antigravity se han visto casi 2 min. */
+const LATE_SILENCE_MS = 4 * 60_000;
 
 /** Texto de un mensaje en cola para el modelo, con los documentos que lo acompañan. */
 export function queuedText(text, documents = []) {
@@ -796,6 +802,7 @@ export function createAiApp(deps) {
     panel.setBusy(true);
     let useTools = connection.supportsTools !== false;
     const turnContext = await host.beforeTurn?.();
+    const activity = panel.startActivity();
     const mentioned = [];
 
     for (const path of mentionedPaths(text, files)) {
@@ -858,7 +865,11 @@ export function createAiApp(deps) {
           return taken;
         },
         followUp: (reply) => (tools ? (proposal.files.size === 0 ? proposeNudge(reply) : null) ?? host.followUp?.(reply) ?? null : null),
-        onStep: (step) => panel.addStep(step.label),
+        onStepStart: (step) => {
+          activity.mark();
+          activity.update({ ...describeCall({ tool: step.tool, args: step.args, title: step.label }), id: step.id, status: 'running' });
+        },
+        onStep: (step) => activity.update({ id: step.id, ...stepOutcome(step.result) }),
         onNotice: (notice) => {
           // Una respuesta vacía, cortada por el tope o con la llamada rota: el panel dice qué pasó, nunca se queda mudo.
           const message = t(`ai.notice.${notice.kind}${notice.final && notice.kind !== 'lengthText' ? 'Final' : ''}`);
@@ -894,7 +905,9 @@ export function createAiApp(deps) {
         // Un diff escrito en un formato que la app no entiende: no hay nada que revisar, y mejor decirlo que dejarlo como un bloque de código más.
         if (!blocks.length && looksLikeEdit(finalText)) panel.addNote(t('ai.unparsedEdit'), 'error');
       }
+      activity.finish();
       const undoInfo = await host.afterTurn?.(turnContext, result);
+      if (undoInfo?.usage) Object.assign(undoInfo.usage, activity.summary());
       if (finalText) {
         current.entries.push({ role: 'assistant', content: finalText, ...(undoInfo ? { undoInfo } : {}) });
         if (undoInfo) panel.setLastAssistantUndo(undoInfo);
@@ -917,6 +930,7 @@ export function createAiApp(deps) {
       panel.setBusy(false);
       dropOneShotAttachments();
       renderContextPreview();
+      activity.finish();
       persist();
     }
   }
@@ -984,6 +998,10 @@ export function createAiApp(deps) {
   // ─── Agentes por ACP ───────────────────────────────────────────────
 
   let agentTurn = null;
+  // Cuándo acabó el último turno de un agente: lo que llega justo después es la cola de ese turno (REQ-149).
+  let turnEndedAt = 0;
+  /** Aviso con «Continuar» del último fallo del agente. */
+  let failureCard = null;
   let pendingPermission = null;
   /** Qué modo de permisos necesita el nivel de autonomía elegido; sin niveles, uno que pregunte. @spec REQ-139 */
   const agentMode = () => host.autonomy?.agentMode?.() ?? 'ask';
@@ -1007,6 +1025,9 @@ export function createAiApp(deps) {
     readText,
     mcpServers: () => host.mcpServers?.() ?? [],
     askPermission: async (params) => {
+      // Un permiso fuera de turno es de un agente que sigue trabajando por su cuenta (REQ-149).
+      if (!agentIsWorking()) return null;
+      agentTurn.late?.touch();
       const toRelative = (absolute) => insideProject(projectRoot, absolute);
       // REQ-22: lo que la regla de la app no deja tocar se deniega sin preguntar, como lo que sale del proyecto.
       const refusal = await permissionRefusal(params, toRelative, host.checkProposalPath ?? null);
@@ -1017,7 +1038,10 @@ export function createAiApp(deps) {
       // Lo que solo consulta no pregunta (en DBV Unreal AI, REQ-12): lo decide el host.
       const allowed = host.autoAllowPermission?.(params);
       if (allowed) {
-        panel.addStep(t(allowed.denied ? 'ai.permAutoDenied' : 'ai.permAuto').replace('{tool}', allowed.tool));
+        const call = params?.toolCall ?? {};
+        const shown = describeCall({ title: String(call.title ?? ''), kind: call.kind ?? '', args: call.rawInput ?? null });
+        if (allowed.denied) panel.activity?.update({ ...shown, id: call.toolCallId ?? `denied-${Date.now()}`, status: 'denied' });
+        else panel.activity?.auto(shown.key);
         return allowed.optionId;
       }
       host.onAttention?.();
@@ -1045,18 +1069,25 @@ export function createAiApp(deps) {
       panel.addNode(permission.card);
       const choice = await permission.decision;
       pendingPermission = null;
+      agentTurn?.late?.touch();
       return choice;
     },
     stageWrite: async (relative, content) => {
-      if (!agentTurn) return;
+      // Nunca en silencio: el agente creería que el fichero está escrito.
+      if (!agentIsWorking()) throw new Error(t('ai.error.cancelled'));
       const staged = await applyChange(agentTurn.proposal, { path: relative, action: 'replace_all', content }, readText, host.checkProposalPath ?? null);
       // El agente tiene que saber que no se escribió (si no, cree que sí y sigue).
       if (!staged.ok) throw new Error(staged.message);
     },
     onUpdate: (update) => {
-      if (!agentTurn) return;
+      if (!agentTurn && !(isNewWork(update) && agentIsWorking())) return;
+      agentTurn.late?.touch();
       if (update.type === 'text') agentTurn.bubble.append(update.text);
-      else if (update.type === 'tool' && update.title) panel.addStep(update.title);
+      else if (update.type === 'tool' && update.title) {
+        // Aunque la llamada la cuente el `--mcp`, su sitio en la conversación es este: antes de lo que el agente escriba luego.
+        agentTurn.activity.mark();
+        if (!(agentTurn.follow && host.isOwnTool?.(update.title))) agentTurn.activity.update({ ...describeCall(update), id: update.id, status: callStatus(update.status) });
+      } else if (update.type === 'toolUpdate' && ['completed', 'failed'].includes(update.status)) agentTurn.activity.update({ id: update.id, status: callStatus(update.status), error: update.error });
       // En «Solo lectura», si el agente sale por su cuenta de su modo de solo lectura, se le devuelve a él (REQ-139).
       else if (update.type === 'mode' && agentMode() === 'readOnly') {
         const readOnlyMode = pickPermissionMode(acp.modes, 'readOnly');
@@ -1115,23 +1146,100 @@ export function createAiApp(deps) {
     return acp.askAside(text);
   }
 
+  // ─── Qué está haciendo la IA (REQ-150) ─────────────────────────────
+
+  /** Cómo enseñar una llamada: lo sabe el host; sin él, con el título que traiga. */
+  function describeCall(call) {
+    return host.describeActivity?.(call) ?? { key: call.title || call.tool, label: call.title || call.tool, kind: 'other', target: '' };
+  }
+
+  const callStatus = (status) => ({ completed: 'ok', failed: 'error' })[status] ?? 'running';
+
+  /** Cómo acabó una herramienta del asistente integrado, que devuelve sus errores como texto. */
+  function stepOutcome(result) {
+    const text = String(result ?? '');
+    if (/^The user DENIED/.test(text)) return { status: 'denied' };
+    const failed = /^error\b:?\s*/i.exec(text);
+    return failed ? { status: 'error', error: text.slice(failed[0].length).replace(/\s+/g, ' ').slice(0, 300) } : { status: 'ok' };
+  }
+
+  // ─── Un agente que sigue trabajando con el turno cerrado (REQ-149) ──────────
+
+  /** ¿Es trabajo nuevo, y no la cola del turno que acaba de cerrarse? */
+  function isNewWork(update) {
+    return update.type === 'tool' || (update.type === 'text' && Boolean(update.text.trim()) && Date.now() - turnEndedAt > LATE_TEXT_AFTER_MS);
+  }
+
+  /**
+   * Antigravity puede cerrar el turno con un error de su servicio y seguir con la tarea (visto en vivo el 2026-12-14). Sin
+   * esto, la app se daba por libre: no enseñaba lo que hacía, no dejaba detenerlo y un mensaje nuevo se cruzaba con el
+   * trabajo en marcha. Devuelve `false` si lo que llega no se puede atender.
+   */
+  function agentIsWorking() {
+    if (agentTurn) return true;
+    const connection = activeConnection();
+    const current = conversation();
+    if (busy || !current || !acp.sessionId || connection?.provider !== 'agent') return false;
+    if (lastTurn === 'stopped') {
+      // La persona lo detuvo y no hace caso: se cierra su proceso. El margen deja responder a lo que ya estaba en camino.
+      if (Date.now() - turnEndedAt > LATE_TEXT_AFTER_MS) {
+        panel.addNote(t('ai.agentIgnoredStop'), 'warning');
+        setTimeout(() => acp.stop(), 0);
+      }
+      return false;
+    }
+    failureCard?.remove();
+    const message = t('ai.agentStillWorking');
+    panel.addNote(message, 'warning');
+    current.entries.push({ role: 'note', content: message, tone: 'warning' });
+    runAgentTurn(connection, current, waitForSilence).then(drainQueue);
+    return true;
+  }
+
+  /** Sin la respuesta de un `session/prompt`, el trabajo acaba cuando el agente calla un rato o se le detiene. */
+  async function waitForSilence() {
+    await backend.acpSnapshot(projectRoot);
+    let timer = null;
+    const reason = await new Promise((resolve) => {
+      const touch = () => {
+        clearTimeout(timer);
+        // Con una pregunta abierta, quien calla es la persona.
+        timer = setTimeout(() => (pendingPermission ? touch() : resolve('end_turn')), LATE_SILENCE_MS);
+      };
+      agentTurn.late = { touch, stop: () => resolve('cancelled') };
+      if (cancelled) resolve('cancelled');
+      else touch();
+    });
+    clearTimeout(timer);
+    if (reason === 'end_turn') panel.addNote(t('ai.agentSilent'));
+    const changes = await backend.acpChanges();
+    return { result: { ok: true, value: { stopReason: reason } }, changes: changes.ok ? changes.value : [] };
+  }
+
+  /** Explica un fallo que el agente escribió como respuesta, con un botón para seguir. */
+  function showAgentFailure(kind) {
+    const card = document.createElement('div');
+    card.className = 'ai-note ai-note--error ai-failure';
+    const text = document.createElement('p');
+    text.textContent = t(`ai.agentFailure.${kind}`);
+    const go = document.createElement('button');
+    go.type = 'button';
+    go.className = 'button button--compact';
+    go.textContent = t('ai.agentContinue');
+    go.addEventListener('click', () => {
+      card.remove();
+      ask(t('ai.agentContinuePrompt'));
+    });
+    card.append(text, go);
+    failureCard = card;
+    panel.addNode(card);
+  }
+
   async function askAgent(connection, text, options, current) {
-    const startedAt = Date.now();
-    busy = true;
-    cancelled = false;
-    panel.setBusy(true);
-    cancel = () => {
-      acp.cancel();
-      pendingPermission?.cancel?.();
-    };
-    const bubble = panel.addAssistant();
-    agentTurn = { proposal: createProposal(), bubble };
-    let finalText = '';
-    try {
+    failureCard?.remove();
+    return runAgentTurn(connection, current, async () => {
       const spec = agentSpec(connection);
       panel.addStep(t('ai.agentStarting').replace('{agent}', providerName(connection)));
-      // El agente trabaja en su propio proceso: el host sigue desde aquí lo que lance (p. ej. trabajos de Tripo).
-      host.onTurnStart?.({ panel, agent: true, isBusy: () => busy });
       const session = await acp.ensureSession(spec, current.id);
       noteSessionModel(connection, session);
       await setAgentMode(connection, session);
@@ -1160,10 +1268,36 @@ export function createAiApp(deps) {
       const early = waiting();
       deliver(early, current);
       for (const item of early) blocks.push(...queuedBlocks(item));
-      const turn = await acp.prompt(blocks);
+      return acp.prompt(blocks);
+    });
+  }
+
+  /** Lo común a todo turno de un agente. `work` lo lleva a cabo y devuelve `{result, changes}` (los de `acp.prompt`). */
+  async function runAgentTurn(connection, current, work) {
+    const startedAt = Date.now();
+    busy = true;
+    cancelled = false;
+    panel.setBusy(true);
+    cancel = () => {
+      acp.cancel();
+      pendingPermission?.cancel?.();
+      agentTurn?.late?.stop();
+    };
+    const bubble = panel.addAssistant();
+    const activity = panel.startActivity();
+    // Lo que hace con nuestras herramientas lo cuenta su `--mcp`; sin eso, solo se ve el título que pone el agente.
+    const follow = host.followActivity?.({ since: startedAt, activity }) ?? null;
+    agentTurn = { proposal: createProposal(), bubble, activity, follow, late: null };
+    let finalText = '';
+    let failure = null;
+    try {
+      // El agente trabaja en su propio proceso: el host sigue desde aquí lo que lance (p. ej. trabajos de Tripo).
+      host.onTurnStart?.({ panel, agent: true, isBusy: () => busy });
+      const turn = await work();
       if (!turn.result.ok) throw Object.assign(new Error(turn.result.error.message), { kind: turn.result.error.kind });
       bubble.finish();
       finalText = bubble.text?.() ?? '';
+      failure = cancelled ? null : agentFailure(bubble.lastText?.());
       const usage = turn.result.value?.usage;
       addUsage(current, usage?.inputTokens ?? 0, usage?.outputTokens ?? 0);
       if (agentTurn.proposal.files.size) showProposal(agentTurn.proposal, makeChecker());
@@ -1177,11 +1311,19 @@ export function createAiApp(deps) {
       panel.addNote(`${message}\n${t('ai.agentHint')}`, 'error');
       current.entries.push({ role: 'note', content: message, tone: 'error' });
     } finally {
+      await follow?.stop();
+      activity.finish();
       // Pie del turno: lo que devolvieron las herramientas del `--mcp` (REQ-51).
       const footer = finalText ? await host.afterAgentTurn?.({ startedAt }) : null;
+      if (footer?.usage) Object.assign(footer.usage, activity.summary());
       if (finalText) current.entries.push({ role: 'assistant', content: finalText, ...(footer ? { undoInfo: footer } : {}) });
       if (footer) panel.setLastAssistantUndo(footer);
+      if (failure) {
+        showAgentFailure(failure);
+        current.entries.push({ role: 'note', content: t(`ai.agentFailure.${failure}`), tone: 'error' });
+      }
       agentTurn = null;
+      turnEndedAt = Date.now();
       busy = false;
       cancel = null;
       panel.setBusy(false);

@@ -59,6 +59,7 @@ pub mod logging;
 pub mod sessions;
 // Cuánto devuelven las herramientas a la IA, compartido entre la ventana y el `--mcp` (REQ-51).
 #[cfg(desktop)]
+pub mod tool_activity;
 pub mod tool_usage;
 // Catálogo de Fab sin sesión: búsqueda y ficha con miniatura, enlace y compatibilidad (REQ-102, REQ-117).
 #[cfg(desktop)]
@@ -72,6 +73,15 @@ fn tool_usage_since(app: tauri::AppHandle, project: String, since: u64) -> Resul
     use tauri::Manager;
     let dir = app.path().app_data_dir().map_err(|error| error.to_string())?;
     Ok(tool_usage::since(&dir, &project, since))
+}
+
+/// Qué ha hecho el `--mcp` de un agente en el proyecto desde `since` (ms): la ventana lo pide durante el turno. @spec REQ-150
+#[cfg(desktop)]
+#[tauri::command]
+async fn tool_activity_since(app: tauri::AppHandle, project: String, since: u64) -> Result<Vec<tool_activity::Activity>, String> {
+    use tauri::Manager;
+    let dir = app.path().app_data_dir().map_err(|error| error.to_string())?;
+    tauri::async_runtime::spawn_blocking(move || tool_activity::since(&dir, &project, since)).await.map_err(|error| error.to_string())
 }
 
 /// Resuelve la ruta al ejecutable para el comando MCP.
@@ -505,6 +515,7 @@ pub fn run() {
             project_memory::commands::memory_check_entries,
             #[cfg(desktop)]
             tool_usage_since,
+            tool_activity_since,
             #[cfg(desktop)]
             convai_characters::convai_characters_list,
             #[cfg(desktop)]

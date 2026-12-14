@@ -1389,6 +1389,19 @@ El problema de UEFN lo diagnosticó **Rafael Rodríguez Camero** (entrada del La
   - **Reparación (`lore.rs`, `lore_repair`):** solo con UEFN cerrado y `--offline`. Copia `.lore` en `lore-backups` de los datos de la app (las 3 últimas), prueba con `commit --dry-run` y, si el fallo es este, `unstage` y `branch switch --bare --local <rama principal>`. Vuelve a probar y comprueba que ningún fichero del proyecto ha cambiado. Si algo falla, restaura `.lore`.
   - **Prevención:** `SetProjectRevisionControlProvider`, `SyncToRevision`, `RecoverProjectFromRevisionControl` y `OpenProjectFromRevisionControl` no se pueden llamar por `unreal_call_tool`, ni un agente ni el asistente integrado. El prompt de UEFN pide guardar una vez al final. Un agente conectado directamente al MCP de UEFN queda fuera de este control.
   - *Aceptación:* `unreal::lore` y `versioning.test.js` en verde; `lore_en_vivo` repara una copia de un proyecto dañado sin cambiar sus ficheros; en vivo, UEFN abre el proyecto reparado y guarda una versión.
+- [ ] **REQ-149 · Un agente que sigue trabajando con el turno cerrado** *(visto por el usuario el 2026-12-14; hecho y con tests, falta probarlo en vivo)*:
+  - **Problema:** Antigravity cerró un turno con «Request contains an invalid argument.» como respuesta y siguió solo 12 s después, más de 60 llamadas. La app se daba por libre: no enseñaba su texto, no dejaba detenerlo, aceptaba escrituras sin guardarlas y un mensaje nuevo se habría cruzado con el trabajo.
+  - **Comportamiento:** una llamada o un permiso fuera de turno, o un texto más de 2 s después de cerrarlo, abre otra vez el turno con un aviso. Lo que se escriba espera en la cola. Acaba tras 4 min sin actividad (nunca con una pregunta abierta) y se reabre si vuelve a trabajar.
+  - ***Detener*** manda `session/cancel`. Si después sigue pidiendo cosas, se cierra su proceso.
+  - **Errores como respuesta (`agentFailure.js`):** solo si el último mensaje es el error, entero y corto. Se explica y ofrece *Continuar*.
+  - *Aceptación:* `tests/app/agentActivity.test.js` en verde y, en vivo, un turno de Antigravity que siga tras un error.
+- [ ] **REQ-150 · Qué está haciendo la IA** *(pedido por el usuario el 2026-12-14; hecho y con tests, falta probarlo en vivo)*:
+  - **Problema:** 137 líneas «unreal_call_tool» no dicen nada, y los fallos de las herramientas no salían en ningún sitio.
+  - **Vista (`src/ai/activityLog.js`):** una línea por tipo de acción en cada tramo entre textos, con cuántas van, lo que toca ahora y el tiempo. Consultas en gris; fallos siempre a la vista. Al desplegar, cada llamada con su objeto y su error, y si no pidió permiso.
+  - **Nombres (`src/unreal/activityLabels.js`):** familias sacadas de las llamadas reales de los agentes. Una herramienta desconocida se enseña con su nombre en palabras.
+  - **Origen:** el `--mcp` anota el principio y el final de cada llamada en `tool-activity.jsonl` (`tool_activity.rs`) y la ventana lo lee cada segundo durante el turno. Solo acción, nombre de lo que toca y error: nunca código ni textos. No depende de lo que cuente cada agente. Las herramientas propias del agente salen con el título que él les pone.
+  - **Pie del turno:** qué cambió y cuántos fallos. El tamaño (REQ-51) pasa al detalle, salvo si es mucho.
+  - *Aceptación:* `tests/app/agentActivity.test.js` y `tool_activity` en verde; en vivo, un encargo largo con Antigravity se sigue sin abrir ningún registro.
 
 ## 🏗️ 4. Propuesta de Solución Técnica (Resumen)
 

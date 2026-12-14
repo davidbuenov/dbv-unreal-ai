@@ -29,6 +29,9 @@ export const ASIDE_TIMEOUT_MS = 120_000;
 /** Lo que se responde a una sesión de consulta suelta que pide algo: no tiene acceso a nada. */
 const ASIDE_REFUSAL = 'consulta suelta: sin acceso a ficheros ni herramientas';
 
+/** Texto de una herramienta que falló, en una línea. */
+const contentText = (update) => (update.content ?? []).map((item) => item?.content?.text ?? '').join(' ').replace(/\s+/g, ' ').trim().slice(0, 300);
+
 /**
  * Traduce una actualización de sesión (`session/update`) a algo que pintar.
  * @returns {{type: 'text'|'thought'|'tool'|'plan'|'mode'|'ignore', text?: string, title?: string, status?: string, id?: string, entries?: Array, modeId?: string}}
@@ -38,8 +41,8 @@ export function describeUpdate(update) {
   let result = { type: 'ignore' };
   if (kind === 'agent_message_chunk' && update.content?.type === 'text') result = { type: 'text', text: update.content.text ?? '' };
   else if (kind === 'agent_thought_chunk' && update.content?.type === 'text') result = { type: 'thought', text: update.content.text ?? '' };
-  else if (kind === 'tool_call') result = { type: 'tool', id: update.toolCallId, title: update.title ?? update.kind ?? '', status: update.status ?? 'pending' };
-  else if (kind === 'tool_call_update') result = { type: 'toolUpdate', id: update.toolCallId, title: update.title ?? '', status: update.status ?? '' };
+  else if (kind === 'tool_call') result = { type: 'tool', id: update.toolCallId, title: update.title ?? update.kind ?? '', status: update.status ?? 'pending', kind: update.kind ?? '', args: update.rawInput ?? null };
+  else if (kind === 'tool_call_update') result = { type: 'toolUpdate', id: update.toolCallId, title: update.title ?? '', status: update.status ?? '', error: update.status === 'failed' ? contentText(update) : '' };
   else if (kind === 'plan') result = { type: 'plan', entries: (update.entries ?? []).map((entry) => ({ content: entry.content ?? '', status: entry.status ?? 'pending' })) };
   else if (kind === 'current_mode_update' && typeof update.currentModeId === 'string') result = { type: 'mode', modeId: update.currentModeId };
   return result;
