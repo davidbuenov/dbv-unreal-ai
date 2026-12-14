@@ -19,6 +19,11 @@ import { classifyTool, createPermissionMemory } from './permissions.js';
 import { majorMinor } from './engineVersion.js';
 import { isPre59, mentionsKimodo, NO_KIMODO_HERE } from './animationTools.js';
 
+/** Desconectar Lore o traer otra versión pisa trabajo sin guardar: solo la persona (las mismas que `lore.rs`). @spec REQ-148 */
+const RESERVED_REVISION_TOOLS = /(^|\.)(SetProjectRevisionControlProvider|SyncToRevision|RecoverProjectFromRevisionControl|OpenProjectFromRevisionControl)\s*$/i;
+const RESERVED_REVISION_MESSAGE =
+  'this revision control action is reserved to the user: it can disconnect the project or overwrite unsaved work. Do not try it another way. If Lore fails, tell the user to open the Project view and use the Version control card (it can turn Lore on and repair it).';
+
 /** Reintentos de corrección de un Python que no pasa la validación. */
 export const MAX_PYTHON_FIXES = 2;
 /** Tope del resultado de una herramienta que vuelve al modelo (caracteres): el `RESULT_LIMIT` de `unreal/compact.rs`. */
@@ -304,6 +309,7 @@ export function createUnrealTools(deps) {
       if (!resolved.name && kimodo) return `error: ${NO_KIMODO_HERE}`;
       if (!resolved.name) return `error: unknown toolset "${toolset}".${resolved.candidates.length ? ` Did you mean: ${resolved.candidates.join(', ')}?` : ' Call unreal_list_toolsets.'}`;
       if (/^run_?python$/i.test(String(tool))) return 'error: use the unreal_run_python tool to run Python (it validates the code first).';
+      if (RESERVED_REVISION_TOOLS.test(String(tool))) return `error: ${RESERVED_REVISION_MESSAGE}`;
       const accessMode = accessModes.get(modeKey(resolved.name, tool)) ?? null;
       const kind = classifyTool(tool, accessMode);
       const safeArgs = args && typeof args === 'object' ? args : {};

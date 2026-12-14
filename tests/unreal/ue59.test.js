@@ -78,6 +78,23 @@ describe('aprobaciones con la marca de UE 5.9 (REQ-112, REQ-12)', () => {
   });
 });
 
+describe('control de versiones reservado a la persona (REQ-148)', () => {
+  it('la IA integrada no puede desconectar Lore ni traer otra versión, ni siquiera preguntando', async () => {
+    const toolset = 'ValkyrieEditor.ValkyrieRevisionControl';
+    const callTool = vi.fn(async () => ({ ok: true, value: { text: 'ok', isError: false } }));
+    const backend = { listToolsets: async () => ({ ok: true, value: [{ name: toolset, description: '' }] }), describeToolset: async () => ({ ok: true, value: { tools: [] } }), callTool };
+    const askApproval = vi.fn(async () => 'allow');
+    const call = createUnrealTools({ backend, askApproval }).find((t) => t.name === 'unreal_call_tool');
+    for (const tool of ['SetProjectRevisionControlProvider', 'SyncToRevision', 'RecoverProjectFromRevisionControl', 'OpenProjectFromRevisionControl']) {
+      expect(await call.run({ toolset, tool, arguments: {} })).toContain('reserved to the user');
+    }
+    expect(askApproval).not.toHaveBeenCalled();
+    expect(callTool).not.toHaveBeenCalled();
+    await call.run({ toolset, tool: 'GetRevisionControlStatus', arguments: {} });
+    expect(callTool).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('versión del editor conectado (REQ-109, REQ-143)', () => {
   /** @spec REQ-109 */
   it('lee la versión y detecta un editor de otra versión que el proyecto', () => {

@@ -159,6 +159,8 @@ export const librarySaveOutfitFromUnreal = (stagingDir, name) => call('library_s
 export const generationAllowReference = (path) => call('generation_allow_reference', { path });
 /** Control de versiones del proyecto y punto de guardado en Git. @spec REQ-147 */
 export const projectVersioning = (project) => call('project_versioning', { project });
+/** Repara la caché de Lore con UEFN cerrado, sin tocar los ficheros del proyecto. @spec REQ-148 */
+export const loreRepair = (project) => call('lore_repair', { project });
 export const projectCheckpoint = (project, expected) => call('project_checkpoint', { project, expected });
 // Memoria y tareas del proyecto (`dbv-unreal-ai/` junto al `.uproject`, REQ-34..REQ-38).
 export const memoryStatus = (project) => call('memory_status', { project });

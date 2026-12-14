@@ -18,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   - **If UEFN has lost your Epic session**, it explains what to do instead of only showing the raw error.
   - **With Git**, it creates a checkpoint: a commit on your branch with the files it shows you first. Nothing is pushed.
   - **Before an agent works**, it reminds you to save a version if there are pending changes or the project has no version control. It appears once per project each time you open the app, and you can turn it off.
+- **Repair Lore (REQ-148):** Lore's local copy can get damaged, and UEFN then stops saving new versions. It happened to us while an AI was saving many actors in a row.
+  - **The *Project* view detects it** and offers *Repair Lore*, with UEFN closed. It changes no project file, works offline, and copies the Lore folder first.
+  - **The AI can no longer disconnect Lore or bring in another version of the project** with the app's tools: that is your decision. It is also told to save only once, at the end.
 - **Keyboard zoom (REQ-145):** Ctrl and + or − (Cmd on Mac) make the whole window larger or smaller.
 
 ### Fixed

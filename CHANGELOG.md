@@ -18,6 +18,9 @@ y el proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
   - **Si UEFN ha perdido tu sesión de Epic**, explica qué hacer en vez de enseñar el error en inglés.
   - **Con Git**, crea un punto de guardado: un commit en tu rama con los ficheros que te enseña antes. No se sube.
   - **Antes de que trabaje un agente**, te recuerda guardar una versión si hay cambios pendientes o si el proyecto no tiene control de versiones. Sale una vez por proyecto cada vez que abres la app y se puede desactivar.
+- **Reparar Lore (REQ-148):** la copia local de Lore se puede dañar, y entonces UEFN no guarda ninguna versión más. Nos pasó mientras una IA guardaba muchos actores seguidos.
+  - **La vista *Proyecto* lo detecta** y ofrece *Reparar Lore*, con UEFN cerrado. No cambia ningún fichero del proyecto, no necesita conexión y guarda antes una copia de la carpeta de Lore.
+  - **La IA ya no puede desconectar Lore ni traer otra versión del proyecto** con las herramientas de la app: eso lo decides tú. También se le pide que guarde una sola vez, al acabar.
 - **Zoom con el teclado (REQ-145):** Ctrl y + o − (Cmd en Mac) agrandan o reducen toda la ventana.
 
 ### Corregido

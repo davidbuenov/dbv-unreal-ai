@@ -362,6 +362,7 @@ pub fn run() {
             #[cfg(desktop)]
             unreal::commands::project_versioning,
             unreal::commands::project_checkpoint,
+            unreal::commands::lore_repair,
             unreal::commands::uefn_skill_status,
             #[cfg(desktop)]
             unreal::commands::uefn_skill_install,

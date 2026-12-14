@@ -576,6 +576,10 @@ impl McpServer {
             "unreal_call_tool" => {
                 let tool = text(args, "tool");
                 let wanted = text(args, "toolset");
+                // Desconectar Lore o traer otra versión lo decide la persona, en cualquier nivel de autonomía (REQ-148).
+                if crate::unreal::lore::is_reserved(&tool) {
+                    Err(crate::unreal::lore::RESERVED_MESSAGE)?
+                }
                 // Un toolset de Kimodo que este editor no tiene (p. ej. inventado en la 5.8.4): el camino que sí funciona.
                 let kimodo = crate::unreal::animation_tools::mentions_kimodo(&format!("{wanted} {tool}"));
                 let full = self.resolve(&wanted).map_err(|e| if kimodo { crate::unreal::animation_tools::NO_KIMODO_HERE.to_string() } else { e })?;
@@ -3655,6 +3659,21 @@ mod tests {
         let text = refused["result"]["content"][0]["text"].as_str().unwrap();
         assert!(text.contains("UE 5.9") && text.contains("unreal_import_animation") && text.contains("Library"), "{text}");
         assert!(JobBoard::new(&s.config.data_dir).list().is_empty(), "no job is started");
+    }
+
+    /// Un agente no puede desconectar Lore ni traer otra versión: la llamada no llega al editor. @spec REQ-148
+    #[test]
+    fn las_acciones_de_lore_reservadas_no_llegan_al_editor() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut s = server(dir.path());
+        let (url, calls) = fake_uefn();
+        s.config.unreal_url = url;
+        for tool in crate::unreal::lore::RESERVED_TOOLS {
+            let answer = rpc(&mut s, "tools/call", json!({ "name": "unreal_call_tool", "arguments": { "toolset": "ValkyrieEditor.ValkyrieRevisionControl", "tool": tool, "arguments": {} } }));
+            assert_eq!(answer["result"]["isError"], true, "{answer}");
+            assert!(answer["result"]["content"][0]["text"].as_str().unwrap().contains("reserved to the user"), "{answer}");
+        }
+        assert!(calls.lock().unwrap().is_empty());
     }
 
     /// En un editor sin Kimodo, un toolset de Kimodo inventado o un Python que lo use no llegan al editor: se

@@ -29,6 +29,7 @@ pub mod engine_choice;
 pub mod ini;
 pub mod kimodo;
 pub mod launcher;
+pub mod lore;
 pub mod animation_tools;
 pub mod mcp_client;
 pub mod prepare;

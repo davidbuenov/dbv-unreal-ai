@@ -62,6 +62,8 @@ pub struct Versioning {
     /// En UEFN, `false` si el editor aún no ha guardado los ajustes del proyecto: no se sabe si usa uno.
     pub known: bool,
     pub uefn: bool,
+    /// La caché local de Lore está dañada y no puede guardar versiones (`lore.rs`). @spec REQ-148
+    pub lore_damaged: bool,
 }
 
 /// Commit creado.
@@ -103,12 +105,12 @@ fn provider_from_files(dir: &Path) -> Option<String> {
 
 /// Git sin ventana de consola, sin preguntar nada y con los mensajes en inglés.
 fn run(git: &Path, dir: &Path, args: &[&str]) -> Result<String, String> {
-    run_with(git, dir, args, "")
+    run_program(git, dir, args, "")
 }
 
 /// Igual que `run`, con `input` por la entrada estándar.
-fn run_with(git: &Path, dir: &Path, args: &[&str], input: &str) -> Result<String, String> {
-    let mut command = Command::new(git);
+pub(super) fn run_program(program: &Path, dir: &Path, args: &[&str], input: &str) -> Result<String, String> {
+    let mut command = Command::new(program);
     command.current_dir(dir).args(args).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
     command.env("GIT_TERMINAL_PROMPT", "0").env("GIT_OPTIONAL_LOCKS", "0").env("LC_ALL", "C");
     #[cfg(windows)]
@@ -210,7 +212,7 @@ pub fn status(project: &str, git: Option<&Path>, uefn_config: Option<&Path>) -> 
     };
     // En UEFN manda lo elegido en el editor: al desconectar un proyecto, su carpeta `.lore` se queda ahí.
     let provider = if is_uefn && known { chosen } else { chosen.or_else(|| provider_from_files(&dir)) };
-    Versioning { git: git_state(git, &dir), provider, known, uefn: is_uefn }
+    Versioning { git: git_state(git, &dir), provider, known, uefn: is_uefn, lore_damaged: false }
 }
 
 /// Crea el punto de guardado con exactamente los ficheros que la persona ha visto (`expected`). @spec REQ-147
@@ -229,9 +231,9 @@ pub fn checkpoint(git: &Path, dir: &Path, expected: &[String]) -> Result<Checkpo
     let root = PathBuf::from(&state.root);
     let from_list = ["--pathspec-from-file=-", "--pathspec-file-nul"];
     if !state.unstaged.is_empty() {
-        run_with(git, &root, &[["--literal-pathspecs", "add", "-A"].as_slice(), &from_list].concat(), &state.unstaged.join("\0")).map_err(UnrealError::Protocol)?;
+        run_program(git, &root, &[["--literal-pathspecs", "add", "-A"].as_slice(), &from_list].concat(), &state.unstaged.join("\0")).map_err(UnrealError::Protocol)?;
     }
-    run_with(git, &root, &[["--literal-pathspecs", "commit", "-q", "-m", MESSAGE].as_slice(), &from_list].concat(), &state.changes.join("\0")).map_err(UnrealError::Protocol)?;
+    run_program(git, &root, &[["--literal-pathspecs", "commit", "-q", "-m", MESSAGE].as_slice(), &from_list].concat(), &state.changes.join("\0")).map_err(UnrealError::Protocol)?;
     let commit = run(git, dir, &["rev-parse", "--short", "HEAD"]).map_err(UnrealError::Protocol)?.trim().to_string();
     Ok(Checkpoint { commit, files: state.changes.len() })
 }

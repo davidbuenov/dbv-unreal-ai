@@ -23,11 +23,12 @@ beforeAll(() => {
 beforeEach(() => localStorage.clear());
 
 /** `live`: lo que contesta UEFN; `choice`: botón que se pulsa en cada confirmación. */
-function setup({ disk, live = null, project = ISLAND, open = project, choice = () => 'save', toolResult = ok({ isError: false, text: '', value: null }) }) {
+function setup({ disk, live = null, project = ISLAND, open = project, choice = () => 'save', toolResult = ok({ isError: false, text: '', value: null }), repair = ok({ repaired: true, pending: 26, backup: 'x' }) }) {
   const calls = [];
   const modal = { nodes: null, onClose: null };
   const api = {
     projectVersioning: vi.fn(async () => ok(disk)),
+    loreRepair: vi.fn(async () => repair),
     projectCheckpoint: vi.fn(async (_project, files) => ok({ commit: 'abc1234', files: files.length })),
     uefnOverview: vi.fn(async () => ok({ projects: [{ path: open, open: true }] })),
     unrealCallTool: vi.fn(async (_endpoint, toolset, tool, args) => {
@@ -158,6 +159,58 @@ describe('Guardar una versión', () => {
   });
 });
 
+describe('Lore con la copia local dañada (REQ-148)', () => {
+  const DAMAGE = `CheckIn failed: Address not found: ${'748358386cd5a2fa'.repeat(4)}-${'0'.repeat(32)}`;
+  const last = ({ choices }) => choices.at(-1).key;
+
+  it('la tarjeta ofrece repararlo, aunque Lore esté desconectado, y nada más', async () => {
+    for (const provider of ['Lore', null]) {
+      const { versioning } = setup({ disk: uefnDisk({ provider, loreDamaged: true }), live: status({ activeProvider: provider ?? 'None', userProvider: '' }) });
+      const card = versioning.card(ISLAND);
+      await vi.waitFor(() => expect(card.textContent).toContain('Reparar Lore'));
+      expect(card.textContent).toContain('Los ficheros del proyecto están bien');
+      expect(card.textContent).not.toMatch(/Guardar versión|Activar Lore/);
+    }
+  });
+
+  it('si falla al guardar, explica los pasos en vez de enseñar solo el error', async () => {
+    const { versioning, confirm, toast } = setup({ disk: uefnDisk({ provider: 'Lore' }), live: status(), choice: last, toolResult: ok({ isError: true, text: DAMAGE }) });
+    expect(await versioning.save(ISLAND)).toBe(false);
+    expect(confirm.mock.calls.at(-1)[0]).toMatchObject({ title: 'Lore no puede guardar versiones', detail: DAMAGE });
+    expect(toast).not.toHaveBeenCalledWith(expect.anything(), 'error');
+  });
+
+  it('repara tras confirmarlo y dice qué hacer después', async () => {
+    const { versioning, api, confirm } = setup({ disk: uefnDisk({ loreDamaged: true }), choice: last });
+    expect(await versioning.repairLore(ISLAND)).toBe(true);
+    expect(api.loreRepair).toHaveBeenCalledWith(ISLAND);
+    expect(confirm.mock.calls.at(-1)[0].text).toContain('Pendientes de guardar como versión: 26');
+    const cancelled = setup({ disk: uefnDisk({ loreDamaged: true }), choice: () => 'cancel' });
+    expect(await cancelled.versioning.repairLore(ISLAND)).toBe(false);
+    expect(cancelled.api.loreRepair).not.toHaveBeenCalled();
+  });
+
+  it('con UEFN abierto pide cerrarlo, y si falla dice que todo sigue como estaba', async () => {
+    const titles = { conflict: 'Cierra UEFN antes de reparar', protocol: 'No se pudo reparar Lore' };
+    for (const [kind, title] of Object.entries(titles)) {
+      const { versioning, confirm } = setup({ disk: uefnDisk({ loreDamaged: true }), choice: last, repair: { ok: false, error: { kind, message: 'detalle' } } });
+      expect(await versioning.repairLore(ISLAND)).toBe(false);
+      expect(confirm.mock.calls.at(-1)[0].title).toBe(title);
+    }
+  });
+
+  it('cada motivo de fallo se explica, y no dice «como estaba» si no se pudo restaurar', async () => {
+    for (const message of ['noProgram', 'noLore', 'notPersonal', 'filesChanged', 'restoreFailed:C:/copias/x']) {
+      const { versioning, confirm } = setup({ disk: uefnDisk({ loreDamaged: true }), choice: last, repair: { ok: false, error: { kind: 'protocol', message } } });
+      await versioning.repairLore(ISLAND);
+      const { text } = confirm.mock.calls.at(-1)[0];
+      expect(text).not.toMatch(/vcs\.|\{/);
+      expect(text.includes('Lore se ha dejado como estaba')).toBe(!message.startsWith('restoreFailed'));
+      if (message.startsWith('restoreFailed')) expect(text).toContain('C:/copias/x');
+    }
+  });
+});
+
 describe('Recordatorio antes de que trabaje un agente', () => {
   const remind = (state, choice, saved = true) => {
     const versioning = { read: vi.fn(async () => state), save: vi.fn(async () => saved), enableLore: vi.fn(async () => saved) };
@@ -187,6 +240,13 @@ describe('Recordatorio antes de que trabaje un agente', () => {
     const later = remind(pending, 'cancel');
     expect(await later.before(GAME)).toBe(true);
     expect(later.confirm).not.toHaveBeenCalled();
+  });
+
+  it('con Lore dañado avisa, sin ofrecer un guardado que va a fallar', async () => {
+    const { before, confirm } = remind({ ...uefnDisk({ provider: 'Lore', loreDamaged: true }), live: null }, 'cancel');
+    expect(await before(ISLAND)).toBe(false);
+    expect(confirm.mock.calls[0][0].title).toBe('Lore no puede guardar versiones');
+    expect(confirm.mock.calls[0][0].choices.map((c) => c.key)).toEqual(['cancel', 'mute', 'go']);
   });
 
   it('calla si todo está guardado, no se sabe o no se puede leer', async () => {

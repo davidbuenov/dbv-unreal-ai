@@ -447,9 +447,35 @@ pub async fn uefn_diagnostics(app: AppHandle, path: String) -> Result<Vec<super:
 
 /// Control de versiones del proyecto y, si es Git, lo que está sin guardar. Solo lee. @spec REQ-147
 #[tauri::command]
-pub async fn project_versioning(project: String) -> Result<super::versioning::Versioning, UnrealError> {
+pub async fn project_versioning(app: AppHandle, project: String) -> Result<super::versioning::Versioning, UnrealError> {
     use super::versioning;
-    blocking(move || Ok(versioning::status(&project, crate::ai::detect::which("git").as_deref(), versioning::uefn_config_dir().as_deref()))).await
+    let backups = lore_backups(&app)?;
+    blocking(move || {
+        let mut state = versioning::status(&project, crate::ai::detect::which("git").as_deref(), versioning::uefn_config_dir().as_deref());
+        state.lore_damaged = state.uefn && super::uefn::discovery::editor_log().is_some_and(|log| super::lore::damaged(Path::new(&project), &log, &backups));
+        Ok(state)
+    })
+    .await
+}
+
+/// Copias de la caché de Lore de antes de repararla, fuera del proyecto para que Lore no las siga.
+fn lore_backups(app: &AppHandle) -> Result<PathBuf, UnrealError> {
+    Ok(data_dir(app)?.join("lore-backups"))
+}
+
+/// Repara la caché de Lore de un proyecto UEFN, con UEFN cerrado. No toca los ficheros del proyecto. @spec REQ-148
+#[tauri::command]
+pub async fn lore_repair(app: AppHandle, project: String) -> Result<super::lore::Repair, UnrealError> {
+    let backups = lore_backups(&app)?;
+    blocking(move || {
+        if super::uefn::discovery::uefn_running() {
+            return Err(UnrealError::Conflict("uefnOpen".into()));
+        }
+        let program = super::lore::program().ok_or_else(|| UnrealError::NotFound("noProgram".into()))?;
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+        super::lore::repair(&program, Path::new(&project), &backups, now)
+    })
+    .await
 }
 
 /// Crea un punto de guardado en Git con los ficheros que la persona ha visto y aceptado. @spec REQ-147

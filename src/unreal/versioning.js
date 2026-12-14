@@ -5,12 +5,12 @@
 // Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
 // =============================================================================
 //
-// @spec REQ-147
+// @spec REQ-147, REQ-148
 //
 // Dos caminos para guardar una versión, siempre con la confirmación de la persona:
 //   · Git: un commit local con la lista de ficheros que se enseña (`versioning.rs`).
 //   · Lore en UEFN: a través del editor abierto (`ValkyrieRevisionControl`). Epic pide no usar `lore.exe` con el
-//     proyecto abierto, así que la app no lo usa nunca.
+//     proyecto abierto: la app solo lo usa para reparar la caché, con UEFN cerrado y sin conexión (`lore.rs`).
 
 import { t, getLanguage } from '../ai/i18nBridge.js';
 import { button, el } from '../app/dom.js';
@@ -33,6 +33,9 @@ function toolError(result) {
 
 /** ¿UEFN perdió la sesión de Epic? Le pasa tras muchas horas abierto, o al entrar con la cuenta en otro sitio. */
 export const isLoggedOut = (error) => /not logged in|login expired|authentication credentials|authorization header/i.test(String(error ?? ''));
+
+/** ¿A la caché local de Lore le falta un dato? Entonces falla toda versión nueva (igual que `is_damage` en `lore.rs`). @spec REQ-148 */
+export const isLoreDamage = (error) => /Address not found: [0-9a-f]{64}|Failed to deserialize|Failed deserializing/i.test(String(error ?? ''));
 
 /**
  * Estado del control de versiones. `live` es lo que dice UEFN, solo si ESE proyecto es el conectado.
@@ -69,10 +72,13 @@ export function versioningSummary(state) {
   if (provider) kind = 'editor';
   else if (state.git) kind = 'git';
   else if (state.known || state.live) kind = 'none';
+  // Con la caché de Lore dañada no se puede guardar ni volver a activarlo: antes hay que repararla (REQ-148).
+  const damaged = Boolean(state.loreDamaged);
   let save = null;
-  if (kind === 'editor' && state.live?.connected && state.live.pending) save = 'editor';
+  if (damaged) save = null;
+  else if (kind === 'editor' && state.live?.connected && state.live.pending) save = 'editor';
   else if (kind === 'git' && !state.git.problem && state.git.changes.length) save = 'git';
-  return { kind, provider: provider ?? null, save, canEnableLore: kind === 'none' && Boolean(state.live?.manageable) };
+  return { kind, provider: provider ?? null, save, damaged, canEnableLore: !damaged && kind === 'none' && Boolean(state.live?.manageable) };
 }
 
 /** «hace 3 horas», en el idioma de la interfaz. */
@@ -89,7 +95,8 @@ const megabytes = (bytes) => new Intl.NumberFormat(getLanguage(), { maximumFract
 export function versioningLines(state) {
   const { kind, provider, canEnableLore } = versioningSummary(state);
   const lines = [];
-  if (kind === 'git') {
+  if (state.loreDamaged) lines.push({ tone: 'warn', text: t('vcs.damaged') }, { text: t('vcs.damagedHow') });
+  else if (kind === 'git') {
     const { git } = state;
     lines.push({ tone: 'ok', text: t('vcs.git', { branch: git.branch || '—', root: git.root }) });
     if (git.problem) lines.push({ tone: 'warn', text: `${t(`vcs.problem.${git.problem}`)}${git.detail ? ` ${git.detail}` : ''}` });
@@ -112,6 +119,17 @@ export function versioningLines(state) {
   return lines;
 }
 
+/** Motivos de `lore_repair` que tienen explicación propia; el resto es lo que contestó `lore.exe`. */
+const REPAIR_REASONS = ['noProgram', 'noLore', 'notPersonal', 'filesChanged'];
+
+/** Texto y detalle de una reparación fallida. Solo dice «como estaba» si de verdad se pudo restaurar. */
+function repairError(message) {
+  const [code, ...path] = String(message ?? '').split(':');
+  if (code === 'restoreFailed') return [t('vcs.repairReason.restoreFailed', { path: path.join(':') })];
+  if (REPAIR_REASONS.includes(code)) return [`${t(`vcs.repairReason.${code}`)}\n\n${t('vcs.repairFailed')}`];
+  return [t('vcs.repairFailed'), message];
+}
+
 /**
  * Acciones sobre el control de versiones, compartidas por la vista Proyecto y el recordatorio.
  * @param {{api: object, getConnection: () => object|null, toast: Function, confirm: Function, openModal: Function, closeModal: Function}} deps
@@ -129,11 +147,14 @@ export function createVersioning(deps) {
     return same;
   }
 
+  const explain = (title, text, detail) => deps.confirm({ title: t(title), text, ...(detail ? { detail } : {}), choices: [{ key: 'ok', label: t('vcs.understood'), tone: 'primary' }] });
+
   async function callEditor(project, tool, args) {
     if (!(await stillOpen(project))) return false;
     const error = toolError(await api.unrealCallTool(deps.getConnection().endpoint, TOOLSET, tool, args, CHECK_IN_TIMEOUT));
     // Con pasos que seguir, una ventana que espera; un aviso que se va solo no da tiempo a leerlos.
-    if (isLoggedOut(error)) await deps.confirm({ title: t('vcs.loginTitle'), text: t('vcs.login'), detail: error, choices: [{ key: 'ok', label: t('vcs.understood'), tone: 'primary' }] });
+    if (isLoggedOut(error)) await explain('vcs.loginTitle', t('vcs.login'), error);
+    else if (isLoreDamage(error)) await explain('vcs.damagedTitle', t('vcs.damagedSteps'), error);
     else if (error) deps.toast(t('vcs.editorError', { error }), 'error');
     return !error;
   }
@@ -204,6 +225,18 @@ export function createVersioning(deps) {
     return Boolean(live?.connected);
   }
 
+  /** Repara la caché de Lore con UEFN cerrado, sin tocar los ficheros. `true` si ya se puede guardar. @spec REQ-148 */
+  async function repairLore(project) {
+    const choice = await deps.confirm({ title: t('vcs.repair'), text: t('vcs.repairConfirm'), choices: [{ key: 'cancel', label: t('gen.cancel') }, { key: 'repair', label: t('vcs.repair'), tone: 'primary' }] });
+    if (choice !== 'repair') return false;
+    deps.toast(t('vcs.repairing'));
+    const result = await api.loreRepair(project);
+    if (result.ok) await explain('vcs.repairedTitle', t('vcs.repaired', { n: String(result.value.pending) }));
+    else if (result.error.kind === 'conflict') await explain('vcs.closeUefnTitle', t('vcs.closeUefn'));
+    else await explain('vcs.repairFailedTitle', ...repairError(result.error.message));
+    return result.ok;
+  }
+
   /** Tarjeta de la vista Proyecto. Se rellena sola: con UEFN ocupado, el estado puede tardar. @spec REQ-147 */
   function card(project) {
     const body = el('div', { className: 'stack', attrs: { 'aria-live': 'polite' } });
@@ -221,6 +254,7 @@ export function createVersioning(deps) {
         'div',
         { className: 'row' },
         summary?.save ? button(summary.save === 'git' ? t('vcs.checkpoint') : t('vcs.saveIn', { provider: summary.provider }), act(save), 'btn-primary') : null,
+        summary?.damaged ? button(t('vcs.repair'), act(repairLore), 'btn-primary') : null,
         summary?.canEnableLore ? button(t('vcs.enableLore'), act(enableLore), 'btn-primary') : null,
         button(t('vcs.refresh'), fill, 'btn-ghost'),
       );
@@ -230,7 +264,7 @@ export function createVersioning(deps) {
     return el('div', { className: 'card stack versioning-card' }, el('h3', { text: t('vcs.title') }), body);
   }
 
-  return { read, save, enableLore, card };
+  return { read, save, enableLore, repairLore, card };
 }
 
 /**
@@ -262,13 +296,15 @@ export function createVersionReminder({ versioning, confirm, storage = globalThi
     if (!project || asked.has(project) || muted().some((p) => samePath(p, project))) return true;
     const state = await versioning.read(project).catch(() => null);
     const summary = state ? versioningSummary(state) : null;
-    if (!summary || (summary.kind !== 'none' && !summary.save)) return true;
+    if (!summary || (summary.kind !== 'none' && !summary.save && !summary.damaged)) return true;
     let action = null;
     if (summary.save) action = { label: t('vcs.saveAndGo'), run: versioning.save };
     else if (summary.canEnableLore) action = { label: t('vcs.enableLore'), run: versioning.enableLore };
+    let message = summary.save ? 'vcs.remindSave' : 'vcs.remindNone';
+    if (summary.damaged) message = 'vcs.remindDamaged';
     const choice = await confirm({
-      title: t(summary.save ? 'vcs.remindSaveTitle' : 'vcs.remindNoneTitle'),
-      text: t(summary.save ? 'vcs.remindSave' : 'vcs.remindNone'),
+      title: t(summary.damaged ? 'vcs.damagedTitle' : `${message}Title`),
+      text: t(message),
       choices: [
         { key: 'cancel', label: t('gen.cancel') },
         { key: 'mute', label: t('vcs.mute') },
