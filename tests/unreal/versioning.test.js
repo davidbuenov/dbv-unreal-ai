@@ -98,7 +98,18 @@ describe('Guardar una versión', () => {
   it('un error de la herramienta no cuenta como guardado', async () => {
     const { versioning, toast } = setup({ disk: uefnDisk({ provider: 'Lore' }), live: status(), toolResult: ok({ isError: true, text: 'sin conexión' }) });
     expect(await versioning.save(ISLAND)).toBe(false);
-    expect(toast).toHaveBeenLastCalledWith('sin conexión', 'error');
+    expect(toast).toHaveBeenLastCalledWith('UEFN no pudo hacerlo: sin conexión', 'error');
+  });
+
+  it('si UEFN perdió la sesión de Epic, explica qué hacer', async () => {
+    const text = 'Revision Control unavailable because user not logged in';
+    const { versioning, confirm, toast } = setup({ disk: uefnDisk(), live: status({ activeProvider: 'None', userProvider: '' }), choice: ({ choices }) => choices.at(-1).key, toolResult: ok({ isError: true, text }) });
+    expect(await versioning.enableLore(ISLAND)).toBe(false);
+    const shown = confirm.mock.calls.at(-1)[0];
+    expect(shown.title).toBe('UEFN ha perdido tu sesión de Epic');
+    expect(shown.text).toContain('Cierra UEFN y vuelve a abrirlo');
+    expect(shown.detail).toBe(text);
+    expect(toast).not.toHaveBeenCalledWith(expect.anything(), 'error');
   });
 
   it('activa Lore y ofrece subir la primera versión', async () => {

@@ -281,6 +281,7 @@ label { display: grid; gap: 4px; font-size: 12px; font-weight: 500; color: var(-
 .job-thumb { width: 140px; aspect-ratio: 1; background: var(--bg-tertiary); border-radius: 6px; overflow: hidden; display: grid; place-items: center; color: var(--text-muted); font-size: 28px; }
 .job-thumb img, .ref-thumb img { width: 100%; height: 100%; object-fit: cover; }
 .ref-thumb { width: 140px; aspect-ratio: 1; border-radius: 6px; overflow: hidden; background: var(--bg-tertiary); }
+#ai-confirm-text { white-space: pre-line; }
 .confirm-detail { max-height: 240px; overflow: auto; background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px; white-space: pre-wrap; word-break: break-word; font-size: 12px; }
 
 .card > .segmented { align-self: flex-start; }

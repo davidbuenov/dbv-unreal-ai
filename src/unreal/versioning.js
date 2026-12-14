@@ -31,6 +31,9 @@ function toolError(result) {
   return result.value?.isError ? result.value.text : null;
 }
 
+/** ¿UEFN perdió la sesión de Epic? Le pasa tras muchas horas abierto, o al entrar con la cuenta en otro sitio. */
+export const isLoggedOut = (error) => /not logged in|login expired|authentication credentials|authorization header/i.test(String(error ?? ''));
+
 /**
  * Estado del control de versiones. `live` es lo que dice UEFN, solo si ESE proyecto es el conectado.
  * @returns {Promise<object|null>} `null` si no se pudo leer.
@@ -129,7 +132,9 @@ export function createVersioning(deps) {
   async function callEditor(project, tool, args) {
     if (!(await stillOpen(project))) return false;
     const error = toolError(await api.unrealCallTool(deps.getConnection().endpoint, TOOLSET, tool, args, CHECK_IN_TIMEOUT));
-    if (error) deps.toast(error, 'error');
+    // Con pasos que seguir, una ventana que espera; un aviso que se va solo no da tiempo a leerlos.
+    if (isLoggedOut(error)) await deps.confirm({ title: t('vcs.loginTitle'), text: t('vcs.login'), detail: error, choices: [{ key: 'ok', label: t('vcs.understood'), tone: 'primary' }] });
+    else if (error) deps.toast(t('vcs.editorError', { error }), 'error');
     return !error;
   }
 
