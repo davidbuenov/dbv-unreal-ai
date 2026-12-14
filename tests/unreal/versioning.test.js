@@ -112,11 +112,23 @@ describe('Guardar una versión', () => {
     expect(toast).not.toHaveBeenCalledWith(expect.anything(), 'error');
   });
 
-  it('activa Lore y ofrece subir la primera versión', async () => {
-    const { versioning, calls } = setup({ disk: uefnDisk(), live: status({ activeProvider: 'None', userProvider: '', bConnected: false }), choice: ({ choices }) => choices.at(-1).key });
+  it('activa Lore y solo ofrece guardar si algo quedó pendiente', async () => {
+    for (const pending of [false, true]) {
+      const test = setup({ disk: uefnDisk(), live: status({ activeProvider: 'None', userProvider: '', bConnected: false }), choice: ({ choices }) => choices.at(-1).key });
+      test.api.unrealCallTool.mockImplementation(async (_endpoint, _toolset, tool, args) => {
+        test.calls.push([tool, args]);
+        return ok({ isError: false, value: tool === 'GetRevisionControlStatus' ? status({ bHasChangesToCheckIn: pending }) : null });
+      });
+      expect(await test.versioning.enableLore(ISLAND)).toBe(true);
+      expect(test.calls.map(([tool]) => tool)).toEqual(['SetProjectRevisionControlProvider', 'GetRevisionControlStatus', ...(pending ? ['CheckIn'] : [])]);
+    }
+  });
+
+  it('sin conexión tras activar Lore, no lo da por guardado', async () => {
+    const { versioning, toast } = setup({ disk: uefnDisk(), live: status({ activeProvider: 'None', userProvider: '', bConnected: false }), choice: ({ choices }) => choices.at(-1).key });
     expect(versioningSummary(await versioning.read(ISLAND)).canEnableLore).toBe(true);
-    expect(await versioning.enableLore(ISLAND)).toBe(true);
-    expect(calls.slice(1)).toEqual([['SetProjectRevisionControlProvider', { provider: 'Lore' }], ['CheckIn', { description: 'Punto de guardado (DBV Unreal AI)' }]]);
+    expect(await versioning.enableLore(ISLAND)).toBe(false);
+    expect(toast).toHaveBeenLastCalledWith(expect.stringContaining('no está conectado'), 'error');
   });
 
   it('en Git enseña la lista y guarda justo esos ficheros', async () => {

@@ -187,13 +187,21 @@ export function createVersioning(deps) {
     return saved;
   }
 
-  /** Activa Lore en el proyecto abierto en UEFN y ofrece subir la primera versión. `true` si quedó guardada. @spec REQ-147 */
+  /**
+   * Activa Lore en el proyecto abierto en UEFN. Con un repositorio nuevo, UEFN 44 sube ya la primera versión (visto en
+   * vivo); solo si aún queda algo pendiente se ofrece guardarlo. `true` si el proyecto quedó guardado. @spec REQ-147
+   */
   async function enableLore(project) {
     const choice = await deps.confirm({ title: t('vcs.enableLore'), text: t('vcs.enableLoreConfirm'), choices: [{ key: 'cancel', label: t('gen.cancel') }, { key: 'enable', label: t('vcs.enableLore'), tone: 'primary' }] });
     if (choice !== 'enable') return false;
     deps.toast(t('vcs.enabling'));
     const enabled = await callEditor(project, 'SetProjectRevisionControlProvider', { provider: 'Lore' });
-    return enabled ? saveInEditor(project, 'Lore') : false;
+    if (!enabled) return false;
+    const state = await read(project);
+    const live = state?.live;
+    if (live?.connected && live.pending) return saveInEditor(project, 'Lore');
+    deps.toast(live?.connected ? t('vcs.loreOn') : t('vcs.disconnected', { provider: 'Lore' }), live?.connected ? undefined : 'error');
+    return Boolean(live?.connected);
   }
 
   /** Tarjeta de la vista Proyecto. Se rellena sola: con UEFN ocupado, el estado puede tardar. @spec REQ-147 */
