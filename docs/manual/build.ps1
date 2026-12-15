@@ -13,16 +13,17 @@ param(
 $ErrorActionPreference = "Stop"
 $ManualDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $OutDir = Join-Path $ManualDir "dist"
-New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $MainFile = Join-Path $ManualDir "main.typ"
 
-function Build-Edition([string]$Version, [string]$Name) {
-    Write-Host "Compilando $Name..." -ForegroundColor Cyan
-    typst compile $MainFile (Join-Path $OutDir $Name) --input version=$Version
-    if ($LASTEXITCODE -ne 0) { throw "typst no pudo compilar $Name" }
+function Build-Edition([string]$Version, [string]$Out) {
+    Write-Host "Compilando $Out..." -ForegroundColor Cyan
+    typst compile $MainFile $Out --input version=$Version
+    if ($LASTEXITCODE -ne 0) { throw "typst no pudo compilar $Out" }
 }
 
-Build-Edition "usuario" "DBV-Unreal-AI-Manual-ES.pdf"
-if ($Formador) { Build-Edition "formador" "DBV-Unreal-AI-Manual-ES-Formador.pdf" }
-
-Get-ChildItem $OutDir -Filter "*.pdf" | Select-Object Name, Length, LastWriteTime
+# El manual se sube al repositorio: lo enlazan el README y la web
+Build-Edition "usuario" (Join-Path $ManualDir "DBV-Unreal-AI-Manual-ES.pdf")
+if ($Formador) {
+    New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+    Build-Edition "formador" (Join-Path $OutDir "DBV-Unreal-AI-Manual-ES-Formador.pdf")
+}

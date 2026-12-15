@@ -42,7 +42,7 @@
 - [Para desarrolladores](#usage)
 - [Usarlo desde otros agentes (MCP)](#mcp)
 - [Qué IA usar](./docs/IA.md)
-- [Manual de usuario](./docs/manual/README.md)
+- [📘 Manual de usuario (PDF)](https://davidbuenov.github.io/dbv-unreal-ai/manual/DBV-Unreal-AI-Manual-ES.pdf)
 - [Tests](#tests)
 - [Estructura del proyecto](#structure)
 - [Changelog](#changelog)
@@ -340,6 +340,8 @@ Al subir un tag `vX.Y.Z`, GitHub Actions compila macOS (universal) y Linux y los
 ---
 
 ¿Qué IA conectar (local, con clave de API o tu suscripción) y qué necesitas para cada una? Lo explica la guía [`docs/IA.md`](./docs/IA.md).
+
+Para todo lo demás, el **[manual de usuario (PDF)](https://davidbuenov.github.io/dbv-unreal-ai/manual/DBV-Unreal-AI-Manual-ES.pdf)**; sus fuentes están en [`docs/manual/`](./docs/manual/README.md).
 
 ---
 

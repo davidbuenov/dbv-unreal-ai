@@ -2,6 +2,8 @@
 
 El manual completo de la aplicación, en español, escrito en [Typst](https://typst.app). Se abre directamente con DBV Typst Editor.
 
+**Para leerlo:** [PDF del manual](https://davidbuenov.github.io/dbv-unreal-ai/manual/DBV-Unreal-AI-Manual-ES.pdf).
+
 Corresponde a la **v0.9.0**. Las funciones terminadas que llegan con la versión siguiente van marcadas como «Posterior a la v0.9.0».
 
 ## Compilar
@@ -11,7 +13,7 @@ Corresponde a la **v0.9.0**. Las funciones terminadas que llegan con la versión
 .\docs\manual\build.ps1 -Formador   # además, la edición para formadores
 ```
 
-Los PDF quedan en `docs/manual/dist/`, que no se sube al repositorio. También se puede compilar a mano:
+El manual queda en `docs/manual/DBV-Unreal-AI-Manual-ES.pdf`, que sí se sube: es el que enlazan el README y la web. Vuelve a generarlo y súbelo con cada cambio. La edición para formadores queda en `dist/`, que no se sube. También se puede compilar a mano:
 
 ```bash
 typst compile docs/manual/main.typ manual.pdf

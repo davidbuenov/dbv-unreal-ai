@@ -42,7 +42,7 @@
 - [For developers](#usage)
 - [Use it from other agents (MCP)](#mcp)
 - [Which AI to use](./docs/IA.en.md)
-- [User manual (Spanish only)](./docs/manual/README.md)
+- [📘 User manual (PDF, in Spanish)](https://davidbuenov.github.io/dbv-unreal-ai/manual/DBV-Unreal-AI-Manual-ES.pdf)
 - [Tests](#tests)
 - [Project structure](#structure)
 - [Changelog](#changelog)
@@ -340,6 +340,8 @@ Pushing a `vX.Y.Z` tag makes GitHub Actions build macOS (universal) and Linux an
 ---
 
 Which AI to connect (local, with an API key or your subscription) and what each one needs: see the guide [`docs/IA.en.md`](./docs/IA.en.md).
+
+For everything else, the **[user manual (PDF, in Spanish for now)](https://davidbuenov.github.io/dbv-unreal-ai/manual/DBV-Unreal-AI-Manual-ES.pdf)**; its sources are in [`docs/manual/`](./docs/manual/README.md).
 
 ---
 
