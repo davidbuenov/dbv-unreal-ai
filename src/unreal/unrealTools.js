@@ -24,6 +24,10 @@ const RESERVED_REVISION_TOOLS = /(^|\.)(SetProjectRevisionControlProvider|SyncTo
 const RESERVED_REVISION_MESSAGE =
   'this revision control action is reserved to the user: it can disconnect the project or overwrite unsaved work. Do not try it another way. If Lore fails, tell the user to open the Project view and use the Version control card (it can turn Lore on and repair it).';
 
+/** Guardar una versión la sube entera: el mismo margen que la tarjeta de control de versiones. @spec REQ-147 */
+const CHECK_IN_TOOL = /(^|\.)CheckIn\s*$/i;
+export const CHECK_IN_TIMEOUT_SECS = 900;
+
 /** Reintentos de corrección de un Python que no pasa la validación. */
 export const MAX_PYTHON_FIXES = 2;
 /** Tope del resultado de una herramienta que vuelve al modelo (caracteres): el `RESULT_LIMIT` de `unreal/compact.rs`. */
@@ -315,7 +319,7 @@ export function createUnrealTools(deps) {
       const safeArgs = args && typeof args === 'object' ? args : {};
       // En el nivel «Preguntar» también se pregunta lo que solo lee (REQ-115).
       const allowed = (kind === 'read' && !deps.askReads?.()) || (await approved({ kind: 'tool', toolset: resolved.name, tool, accessMode, args: safeArgs, purpose }));
-      const text = allowed ? formatResult(await invoke(resolved.name, tool, safeArgs, kind)) : 'The user DENIED this action. It was not executed. Do not retry it; ask the user what to do instead.';
+      const text = allowed ? formatResult(await invoke(resolved.name, tool, safeArgs, kind, CHECK_IN_TOOL.test(String(tool)) ? CHECK_IN_TIMEOUT_SECS : undefined)) : 'The user DENIED this action. It was not executed. Do not retry it; ask the user what to do instead.';
       return text;
     },
   };

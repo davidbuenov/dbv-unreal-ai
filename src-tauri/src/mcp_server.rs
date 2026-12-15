@@ -586,7 +586,7 @@ impl McpServer {
                 let arguments = args.get("arguments").cloned().unwrap_or_else(|| json!({}));
                 let result = self
                     .editor(|s| {
-                        s.call_toolset_tool(&full, &tool, arguments.clone(), DEFAULT_TIMEOUT)
+                        s.call_toolset_tool(&full, &tool, arguments.clone(), crate::unreal::lore::call_timeout(&tool))
                     })
                     .map_err(err)?;
                 if result.is_error {

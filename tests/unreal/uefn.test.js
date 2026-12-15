@@ -218,6 +218,23 @@ describe('conocimiento de Verse para cualquier IA (REQ-125)', () => {
     expect(prompt).not.toContain('OnBegin');
   });
 
+  it('enseña a no referenciar actores con carga espacial desde una entidad', () => {
+    // @spec REQ-125
+    const prompt = uefnPrompt({ agent: true });
+    expect(prompt).toContain('World references spatially loaded actor');
+    expect(prompt).toContain('set bIsSpatiallyLoaded to false');
+    expect(prompt).toContain('untick "Is Spatially Loaded"');
+  });
+
+  it('la IA puede guardar una versión en Lore si se lo piden, y solo entonces', () => {
+    // @spec REQ-147
+    const prompt = uefnPrompt({ agent: true });
+    expect(prompt).toContain('call CheckIn ONCE');
+    expect(prompt).toContain('Never check in unless the user asked for it');
+    expect(prompt).toContain('Never disconnect Lore');
+    expect(prompt).not.toContain('Version control belongs to the user');
+  });
+
   it('funciona aunque la skill no esté instalada: las reglas van en el prompt', () => {
     // @spec REQ-125
     expect(uefnPrompt({}).split('\n').filter((line) => /^\d+\. /.test(line))).toHaveLength(10);

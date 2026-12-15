@@ -9,7 +9,7 @@
 //
 // UEFN hace copias automáticas en una rama personal (`main-<32 hex>`) cada vez que se guarda. Si a la última le falta
 // un dato en la caché local (`.lore`), falla toda versión nueva, porque se apoya en ella, y UEFN no avisa (visto en
-// vivo con UEFN 44.00 el 2026-12-14). Reparar es volver a la rama principal sin tocar los ficheros. Reglas:
+// vivo con UEFN 44.00 el 2026-12-14). También le puede faltar a los cambios preparados (2026-12-15). Reparar es volver a la rama principal sin tocar los ficheros. Reglas:
 //   · Solo con UEFN cerrado: Epic pide no usar `lore.exe` con el proyecto abierto.
 //   · Siempre sin conexión: no sube, no descarga y no necesita la sesión de Epic.
 //   · Antes se copia `.lore`. Si algo falla, se deja como estaba.
@@ -17,10 +17,11 @@
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use std::time::SystemTime;
+use std::time::{Duration, SystemTime};
 
 use serde::Serialize;
 
+use super::mcp_client::DEFAULT_TIMEOUT;
 use super::uefn::discovery as uefn;
 use super::versioning::run_program;
 use super::{io_error, UnrealError};
@@ -176,11 +177,15 @@ fn is_change(line: &str) -> bool {
 
 /// Vuelve a la rama principal y comprueba que se puede guardar. No toca ningún fichero del proyecto.
 fn back_to_base(lore: &Lore) -> Result<usize, String> {
-    let status = lore.run(&["status"], &[])?;
-    let base = current_branch(&status).and_then(base_branch).ok_or("notPersonal")?.to_string();
-    lore.run(&["unstage"], &[&lore.repository])?;
-    // `--bare`: solo cambia en qué revisión se apoya, sin modificar ficheros.
-    lore.run(&["branch", "switch"], &["--bare", "--local", &base])?;
+    // Si lo dañado son los cambios preparados, `status` falla, pero antes ya ha escrito la rama.
+    let status = lore.run(&["status"], &[]).unwrap_or_else(|error| error);
+    let base = match current_branch(&status) {
+        Some(branch) => base_branch(branch).ok_or("notPersonal")?.to_string(),
+        None => return Err(status),
+    };
+    // `--bare`: solo cambia en qué revisión se apoya, sin modificar ficheros. `--force`: descarta los cambios
+    // preparados sin leerlos; `unstage` y el cambio normal los leen, y no acaban si les falta un dato.
+    lore.run(&["branch", "switch"], &["--bare", "--local", "--force", &base])?;
     lore.rehearse()
 }
 
@@ -237,6 +242,13 @@ pub fn is_reserved(tool: &str) -> bool {
     RESERVED_TOOLS.iter().any(|reserved| reserved.eq_ignore_ascii_case(name))
 }
 
+/// Margen de una llamada al editor: guardar una versión la sube entera y puede tardar minutos. Con el margen normal, la
+/// IA lo tomaría por un fallo y la repetiría. @spec REQ-147
+pub fn call_timeout(tool: &str) -> Duration {
+    let name = tool.trim().rsplit('.').next().unwrap_or("");
+    if name.eq_ignore_ascii_case("CheckIn") { Duration::from_secs(900) } else { DEFAULT_TIMEOUT }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -273,10 +285,27 @@ mod tests {
     }
 
     #[test]
+    fn lee_la_rama_aunque_el_estado_falle_por_los_cambios_preparados() {
+        // Como lo devuelve `run_program`: primero el error y después lo que ya había escrito.
+        let failed = format!(
+            "[Error] Address not found: {HASH}-00000000000000000000000000000000\n  at status.rs:885 - computing diff against staged state Repository 2411\nOn branch main-538394394dbf1b89cd82bca21d56fa8e revision 102 -> 8327"
+        );
+        assert!(is_damage(&failed));
+        assert_eq!(current_branch(&failed).and_then(base_branch), Some("main"));
+    }
+
+    #[test]
     fn las_acciones_que_pisan_trabajo_son_solo_de_la_persona() {
         assert!(is_reserved("SetProjectRevisionControlProvider"));
         assert!(is_reserved("ValkyrieEditor.ValkyrieRevisionControl.SyncToRevision"));
         assert!(!is_reserved("GetRevisionControlStatus") && !is_reserved("CheckIn") && !is_reserved(""));
+    }
+
+    #[test]
+    fn guardar_una_version_tiene_mas_margen_que_el_resto() {
+        assert_eq!(call_timeout("ValkyrieEditor.ValkyrieRevisionControl.CheckIn").as_secs(), 900);
+        assert_eq!(call_timeout("CheckIn").as_secs(), 900);
+        assert_eq!(call_timeout("GetRevisionControlStatus"), DEFAULT_TIMEOUT);
     }
 
     #[test]
