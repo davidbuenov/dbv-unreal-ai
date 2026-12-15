@@ -60,7 +60,8 @@ pub fn now_ms() -> u64 {
 
 /// Clave de un proyecto: su carpeta (aunque llegue la ruta del `.uproject` o del `.uefnproject`), con `/` y en minúsculas.
 pub fn project_key(project: &str) -> String {
-    crate::paths::project_folder(project.trim()).to_string_lossy().replace('\\', "/").trim_end_matches('/').to_lowercase()
+    // Primero las barras: fuera de Windows, `\` no separa carpetas.
+    crate::paths::project_folder(&project.trim().replace('\\', "/")).to_string_lossy().trim_end_matches('/').to_lowercase()
 }
 
 /// Anota una llamada. Un fallo de disco no debe romper la herramienta: se ignora y se devuelve `false`.

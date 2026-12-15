@@ -28,6 +28,7 @@ y el proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 - **Zoom con el teclado (REQ-145):** Ctrl y + o − (Cmd en Mac) agrandan o reducen toda la ventana.
 
 ### Corregido
+- **Pegar una imagen en Linux:** con muchas imágenes pegadas antes, la limpieza de la carpeta temporal podía borrar la que se acababa de pegar.
 - **Un agente que sigue trabajando ya no se pierde de vista (REQ-149):** Antigravity puede dar un turno por terminado con un error de su servicio y continuar con la tarea. La app dejaba de enseñar lo que hacía y no permitía detenerlo. Ahora avisa, lo enseña y *Detener* funciona; si no hace caso, cierra el agente. El error se explica, con un botón *Continuar*.
 - **El Plan funciona en los proyectos de UEFN (REQ-34, REQ-141):** la vista decía «no existe el proyecto…» porque la app solo sabía sacar la carpeta de un `.uproject`, no de un `.uefnproject`. La caja negra y el recuento de uso de herramientas tenían el mismo fallo. Además, la vista *Proyecto* ya ofrece activar la memoria en estos proyectos; antes solo aparecía con un `.uproject`.
 - **El proyecto abierto en UEFN sale en «Editores abiertos» (REQ-122):** la vista *Proyecto* decía arriba que no había ningún editor abierto y lo enseñaba más abajo, en la lista de UEFN.

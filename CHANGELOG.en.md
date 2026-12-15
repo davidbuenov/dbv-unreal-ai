@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Keyboard zoom (REQ-145):** Ctrl and + or − (Cmd on Mac) make the whole window larger or smaller.
 
 ### Fixed
+- **Pasting an image on Linux:** with many images pasted before, cleaning the temporary folder could delete the one just pasted.
 - **An agent that keeps working no longer drops out of sight (REQ-149):** Antigravity can end a turn with an error from its service and carry on with the task. The app stopped showing what it did and you could not stop it. It now warns you, shows the work, and *Stop* works; if the agent ignores it, the app closes the agent. The error is explained, with a *Continue* button.
 - **The Plan works in UEFN projects (REQ-34, REQ-141):** the view said the project did not exist because the app could only get the folder from a `.uproject`, not from a `.uefnproject`. The black box and the tool usage count had the same bug. The *Project* view now also lets you turn on project memory in them; it used to appear only for a `.uproject`.
 - **The project open in UEFN is listed under "Open editors" (REQ-122):** the *Project* view said at the top that no editor was open and showed it further down, in the UEFN list.

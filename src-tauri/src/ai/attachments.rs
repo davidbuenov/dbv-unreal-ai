@@ -130,20 +130,22 @@ fn sanitize_stem(name: Option<&str>) -> String {
     }
 }
 
-/// Deja en `dir` solo las `MAX_CLIPBOARD_FILES` imágenes pegadas más recientes.
-fn prune_clipboard_dir(dir: &Path) {
+/// Deja en `dir` solo las `MAX_CLIPBOARD_FILES` imágenes pegadas más recientes. `saved`, la recién guardada, no se borra nunca: varias
+/// pueden tener la misma hora (en Linux avanza a saltos de milisegundos) y la hora sola no dice cuál es la última.
+fn prune_clipboard_dir(dir: &Path, saved: &Path) {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return;
     };
     let mut files: Vec<(std::time::SystemTime, std::path::PathBuf)> = entries
         .flatten()
+        .filter(|e| e.path() != saved)
         .filter_map(|e| {
             let meta = e.metadata().ok().filter(std::fs::Metadata::is_file)?;
             Some((meta.modified().unwrap_or(std::time::SystemTime::UNIX_EPOCH), e.path()))
         })
         .collect();
     files.sort_by_key(|(modified, _)| *modified);
-    let remove_count = files.len().saturating_sub(MAX_CLIPBOARD_FILES);
+    let remove_count = (files.len() + 1).saturating_sub(MAX_CLIPBOARD_FILES);
     for (_, old) in files.into_iter().take(remove_count) {
         let _ = std::fs::remove_file(old);
     }
@@ -186,7 +188,7 @@ pub fn save_clipboard_image(
     let file_path = dir.join(format!("{stem}-{millis}-{seq}.{ext}"));
     std::fs::write(&file_path, &bytes)
         .map_err(|e| AiError::Config(format!("{}: {e}", file_path.display())))?;
-    prune_clipboard_dir(dir);
+    prune_clipboard_dir(dir, &file_path);
     read_attachment(&file_path)
 }
 
@@ -306,6 +308,13 @@ mod tests {
             std::fs::write(dir.path().join(format!("vieja-{i}.png")), [0x89]).unwrap();
         }
         save_clipboard_image(dir.path(), "image/png", "iVBORw==", Some("nueva.png")).unwrap();
+        assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), MAX_CLIPBOARD_FILES);
+        // Aunque todas las demás parezcan más nuevas, la recién guardada se queda.
+        let later = std::time::SystemTime::now() + std::time::Duration::from_secs(60);
+        for entry in std::fs::read_dir(dir.path()).unwrap().flatten() {
+            std::fs::File::options().write(true).open(entry.path()).unwrap().set_modified(later).unwrap();
+        }
+        assert!(save_clipboard_image(dir.path(), "image/png", "iVBORw==", Some("otra.png")).is_ok());
         assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), MAX_CLIPBOARD_FILES);
         assert_eq!(sanitize_stem(Some("../../etc/pas swd.png")), "etcpasswd");
         assert_eq!(sanitize_stem(Some(".png")), "portapapeles");
