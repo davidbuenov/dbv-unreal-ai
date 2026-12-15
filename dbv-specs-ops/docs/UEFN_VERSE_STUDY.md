@@ -48,6 +48,7 @@ UEFN ya trae un servidor MCP en el editor (toolsets con el prefijo `Valkyrie`). 
   - Guardar un nivel grande bloquea el MCP unos 2 minutos.
   - El MCP **no puede simular la entrada del jugador**: las pruebas de entrada se dejan como guion manual.
   - **No hay herramienta para publicar**: el usuario sube la versión privada a mano y publica desde el Creator Portal.
+  - *Nota (UEFN 44, 2026-12-15):* sigue sin haberla, pero el MCP ya da los límites de publicación, el tamaño, el cálculo de memoria y el *Spatial Profiler* (REQ-152, REQ-153). También publica `InputToolset`, que envía teclas en PIE; está por comprobar si sirve en una sesión de UEFN.
 
 ## 4. Detección de UEFN (según UEFNKit)
 

@@ -41,12 +41,19 @@
     - [x] `CheckIn` desde la app con cambios pendientes, en vivo con UEFN 44.00 (2026-12-14): creó la revisión 5.
     - [x] Lore dañado (REQ-148): detección por el registro, *Reparar Lore* (`unreal/lore.rs`) y acciones reservadas a la persona. Probado con una copia del proyecto dañado: `DBV_LORE_COPY=… cargo test --lib lore_en_vivo -- --ignored --nocapture`.
     - [x] REQ-148 en vivo: proyecto del usuario reparado con *Reparar Lore* (2026-12-14); el usuario confirma que Lore va bien.
+    - [x] La IA guarda una versión en Lore cuando se le pide (REQ-147): prompt de UEFN y 900 s de margen para `CheckIn`. Falta probarlo en vivo con Antigravity.
+    - [x] Prompt de UEFN: un actor referenciado con `@editable` desde una entidad no puede tener carga espacial (error de Map Check «World references spatially loaded actor»). Con props, `SetProperties`; en los dispositivos de Epic UEFN lo rechaza y lo desmarca la persona. Falta probarlo en vivo.
+    - [x] REQ-148, segundo daño (2026-12-15): *Reparar Lore* no podía con un estado preparado dañado; ahora cambia de rama con `--force`. Proyecto del usuario reparado a mano con la misma secuencia. Pendiente: guardar una versión desde UEFN y usar el botón en un daño real.
     - [x] Agente que sigue tras cerrar el turno (REQ-149) y actividad agrupada (REQ-150): `agentFailure.js`, `activityLog.js`, `activityLabels.js`, `tool_activity.rs`. `agentFailure.js`, `activityLog.js` y los cambios de `aiApp.js`, `agentLoop.js`, `acpSession.js` y `chatPanel.js`, **llevar al starter**.
     - [x] Indicador fijo de si la IA trabaja (REQ-151): `src/ai/workStatus.js`, **llevar al starter**.
     - [ ] Probar REQ-149, REQ-150 y REQ-151 en la app con Antigravity y con un modelo integrado.
     - [ ] Probar REQ-147: el punto de guardado en Git y el recordatorio antes de un agente.
     - [ ] Probar las tres cosas en la app con el proyecto UEFN y Antigravity; REQ-146, también con Claude Code y con un modelo integrado.
     - [ ] Llevar a `dbv-tauri-starter` lo de `src/ai/`: `isAgentQuestion`, `optionLabel`, la cola de mensajes, `steer`, `takeMessages` y el `aria-label` de `chatPanel.js` solo en botones de icono. Hasta entonces, **no usar `sync-ai.mjs --apply` en esta app**: pisaría `acpSession.js` y sus tests.
+  - **Siguiente versión (publicar islas de UEFN, `/spec` del 2026-12-15, §3.30; falta `/plan`):**
+    - [x] P-42: *Publishing Report* visto antes y después de subir (2026-12-15). Capturas en `docs/manual/images/uefn_*.png`, con el código tapado.
+    - [ ] P-43: tamaño y memoria comprobados (iguales que el informe); *Spatial Profiler* leído con un recorrido real; falta iniciar y parar el muestreo desde la app, y `ValidateAssets`.
+    - [ ] REQ-152 (revisión), REQ-153 (memoria y eficiencia), REQ-154 (guía), REQ-155 (ficha) y REQ-156 (IA y manuales).
   - **Siguiente versión (accesibilidad, anotado el 2026-12-13):** traído de `dbv-tauri-starter` `template-v0.7.0`; comprobado con axe en los 10 temas (`npm run test:e2e`, nuevo `a11y.e2e.mjs`), falta verlo en la app real:
     - [x] Sacar la casilla de cada fichero fuera del `<summary>` en `src/ai/reviewView.js`: un lector de pantalla no la anuncia. Al marcarla, conservar el foco y el fichero desplegado.
     - [x] Activar el zoom con Ctrl y + o −: `zoomHotkeysEnabled: true` en la ventana de `tauri.conf.json` y el permiso `core:webview:allow-set-webview-zoom`.

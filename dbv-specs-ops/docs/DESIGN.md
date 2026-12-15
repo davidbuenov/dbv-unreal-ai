@@ -331,3 +331,11 @@ La aplicación se usa **al lado del editor de Unreal**, a menudo en un segundo m
   - *Eliminar* solo con el diálogo de confirmación de acciones destructivas.
   - Se indica que UEFNKit es de Epic Games y se descarga de su repositorio.
 
+### Decisiones de diseño: preparar la publicación de una isla (2026-12-15)
+
+- **Entrada (REQ-152):** botón *Preparar publicación* en la vista *Proyecto*, solo en proyectos UEFN, junto a la tarjeta de control de versiones.
+- **Guía (REQ-154):** una lista vertical de pasos, con uno abierto cada vez: el primero sin terminar. Cada paso dice quién lo hace («Lo comprueba la app» o «Lo haces tú») y enlaza a la página de Epic.
+- **Comprobaciones:** icono y texto, nunca solo color: *Correcto* (`success`), *Aviso* (`warning`), *Bloquea* (`error`) y *Sin comprobar* (texto apagado). Primero lo que bloquea.
+- **Memoria y tamaño (REQ-153):** barra con el valor y el límite escritos («79 MiB de 300»), y la fecha del cálculo.
+- **Eficiencia:** tabla con métrica, valor, presupuesto y zona peor. Durante la prueba, un aviso fijo con el tiempo y el botón *Terminar prueba*.
+- **Pedir ayuda:** cada problema tiene *Pedir a la IA que lo arregle*, que abre la conversación con los datos ya puestos y sin enviarla.

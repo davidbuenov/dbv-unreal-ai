@@ -2,7 +2,7 @@
 
 > **Fase:** `/spec` (Especificación)
 > **Estado:** Borrador `/spec` v0.9.0 (v1.23: **al día con UE 5.9 final, UEFN 44, el Epic Games Launcher nuevo, `dbv-specs-ops` 3.3.1 y `dbv-tauri-starter` 0.6.0** —REQ-138..REQ-144, §3.28—; v1.22 (v0.8.0): **animaciones de esqueleto a partir de texto con el Kimodo de Epic en UE 5.9**, recogidas en la biblioteca e importables en 5.8.4 y 5.9 —REQ-132..REQ-137, §3.27—, a partir de `docs/estudio-animacion-esqueletos.typ` y del código de los plugins `Kimodo` y `AnimGenOffline` de la 5.9; el vídeo se aplaza; v1.21: **UEFN y Verse** —REQ-122..REQ-131, §3.26— a partir del estudio de los repositorios de Epic (`docs/UEFN_VERSE_STUDY.md`); REQ-78 y REQ-79 quedan retirados y sustituidos; v1.20 (v0.6.1): v1.20: encontrar el motor de cualquier proyecto, elegirlo a mano, diagnóstico que se puede copiar y plugin C++ ya compilado para quien no tiene Visual Studio —REQ-118..REQ-121, §3.25—; v1.19: Fab en UE 5.8.4 pasa a la **v0.6.1**; cada resultado de Fab, también en la conversación, lleva miniatura y enlace a fab.com —REQ-117—, y la regla «solo lo gratuito o lo que ya tiene el usuario» se comprueba en el código y no solo en el prompt —REQ-104—; v1.18: la v0.6.0 pasa a ser **compatible con UE 5.8.4 y 5.9** y a hacer desde la app todo lo del asistente de la 5.9 más lo nuestro —REQ-109..REQ-116—, con Fab —REQ-101..REQ-108— como una parte, antes del workshop del 2026-12-10; v1.17: contenido de Fab desde la app; UEFN y Verse pasan a la v0.7.0; v1.16: devolver prendas ajustadas a la biblioteca —REQ-100— e informe de memoria gráfica —REQ-99—; v1.15: prendas ceñidas como carcasa del cuerpo —REQ-98—, holgura medida de verdad en REQ-89 y matriz de 12 casos en REQ-90, tras ver a `Pablo_Deportista` mal vestido (REJECTED-13); v1.14: caja negra, depurar supervisando la partida del usuario —REQ-91..REQ-97—, a partir de `docs/Propuesta_CajaNegra_DBVUnrealAI.md`; v1.13: vestir un MetaHuman de principio a fin desde la app —REQ-83..REQ-90—, y UEFN y Verse pasan a la v0.6.0; v1.12: integración con UEFN y lenguaje Verse —REQ-78, REQ-79—, generación y rigging automático de ropa para MetaHumans con Tripo Quads y GeometryScript —REQ-80, REQ-81—, y Play-testing autónomo en PIE —REQ-82—; v1.11: REQ-76, REQ-77 entregados en v0.4.1; v1.10: REQ-71..REQ-75 en v0.4.0)
-> **Última Revisión:** 2026-12-13
+> **Última Revisión:** 2026-12-15
 
 ---
 
@@ -1379,6 +1379,7 @@ El problema de UEFN lo diagnosticó **Rafael Rodríguez Camero** (entrada del La
   - **Problema:** R-03 prometía avisar si el proyecto no tiene control de versiones y no estaba hecho. Con un agente, la app no puede deshacer lo que cambia en el nivel o en los assets.
   - **Detección (solo lee):** Git por su repositorio, salvo que ignore el proyecto; en UEFN, `SourceControlProviderName` de `VK_Projects/<projectId>.ini`; en UE, `SourceControlSettings.ini` o las carpetas `.lore`, `.urc`, `.p4config`, `.plastic` y `.svn`. En UEFN manda lo elegido en el editor aunque quede una carpeta `.lore`. Si el editor aún no guardó nada, se dice que no se sabe.
   - **Lore en UEFN (prioritario: es lo habitual y puede ser el estándar):** estado, guardar versión y activar, con `ValkyrieEditor.ValkyrieRevisionControl` (`GetRevisionControlStatus`, `CheckIn`, `SetProjectRevisionControlProvider`). Nunca con `lore.exe`: Epic pide no usarlo con el proyecto abierto (solo REQ-148 lo usa, con UEFN cerrado). Antes de cambiar nada se comprueba que UEFN tiene abierto ese proyecto, y se avisa de que la versión se sube. Visto en vivo en la 44.00 (2026-12-14): activar Lore crea el repositorio y sube ya la revisión 1; con UEFN muchas horas abierto, la sesión de Epic caduca y hay que reiniciarlo.
+  - **Una IA guarda en Lore solo si se lo piden:** «actualiza Lore», «guarda una versión» o «haz commit» es un único `CheckIn`, que guarda los assets y sube la versión, con 900 s de margen. Nunca por su cuenta (visto el 2026-12-15: se negaba «por política» porque el prompt solo decía lo prohibido). Lo reservado a la persona sigue en REQ-148.
   - **Git:** un commit local en la rama actual con la lista exacta que se enseñó. Si cambió, no se guarda. No entran `Intermediate`, `Saved` ni `DerivedDataCache`, ni lo que esté preparado fuera del proyecto. No se salta los hooks ni sube nada. Se rechaza con una fusión a medias, sin rama o sin identidad.
   - **Recordatorio:** antes del primer turno de un agente por proyecto y arranque, si hay algo que hacer. *Cancelar* devuelve el texto al cuadro. No sale en *Solo lectura*.
   - **Fuera de alcance:** volver a una versión anterior desde la app, subir a un remoto, crear repositorios Git y guardar versiones de Lore o Perforce en Unreal Engine.
@@ -1386,7 +1387,7 @@ El problema de UEFN lo diagnosticó **Rafael Rodríguez Camero** (entrada del La
 - [ ] **REQ-148 · Lore dañado: detectarlo, repararlo y evitarlo** *(pedido por el usuario el 2026-12-14; hecho y con tests, falta la prueba en UEFN)*:
   - **Problema (visto en vivo, UEFN 44.00):** `CheckIn` falla con «Address not found: <64 hex>» o «Failed to deserialize file metadata block list». A la última copia automática, en la rama personal `main-<32 hex>`, le falta un dato en `.lore`, y toda versión nueva se apoya en ella. Empezó con un agente guardando 26 actores uno a uno (una copia cada 2,5 s) tras un aviso de `.lore` mal cerrada; la causa exacta no está demostrada.
   - **Detección:** lo último que dice el registro de UEFN sobre ese proyecto (error de caché o versión creada después), salvo que sea anterior a la última reparación. `repository verify state` y `status` dan por buena una caché dañada: no sirven.
-  - **Reparación (`lore.rs`, `lore_repair`):** solo con UEFN cerrado y `--offline`. Copia `.lore` en `lore-backups` de los datos de la app (las 3 últimas), prueba con `commit --dry-run` y, si el fallo es este, `unstage` y `branch switch --bare --local <rama principal>`. Vuelve a probar y comprueba que ningún fichero del proyecto ha cambiado. Si algo falla, restaura `.lore`.
+  - **Reparación (`lore.rs`, `lore_repair`):** solo con UEFN cerrado y `--offline`. Copia `.lore` en `lore-backups` de los datos de la app (las 3 últimas), prueba con `commit --dry-run` y, si el fallo es este, `branch switch --bare --local --force <rama principal>`. Con `--force` también repara un estado preparado (*staged*) dañado (visto el 2026-12-15): ahí `status`, `unstage` y el cambio de rama normal fallan; la rama se lee de lo que `status` escribe antes de fallar. Vuelve a probar y comprueba que ningún fichero del proyecto ha cambiado. Si algo falla, restaura `.lore`.
   - **Prevención:** `SetProjectRevisionControlProvider`, `SyncToRevision`, `RecoverProjectFromRevisionControl` y `OpenProjectFromRevisionControl` no se pueden llamar por `unreal_call_tool`, ni un agente ni el asistente integrado. El prompt de UEFN pide guardar una vez al final. Un agente conectado directamente al MCP de UEFN queda fuera de este control.
   - *Aceptación:* `unreal::lore` y `versioning.test.js` en verde; `lore_en_vivo` repara una copia de un proyecto dañado sin cambiar sus ficheros; en vivo, UEFN abre el proyecto reparado y guarda una versión.
 - [ ] **REQ-149 · Un agente que sigue trabajando con el turno cerrado** *(visto por el usuario el 2026-12-14; hecho y con tests, falta probarlo en vivo)*:
@@ -1406,6 +1407,90 @@ El problema de UEFN lo diagnosticó **Rafael Rodríguez Camero** (entrada del La
   - **Problema:** con REQ-146 *Enviar* dejó de bloquearse, que era la única señal de que la IA seguía en marcha.
   - **Indicador (`src/ai/workStatus.js`):** siempre visible sobre el cuadro de texto. Trabajando (gira; acción o «Pensando», tiempo total y, si lleva 15 s pensando sin señales, desde cuándo), esperando a la persona, y terminada, detenida o con error, con la hora. Un lector de pantalla solo oye el cambio de estado. Sin giro con «reducir movimiento».
   - *Aceptación:* `tests/app/agentActivity.test.js` en verde y, en vivo, un turno largo en el que nunca haya que mirar el registro de UEFN.
+
+### 3.30. Preparar la publicación de una isla de UEFN [siguiente versión]
+
+*Por qué (pedido por el usuario el 2026-12-15):* la app ayuda a crear y probar la isla, pero no dice si está lista para publicarse ni qué pasos quedan. Antes de publicar se suele pasar el *Publishing Report* de UEFN y hacer pruebas de memoria y eficiencia, y los manuales no lo explican.
+
+*Qué ha cambiado desde la v0.7.0:* sigue sin haber herramienta para publicar, pero UEFN 44 sí da por su MCP casi todo lo que hay que medir. Leído en vivo el 2026-12-15:
+
+| Dato | Herramienta | Valor leído |
+|---|---|---|
+| Límites de publicación del proyecto | `ValkyrieEditor.ValkyrieProjectSize.FetchProjectLimits` | memoria 300 MiB, descarga 400 MiB, subida 4 GiB, 20.480 ficheros, 5 GiB por fichero |
+| Memoria en el peor punto y qué la ocupa | `ValkyrieFortniteToolset.MemoryCalculationToolset` (`ListResults`, `GetSummary`, `ListSamples`, `ListPackageGroups`) | 79 MiB de 300 en la isla del usuario |
+| Tamaño de subida y descarga | `ValkyrieProjectSize.FetchProjectSizeStats` (puede tardar minutos; exige haber subido el proyecto) | 5,77 MiB de descarga, igual que el *Publishing Report* |
+| Rendimiento por zonas frente a su presupuesto | `SpatialProfilerToolset.ProfilerToolset` | 18 métricas, 8.244 muestras de un recorrido del usuario |
+| Validación de assets | `EditorToolset.AssetToolset.ValidateAssets` | sin probar |
+
+No hay ninguna herramienta que abra o lea el *Publishing Report*, lance el cálculo de memoria o suba la versión privada.
+
+- [ ] **REQ-152 · Revisión de publicación:**
+  - **Dónde:** botón *Preparar publicación* en la vista *Proyecto* de un proyecto UEFN, y la herramienta de solo lectura `uefn_publish_check`, igual para la IA integrada y para los agentes.
+  - **Comprobaciones:** cada una acaba en *Correcto*, *Aviso*, *Bloquea* o *Sin comprobar*, con su motivo y cómo arreglarlo:
+    1. Verse compila con `BuildAll`. Con una sesión en marcha queda *Sin comprobar* (regla de REQ-127).
+    2. No usa API `@experimental` (aviso 2304): *Bloquea*.
+    3. Memoria: último cálculo frente al límite, con su fecha.
+    4. Descarga, subida, número de ficheros y tamaño por fichero frente a los límites.
+    5. Assets del proyecto validados con `ValidateAssets`: errores y avisos con su ruta.
+    6. Restos de pruebas: entidades y ficheros `zz_` y líneas `ZZTEST` (*Aviso*).
+    7. Versión guardada en el control de versiones (REQ-147): cambios sin guardar es *Aviso*.
+  - **Reglas:**
+    - Los límites se leen siempre de UEFN. No se escriben en el código: Epic los cambia y pueden variar por proyecto.
+    - Lo que no se ha podido comprobar nunca sale como correcto.
+    - Con todo en verde se dice «Sin problemas en lo que la app puede comprobar», nunca «Lista para publicar»: lo deciden el *Publishing Report* y la moderación de Epic.
+    - Un cálculo de memoria anterior al último cambio guardado se marca como antiguo. La memoria dentro del límite tampoco es una garantía: UEFN no cuenta las capas de datos que empiezan descargadas, y se dice.
+    - **Ventana abierta en UEFN:** con un diálogo modal, el MCP rechaza todas las llamadas (visto al crear la versión privada). Se dice «Cierra la ventana abierta en UEFN» con un botón *Reintentar*, sin reintentos automáticos.
+    - Solo lee. Las correcciones las pide la persona y pasan por la aprobación habitual.
+    - El tamaño del proyecto puede tardar minutos: se pide aparte, se ve que está en marcha y se puede dejar de esperar.
+  - *Aceptación:* tests con respuestas grabadas de UEFN 44: todo correcto, memoria superada, cálculo antiguo, ningún cálculo, proyecto nunca subido (`bIsValid: false`), API experimental, sesión en marcha y toolset ausente. En vivo, los valores coinciden con los de UEFN en *Memory Calculation* y *Project Size*.
+
+- [ ] **REQ-153 · Pruebas de memoria y eficiencia:**
+  - **Memoria (sin sesión):** los peores puntos del mapa y qué los ocupa, por tipo de asset y por actor, con lo que se liberaría al quitarlo (`exclusiveBytes`, que es una estimación). Compara los dos últimos cálculos. Si no hay ninguno, explica cómo lanzarlo en UEFN.
+  - **Eficiencia (con sesión):** prueba guiada con el *Spatial Profiler*. La app prepara las métricas, pide a la persona que recorra la isla, para el muestreo y enseña cada métrica frente a su presupuesto y las zonas que lo superan. Como mínimo: tiempo de fotograma, de juego, de render y de GPU, memoria en ejecución, llamadas de dibujo y número de actores.
+  - **El verde no basta:** UEFN pinta cada métrica por su **mediana**, así que un tirón corto no se ve. La app enseña también el peor valor, el porcentaje de muestras fuera de presupuesto y dónde caen. Visto en vivo (2026-12-15): *Frame Time* en verde con mediana de 11,8 ms, pero con 240 de 8.244 muestras (2,9 %) por encima de 16,7 ms y un máximo de 104 ms.
+  - **Aprovechar lo ya medido:** si hay un muestreo terminado, se lee sin empezar otro. Puede haber varias fuentes (clientes desconectados y la captura del editor): se usa la conectada con datos y se dice cuál.
+  - **No alterar lo de la persona:** si *Monitor Performance* estaba activo, al acabar sigue activo y con las mismas métricas. Nunca se llama a `ClearSamples`.
+  - **Qué se afirma:** lo medido vale para el equipo y el perfil de la prueba. Se recomienda probar también en móvil o en un equipo modesto, y no se dice que vaya bien en una plataforma no probada.
+  - **Recomendaciones de la IA:** solo a partir de los datos medidos, citando el asset, el actor o la zona, y según la guía de Epic: texturas con *streaming* y *mipmaps*, *World Partition*, reutilizar assets, menos tipos de dispositivo distintos, LOD, HLOD y Nanite. Al proponer carga espacial respeta la excepción de los actores referenciados desde una entidad.
+  - *Aceptación:* tests con respuestas grabadas: métrica fuera de presupuesto, mediana correcta con picos fuera, varias fuentes, fuente sin datos, sesión cerrada a mitad y *Monitor Performance* restaurado también tras un fallo. En vivo, un recorrido de 2 minutos por una isla de prueba da una tabla con las zonas peores.
+
+- [ ] **REQ-154 · Guía paso a paso hasta el Creator Portal:**
+  - **Pasos, en este orden.** Los que la app puede comprobar se marcan solos; los demás los marca la persona:
+    1. Revisión de REQ-152 sin nada que bloquee.
+    2. Pruebas de REQ-153.
+    3. Subir una versión privada: *Project > Launch Memory Calculation* (*Upload Private Version*) o *Project > Publish Project*, y probarla con su código. La guía explica que subirla no la hace pública y que su código da acceso a la isla: la app no lo guarda, ni lo escribe en sus registros.
+    4. *Publishing Report* en UEFN (*Tools > Publishing Report*). Va después de subir: sin una subida reciente solo dice «Awaiting Upload» y no comprueba nada. Se puede pegar una captura en la conversación para que la IA lo explique y proponga arreglos.
+    5. Requisitos de la cuenta: *Fortnite Developer Program* (18 años y actividad de compra). Los datos fiscales son para cobrar, no para publicar.
+    6. Creator Portal (`create.fortnite.com`): en el proyecto, versiones privadas, *Iniciar lanzamiento*. Antes del formulario valida la versión, y *Continuar* no se activa hasta que todo está en verde; puede tardar unos minutos. Además de lo que mira el *Publishing Report*, comprueba la compatibilidad de los datos persistentes de Verse con la versión publicada y las transacciones (visto el 2026-12-15).
+       - **Aviso destacado antes de este paso:** la ruta de Verse (`/<creador>/<proyecto>`) se puede cambiar en UEFN, pero queda **permanente** al aprobarse el primer lanzamiento. La guía la enseña y pide confirmar que es la definitiva.
+    7. Formulario de la *release*: ficha, clasificación por edades (IARC), imágenes, atribuciones y visibilidad.
+    8. Enviar a revisión. Si la rechazan, se puede pegar el motivo para que la IA ayude a corregirlo.
+  - **Actualizar una isla ya publicada:** avisa de que en las clases persistentes de Verse solo se pueden añadir campos compatibles.
+  - **Solo la persona:** la app y la IA no entran en el Creator Portal, no contestan el cuestionario IARC, no aceptan condiciones y no envían la isla. No piden ni guardan datos de la cuenta.
+  - **Persistencia:** el progreso se guarda por proyecto en `dbv-unreal-ai/`. Si el proyecto cambia después, los pasos 1 a 4 se marcan para repetir.
+  - Cada paso enlaza a la página oficial de Epic. Los enlaces están en un solo sitio del código.
+  - *Aceptación:* tests de Vitest del orden, del estado guardado y de la invalidación tras un cambio. En vivo, la persona usuaria llega desde el botón hasta una versión privada siguiendo solo la guía.
+
+- [ ] **REQ-155 · Ficha de la isla:**
+  - **Textos:** la IA propone título, descripción, género, hasta 4 etiquetas e instrucciones de juego a partir del proyecto y de su memoria, en español e inglés. Se guardan en `dbv-unreal-ai/publish/` como Markdown editable, con un botón de copiar por campo. Avisa de que el género no se puede volver a cambiar en 30 días.
+  - **Miniatura:** parte de una captura real de la isla (`SceneCaptureToolset`). Se comprueba que mida al menos 1920×1080, en 16:9, y que no pase de 5 MB.
+  - **Normas de Epic:** la app recuerda las que no puede comprobar: sin V-Bucks ni dinero, sin prometer XP ni «AFK», sin logotipos de Epic, sin fotos de personas reales, sin armas apuntando a quien mira, sin sangre y sin copiar la miniatura de otra isla.
+  - **Atribuciones:** lista los assets de terceros que la app conoce por la Biblioteca y Fab, y dice que puede faltar alguno.
+  - No inventa funciones que la isla no tenga.
+  - *Aceptación:* tests de los límites y de la comprobación de la imagen. En vivo, una ficha completa de una isla de prueba que se puede pegar en el Creator Portal.
+
+- [ ] **REQ-156 · La IA y los manuales saben publicar:**
+  - **IA:** el prompt de UEFN explica los pasos de REQ-154, pide usar `uefn_publish_check` antes de opinar sobre si la isla está lista y prohíbe decir que la ha publicado o que pasará la moderación.
+  - **Manual (`docs/manual/`):** tema propio después del de UEFN y Verse, con:
+    - el *Publishing Report*: dónde está, que antes hay que subir una versión privada y cómo, qué significan sus cinco comprobaciones y cómo resolver lo que señala, con capturas reales de antes y después de subir;
+    - pruebas de memoria: cálculo, límite, cómo leer los peores puntos y qué hacer si se supera;
+    - pruebas de eficiencia: *Spatial Profiler* y *Memory Snapshot*, presupuestos, móvil y equipos modestos;
+    - tamaño del proyecto, versión privada, ruta de Verse permanente, Creator Portal con capturas de cada pantalla, IARC, miniatura y moderación;
+    - una lista imprimible y, en la edición de profesorado, una actividad con sus tiempos.
+  - Los límites llevan la fecha y la versión de UEFN en que se leyeron, y remiten al valor que enseña la app.
+  - **Idiomas:** en español ahora. En inglés y chino, cuando se traduzca el manual, que hoy solo existe en español.
+  - **Ayuda de la app:** un resumen en español e inglés, con enlace al manual.
+  - *Aceptación:* las dos ediciones del manual compilan sin errores. Una persona que no ha publicado nunca sigue el tema sin ayuda. Preguntar «¿cómo publico la isla?» a un agente y al asistente integrado da los pasos de REQ-154.
 
 ## 🏗️ 4. Propuesta de Solución Técnica (Resumen)
 
@@ -1439,7 +1524,8 @@ El problema de UEFN lo diagnosticó **Rafael Rodríguez Camero** (entrada del La
 - [ ] **En la v0.5.0 (caja negra, 2026-11-09):** grabar partidas en un paquete instalado en el visor (el módulo de ejecución sin dependencias del editor y el envío de datos por `adb` pasan a la v0.6.0), multijugador, reproducir la partida como vídeo o *replay* real, y que la IA arregle sola sin revisión (los cambios siguen pasando por las aprobaciones actuales).
 - [ ] **En la v0.5.0 (prendas ceñidas, 2026-11-10):** conservar el volumen de prendas holgadas tipo `top` o `pants` (se ciñen y se avisa, REQ-98); capuchas, cuellos altos, bolsillos o adornos en relieve, que solo quedan pintados en la textura; elegir entre carcasa y Chaos Outfit en la interfaz (Chaos Outfit es un spike, P-27).
 - [ ] **En la v0.5.0 (ropa, 2026-11-08):** tela en tops, pantalones o calzado (van por huesos); vestir varias capas a la vez; editar la ropa de fábrica de MetaHuman; Blender (REJECTED-09); generar el vídeo de pasarela como función de la app (el vídeo de REQ-90 se hace como prueba, no como herramienta).
-- [ ] **En la v0.7.0 (UEFN y Verse, 2026-11-19):** publicar islas (no hay herramienta: el usuario sube la versión privada y publica en el Creator Portal); simular la entrada del jugador (el MCP de UEFN no puede: guion manual, REQ-128); incluir en la app la skill `verse-skill`, `UEFNKit` o el código de `verse-modules`, que no tienen licencia (se descargan del repositorio de Epic en la máquina del usuario); UEFN en macOS o Linux (no existe); las funciones que necesitan Python o C++ dentro del editor (vestir MetaHumans, splats, Fab, caja negra) en proyectos UEFN; recetas con clases `creative_device` para la jugabilidad; compilar Verse sin UEFN (no hay compilador público: los de `versebook` son internos de Epic).
+- [ ] **En la v0.7.0 (UEFN y Verse, 2026-11-19):** publicar islas (no hay herramienta: el usuario sube la versión privada y publica en el Creator Portal; prepararlas entra con REQ-152..REQ-156); simular la entrada del jugador (el MCP de UEFN no puede: guion manual, REQ-128); incluir en la app la skill `verse-skill`, `UEFNKit` o el código de `verse-modules`, que no tienen licencia (se descargan del repositorio de Epic en la máquina del usuario); UEFN en macOS o Linux (no existe); las funciones que necesitan Python o C++ dentro del editor (vestir MetaHumans, splats, Fab, caja negra) en proyectos UEFN; recetas con clases `creative_device` para la jugabilidad; compilar Verse sin UEFN (no hay compilador público: los de `versebook` son internos de Epic).
+- [ ] **En la preparación de islas (REQ-152..REQ-156, 2026-12-15):** enviar la isla, crear la *release* o automatizar el Creator Portal; contestar el cuestionario IARC; abrir menús de UEFN simulando clics; seguir la moderación o las estadísticas de la isla; transacciones dentro de la isla; crear tráileres.
 - [ ] **En la v0.8.0 (animaciones a partir de texto, 2026-11-29):**
   - Generar a partir de vídeo, que se aplaza.
   - Generar en la 5.8.4 o fuera del editor: el servicio propio `dbv-motion-service`, el Mac mini como servidor y los proveedores de animación en la nube.
@@ -1602,6 +1688,12 @@ El problema de UEFN lo diagnosticó **Rafael Rodríguez Camero** (entrada del La
   - **Mitigación:** una forma desconocida es un error; test con las dos formas.
 - **R-73 · Regresión en la 5.8.4 sin pruebas en vivo** (REQ-143).
   - **Mitigación:** sus DLL y sus caminos no cambian y sus tests automáticos se mantienen.
+- **R-74 · Dar por publicable una isla que no lo es** (REQ-152): la persona confía en la app y Epic la rechaza.
+  - **Mitigación:** «Sin comprobar» visible, frase final acotada y el *Publishing Report* como paso obligatorio de la guía.
+- **R-75 · Epic cambia límites, menús o páginas** (REQ-152, REQ-154, REQ-156): la memoria pasó de 100.000 unidades a 300 MiB.
+  - **Mitigación:** límites leídos en vivo, enlaces en un solo sitio y fecha en el manual.
+- **R-76 · Medir altera lo que la persona tenía en marcha** (REQ-153): el *Spatial Profiler* es compartido con *Monitor Performance*.
+  - **Mitigación:** guardar su estado antes y restaurarlo siempre, también tras un error.
 - ~~**R-13 · «Copilot» es una marca registrada de Microsoft.**~~ *Retirado el 2026-10-24: el usuario cambió el nombre visible a «DBV Unreal AI», que no usa la marca.*
 
 ## ❓ 7. Preguntas Abiertas
@@ -1704,6 +1796,16 @@ El problema de UEFN lo diagnosticó **Rafael Rodríguez Camero** (entrada del La
   4. si la dirección `com.epicgames.launcher://apps/...` sigue abriendo UEFN con el Launcher nuevo;
   5. qué devuelve `BuildAll` si el proyecto aún se está cargando.
   - **Respuestas (2026-12-13):** (1) las mismas herramientas y argumentos que `VerseToolset`, con el nombre nuevo; (2) `SceneGraphEditorSubsystem` para entidades y prefabs y `CreativeDeviceSubsystem` para dispositivos, que se colocan con `LevelToolset.AddToSceneFromAsset`; (3) publica las mismas herramientas, sin arrancar una sesión en la 44; (4) **pendiente**, necesita UEFN cerrado; (5) no probado con el proyecto cargando; con el editor ocupado rechaza la llamada.
+- [x] **P-42 · Publishing Report (REQ-154, REQ-156).** La documentación de Epic no se deja leer desde aquí y el MCP no lo publica. La ruta *Tools > Publishing Report* la ha dado el usuario. Hace falta abrirlo en UEFN 44 y anotar:
+  1. ~~qué comprueba y cómo nombra cada punto~~ *Visto en una captura del usuario (2026-12-15):* «Publishing Validation» revisa *Experimental Features*, *Memory Usage*, *Download Size*, *Asset Status* y *Cooked for Platforms*, y enseña el código privado (*Private Link Code*). Necesita una versión subida. REQ-152 adelanta los cuatro primeros, aunque de las funciones experimentales solo ve las de Verse; *Cooked for Platforms* solo lo da el informe. Con todo correcto dice «Passed, Ready to Publish» y da los valores de memoria y descarga; en la prueba solo salió la plataforma Windows;
+  2. si bloquea la publicación o solo avisa: *sin ver, porque no hubo fallos; se anotará cuando aparezca uno*;
+  3. si deja su resultado en el log: *no se ha visto en las líneas revisadas (2026-12-15). La memoria y la descarga salen iguales por el MCP; el resto se pide a la persona.*
+- [ ] **P-43 · Medidas en vivo (REQ-152, REQ-153).** Con una isla de prueba, comprobar:
+  1. ~~`FetchProjectSizeStats`~~ *Visto (2026-12-15):* tras subir una versión responde al momento. El valor del informe es `downloadSizeBytes` del módulo (5,77 MiB), no el de `cookedSize`. Falta un proyecto con dependencias;
+  2. *Spatial Profiler*: ~~leer métricas, presupuestos y zonas~~ *visto (2026-12-15), perfil Desktop: 16 de las 18 métricas tienen presupuesto (las de shaders cargados y texturas en streaming, no).* El usuario lo abrió desde el menú *Project*. Falta que la app inicie y pare el muestreo;
+  3. si `ValidateAssets` encuentra lo mismo que el *Publishing Report*;
+  4. si las funciones experimentales que no son de Verse se ven en el `.uefnproject`;
+  5. qué herramientas faltan en versiones anteriores a la 44.
 - [x] **P-41 · Cambios de la 5.9 Preview a la final (REQ-143, REQ-144).** Comparar toolsets, plugins y API de Python, y comprobar que Kimodo, splats y Fab siguen igual.
 
   *Cerrada (2026-12-13), en vivo con `PruebaUnreal59` (CL 61469031):*
