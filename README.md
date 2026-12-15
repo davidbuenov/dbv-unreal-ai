@@ -42,6 +42,7 @@
 - [Para desarrolladores](#usage)
 - [Usarlo desde otros agentes (MCP)](#mcp)
 - [Qué IA usar](./docs/IA.md)
+- [Manual de usuario](./docs/manual/README.md)
 - [Tests](#tests)
 - [Estructura del proyecto](#structure)
 - [Changelog](#changelog)

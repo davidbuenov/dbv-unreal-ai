@@ -42,6 +42,7 @@
 - [For developers](#usage)
 - [Use it from other agents (MCP)](#mcp)
 - [Which AI to use](./docs/IA.en.md)
+- [User manual (Spanish only)](./docs/manual/README.md)
 - [Tests](#tests)
 - [Project structure](#structure)
 - [Changelog](#changelog)

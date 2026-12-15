@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 195" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arr-u" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C2410C"/>
+    </marker>
+  </defs>
+  <rect width="860" height="195" rx="10" fill="#F8FAFC"/>
+  <text x="430" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#163A5F">Bucle cerrado de edición y compilación de Verse en UEFN</text>
+
+  <rect x="20" y="48" width="180" height="86" rx="7" fill="#FFFFFF" stroke="#6D28D9" stroke-width="1.5"/>
+  <text x="110" y="68" text-anchor="middle" font-size="10.2" font-weight="700" fill="#6D28D9">1. Consultar API real</text>
+  <text x="110" y="86" text-anchor="middle" font-size="9" fill="#475569">verse_reference (skill Epic)</text>
+  <text x="110" y="100" text-anchor="middle" font-size="9" fill="#475569">verse_api_search (digests)</text>
+  <text x="110" y="120" text-anchor="middle" font-size="8.5" font-weight="700" fill="#6D28D9">Scene Graph primero</text>
+
+  <rect x="232" y="48" width="180" height="86" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="322" y="68" text-anchor="middle" font-size="10.2" font-weight="700" fill="#2563EB">2. Proponer diff .verse</text>
+  <text x="322" y="86" text-anchor="middle" font-size="9" fill="#475569">Cambios en Content/*.verse</text>
+  <text x="322" y="100" text-anchor="middle" font-size="9" fill="#475569">revisados y aprobados</text>
+  <text x="322" y="120" text-anchor="middle" font-size="8.5" font-weight="700" fill="#2563EB">Escrito vía MCP UEFN</text>
+
+  <rect x="444" y="48" width="180" height="86" rx="7" fill="#FFFFFF" stroke="#C2410C" stroke-width="1.5"/>
+  <text x="534" y="68" text-anchor="middle" font-size="10.2" font-weight="700" fill="#C2410C">3. Compilar (BuildAll)</text>
+  <text x="534" y="86" text-anchor="middle" font-size="9" fill="#475569">BuildAll (MCP de UEFN)</text>
+  <text x="534" y="100" text-anchor="middle" font-size="9" fill="#475569">verifica sintaxis y tipos</text>
+  <text x="534" y="120" text-anchor="middle" font-size="8.5" font-weight="700" fill="#C2410C">0 errores = «Compila»</text>
+
+  <rect x="656" y="48" width="184" height="86" rx="7" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6"/>
+  <text x="748" y="68" text-anchor="middle" font-size="10.2" font-weight="700" fill="#15803D">4. Probar en Sesión</text>
+  <text x="748" y="86" text-anchor="middle" font-size="9" fill="#475569">Iniciar sesión · Push changes</text>
+  <text x="748" y="100" text-anchor="middle" font-size="9" fill="#475569">Leer LogVerse (ZZTEST)</text>
+  <text x="748" y="120" text-anchor="middle" font-size="8.5" font-weight="700" fill="#15803D">Verificado en isla real</text>
+
+  <line x1="200" y1="91" x2="228" y2="91" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-u)"/>
+  <line x1="412" y1="91" x2="440" y2="91" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-u)"/>
+  <line x1="624" y1="91" x2="652" y2="91" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-u)"/>
+
+  <!-- Bucle de error -->
+  <path d="M 534 134 L 534 166 L 322 166 L 322 138" fill="none" stroke="#C2410C" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arr-r)"/>
+  <text x="428" y="182" text-anchor="middle" font-size="9.2" font-weight="700" fill="#C2410C">Si hay errores → vuelven como «fichero:línea · código · mensaje» (hasta 5 intentos, siempre con tu permiso)</text>
+</svg>

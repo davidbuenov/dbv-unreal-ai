@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 250" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="860" height="250" rx="10" fill="#F8FAFC"/>
+  <text x="430" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#163A5F">Las tres vías para conectar una IA en DBV Unreal AI</text>
+
+  <!-- Tarjeta 1: Local -->
+  <rect x="20" y="44" width="260" height="190" rx="8" fill="#FFFFFF" stroke="#15803D" stroke-width="1.8"/>
+  <rect x="20" y="44" width="260" height="34" rx="8" fill="#15803D"/>
+  <rect x="20" y="66" width="260" height="12" fill="#15803D"/>
+  <text x="150" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">1. IA Local (100% Offline)</text>
+  <text x="34" y="100" font-size="10.2" font-weight="700" fill="#1E293B">Motores:</text>
+  <text x="34" y="116" font-size="9.8" fill="#475569">Ollama · LM Studio · llama.cpp</text>
+  <text x="34" y="140" font-size="10.2" font-weight="700" fill="#15803D">Privacidad: Máxima (nada sale del PC)</text>
+  <text x="34" y="158" font-size="10.2" font-weight="700" fill="#15803D">Coste: 0 € (usa tu GPU / RAM)</text>
+  <rect x="34" y="176" width="232" height="44" rx="5" fill="#F0FDF4" stroke="#BBF7D0"/>
+  <text x="150" y="194" text-anchor="middle" font-size="9.3" font-weight="700" fill="#166534">Ideal para empezar sin gastar</text>
+  <text x="150" y="209" text-anchor="middle" font-size="9" fill="#166534">o proyectos confidenciales sin internet.</text>
+
+  <!-- Tarjeta 2: Suscripción ACP -->
+  <rect x="300" y="44" width="260" height="190" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8"/>
+  <rect x="300" y="44" width="260" height="34" rx="8" fill="#2563EB"/>
+  <rect x="300" y="66" width="260" height="12" fill="#2563EB"/>
+  <text x="430" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">2. Tu Suscripción (Agentes ACP)</text>
+  <text x="314" y="100" font-size="10.2" font-weight="700" fill="#1E293B">Agentes CLI compatibles:</text>
+  <text x="314" y="116" font-size="9.8" fill="#475569">Claude Code · Antigravity · Codex</text>
+  <text x="314" y="130" font-size="9.8" fill="#475569">Copilot CLI · Gemini · Cursor · OpenCode</text>
+  <text x="314" y="152" font-size="10.2" font-weight="700" fill="#2563EB">Coste: Incluido en tu suscripción</text>
+  <rect x="314" y="176" width="232" height="44" rx="5" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="430" y="194" text-anchor="middle" font-size="9.3" font-weight="700" fill="#1E40AF">Recomendado para tareas complejas</text>
+  <text x="430" y="209" text-anchor="middle" font-size="9" fill="#1E40AF">Sin clave de API · Sesión propia por chat.</text>
+
+  <!-- Tarjeta 3: Cloud API -->
+  <rect x="580" y="44" width="260" height="190" rx="8" fill="#FFFFFF" stroke="#6D28D9" stroke-width="1.8"/>
+  <rect x="580" y="44" width="260" height="34" rx="8" fill="#6D28D9"/>
+  <rect x="580" y="66" width="260" height="12" fill="#6D28D9"/>
+  <text x="710" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">3. Nube con Clave de API</text>
+  <text x="594" y="100" font-size="10.2" font-weight="700" fill="#1E293B">Proveedores:</text>
+  <text x="594" y="116" font-size="9.8" fill="#475569">Anthropic · OpenAI · Google Gemini</text>
+  <text x="594" y="130" font-size="9.8" fill="#475569">OpenRouter (cientos de modelos)</text>
+  <text x="594" y="152" font-size="10.2" font-weight="700" fill="#6D28D9">Coste: Pago por uso (tokens)</text>
+  <rect x="594" y="176" width="232" height="44" rx="5" fill="#F5F3FF" stroke="#DDD6FE"/>
+  <text x="710" y="194" text-anchor="middle" font-size="9.3" font-weight="700" fill="#5B21B6">Claves en el llavero seguro del SO</text>
+  <text x="710" y="209" text-anchor="middle" font-size="9" fill="#5B21B6">Pregunta antes de enviar contexto la 1.ª vez.</text>
+</svg>

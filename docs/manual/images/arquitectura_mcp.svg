@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6D28D9"/>
+    </marker>
+  </defs>
+
+  <rect width="880" height="340" rx="10" fill="#F8FAFC"/>
+  <text x="440" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#163A5F">Arquitectura de conexión de DBV Unreal AI</text>
+
+  <!-- Columna Izquierda: IAs -->
+  <rect x="20" y="48" width="210" height="270" rx="8" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5"/>
+  <text x="125" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#163A5F">1. Tu Inteligencia Artificial</text>
+
+  <rect x="34" y="84" width="182" height="58" rx="6" fill="#FFFFFF" stroke="#15803D" stroke-width="1.2"/>
+  <text x="125" y="103" text-anchor="middle" font-size="11" font-weight="700" fill="#15803D">IA Local (100% offline)</text>
+  <text x="125" y="119" text-anchor="middle" font-size="9.5" fill="#475569">Ollama · LM Studio · llama.cpp</text>
+  <text x="125" y="133" text-anchor="middle" font-size="9" fill="#64748B">Sin coste por uso · Privacidad total</text>
+
+  <rect x="34" y="152" width="182" height="68" rx="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.2"/>
+  <text x="125" y="171" text-anchor="middle" font-size="11" font-weight="700" fill="#2563EB">Suscripción (Agentes ACP)</text>
+  <text x="125" y="187" text-anchor="middle" font-size="9.5" fill="#475569">Claude Code · Antigravity · Codex</text>
+  <text x="125" y="201" text-anchor="middle" font-size="9.5" fill="#475569">Copilot CLI · Gemini · Cursor</text>
+  <text x="125" y="214" text-anchor="middle" font-size="9" fill="#64748B">Usa tu cuenta habitual</text>
+
+  <rect x="34" y="230" width="182" height="56" rx="6" fill="#FFFFFF" stroke="#6D28D9" stroke-width="1.2"/>
+  <text x="125" y="249" text-anchor="middle" font-size="11" font-weight="700" fill="#6D28D9">API Cloud (pago por uso)</text>
+  <text x="125" y="265" text-anchor="middle" font-size="9.5" fill="#475569">Anthropic · OpenAI · Gemini</text>
+  <text x="125" y="279" text-anchor="middle" font-size="9" fill="#64748B">OpenRouter · Claves en llavero SO</text>
+
+  <!-- Columna Central: DBV Unreal AI -->
+  <rect x="285" y="48" width="290" height="270" rx="8" fill="#163A5F" stroke="#0F2942" stroke-width="1.5"/>
+  <text x="430" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">2. DBV Unreal AI (App Nativa Tauri)</text>
+  <text x="430" y="88" text-anchor="middle" font-size="9.5" fill="#BFDBFE">Centro de control, seguridad y biblioteca</text>
+
+  <rect x="303" y="102" width="254" height="44" rx="5" fill="#FFFFFF"/>
+  <text x="430" y="120" text-anchor="middle" font-size="10.5" font-weight="700" fill="#163A5F">Guardarraíles y Validación</text>
+  <text x="430" y="136" text-anchor="middle" font-size="9.2" fill="#475569">Permisos · Validador Python · Diffs · Deshacer</text>
+
+  <rect x="303" y="156" width="254" height="44" rx="5" fill="#FFFFFF"/>
+  <text x="430" y="174" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F766E">Biblioteca Local + Visor 3D + Memoria</text>
+  <text x="430" y="190" text-anchor="middle" font-size="9.2" fill="#475569">GLB · SPZ/PLY · FBX · WAV · memory.md / task.md</text>
+
+  <rect x="303" y="210" width="254" height="44" rx="5" fill="#FFFFFF"/>
+  <text x="430" y="228" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6D28D9">Orquestador de Trabajos y Costes</text>
+  <text x="430" y="244" text-anchor="middle" font-size="9.2" fill="#475569">Confirmación de créditos · Reanudación · Caja negra</text>
+
+  <rect x="303" y="264" width="254" height="40" rx="5" fill="#DBEAFE"/>
+  <text x="430" y="281" text-anchor="middle" font-size="10" font-weight="700" fill="#1E3A8A">Servidor MCP propio (--mcp stdio)</text>
+  <text x="430" y="296" text-anchor="middle" font-size="9" fill="#1E40AF">Conectable desde Claude Desktop, Cursor, etc.</text>
+
+  <!-- Columna Derecha: Unreal + Ecosistema -->
+  <rect x="630" y="48" width="230" height="140" rx="8" fill="#F0FDFA" stroke="#5EEAD4" stroke-width="1.5"/>
+  <text x="745" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#0F766E">3. Editores de Epic (Local)</text>
+
+  <rect x="644" y="82" width="202" height="46" rx="5" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.1"/>
+  <text x="745" y="100" text-anchor="middle" font-size="10.5" font-weight="700" fill="#163A5F">Unreal Engine 5.8.4 y 5.9</text>
+  <text x="745" y="116" text-anchor="middle" font-size="9.2" fill="#475569">MCP HTTP :8000+ · +280 tools · C++</text>
+
+  <rect x="644" y="136" width="202" height="42" rx="5" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.1"/>
+  <text x="745" y="153" text-anchor="middle" font-size="10.5" font-weight="700" fill="#163A5F">UEFN + Verse</text>
+  <text x="745" y="169" text-anchor="middle" font-size="9.2" fill="#475569">Scene Graph · BuildAll · Sesiones</text>
+
+  <rect x="630" y="200" width="230" height="118" rx="8" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.5"/>
+  <text x="745" y="221" text-anchor="middle" font-size="12" font-weight="700" fill="#6D28D9">4. Generadores y Catálogos</text>
+  <text x="745" y="241" text-anchor="middle" font-size="9.8" fill="#334155">• Tripo 3D v3 (Modelos, Rig, Anim)</text>
+  <text x="745" y="257" text-anchor="middle" font-size="9.8" fill="#334155">• World Labs Marble (Splats 3DGS)</text>
+  <text x="745" y="273" text-anchor="middle" font-size="9.8" fill="#334155">• Fab + Quixel Megascans (Gratis)</text>
+  <text x="745" y="289" text-anchor="middle" font-size="9.8" fill="#334155">• Kimodo (UE 5.9) · Audio SFX</text>
+  <text x="745" y="305" text-anchor="middle" font-size="9.8" fill="#334155">• Convai (MetaHumans con voz)</text>
+
+  <!-- Flechas -->
+  <line x1="230" y1="183" x2="281" y2="183" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arrow-blue)" marker-start="url(#arrow-blue)"/>
+  <text x="256" y="173" text-anchor="middle" font-size="8.5" font-weight="700" fill="#2563EB">Chat/ACP</text>
+
+  <line x1="575" y1="120" x2="626" y2="120" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arrow-teal)" marker-start="url(#arrow-teal)"/>
+  <text x="601" y="110" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0F766E">MCP HTTP</text>
+
+  <line x1="575" y1="256" x2="626" y2="256" stroke="#6D28D9" stroke-width="2.2" marker-end="url(#arrow-purple)" marker-start="url(#arrow-purple)"/>
+  <text x="601" y="246" text-anchor="middle" font-size="8.5" font-weight="700" fill="#6D28D9">APIs</text>
+</svg>

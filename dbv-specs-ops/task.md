@@ -53,6 +53,7 @@
   - **Siguiente versión (publicar islas de UEFN, `/spec` del 2026-12-15, §3.30; falta `/plan`):**
     - [x] P-42: *Publishing Report* visto antes y después de subir (2026-12-15). Capturas en `docs/manual/images/uefn_*.png`, con el código tapado.
     - [ ] P-43: tamaño y memoria comprobados (iguales que el informe); *Spatial Profiler* leído con un recorrido real; falta iniciar y parar el muestreo desde la app, y `ValidateAssets`.
+    - [x] REQ-156, solo el manual: `docs/manual/` pasa a ser el manual de usuario de la v0.9.0, con el tema 11 «Publicar tu isla de UEFN» (2026-12-15). Faltan el prompt de la IA, la ayuda de la app y las traducciones.
     - [ ] REQ-152 (revisión), REQ-153 (memoria y eficiencia), REQ-154 (guía), REQ-155 (ficha) y REQ-156 (IA y manuales).
   - **Siguiente versión (accesibilidad, anotado el 2026-12-13):** traído de `dbv-tauri-starter` `template-v0.7.0`; comprobado con axe en los 10 temas (`npm run test:e2e`, nuevo `a11y.e2e.mjs`), falta verlo en la app real:
     - [x] Sacar la casilla de cada fichero fuera del `<summary>` en `src/ai/reviewView.js`: un lector de pantalla no la anuncia. Al marcarla, conservar el foco y el fichero desplegado.

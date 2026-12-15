@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 210" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6D28D9"/>
+    </marker>
+  </defs>
+  <rect width="860" height="210" rx="10" fill="#F8FAFC"/>
+  <text x="430" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#163A5F">Flujo Kimodo: generar en UE 5.9 y usar en UE 5.8.4 o 5.9</text>
+
+  <!-- Paso 1 -->
+  <rect x="18" y="48" width="180" height="118" rx="8" fill="#FFFFFF" stroke="#6D28D9" stroke-width="1.6"/>
+  <text x="108" y="68" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6D28D9">1. Petición en español</text>
+  <text x="108" y="88" text-anchor="middle" font-size="9.3" fill="#334155">«Haz que Manny camine</text>
+  <text x="108" y="102" text-anchor="middle" font-size="9.3" fill="#334155">hacia delante y salude»</text>
+  <rect x="28" y="118" width="160" height="36" rx="4" fill="#F5F3FF"/>
+  <text x="108" y="134" text-anchor="middle" font-size="8.6" fill="#5B21B6">La IA lo traduce a inglés</text>
+  <text x="108" y="147" text-anchor="middle" font-size="8.6" fill="#5B21B6">en 3.ª persona + duration_s</text>
+
+  <!-- Paso 2 -->
+  <rect x="228" y="48" width="188" height="118" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.6"/>
+  <text x="322" y="68" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2563EB">2. Generación en UE 5.9</text>
+  <text x="322" y="88" text-anchor="middle" font-size="9.3" fill="#334155">Plugins Kimodo +</text>
+  <text x="322" y="102" text-anchor="middle" font-size="9.3" fill="#334155">AnimGenOffline (Epic)</text>
+  <rect x="238" y="118" width="168" height="36" rx="4" fill="#EFF6FF"/>
+  <text x="322" y="134" text-anchor="middle" font-size="8.6" font-weight="700" fill="#1E40AF">~10 s por animación</text>
+  <text x="322" y="147" text-anchor="middle" font-size="8.4" fill="#1E40AF">(Horneado con root motion)</text>
+
+  <!-- Paso 3 -->
+  <rect x="446" y="48" width="180" height="118" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6"/>
+  <text x="536" y="68" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F766E">3. Biblioteca (FBX)</text>
+  <text x="536" y="88" text-anchor="middle" font-size="9.3" fill="#334155">Pestaña «Animaciones»</text>
+  <text x="536" y="102" text-anchor="middle" font-size="9.3" fill="#334155">FBX + metadatos JSON</text>
+  <rect x="456" y="118" width="160" height="36" rx="4" fill="#F0FDFA"/>
+  <text x="536" y="134" text-anchor="middle" font-size="8.6" fill="#0F766E">Texto, semilla y frames</text>
+  <text x="536" y="147" text-anchor="middle" font-size="8.6" fill="#0F766E">Botón «Copiar texto»</text>
+
+  <!-- Paso 4 -->
+  <rect x="656" y="48" width="186" height="118" rx="8" fill="#FFFFFF" stroke="#15803D" stroke-width="1.6"/>
+  <text x="749" y="68" text-anchor="middle" font-size="10.5" font-weight="700" fill="#15803D">4. Usar en 5.8.4 o 5.9</text>
+  <text x="749" y="88" text-anchor="middle" font-size="9.3" fill="#334155">«Enviar a Unreal» elige</text>
+  <text x="749" y="102" text-anchor="middle" font-size="9.3" fill="#334155">el esqueleto por huesos</text>
+  <rect x="666" y="118" width="166" height="36" rx="4" fill="#F0FDF4"/>
+  <text x="749" y="134" text-anchor="middle" font-size="8.6" font-weight="700" fill="#166534">IK Retargeter automático</text>
+  <text x="749" y="147" text-anchor="middle" font-size="8.4" fill="#166534">De Manny a MetaHuman</text>
+
+  <!-- Flechas -->
+  <line x1="198" y1="107" x2="224" y2="107" stroke="#6D28D9" stroke-width="2" marker-end="url(#arr-k)"/>
+  <line x1="416" y1="107" x2="442" y2="107" stroke="#6D28D9" stroke-width="2" marker-end="url(#arr-k)"/>
+  <line x1="626" y1="107" x2="652" y2="107" stroke="#6D28D9" stroke-width="2" marker-end="url(#arr-k)"/>
+
+  <!-- Nota inferior -->
+  <rect x="18" y="176" width="824" height="24" rx="5" fill="#FEF3C7" stroke="#F59E0B"/>
+  <text x="430" y="192" text-anchor="middle" font-size="9.3" font-weight="600" fill="#92400E">En UE 5.8.4 la generación está bloqueada en código (NO_KIMODO_HERE): genera en 5.9 e importa desde la Biblioteca.</text>
+</svg>

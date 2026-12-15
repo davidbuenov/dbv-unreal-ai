@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 250" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#163A5F"/>
+    </marker>
+  </defs>
+  <rect width="860" height="250" rx="10" fill="#F8FAFC"/>
+  <text x="430" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#163A5F">Flujo completo de Assets: de la idea al nivel de Unreal Engine</text>
+
+  <!-- Origenes -->
+  <rect x="18" y="48" width="210" height="184" rx="8" fill="#F5F3FF" stroke="#A78BFA" stroke-width="1.5"/>
+  <text x="123" y="68" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5B21B6">Fuentes de contenido</text>
+  <text x="32" y="92" font-size="9.8" fill="#1E293B">◆ Tripo 3D (Texto / Imagen)</text>
+  <text x="32" y="114" font-size="9.8" fill="#1E293B">◆ World Labs Marble (3DGS)</text>
+  <text x="32" y="136" font-size="9.8" fill="#1E293B">◆ Sonidos (Local / 11Labs / FS)</text>
+  <text x="32" y="158" font-size="9.8" fill="#1E293B">◆ Kimodo (Animación UE 5.9)</text>
+  <text x="32" y="180" font-size="9.8" fill="#1E293B">◆ Fab &amp; Megascans (Gratis)</text>
+  <text x="32" y="202" font-size="9.8" fill="#1E293B">◆ Importar archivo o URL</text>
+  <text x="32" y="220" font-size="8.6" fill="#6D28D9">* «Mejorar con IA» antes de lanzar</text>
+
+  <!-- Biblioteca -->
+  <rect x="285" y="48" width="265" height="184" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8"/>
+  <rect x="285" y="48" width="265" height="30" rx="8" fill="#2563EB"/>
+  <rect x="285" y="68" width="265" height="10" fill="#2563EB"/>
+  <text x="417" y="68" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">Biblioteca Local Compartida</text>
+  <text x="300" y="98" font-size="9.8" font-weight="700" fill="#163A5F">Organizada en 5 pestañas:</text>
+  <text x="300" y="115" font-size="9.3" fill="#475569">Todos · Objetos · Escenarios · Sonidos · Anim.</text>
+  <line x1="300" y1="126" x2="535" y2="126" stroke="#E2E8F0"/>
+  <text x="300" y="144" font-size="9.6" fill="#1E293B">• Visor 3D Three.js (malla, rig, anim)</text>
+  <text x="300" y="162" font-size="9.6" fill="#1E293B">• Auto-Rigging + hasta 5 animaciones</text>
+  <text x="300" y="180" font-size="9.6" fill="#1E293B">• Preescucha de audio y ropa ajustada</text>
+  <text x="300" y="198" font-size="9.6" fill="#1E293B">• Persistente entre proyectos UE</text>
+  <text x="300" y="218" font-size="8.8" fill="#2563EB">Documentos/DBV Unreal AI/Library</text>
+
+  <!-- Unreal Engine -->
+  <rect x="610" y="48" width="232" height="184" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.8"/>
+  <rect x="610" y="48" width="232" height="30" rx="8" fill="#0F766E"/>
+  <rect x="610" y="68" width="232" height="10" fill="#0F766E"/>
+  <text x="726" y="68" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">«Enviar a Unreal» (1 clic)</text>
+  <text x="624" y="98" font-size="9.6" fill="#1E293B">• Modelos → /Game/DBV/Generated</text>
+  <text x="624" y="118" font-size="9.6" fill="#1E293B">• Mundos → Splat .spz + Colisión</text>
+  <text x="624" y="138" font-size="9.6" fill="#1E293B">• Sonidos → USoundWave / Cue</text>
+  <text x="624" y="158" font-size="9.6" fill="#1E293B">• Prendas → Sastre + Chaos Cloth</text>
+  <text x="624" y="178" font-size="9.6" fill="#1E293B">• Animaciones → Import + Retarget</text>
+  <text x="624" y="198" font-size="9.6" fill="#1E293B">• Fab → /Game/Fab/&lt;Título&gt;/</text>
+  <text x="624" y="218" font-size="8.8" font-weight="700" fill="#0F766E">Colocado delante de tu cámara</text>
+
+  <!-- Flechas -->
+  <line x1="228" y1="140" x2="281" y2="140" stroke="#163A5F" stroke-width="2.2" marker-end="url(#arr)"/>
+  <text x="255" y="130" text-anchor="middle" font-size="8.5" font-weight="700" fill="#163A5F">Descarga</text>
+
+  <line x1="550" y1="140" x2="606" y2="140" stroke="#163A5F" stroke-width="2.2" marker-end="url(#arr)"/>
+  <text x="578" y="130" text-anchor="middle" font-size="8.5" font-weight="700" fill="#163A5F">MCP</text>
+</svg>

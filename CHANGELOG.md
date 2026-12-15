@@ -26,6 +26,7 @@ y el proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 - **Se entiende qué está haciendo la IA (REQ-150):** en vez de decenas de líneas «unreal_call_tool», la conversación enseña una por tipo de acción, como «Colocar objetos en el nivel · 13», y la actualiza mientras trabaja. Al desplegarla ves qué tocó en cada llamada. Los fallos, que antes no salían en ningún sitio, se ven sin desplegar nada. Al acabar, un resumen de lo que ha cambiado. Vale para el asistente integrado y para cualquier agente, y no gasta tokens.
 - **Siempre se sabe si la IA está trabajando (REQ-151):** un indicador sobre el cuadro de texto gira mientras trabaja, con lo que hace, cuánto lleva y desde cuándo no da señales. También dice si espera tu respuesta, y a qué hora terminó, se detuvo o falló.
 - **Zoom con el teclado (REQ-145):** Ctrl y + o − (Cmd en Mac) agrandan o reducen toda la ventana.
+- **Manual de usuario (REQ-156):** la guía completa de la aplicación, en español, en [`docs/manual/`](./docs/manual/). Cubre desde la instalación hasta publicar una isla de UEFN, con el *Publishing Report* y las pruebas de memoria y rendimiento. Se compila con Typst y tiene una edición opcional con notas para quien imparte talleres.
 
 ### Corregido
 - **Pegar una imagen en Linux:** con muchas imágenes pegadas antes, la limpieza de la carpeta temporal podía borrar la que se acababa de pegar.

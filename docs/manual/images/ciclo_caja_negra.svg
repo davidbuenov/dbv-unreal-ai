@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 205" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#163A5F"/>
+    </marker>
+  </defs>
+  <rect width="860" height="205" rx="10" fill="#F8FAFC"/>
+  <text x="430" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#163A5F">Ciclo de depuración con la Caja Negra (medir antes de tocar nada)</text>
+
+  <!-- 5 pasos -->
+  <rect x="16" y="48" width="150" height="106" rx="7" fill="#FFFFFF" stroke="#163A5F" stroke-width="1.5"/>
+  <text x="91" y="68" text-anchor="middle" font-size="10.2" font-weight="700" fill="#163A5F">1. Planificar</text>
+  <text x="91" y="86" text-anchor="middle" font-size="9" fill="#475569">Describes el fallo.</text>
+  <text x="91" y="100" text-anchor="middle" font-size="9" fill="#475569">La IA propone qué</text>
+  <text x="91" y="114" text-anchor="middle" font-size="9" fill="#475569">señales grabar</text>
+  <text x="91" y="138" text-anchor="middle" font-size="8.6" font-weight="700" fill="#2563EB">session_plan</text>
+
+  <rect x="184" y="48" width="154" height="106" rx="7" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/>
+  <text x="261" y="68" text-anchor="middle" font-size="10.2" font-weight="700" fill="#B91C1C">2. Jugar y Marcar</text>
+  <text x="261" y="86" text-anchor="middle" font-size="9" fill="#475569">Juegas en PIE sin</text>
+  <text x="261" y="100" text-anchor="middle" font-size="9" fill="#475569">modificar el proyecto.</text>
+  <text x="261" y="114" text-anchor="middle" font-size="9" font-weight="700" fill="#B91C1C">Pulsa F10 al fallar</text>
+  <text x="261" y="138" text-anchor="middle" font-size="8.6" font-weight="700" fill="#B91C1C">session_start</text>
+
+  <rect x="356" y="48" width="154" height="106" rx="7" fill="#FFFFFF" stroke="#C2410C" stroke-width="1.5"/>
+  <text x="433" y="68" text-anchor="middle" font-size="10.2" font-weight="700" fill="#C2410C">3. Fiabilidad (gaps)</text>
+  <text x="433" y="86" text-anchor="middle" font-size="9" fill="#475569">Comprueba FPS bajos,</text>
+  <text x="433" y="100" text-anchor="middle" font-size="9" fill="#475569">pausas o tramos</text>
+  <text x="433" y="114" text-anchor="middle" font-size="9" fill="#475569">sin medición fiable.</text>
+  <text x="433" y="138" text-anchor="middle" font-size="8.6" font-weight="700" fill="#C2410C">Filtro anti-engaño</text>
+
+  <rect x="528" y="48" width="154" height="106" rx="7" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+  <text x="605" y="68" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0F766E">4. Analizar datos</text>
+  <text x="605" y="86" text-anchor="middle" font-size="9" fill="#475569">stillness · jumps</text>
+  <text x="605" y="100" text-anchor="middle" font-size="9" fill="#475569">oscillation · follow</text>
+  <text x="605" y="114" text-anchor="middle" font-size="9" fill="#475569">around_marks</text>
+  <text x="605" y="138" text-anchor="middle" font-size="8.6" font-weight="700" fill="#0F766E">session_analyze</text>
+
+  <rect x="700" y="48" width="144" height="106" rx="7" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6"/>
+  <text x="772" y="68" text-anchor="middle" font-size="10.2" font-weight="700" fill="#15803D">5. Corregir y Probar</text>
+  <text x="772" y="86" text-anchor="middle" font-size="9" fill="#475569">Cambio mínimo</text>
+  <text x="772" y="100" text-anchor="middle" font-size="9" fill="#475569">confirmado por datos</text>
+  <text x="772" y="114" text-anchor="middle" font-size="9" fill="#475569">y segunda grabación.</text>
+  <text x="772" y="138" text-anchor="middle" font-size="8.6" font-weight="700" fill="#15803D">Causa probada</text>
+
+  <line x1="166" y1="101" x2="180" y2="101" stroke="#163A5F" stroke-width="1.8" marker-end="url(#arr-b)"/>
+  <line x1="338" y1="101" x2="352" y2="101" stroke="#163A5F" stroke-width="1.8" marker-end="url(#arr-b)"/>
+  <line x1="510" y1="101" x2="524" y2="101" stroke="#163A5F" stroke-width="1.8" marker-end="url(#arr-b)"/>
+  <line x1="682" y1="101" x2="696" y2="101" stroke="#163A5F" stroke-width="1.8" marker-end="url(#arr-b)"/>
+
+  <rect x="16" y="168" width="828" height="24" rx="5" fill="#EFF6FF" stroke="#93C5FD"/>
+  <text x="430" y="184" text-anchor="middle" font-size="9.3" font-weight="600" fill="#1E3A8A">Salida estructurada: «Lo que notaste»  |  «Lo que dicen los datos»  |  «Conclusión» — Guardado en Saved/DBVUnrealAI/Sessions/</text>
+</svg>
