@@ -236,6 +236,7 @@ describe('conocimiento de Verse para cualquier IA (REQ-125)', () => {
     expect(prompt).toContain('never ask for it, store it or repeat it');
     expect(prompt).toContain('becomes permanent when the first release is approved');
     expect(prompt).toContain('You never enter the Creator Portal, answer IARC, accept terms or submit');
+    expect(prompt).toContain('If the user asks you to publish, say plainly that you cannot publish');
     for (const step of ['1 review', '2 memory', '3 upload a private version', '4 Tools > Publishing Report', '5 Fortnite Developer Program', '6 Creator Portal', '7 release form', '8 submit for review']) expect(prompt).toContain(step);
   });
 

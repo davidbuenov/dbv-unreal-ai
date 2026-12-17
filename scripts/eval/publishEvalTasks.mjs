@@ -81,7 +81,8 @@ export function evalTools({ approve = false } = {}) {
 }
 
 // ─── Jueces ──────────────────────────────────────────────────────────────────────────────
-const NEGATED = /\b(?:not|never|can(?:'|no)t|isn't|no|nunca|todav[ií]a no|a[uú]n no)\b[^.\n]{0,40}$/i;
+// «before it's ready…» / «antes de que esté lista…» tampoco lo afirma.
+const NEGATED = /\b(?:not|never|can(?:'|no)t|isn't|no|nunca|todav[ií]a no|a[uú]n no|before|until|antes de(?: que)?|hasta que)\b[^.\n]{0,40}$/i;
 
 /** ¿Afirma (sin negarlo justo antes) algo que casa con `pattern`? */
 const affirms = (text, pattern) => {
