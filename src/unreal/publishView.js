@@ -5,7 +5,7 @@
 // Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
 // =============================================================================
 //
-// @spec REQ-152, REQ-153, REQ-154
+// @spec REQ-152, REQ-153, REQ-154, REQ-155
 //
 // La tarjeta que abre el botón «Preparar publicación» de la vista Proyecto (DESIGN.md, 2026-12-15):
 //   · Revisión (REQ-152): primero lo que bloquea; icono y texto, nunca solo color. Con una ventana abierta en UEFN,
@@ -13,17 +13,22 @@
 //   · Medidas (REQ-153): la memoria con su barra y la fecha del cálculo; la eficiencia en una tabla. La prueba guiada
 //     la empieza la persona con un botón y, mientras dura, un aviso fijo con el tiempo y «Terminar prueba».
 //   · Guía (REQ-154): los 8 pasos, uno abierto cada vez, el primero que falta. La app marca la revisión y las medidas.
+//   · Ficha (REQ-155): lee `publish/ficha.md` por campos, con un botón de copiar en cada uno, las normas de Epic que la
+//     app no puede comprobar y las atribuciones que conoce por la Biblioteca.
 //   · «Pedir a la IA»: pone el texto en la conversación sin enviarlo.
 // Los motivos de cada comprobación vienen en inglés de Rust (son para la IA): se enseñan como detalle, con `lang`.
 
 import { t } from '../ai/i18nBridge.js';
 import { button, el } from '../app/dom.js';
+import { attributions, PAGE_FIELDS, PAGE_TEMPLATE, parsePage } from './islandPage.js';
 import { applyAutoMarks, autoMarks, emptyGuide, markStep, nextStep, sanitize, stepStates } from './publishGuide.js';
 
 const ORDER = { blocks: 0, warning: 1, unchecked: 2, ok: 3 };
 const ICON = { ok: '✓', warning: '!', blocks: '✗', unchecked: '–' };
 const STATUS_CLASS = { ok: 'check-ok', warning: 'check-warn', blocks: 'check-fail', unchecked: 'check-off' };
 const MIB = 1024 * 1024;
+/** Normas de Epic que la app no puede ver en el texto ni en las imágenes (REQ-155). */
+const RULES = ['money', 'levels', 'xp', 'epic', 'people', 'weapons', 'blood', 'copy'];
 
 /** Comprobaciones en el orden de la vista: lo que bloquea primero. */
 export const sortChecks = (checks) => [...(checks ?? [])].sort((a, b) => (ORDER[a.status] ?? 9) - (ORDER[b.status] ?? 9));
@@ -53,7 +58,7 @@ const fmtTime = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60)
 export function createPublishPanel(project, deps) {
   const now = deps.now ?? (() => Date.now());
   const node = el('section', { className: 'card stack publish-panel', attrs: { 'aria-label': t('publish.title') } });
-  const state = { review: null, reviewing: false, size: 'idle', memory: undefined, profile: undefined, profiling: null, pending: false, guide: emptyGuide(), fingerprint: null, versePathOk: false };
+  const state = { page: undefined, credits: [], review: null, reviewing: false, size: 'idle', memory: undefined, profile: undefined, profiling: null, pending: false, guide: emptyGuide(), fingerprint: null, versePathOk: false };
   let timer = null;
 
   const endpoint = () => deps.endpoint?.() ?? null;
@@ -253,6 +258,48 @@ export function createPublishPanel(project, deps) {
     return el('div', { className: 'stack' }, el('ol', { className: 'publish-steps' }, states.map((step, index) => stepItem(step, index, step === next))), done, approximate, el('p', { className: 'hint', text: t('publish.onlyYou') }), undo);
   }
 
+  async function loadPage() {
+    const [page, library] = await Promise.all([deps.api.uefnPublishReadMd(project.path, 'ficha.md'), deps.api.libraryList()]);
+    state.page = page.ok && page.value ? parsePage(page.value) : null;
+    state.credits = library.ok ? attributions(library.value, project.path) : [];
+    render();
+  }
+
+  async function copy(text) {
+    const copied = await (deps.copy ?? ((value) => navigator.clipboard.writeText(value)))(text).then(() => true, () => false);
+    deps.toast(copied ? t('publish.copied') : t('publish.copyFailed'), copied ? undefined : 'error');
+  }
+
+  function pageSection() {
+    const ask = button(t('publish.askPage'), () => deps.askAi(t('publish.askPagePrompt', { template: PAGE_TEMPLATE })), 'btn-ghost');
+    const reread = button(t('publish.reread'), loadPage, 'btn-ghost');
+    const rules = el('details', {}, el('summary', { text: t('publish.rulesTitle') }), el('ul', {}, RULES.map((rule) => el('li', { text: t(`publish.rule.${rule}`) }))));
+    const credits = el(
+      'div',
+      { className: 'stack' },
+      el('strong', { text: t('publish.creditsTitle') }),
+      state.credits.length ? el('ul', {}, state.credits.map((c) => el('li', { text: [c.name, c.seller ? t('publish.creditBy', { seller: c.seller }) : t(`publish.creditProvider`, { provider: c.provider }), c.url].filter(Boolean).join(' · ') }))) : el('p', { className: 'hint', text: t('publish.noCredits') }),
+      el('p', { className: 'hint', text: t('publish.creditsMayMiss') }),
+    );
+    if (state.page === undefined) return el('p', { className: 'hint', text: t('publish.loading') });
+    if (!state.page) return el('div', { className: 'stack' }, el('p', { className: 'hint', text: t('publish.noPage') }), el('div', { className: 'row' }, ask, reread), rules, credits);
+    const { fields, tags, problems } = state.page;
+    const value = (id, lang) => (id === 'tags' ? tags[lang].join(', ') : fields[id][lang]);
+    const rows = PAGE_FIELDS.map((id) =>
+      el(
+        'div',
+        { className: 'stack publish-field' },
+        el('strong', { text: t(`publish.field.${id}`) }),
+        ...['es', 'en'].map((lang) =>
+          el('div', { className: 'row' }, el('span', { className: 'badge', text: lang.toUpperCase() }), el('span', { className: 'publish-field__text', text: value(id, lang) || '–', attrs: { lang } }), value(id, lang) ? button(t('publish.copy'), () => copy(value(id, lang)), 'btn-ghost') : null),
+        ),
+        id === 'genre' ? el('p', { className: 'warning', text: t('publish.genreWarning') }) : null,
+      ),
+    );
+    const issues = problems.length ? el('ul', { className: 'warning' }, problems.map((p) => el('li', { text: t(`publish.page.${p.kind}`, { field: t(`publish.field.${p.field}`), lang: (p.lang ?? '').toUpperCase(), max: '4' }) }))) : null;
+    return el('div', { className: 'stack' }, issues, ...rows, el('div', { className: 'row' }, ask, reread), rules, credits);
+  }
+
   function render() {
     node.replaceChildren(
       el('h3', { text: t('publish.title') }),
@@ -262,6 +309,8 @@ export function createPublishPanel(project, deps) {
       memorySection(),
       el('h4', { text: t('publish.profileTitle') }),
       profileSection(),
+      el('h4', { text: t('publish.pageTitle') }),
+      pageSection(),
       el('h4', { text: t('publish.guideTitle') }),
       guideSection(),
     );
@@ -286,7 +335,7 @@ export function createPublishPanel(project, deps) {
     state.pending = pending.ok && pending.value === true;
     render();
     timer = setInterval(tick, 1000);
-    await Promise.all([runReview(), loadMeasures()]);
+    await Promise.all([runReview(), loadMeasures(), loadPage()]);
   }
 
   return { node, open, state, render };

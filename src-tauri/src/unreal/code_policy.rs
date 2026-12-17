@@ -71,7 +71,7 @@ pub fn code_path_problem(relative: &str) -> Option<String> {
     result
 }
 
-const UEFN_ALLOWED: &str = "only Verse files under Content/ (*.verse), documentation text (*.md, *.typ, *.txt, *.toml, *.bib, *.csv, *.svg) under dbv-unreal-ai/docs/** or docs/** and the *.md files at the project root can be changed in a UEFN project";
+const UEFN_ALLOWED: &str = "only Verse files under Content/ (*.verse), documentation text (*.md, *.typ, *.txt, *.toml, *.bib, *.csv, *.svg) under dbv-unreal-ai/docs/** or docs/**, the *.md files of dbv-unreal-ai/publish/ (island page and shot list) and the *.md files at the project root can be changed in a UEFN project";
 
 /// Motivo por el que la IA no puede cambiar `relative` en un proyecto UEFN, o `None` si puede. En UEFN el código es
 /// Verse y vive en `Content/`; los `.uasset` y `.umap` se cambian con las herramientas del editor. @spec REQ-127
@@ -85,7 +85,8 @@ pub fn uefn_code_path_problem(relative: &str) -> Option<String> {
     let allowed = match lower[0].as_str() {
         "content" => parts.len() > 1 && extension == "verse",
         "docs" => parts.len() > 1 && DOC_EXTENSIONS.contains(&extension.as_str()),
-        crate::project_memory::FOLDER => parts.len() > 2 && lower[1] == "docs" && DOC_EXTENSIONS.contains(&extension.as_str()),
+        // La ficha y la lista de tomas de la publicación (REQ-155, REQ-157): solo `.md` directos en `publish/`.
+        crate::project_memory::FOLDER => (parts.len() > 2 && lower[1] == "docs" && DOC_EXTENSIONS.contains(&extension.as_str())) || (parts.len() == 3 && lower[1] == "publish" && extension == "md"),
         _ => parts.len() == 1 && extension == "md",
     };
     let result = if outside {
@@ -192,6 +193,13 @@ mod tests {
         assert!(uefn_code_path_problem("Content/Map.umap").unwrap().contains("binary"));
         assert!(uefn_code_path_problem("Content/a.py").is_some());
         assert!(uefn_code_path_problem("Content/.hidden/a.verse").is_some());
+        // REQ-155, REQ-157: la ficha y la lista de tomas, y nada más de `publish/` (lo demás lo escribe la app).
+        for path in ["dbv-unreal-ai/publish/ficha.md", "dbv-unreal-ai/publish/capturas.md"] {
+            assert_eq!(uefn_code_path_problem(path), None, "{path}");
+        }
+        for path in ["dbv-unreal-ai/publish/guia.json", "dbv-unreal-ai/publish/tamano.json", "dbv-unreal-ai/publish/imagenes/a.md", "dbv-unreal-ai/publish/logo.png", "dbv-unreal-ai/publish/../a.md"] {
+            assert!(uefn_code_path_problem(path).is_some(), "{path}");
+        }
         // En un proyecto de UE, un .verse no se puede cambiar.
         assert!(code_path_problem("Content/a.verse").is_some());
     }

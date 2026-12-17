@@ -7,6 +7,7 @@
 //
 // @spec REQ-154
 //
+// También lee los `.md` de `publish/` que escribe la IA (`PUBLISH_MD`).
 // Guarda y lee el progreso de la guía (`GUIDE_FILE`, en la carpeta del proyecto) y da la huella del proyecto para saber
 // si cambió después de marcar los pasos 1 a 4. La lógica de los pasos vive en `src/unreal/publishGuide.js`.
 //   · Solo se escribe esa ruta fija: el comando no acepta rutas. Se guarda un objeto JSON de hasta `MAX_BYTES`.
@@ -19,6 +20,8 @@ use serde::Serialize;
 use serde_json::Value;
 
 pub const GUIDE_FILE: &str = "dbv-unreal-ai/publish/guia.json";
+/// Los `.md` de `publish/` que escribe la IA y lee la vista (REQ-155, REQ-157).
+pub const PUBLISH_MD: [&str; 2] = ["ficha.md", "capturas.md"];
 /// Una guía de 8 pasos ocupa menos de 2 KB: lo que pase de aquí no es una guía.
 const MAX_BYTES: usize = 64 * 1024;
 
@@ -70,6 +73,16 @@ pub fn save(project_dir: &Path, guide: &Value) -> Result<(), String> {
     crate::paths::replace_file(&file.with_extension("json.tmp"), &file, text.as_bytes()).map_err(|e| e.to_string())
 }
 
+/// Lee `publish/<name>` si es uno de `PUBLISH_MD`; `None` si no existe. @spec REQ-155, REQ-157
+pub fn read_md(project_dir: &Path, name: &str) -> Result<Option<String>, String> {
+    if !PUBLISH_MD.contains(&name) {
+        return Err(format!("only {} can be read from dbv-unreal-ai/publish/", PUBLISH_MD.join(", ")));
+    }
+    let file = project_dir.join("dbv-unreal-ai/publish").join(name);
+    let text = std::fs::read_to_string(&file).ok();
+    Ok(text)
+}
+
 #[cfg(test)]
 mod tests {
     use serde_json::json;
@@ -99,6 +112,18 @@ mod tests {
         assert!(save(&dir, &json!({ "big": "x".repeat(MAX_BYTES) })).is_err());
         std::fs::write(dir.join(GUIDE_FILE), "[]").unwrap();
         assert_eq!(load(&dir), None);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn solo_lee_la_ficha_y_la_lista_de_tomas() {
+        let dir = std::env::temp_dir().join(format!("dbv-guide-md-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("dbv-unreal-ai/publish")).unwrap();
+        std::fs::write(dir.join("dbv-unreal-ai/publish/ficha.md"), "# Ficha").unwrap();
+        assert_eq!(read_md(&dir, "ficha.md").unwrap().as_deref(), Some("# Ficha"));
+        assert_eq!(read_md(&dir, "capturas.md").unwrap(), None);
+        assert!(read_md(&dir, "../../secret.md").is_err());
+        assert!(read_md(&dir, "guia.json").is_err());
         let _ = std::fs::remove_dir_all(&dir);
     }
 

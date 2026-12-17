@@ -30,6 +30,8 @@ function fakeApi(overrides = {}) {
     uefnPublishGuideLoad: vi.fn(async () => ok(null)),
     uefnPublishGuideSave: vi.fn(async () => ok(null)),
     uefnPublishFingerprint: vi.fn(async () => ok({ key: 'files:1', approximate: true })),
+    uefnPublishReadMd: vi.fn(async () => ok('## Título\n### ES\nCumbre\n### EN\nSummit\n## Género\nCarreras\n')),
+    libraryList: vi.fn(async () => ok([{ name: 'Rocas', provider: 'fab', output: { sellerName: 'Studio' }, sentTo: [{ project: 'D:/Islas/Test/Test.uefnproject' }] }])),
     ...overrides,
   };
 }
@@ -118,6 +120,25 @@ describe('vista de publicación (REQ-152, REQ-153, REQ-154)', () => {
     const api = fakeApi({ uefnPublishGuideLoad: vi.fn(async () => ok(guide)) });
     await mount(api);
     expect(api.uefnPublishGuideSave.mock.calls.at(-1)[1].steps.review.done).toBe(false);
+  });
+
+  it('la ficha se copia por campo, avisa del género y lista las atribuciones', async () => {
+    // @spec REQ-155
+    const copy = vi.fn(async () => {});
+    const { panel, deps } = await mount(fakeApi(), { copy });
+    expect(panel.node.textContent).toContain('30 días');
+    expect(panel.node.textContent).toContain('Falta «Descripción» en ES');
+    expect(panel.node.textContent).toContain('Rocas · de Studio');
+    [...panel.node.querySelectorAll('.publish-field button')].find((b) => b.textContent === 'Copiar').click();
+    await vi.waitFor(() => expect(copy).toHaveBeenCalledWith('Cumbre'));
+    [...panel.node.querySelectorAll('button')].find((b) => b.textContent === 'Pedir a la IA la ficha').click();
+    expect(deps.askAi.mock.calls.at(-1)[0]).toContain('## Etiquetas');
+  });
+
+  it('sin ficha lo dice y ofrece pedirla a la IA', async () => {
+    // @spec REQ-155
+    const { panel } = await mount(fakeApi({ uefnPublishReadMd: vi.fn(async () => ok(null)) }));
+    expect(panel.node.textContent).toContain('Aún no hay ficha');
   });
 
   it('la guía marca sola la revisión y las medidas, y abre el primer paso que falta', async () => {

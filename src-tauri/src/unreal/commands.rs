@@ -700,6 +700,12 @@ pub fn uefn_publish_profile_pending(project: String) -> bool {
     super::uefn::profiler::saved_state(&project_dir(&project)).is_some()
 }
 
+/// La ficha (`ficha.md`) o la lista de tomas (`capturas.md`) de `publish/`, o `None` si no existe. @spec REQ-155, REQ-157
+#[tauri::command]
+pub fn uefn_publish_read_md(project: String, name: String) -> Result<Option<String>, UnrealError> {
+    super::uefn::publish_guide::read_md(&project_dir(&project), &name).map_err(UnrealError::Protocol)
+}
+
 /// Progreso guardado de la guía de publicación. @spec REQ-154
 #[tauri::command]
 pub fn uefn_publish_guide_load(project: String) -> Option<Value> {
