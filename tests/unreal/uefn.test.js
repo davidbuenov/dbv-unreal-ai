@@ -203,9 +203,9 @@ describe('conocimiento de Verse para cualquier IA (REQ-125)', () => {
     expect(prompt).toContain('verse_api_search');
   });
 
-  it('el prompt vale para la 43 y la 44, y solo cita toolsets que existen', () => {
+  it('el prompt vale para la 43, la 44.00 y la 44.10, y solo cita toolsets que existen', () => {
     // @spec REQ-142
-    const published = ['uefn-43.10', 'uefn-44.00'].map((version) => readFileSync(`tests/fixtures/unreal-mcp/${version}/list_toolsets.response.json`, 'utf8')).join('');
+    const published = ['uefn-43.10', 'uefn-44.00', 'uefn-44.10'].map((version) => readFileSync(`tests/fixtures/unreal-mcp/${version}/list_toolsets.response.json`, 'utf8')).join('');
     const cited = uefnPrompt({}).match(/\b\w+\.\w+(?:Toolset|Subsystem)\b/g);
     expect(cited).toEqual(expect.arrayContaining(['SolarisEditor.VerseSourceEditorSubsystem', 'VerseToolset.VerseToolset', 'EntityEditor.SceneGraphEditorSubsystem', 'CreativeDeviceTools.CreativeDeviceSubsystem']));
     expect(cited.filter((name) => !published.includes(name))).toEqual([]);

@@ -1,0 +1,217 @@
+# Cambios del MCP del editor
+
+- Antes: `6.0.0-61638074` (2026-12-17T08:49:14+00:00)
+- Después: `6.0.0-61568780` (2026-12-17T11:30:57+00:00), 106 toolsets
+- Rama: `//Fortnite/Release-44.00` → `//Fortnite/Release-44.10`
+
+## Crítico: lo usa la app y ha cambiado o desaparecido
+- Toolset **desaparecido**: `ConsoleToolset.LogsToolset` — **lo usa la app**
+
+## Otros cambios en lo que ya existía
+- Toolset **desaparecido**: `CaptureManagerToolset.CaptureManagerDeviceTools`
+- Toolset **desaparecido**: `CaptureManagerToolset.CaptureManagerIngestTools`
+- Toolset **desaparecido**: `MetaHumanAnimatorToolset.MetaHumanAnimatorExportTools`
+- Toolset **desaparecido**: `MetaHumanAnimatorToolset.MetaHumanAnimatorIdentityTools`
+- Toolset **desaparecido**: `MetaHumanAnimatorToolset.MetaHumanAnimatorPerformanceTools`
+- Toolset **desaparecido**: `MetaHumanCalibrationProcessingToolset.MetaHumanCalibrationTools`
+- Toolset **desaparecido**: `MetaHumanDepthGeneratorToolset.MetaHumanDepthGeneratorTools`
+- Toolset **desaparecido**: `WidgetAnimationToolset.WidgetAnimationToolset`
+- `CrashDiagnosticsToolset.CrashDiagnosticsToolset.GetCrashDetails`: respuesta: campos nuevos ['engineVersion', 'knownIssues']
+- `EditorToolset.LevelToolset.LoadActors` **desaparecida**
+- `EditorToolset.LevelToolset.UnloadActors` **desaparecida**
+- `EditorToolset.ObjectToolset.SetProperties`: parámetro `bOverrideUnchangedValues` nuevo — **la usa la app**
+- `EntityEditor.SceneGraphEditorSubsystem.ListEntities`: parámetro `tagFilter` nuevo
+- `ValkyrieEditor.ValkyrieProjectSize.FetchProjectSizeStats`: respuesta: campos nuevos ['sizeSource'] — **la usa la app**
+- `ValkyrieEditor.ValkyrieRevisionControl.GetRevisionControlStatus`: acceso execute → read — **la usa la app**
+
+## Nuevo (candidatos a especificar)
+- Toolset nuevo: `CaptureManagerDeviceBlueprint.CaptureManagerDeviceBlueprintLibrary` — DiscoverDevices, DownloadDeviceTakes, ListDeviceTakes
+- Toolset nuevo: `CaptureManagerIngestBlueprint.CaptureManagerIngestBlueprintLibrary` — IngestCalibrationFile, ScanForTakes, StartLiveLinkFaceIngest, StartMonoVideoIngest, StartStereoVideoIngest, StartTakeArchiveIngest
+- Toolset nuevo: `Engine.LogSubsystem` — GetLogCategories, GetLogEntries, GetVerbosity, SetVerbosity
+- Toolset nuevo: `Engine.WorldPartitionBlueprintLibrary` — PinActors, UnpinActors
+- Toolset nuevo: `EntitySequencerEditor.MovieSceneVerseEventSectionExtensions` — AddVerseEventKey, GetVerseEndpoints, GetVerseEventKeys, RemoveVerseEventKey, SetVerseEventKeyEndpoint
+- Toolset nuevo: `FortMcpBackendToolset.FortMcpBackendToolset` — ListBackends, SetBackend
+- Toolset nuevo: `GameplayCamerasEditor.GameplayCamerasEditorSubsystem` — AddCameraParameterTrack, GetKeyableCameraParameters
+- Toolset nuevo: `MetaHumanAnimatorScripting.MetaHumanAnimatorScriptingSubsystem` — AddIdentityTeethPose, ConformIdentityFace, CreateIdentityFromFootage, CreateIdentityFromMesh, ExportPerformanceAnimationSequence, FitIdentityTeeth, GenerateAnimationFromAudio, GenerateAnimationFromFootage, GenerateIdentityRig, GetAnimationCurveNames, GetCurvesMissingFromSkeleton, GetExportCapabilities, GetHeadPoses, GetMarkerCurves, GetProcessingReadiness, InspectFootageForPerformance, InspectIdentity, PrepareIdentityForPerformance, ProcessPerformance, PromoteAndTrackCameraFrame, PromoteAndTrackFrame, RemovePart, ResetTemplateMesh, SetMarkerCurvePoints, SetMarkerCurveState
+- Toolset nuevo: `MetaHumanCalibrationGenerator.MetaHumanCalibrationAutoFrameSelector` — ProposeCalibrationFrames
+- Toolset nuevo: `MetaHumanCalibrationGenerator.MetaHumanCalibrationGenerator` — DetectCalibrationBoard, GenerateCalibration, LoadBoardConfig, SaveBoardConfig
+- Toolset nuevo: `MetaHumanDepthGenerator.MetaHumanDepthGenerator` — GenerateFootageDepth
+- Toolset nuevo: `PerfToolset.MemoryToolset` — GetProcessMemory
+- Toolset nuevo: `SequenceValidator.SequenceValidatorSubsystem` — GetValidationRules, ValidateSequence
+- Toolset nuevo: `SequencerAnimTools.SequencerAnimToolsEditorLibrary` — AreMotionTrailsVisible, ClearMotionTrailOffset, ClearMotionTrailSpace, FrameTimePosingRangeOnSelectedKeys, GetMotionTrailSettings, GetPinnedMotionTrails, GetTimePosingRange, GetTimePosingSettings, GetTimePosingWeight, IsEditPivotToolActive, IsTimePosingActive, PinActorMotionTrail, PinControlRigMotionTrail, PinSelectedMotionTrails, PinSocketMotionTrail, SetEditPivotToolActive, SetMotionTrailOffset, SetMotionTrailSettings, SetMotionTrailSpace, SetMotionTrailsVisible, SetTimePosingActive, SetTimePosingRange, SetTimePosingSettings, TimePoseActorWorldTransform, TimePoseControlRigWorldTransform, TransformActorsAboutPivot, UnpinAllMotionTrails, UnpinMotionTrail, UnpinSelectedMotionTrails
+- Toolset nuevo: `SequencerScripting.MovieSceneTimeWarpExtensions` — GetCustomTimeWarpClass, GetSectionPlayRate, GetTimeWarpClasses, GetTimeWarpType, SetCustomTimeWarp, SetSectionPlayRate
+- Toolset nuevo: `TemplateSequenceEditor.TemplateSequenceEditorSubsystem` — GetBoundActorClass
+- Toolset nuevo: `UnrealEd.EditorActorSubsystem` — GetActorsForActorDescs
+- Toolset nuevo: `ValkyrieEditor.ValkyrieLocalizationToolset` — ExportLocalization, GetAutoLocalizationSettings, GetLocalizationSettings, RunAutoLocalization, SetAutoLocalizationSettings, SetLocalizationSettings
+- Toolset nuevo: `ValkyrieEditor.ValkyrieTeamToolset` — CreateTeam, DeleteTeam, ListTeams
+- Toolset nuevo: `WidgetExecutor.WidgetExecutorSubsystem` — ActivateWindow, AnalogInput, Click, CloseWindow, Drag, Focus, GetInputState, HitTest, Hover, KeyDown, KeyUp, MouseDown, MouseMove, MouseUp, PressKey, ReleaseHeldInput, ResizeWindow, Screenshot, Scroll, SelectOption, TouchEnd, TouchMove, TouchStart, Type
+- Herramienta nueva: `EditorToolset.EditorAppToolset.ShowObject` (write) — Shows an object to the user. An actor in the editor's level is framed in the level viewport, and a Blueprint's class,
+- Herramienta nueva: `EditorToolset.LevelToolset.SaveCurrentLevel` (write) — Saves the current level together with its unsaved external packages, such as One File Per Actor (OFPA) actors
+- Herramienta nueva: `EntityEditor.SceneGraphEditorSubsystem.AddEntityTags` (write) — Adds Verse tags, creating the entity's tag data if needed. Ancestors of an added tag stay stored.
+- Herramienta nueva: `EntityEditor.SceneGraphEditorSubsystem.GetEntityTags` (read) — The Verse tags stored on an entity.
+- Herramienta nueva: `EntityEditor.SceneGraphEditorSubsystem.IsSceneGraphEnabled` (read) — Whether Scene Graph is enabled for the plugin that holds some content, which decides whether Verse there can use it,
+- Herramienta nueva: `EntityEditor.SceneGraphEditorSubsystem.ListAssetComponentTypes` (read) — List the kinds of asset that enter the Scene Graph through a component class Verse generates for each asset, and the
+- Herramienta nueva: `EntityEditor.SceneGraphEditorSubsystem.RemoveEntityTags` (write) — Removes Verse tags. Each tag and its descendants are removed in order, then its parent is re-added if it is not
+- Herramienta nueva: `EntityEditor.SceneGraphEditorSubsystem.SaveEntities` (write) — Save the files of entities that each have a file of their own, whether or not they have unsaved changes.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.ClearSelectionRange` (write) — Clear the focused sequence's selection range as an undoable step, as Clear Selection Range in the time slider does, including on a read-only sequence. Raises wh
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.GetTrackFilterText` (read) — Gets the filter bar's search text. Raises an error when no Sequencer is open.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.HasSelectionRange` (read) — Whether the focused sequence has a selection range. When it does not, the selection range start and end are both 0.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary.SetTrackFilterText` (write) — Sets the filter bar's search text, as typing in the search box does. An empty string clears it. Raises an error when no Sequencer is open.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.AddNodesToNodeGroup` (write) — Add folders, object bindings, tracks or track rows to a Sequencer Group of the focused sequence, as the Group Manager offers. A node already in the group stays 
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.CloseCinematicViewport` (write) — Switch every Cinematic Viewport back to the type its slot had before OpenCinematicViewport switched it, or to
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.CollapseAllCurveEditorNodes` (write) — Collapse every item in the active Sequencer's open Curve Editor tree.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.CreateNodeGroup` (write) — Create a Sequencer Group in the focused sequence holding Nodes, which may be empty. Nodes must be folders, object bindings, tracks or track rows, as the Group M
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.DeleteNodeGroup` (write) — Delete a Sequencer Group of the focused sequence
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.ExpandAllCurveEditorNodes` (write) — Expand every item in the active Sequencer's open Curve Editor tree.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.FrameAllCurves` (write) — Frame the active Sequencer's open Curve Editor on its time bounds and the values of every curve shown.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.FrameCurveEditorSelection` (write) — Frame the keys selected in the active Sequencer's open Curve Editor.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.GetActiveCinematicViewport` (read) — The active Cinematic Viewport, or the first one in the level editor's viewport order, by tab then slot, when
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.GetCurveEditorPinnedChannels` (read) — Return the channels whose curves are pinned in the active Sequencer's Curve Editor.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.GetCurveEditorViewMode` (read) — Report how the active Sequencer's Curve Editor lays out its curves.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.GetEmulatedNetworkMask` (read) — The network mode the active Sequencer's root sequence emulates during playback. Session state; not saved with the sequence.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.GetEnabledFilmOverlayFrames` (read) — The frame overlays currently enabled
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.GetFilmOverlay` (read) — The composition overlay of a Cinematic Viewport, or None when it shows none. Raises when the viewport is not open.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.GetFilmOverlayFrameNames` (read) — Names of the frame overlays, such as TitleSafe and LetterBox, any number of which every Cinematic Viewport shows at once
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.GetFilmOverlayFrameTint` (read) — The color a frame overlay draws with. Raises when the name is unknown.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.GetFilmOverlayNames` (read) — Names of the composition overlays a Cinematic Viewport shows one of at a time, such as Grid3x3
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.GetFilmOverlayTint` (read) — The tint a Cinematic Viewport applies to the composition overlay it shows. Raises when the viewport is not open.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.GetHiddenNodes` (read) — Nodes hidden through SetNodeHidden, without the descendants hidden with them
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.GetIsolatedNodes` (read) — Nodes isolated through SetNodeIsolated, without the descendants shown with them
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.GetLetterboxAspectRatio` (read) — The width and height terms of the ratio the LetterBox frame overlay masks the viewport to, as X and Y, as the Film Overlay menu shows them
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.GetNodeGroupName` (read) — Get Node Group Name
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.GetNodeGroupNodes` (read) — The members of a Sequencer Group that the outliner currently shows with a unique path, in tree order
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.GetNodeGroupPaths` (read) — Every node path stored in a Sequencer Group, in stored order, including paths of nodes the outliner no longer shows
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.GetNodeGroups` (read) — The Sequencer Groups of the focused sequence, as the Group Manager lists them
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.GetOpenCinematicViewports` (read) — The Cinematic Viewports the level editor shows, in its viewport order, by tab then slot
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.GetPlaybackContext` (read) — Get the world and actor the open Level Sequence editor currently evaluates in. Raises when no Level Sequence editor is open.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.GetPlaybackContextOptions` (read) — List the worlds and actors the open Level Sequence editor can evaluate in, as its world picker does. Raises when no Level Sequence editor is open.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.GetSafeFrameSize` (read) — The inset of a safe frame overlay as a percentage of the viewport. Raises when the name is not a safe frame.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.IsCinematicViewportOpen` (read) — Whether a level editor viewport is currently a Cinematic Viewport
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.IsCurvePinned` (read) — Report whether a channel's curve is pinned in the active Sequencer's Curve Editor.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.IsFilmOverlayFrameEnabled` (read) — Whether a frame overlay is enabled. Raises when the name is unknown.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.IsNodeGroupFilterEnabled` (read) — Whether the outliner is filtered to the members of a Sequencer Group
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.IsNodeHidden` (read) — Whether the node is hidden, through SetNodeHidden on it or on an ancestor
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.IsNodeIsolated` (read) — Whether the node is isolated, through SetNodeIsolated on it or on an ancestor
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.OpenCinematicViewport` (write) — Switch the active level editor viewport to the Cinematic Viewport type unless one is already open, which
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.PinCurve` (write) — Pin or unpin a channel's curve in the active Sequencer's open Curve Editor tree, as the pin button on the channel's row does (for every section on that track ro
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.RemoveNodePathsFromNodeGroup` (write) — Remove stored node paths from a Sequencer Group of the focused sequence without resolving them, so paths of deleted nodes can be cleared. A path that is not in 
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.RemoveNodesFromNodeGroup` (write) — Remove nodes from a Sequencer Group of the focused sequence. A node that is not in the group is left alone.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.ReorderNodes` (write) — Place nodes among their siblings in the order given, as the outliner's Sort by Selection Order does, storing the result in their
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.ResetPlaybackContext` (write) — Let the open Level Sequence editor choose its world automatically again, from the auto-bind to PIE and Simulate settings.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.SetCurveEditorViewMode` (write) — Set how the active Sequencer's Curve Editor lays out its curves.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.SetEmulatedNetworkMask` (write) — Set the network mode the active Sequencer's root sequence emulates during playback and recompile to match. Raises when no Sequencer is open or the mask is None.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.SetEmulatedNetworkMaskAsync` (write) — Set the network mode the active Sequencer's root sequence emulates during playback and wait for evaluation.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.SetFilmOverlay` (write) — Show one of GetFilmOverlayNames in a Cinematic Viewport, or None for no composition overlay. Raises when the
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.SetFilmOverlayFrameEnabled` (write) — Enable or disable a frame overlay, which every Cinematic Viewport shows while it is enabled. Raises when the name is unknown.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.SetFilmOverlayFrameTint` (write) — Set the color a frame overlay draws with. Raises when the name is unknown.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.SetFilmOverlayTint` (write) — Set the tint a Cinematic Viewport applies to the composition overlay it shows, like the Film Overlay menu's
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.SetLetterboxAspectRatio` (write) — Set the width and height terms of the ratio the LetterBox frame overlay masks the viewport to. Raises when either term is outside the range the Film Overlay men
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.SetNodeGroupFilterEnabled` (write) — Filter the outliner to the members of a Sequencer Group, as the Group Manager's filter toggle does, or stop filtering on it. The filter is editor state and is n
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.SetNodeGroupName` (write) — Rename a Sequencer Group of the focused sequence. Name is stored without surrounding whitespace and must not be blank. Renaming to the current name changes noth
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.SetNodeHidden` (write) — Hide nodes from the outliner, or show nodes hidden this way again. Hiding a node hides its descendants with it.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.SetNodeIsolated` (write) — Isolate nodes so the outliner shows only isolated nodes with their ancestors and descendants, or stop isolating them
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.SetPlaybackContext` (write) — Evaluate the open Level Sequence editor in World, previewing through Client, which must match one of
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.SetSafeFrameSize` (write) — Set the inset of a safe frame overlay, from 1 to 99 percent of the viewport. Raises when the name is not
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.ShowAllNodes` (write) — Show every hidden and isolated node again, as the filter bar's Show All Tracks does
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.SortAllCurveEditorNodes` (write) — Sort the items of the active Sequencer's open Curve Editor tree.
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.SortAllNodes` (write) — Sort every node by type and then by label, discarding stored sorting orders, as Sequencer's Sort All Nodes command does
+- Herramienta nueva: `LevelSequenceEditor.LevelSequenceEditorSubsystem.SortNodesByStartTime` (write) — Sort nodes among their siblings by the start of their earliest section, as the outliner's Sort by Start Time does, storing the
+- Herramienta nueva: `MVVMToolset.MVVMToolset.AddListViewViewModelExtension` (write) — Adds a Viewmodel Extension to a list view (ListView, TileView or TreeView) and sets its Entry Viewmodel, like the Details
+- Herramienta nueva: `MVVMToolset.MVVMToolset.AddPanelViewModelExtension` (write) — Adds a Viewmodel Extension to an empty panel and sets its Entry Widget Class and Entry Viewmodel, like the Details panel's
+- Herramienta nueva: `MVVMToolset.MVVMToolset.GetWidgetPreviewActive` (read) — Reads the View Bindings design-time preview toggle state for a WidgetBlueprint.
+- Herramienta nueva: `MVVMToolset.MVVMToolset.ListWidgetViewModelExtensions` (read) — List the Viewmodel Extensions of the panels and list views in the WidgetBlueprint's widget tree.
+- Herramienta nueva: `MVVMToolset.MVVMToolset.ReadPreviewWidgetProperty` (read) — Exports a property value from the live design-time preview widget of an open WidgetBlueprint
+- Herramienta nueva: `MVVMToolset.MVVMToolset.SetConversionFunctionArgumentPath` (write) — Binds an input pin of a binding's conversion function to a property path, so the conversion function reads that property's
+- Herramienta nueva: `MVVMToolset.MVVMToolset.SetEventBindingArgumentPath` (write) — Binds an input pin of an event binding to a property path, so the event sends that property's value, then recompiles the
+- Herramienta nueva: `MVVMToolset.MVVMToolset.SetWidgetPreviewActive` (write) — Turns the View Bindings design-time preview on or off for a WidgetBlueprint, exactly like the
+- Herramienta nueva: `SequencerScripting.MovieSceneFolderExtensions.GetSortingOrder` (read) — Get the sorting order of the given folder. A negative value means the folder has no custom order and compares by name with sibling folders.
+- Herramienta nueva: `SequencerScripting.MovieSceneFolderExtensions.SetSortingOrder` (write) — Set the sorting order of the given folder. Siblings that each have a custom order sort by it, with higher values further down the list. A sibling folder with a 
+- Herramienta nueva: `SequencerScripting.MovieScenePropertyTrackExtensions.GetEnumTrackEnum` (read) — Get the enum whose values an enum track animates, or None when it has not been set. Raises if the enum is hidden in this editor.
+- Herramienta nueva: `SequencerScripting.MovieScenePropertyTrackExtensions.SetEnumTrackEnum` (write) — Set the enum whose values an enum track animates, including on its existing sections. Keys are entry values,
+- Herramienta nueva: `SequencerScripting.MovieSceneSectionExtensions.AddChannelOverride` (write) — Override the named channel with a new override of OverrideClass, replacing any existing override. The channel's keys are kept.
+- Herramienta nueva: `SequencerScripting.MovieSceneSectionExtensions.ClearSkeletalAnimationMatch` (write) — Remove the section's match offsets and reset its match bone.
+- Herramienta nueva: `SequencerScripting.MovieSceneSectionExtensions.GetChannelOverrideClass` (read) — Get the class of the named channel's override, or None when the channel is not overridden.
+- Herramienta nueva: `SequencerScripting.MovieSceneSectionExtensions.GetChannelOverrideClasses` (read) — List the override classes that can replace the named channel, such as the float or double Perlin noise class. A float section's only channel is unnamed (None).
+- Herramienta nueva: `SequencerScripting.MovieSceneSectionExtensions.GetOriginOverrideMask` (read) — Get the transform channels a shot or subsequence section's origin override animates. Scale and weight are always false.
+- Herramienta nueva: `SequencerScripting.MovieSceneSectionExtensions.GetOverriddenChannelNames` (read) — List the names of the section's channels that are replaced by a procedural override, such as Perlin noise.
+- Herramienta nueva: `SequencerScripting.MovieSceneSectionExtensions.GetPerlinNoiseParams` (read) — Get the noise parameters of a channel overridden with Perlin noise. Frequency is in peaks per second and Offset in seconds.
+- Herramienta nueva: `SequencerScripting.MovieSceneSectionExtensions.GetShowCurve` (read) — Whether the channel's curve is drawn in the Sequencer track area, the Show Curve entry under Display in the section menu
+- Herramienta nueva: `SequencerScripting.MovieSceneSectionExtensions.GetSkeletalAnimationMatchSettings` (read) — Get the settings the section was last matched with. BoneName is None when the section is not matched.
+- Herramienta nueva: `SequencerScripting.MovieSceneSectionExtensions.GetThumbnailReferenceOffset` (read) — Get the time of a camera cut or cinematic shot section's thumbnail, in seconds from the section start. Editor only.
+- Herramienta nueva: `SequencerScripting.MovieSceneSectionExtensions.GetTransformMask` (read) — Get the channels a 3D transform section animates.
+- Herramienta nueva: `SequencerScripting.MovieSceneSectionExtensions.MatchSkeletalAnimationSection` (write) — Offset the section's root motion so Settings.BoneName lines up with the previous or next section on the track at Frame.
+- Herramienta nueva: `SequencerScripting.MovieSceneSectionExtensions.RemoveChannelOverride` (write) — Remove the named channel's override so its keys animate it again. Raises when the channel is not overridden.
+- Herramienta nueva: `SequencerScripting.MovieSceneSectionExtensions.SetOriginOverrideMask` (write) — Set the transform channels a shot or subsequence section's origin override animates. Only translation and rotation are supported.
+- Herramienta nueva: `SequencerScripting.MovieSceneSectionExtensions.SetPerlinNoiseParams` (write) — Set the noise parameters of a channel overridden with Perlin noise. All values must be finite and Frequency non-negative.
+- Herramienta nueva: `SequencerScripting.MovieSceneSectionExtensions.SetShowCurve` (write) — Set whether the channel's curve is drawn in the Sequencer track area. The Curve Editor's own curve visibility is separate.
+- Herramienta nueva: `SequencerScripting.MovieSceneSectionExtensions.SetThumbnailReferenceOffset` (write) — Set the time of a camera cut or cinematic shot section's thumbnail, in seconds from the section start. Editor only.
+- Herramienta nueva: `SequencerScripting.MovieSceneSectionExtensions.SetTransformMask` (write) — Set the channels a 3D transform section animates. Disabled channels keep their keys.
+- Herramienta nueva: `SequencerScripting.MovieSceneSequenceExtensions.AddEmptyBinding` (write) — Add a binding that resolves to nothing, to be assigned an object later, as Sequencer's New Empty Binding does.
+- Herramienta nueva: `SequencerScripting.MovieSceneSequenceExtensions.AreMarkedFramesShownGlobally` (read) — Whether the sequence's marks and mark ranges are also drawn in Sequencer while another sequence in the hierarchy is focused
+- Herramienta nueva: `SequencerScripting.MovieSceneSequenceExtensions.ClearMarkedFramesShownGlobally` (write) — Hide the marks and mark ranges of this sequence and of every sub-sequence beneath it, as Sequencer's Clear Global Marks and Mark Ranges does.
+- Herramienta nueva: `SequencerScripting.MovieSceneSequenceExtensions.GetCustomClockSource` (read) — Get the actor or asset driving the sequence's custom clock, or None when the sequence does not use one or it is not loaded. Raises if the source is hidden in th
+- Herramienta nueva: `SequencerScripting.MovieSceneSequenceExtensions.GetSectionGroup` (read) — Return every section grouped with Section, including Section itself, or an empty array when it is not grouped.
+- Herramienta nueva: `SequencerScripting.MovieSceneSequenceExtensions.GetSectionGroups` (read) — List one section from each section group, the first that a track of the sequence holds. Pass it to GetSectionGroup for the whole group.
+- Herramienta nueva: `SequencerScripting.MovieSceneSequenceExtensions.GetSequenceFlags` (read) — List the evaluation flags set on the sequence, one entry per flag.
+- Herramienta nueva: `SequencerScripting.MovieSceneSequenceExtensions.GroupSections` (write) — Group sections so that moving one moves them all, merging any groups they already belong to.
+- Herramienta nueva: `SequencerScripting.MovieSceneSequenceExtensions.SetCustomClockSource` (write) — Drive the sequence's playback from ClockSource, as the Custom clock source picker does: an asset or actor that
+- Herramienta nueva: `SequencerScripting.MovieSceneSequenceExtensions.SetMarkedFramesShownGlobally` (write) — Show or hide the sequence's marks and mark ranges in Sequencer while another sequence in the hierarchy is focused.
+- Herramienta nueva: `SequencerScripting.MovieSceneSequenceExtensions.SetSequenceFlag` (write) — Set or clear one evaluation flag. Set Volatile on any sequence that will be changed procedurally at runtime.
+- Herramienta nueva: `SequencerScripting.MovieSceneSequenceExtensions.UngroupSection` (write) — Remove a section from its group. Raises when the section is not grouped. A group left with one section is dissolved.
+- Herramienta nueva: `SequencerScripting.MovieSceneTrackExtensions.AddSectionOfClass` (write) — Add a new section of SectionClass to this track and return it, as the track's add-section menu does for tracks that
+- Herramienta nueva: `SequencerScripting.MovieSceneTrackExtensions.GetBlenderSystem` (read) — Get the system that blends the track's overlapping sections. Raises for a track without a choice of blender.
+- Herramienta nueva: `SequencerScripting.MovieSceneTrackExtensions.GetCameraCutAutoArrangeSections` (read) — Whether camera cut sections auto-arrange to fill gaps. Stays true on a track with more than one row, where auto-arrange is suspended.
+- Herramienta nueva: `SequencerScripting.MovieSceneTrackExtensions.GetCameraCutCanBlend` (read) — Whether overlapping camera cut sections blend between their cameras.
+- Herramienta nueva: `SequencerScripting.MovieSceneTrackExtensions.GetSupportedBlenderSystems` (read) — List the blender systems the track can use. Raises for a track without a choice of blender.
+- Herramienta nueva: `SequencerScripting.MovieSceneTrackExtensions.SetBlenderSystem` (write) — Set the system that blends the track's overlapping sections. Must be one of GetSupportedBlenderSystems.
+- Herramienta nueva: `SequencerScripting.MovieSceneTrackExtensions.SetCameraCutAutoArrangeSections` (write) — Set whether camera cut sections auto-arrange. Enabling it on a single-row track closes gaps between sections, as the editor does.
+- Herramienta nueva: `SequencerScripting.MovieSceneTrackExtensions.SetCameraCutCanBlend` (write) — Set whether overlapping camera cut sections blend. Disabling it removes section overlaps and easing, as the editor does.
+- Herramienta nueva: `SequencerScriptingEditor.SequencerToolsFunctionLibrary.ImportLevelSequenceEDL` (write) — Import an Edit Decision List (EDL) file onto a level sequence's cinematic shot track, as one undoable transaction.
+- Herramienta nueva: `SequencerScriptingEditor.SequencerToolsFunctionLibrary.ImportLevelSequenceFCPXML` (write) — Import a Final Cut Pro 7 XML file onto a level sequence's cinematic shot and audio tracks, as one undoable transaction.
+- Herramienta nueva: `UMGEditor.WidgetBlueprintEditorSubsystem.AddPaletteFavorite` (write) — Adds a Palette entry to the Favorites category and saves the per-project user settings.
+- Herramienta nueva: `UMGEditor.WidgetBlueprintEditorSubsystem.AddWidgetToAnimation` (write) — Binds a widget, or a panel slot with content, to a widget animation. Compiles the blueprint first when it has no generated class.
+- Herramienta nueva: `UMGEditor.WidgetBlueprintEditorSubsystem.CaptureWidgetThumbnail` (write) — Renders the designer preview at 256x256 and sets it as the blueprint's Content Browser thumbnail, in a texture saved with the
+- Herramienta nueva: `UMGEditor.WidgetBlueprintEditorSubsystem.CreateWidgetAnimation` (write) — Creates a widget animation the way the Animations tab's "+ Animation" button does: an empty movie scene at the
+- Herramienta nueva: `UMGEditor.WidgetBlueprintEditorSubsystem.DuplicateWidgetAnimation` (write) — Duplicates a widget animation with its tracks and bindings, and adds the copy to the end of the blueprint's animation list.
+- Herramienta nueva: `UMGEditor.WidgetBlueprintEditorSubsystem.ExportWidgetPreviewToPNG` (write) — Renders the designer preview and saves it as a PNG file (File > Export as PNG in the widget editor, without the save dialog).
+- Herramienta nueva: `UMGEditor.WidgetBlueprintEditorSubsystem.FindWidgetAnimation` (read) — Finds an animation of a widget blueprint by name.
+- Herramienta nueva: `UMGEditor.WidgetBlueprintEditorSubsystem.GetBindWidgetRequirements` (read) — Returns the BindWidget and BindWidgetAnim properties the blueprint's parent and skeleton classes declare,
+- Herramienta nueva: `UMGEditor.WidgetBlueprintEditorSubsystem.GetPaletteCategory` (read) — Returns the category the widget blueprint is listed under in the designer Palette.
+- Herramienta nueva: `UMGEditor.WidgetBlueprintEditorSubsystem.GetPaletteFavorites` (read) — Returns the Palette entry names in the Favorites category, as stored in the per-project user settings.
+- Herramienta nueva: `UMGEditor.WidgetBlueprintEditorSubsystem.GetTransformMask2D` (read) — Returns which channels of a 2D transform section are active (translation X/Y, rotation, scale X/Y, shear X/Y).
+- Herramienta nueva: `UMGEditor.WidgetBlueprintEditorSubsystem.GetWidgetAnimationBindingInfos` (read) — Lists the bindings of a widget animation with the widget each one animates and whether that widget still exists,
+- Herramienta nueva: `UMGEditor.WidgetBlueprintEditorSubsystem.GetWidgetAnimationBindings` (read) — Lists the bindings of a widget animation.
+- Herramienta nueva: `UMGEditor.WidgetBlueprintEditorSubsystem.GetWidgetMaterialTrackBrushPropertyPath` (read) — Returns the brush property path of a Widget Material track. Empty when the track has none.
+- Herramienta nueva: `UMGEditor.WidgetBlueprintEditorSubsystem.ListWidgetAnimations` (read) — Lists the animations of a widget blueprint in the order of the Animations tab.
+- Herramienta nueva: `UMGEditor.WidgetBlueprintEditorSubsystem.MoveWidgetAnimation` (write) — Moves a widget animation to a new position in the blueprint's animation list (the order of the Animations tab).
+- Herramienta nueva: `UMGEditor.WidgetBlueprintEditorSubsystem.RemovePaletteFavorite` (write) — Removes a Palette entry from the Favorites category and saves the per-project user settings.
+- Herramienta nueva: `UMGEditor.WidgetBlueprintEditorSubsystem.RemoveWidgetAnimation` (write) — Deletes a widget animation from a widget blueprint. An open editor that shows the animation shows no animation after.
+- Herramienta nueva: `UMGEditor.WidgetBlueprintEditorSubsystem.RemoveWidgetBinding` (write) — Removes a binding and its tracks from a widget animation.
+- Herramienta nueva: `UMGEditor.WidgetBlueprintEditorSubsystem.RenameWidgetAnimation` (write) — Renames a widget animation, its movie scene and its display label, and updates the graph nodes that use its variable.
+- Herramienta nueva: `UMGEditor.WidgetBlueprintEditorSubsystem.SetPaletteCategory` (write) — Sets the category the widget blueprint is listed under in the designer Palette, and rebuilds open palettes.
+- Herramienta nueva: `UMGEditor.WidgetBlueprintEditorSubsystem.SetTransformMask2D` (write) — Sets which channels of a 2D transform section are active, as the Active Channels menu of the animation editor does.
+- Herramienta nueva: `UMGEditor.WidgetBlueprintEditorSubsystem.SetWidgetAnimationDisplayLabel` (write) — Sets the label the Animations tab shows for a widget animation. The animation's name does not change.
+- Herramienta nueva: `UMGEditor.WidgetBlueprintEditorSubsystem.SetWidgetAnimationLength` (write) — Sets the playback range of a widget animation to start at 0 and last LengthSeconds.
+- Herramienta nueva: `UMGEditor.WidgetBlueprintEditorSubsystem.SetWidgetMaterialTrackBrushPropertyPath` (write) — Sets the brush property that a Widget Material track animates, and names the track after it. A track with no path animates nothing.
+- Herramienta nueva: `ValkyrieEditor.ValkyrieProject.GetProjectFileName` (read) — Returns the vkproject file path (absolute and normalized)
+- Herramienta nueva: `ValkyrieEditor.ValkyrieProjectSize.GetProjectSizeSource` (read) — What the project size is calculated from.
+- Herramienta nueva: `ValkyrieEditor.ValkyrieProjectSize.SetProjectSizeSource` (write) — Choose what the project size is calculated from: Uploaded (the default) or Staged. Use Staged to investigate an
+- Herramienta nueva: `VerseFieldsToolset.VerseFieldsToolset.AddPropertyInterfaceVariable` (write) — Adds a variable to a Property Interface as the Property Interface editor's Add Variable does: FieldNotify,
+- Herramienta nueva: `VerseFieldsToolset.VerseFieldsToolset.CreatePropertyInterface` (write) — Creates a Property Interface asset, as the Content Browser's Property Interface entry does. Use
+- Herramienta nueva: `VerseFieldsToolset.VerseFieldsToolset.ListPropertyInterfaceVariables` (read) — Lists a Property Interface's own variables with their Property Interface settings.
+- Herramienta nueva: `VerseFieldsToolset.VerseFieldsToolset.RenamePropertyInterfaceVariable` (write) — Renames a Property Interface variable and sets its display name to the new name, as the editor does.
+- Herramienta nueva: `VerseFieldsToolset.VerseFieldsToolset.SetPropertyInterfaceVariableBindingMode` (write) — Sets a Property Interface variable's binding mode. Recompiles. Not supported during PIE.
+- Herramienta nueva: `VerseFieldsToolset.VerseFieldsToolset.SetPropertyInterfaceVariableHasDefaultValue` (write) — Sets whether a Property Interface variable has a default value (the Default Values checkbox). The value
+
+## Solo descripciones
+- `CanvasToolset.CanvasCardToolset.ListCardTypes`: descripción cambiada
+- `CaptureManagerToolset.CaptureManagerInspectionTools.InspectFootageCapture`: descripción cambiada
+- `CreativeDeviceTools.CreativeDeviceSubsystem.ListClassicDeviceOptions`: descripción cambiada
+- `EditorToolset.ObjectToolset.ResetProperties`: descripción cambiada
+- `InputToolset.InputToolset.ApplyInput`: descripción cambiada
+- `InsightsToolset.TimingProfilerToolset.GetRecordedChannels`: descripción cambiada
+- `MVVMToolset.MVVMToolset.ClearConversionFunctionArgumentPath`: descripción cambiada
+- `MVVMToolset.MVVMToolset.CreateViewBinding`: descripción cambiada
+- `MetaSoundToolset.MetaSoundAuthoringToolset.CommitBuilderToAsset`: descripción cambiada
+- `PhysicsToolsets.PhysicsAssetToolset.GetBodyShapes`: descripción cambiada
+- `SequencerScripting.MovieSceneSectionExtensions.SetSectionRowIndex`: descripción cambiada

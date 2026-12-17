@@ -1,0 +1,92 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "tools": [
+      {
+        "name": "call_tool",
+        "description": "Call a tool by name. Provide toolset_name to call a toolset tool, or omit it to call a top-level MCP tool. Use list_toolsets, describe_toolsets, and describe_tools to discover available tools and their input schemas.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "toolset_name": {
+              "type": "string",
+              "description": "Optional. Name of the toolset containing the tool. Omit to call a top-level MCP tool. Use list_toolsets to discover toolset names."
+            },
+            "tool_name": {
+              "type": "string",
+              "description": "For a toolset tool named Toolset.Tool, pass toolset_name=Toolset and tool_name=Tool or tool_name=Toolset.Tool. For a top-level tool, use its complete name and omit toolset_name. Use describe_toolsets for tool names and describe_tools for input schemas."
+            },
+            "arguments": {
+              "type": "object",
+              "description": "Arguments to pass to the tool. Must match the tool's input schema. Defaults to an empty object."
+            }
+          },
+          "required": [
+            "tool_name"
+          ]
+        }
+      },
+      {
+        "name": "describe_tools",
+        "description": "Get complete schemas for the listed tools. Use ToolsetName.ToolName for toolset tools, or a bare name for a top-level MCP tool. Returns {\"tools\": {name: descriptor}, \"errors\": {name: message}}.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "tool_names": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "tool_names"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": true
+        }
+      },
+      {
+        "name": "describe_toolsets",
+        "description": "Get detailed information about one or more toolsets, including tool names and descriptions. Schemas are omitted by default. Set include_schemas to true to include input and output schemas, or use describe_tools for individual tools. Returns {\"toolsets\": {name: schema}, \"errors\": {name: message}}.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "toolset_names": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Names of the toolsets to describe. Use list_toolsets to see available names."
+            },
+            "include_schemas": {
+              "type": "boolean",
+              "description": "Include input and output schemas. Defaults to false."
+            }
+          },
+          "required": [
+            "toolset_names"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": true
+        }
+      },
+      {
+        "name": "list_toolsets",
+        "description": "List all available toolsets with names and descriptions.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        },
+        "annotations": {
+          "readOnlyHint": true
+        }
+      }
+    ]
+  }
+}
