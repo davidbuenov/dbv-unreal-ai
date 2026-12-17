@@ -44,6 +44,7 @@ export const uefnPublishReview = (endpoint, project) => call('uefn_publish_revie
 export const uefnPublishSize = (endpoint, project, refresh) => call('uefn_publish_size', { endpoint, project, refresh });
 export const uefnPublishGuideLoad = (project) => call('uefn_publish_guide_load', { project });
 export const uefnPublishReadMd = (project, name) => call('uefn_publish_read_md', { project, name });
+export const uefnPublishImagesCheck = (project) => call('uefn_publish_images_check', { project });
 export const uefnPublishMemoryReport = (endpoint) => call('uefn_publish_memory_report', { endpoint });
 export const uefnPublishProfileReport = (endpoint) => call('uefn_publish_profile_report', { endpoint });
 export const uefnPublishProfilePending = (project) => call('uefn_publish_profile_pending', { project });

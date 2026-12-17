@@ -188,6 +188,13 @@ label { display: grid; gap: 4px; font-size: 12px; font-weight: 500; color: var(-
 .publish-table th, .publish-table td { border-bottom: 1px solid var(--border); padding: 4px 6px; text-align: left; }
 .publish-steps { padding-left: 0; list-style: none; display: grid; gap: 6px; margin: 4px 0; }
 .publish-step--open { border-left: 3px solid var(--accent); padding-left: 8px; }
+.crop-stage { position: relative; max-width: 100%; user-select: none; touch-action: none; }
+.crop-stage > img { display: block; }
+.crop-box { position: absolute; border: 2px solid var(--accent); box-shadow: 0 0 0 9999px rgb(0 0 0 / 45%); cursor: move; box-sizing: border-box; }
+.crop-box:focus-visible, .logo-box:focus-visible { outline: 2px solid var(--status-warn); outline-offset: 2px; }
+.crop-stage { overflow: hidden; }
+.logo-box { position: absolute; cursor: move; }
+.discover-card { border-radius: 8px; background-repeat: no-repeat; border: 1px solid var(--border); }
 .check details { color: var(--text-muted); font-size: 12px; }
 .diff { background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px; max-height: 260px; overflow: auto; white-space: pre; margin: 6px 0 12px; }
 .diff-add { color: var(--status-ok); }

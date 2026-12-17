@@ -30,6 +30,7 @@ function fakeApi(overrides = {}) {
     uefnPublishGuideLoad: vi.fn(async () => ok(null)),
     uefnPublishGuideSave: vi.fn(async () => ok(null)),
     uefnPublishFingerprint: vi.fn(async () => ok({ key: 'files:1', approximate: true })),
+    uefnPublishImagesCheck: vi.fn(async () => ok({ root: 'D:/Islas/Test/dbv-unreal-ai/publish', report: { images: [], unmatched: [], captures: [] } })),
     uefnPublishReadMd: vi.fn(async () => ok('## Título\n### ES\nCumbre\n### EN\nSummit\n## Género\nCarreras\n')),
     libraryList: vi.fn(async () => ok([{ name: 'Rocas', provider: 'fab', output: { sellerName: 'Studio' }, sentTo: [{ project: 'D:/Islas/Test/Test.uefnproject' }] }])),
     ...overrides,

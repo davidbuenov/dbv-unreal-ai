@@ -5,7 +5,7 @@
 // Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
 // =============================================================================
 //
-// @spec REQ-152, REQ-153, REQ-154, REQ-155
+// @spec REQ-152, REQ-153, REQ-154, REQ-155, REQ-157
 //
 // La tarjeta que abre el botón «Preparar publicación» de la vista Proyecto (DESIGN.md, 2026-12-15):
 //   · Revisión (REQ-152): primero lo que bloquea; icono y texto, nunca solo color. Con una ventana abierta en UEFN,
@@ -21,6 +21,7 @@
 import { t } from '../ai/i18nBridge.js';
 import { button, el } from '../app/dom.js';
 import { attributions, PAGE_FIELDS, PAGE_TEMPLATE, parsePage } from './islandPage.js';
+import { createImagesSection } from './publishImagesView.js';
 import { applyAutoMarks, autoMarks, emptyGuide, markStep, nextStep, sanitize, stepStates } from './publishGuide.js';
 
 const ORDER = { blocks: 0, warning: 1, unchecked: 2, ok: 3 };
@@ -60,6 +61,7 @@ export function createPublishPanel(project, deps) {
   const node = el('section', { className: 'card stack publish-panel', attrs: { 'aria-label': t('publish.title') } });
   const state = { page: undefined, credits: [], review: null, reviewing: false, size: 'idle', memory: undefined, profile: undefined, profiling: null, pending: false, guide: emptyGuide(), fingerprint: null, versePathOk: false };
   let timer = null;
+  const images = createImagesSection(project, deps);
 
   const endpoint = () => deps.endpoint?.() ?? null;
 
@@ -311,6 +313,8 @@ export function createPublishPanel(project, deps) {
       profileSection(),
       el('h4', { text: t('publish.pageTitle') }),
       pageSection(),
+      el('h4', { text: t('publish.imagesTitle') }),
+      images.node,
       el('h4', { text: t('publish.guideTitle') }),
       guideSection(),
     );
@@ -335,7 +339,7 @@ export function createPublishPanel(project, deps) {
     state.pending = pending.ok && pending.value === true;
     render();
     timer = setInterval(tick, 1000);
-    await Promise.all([runReview(), loadMeasures(), loadPage()]);
+    await Promise.all([runReview(), loadMeasures(), loadPage(), images.load()]);
   }
 
   return { node, open, state, render };

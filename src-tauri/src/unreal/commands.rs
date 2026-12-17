@@ -706,6 +706,19 @@ pub fn uefn_publish_read_md(project: String, name: String) -> Result<Option<Stri
     super::uefn::publish_guide::read_md(&project_dir(&project), &name).map_err(UnrealError::Protocol)
 }
 
+/// Imágenes de la ficha para la vista, con la carpeta `publish/` (absoluta) para enseñarlas: se abre solo esa carpeta
+/// al protocolo `asset`. Solo lee. @spec REQ-157
+#[tauri::command]
+pub fn uefn_publish_images_check(app: AppHandle, project: String) -> Value {
+    let dir = project_dir(&project);
+    let publish = dir.join(super::uefn::publish_images::PUBLISH_DIR);
+    if publish.is_dir() {
+        let _ = app.asset_protocol_scope().allow_directory(&publish, true);
+    }
+    let report = super::uefn::publish_images::check(&dir);
+    serde_json::json!({ "root": publish.to_string_lossy().replace('\\', "/"), "report": report })
+}
+
 /// Progreso guardado de la guía de publicación. @spec REQ-154
 #[tauri::command]
 pub fn uefn_publish_guide_load(project: String) -> Option<Value> {
