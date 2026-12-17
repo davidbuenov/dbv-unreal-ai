@@ -256,12 +256,15 @@ export const SESSION_READ_ONLY = new Set(['uefn_session_status', 'uefn_verse_out
  * Herramientas de sesión de UEFN para la IA integrada (REQ-128): arrancar, enviar Verse, partida, estado, salida de
  * Verse, log del cliente y parar. Las que cambian algo piden aprobación; arrancar avisa de que UEFN guarda el nivel y
  * tarda unos 2 minutos.
- * @param {{specs: object[], run: (name: string, args: object) => Promise<{ok: boolean, value?: string, error?: {message: string}}>, askApproval: (request: object) => Promise<string>, onAction?: (entry: object) => void, now?: () => number}} deps
+ * También sirve para otras herramientas de UEFN con `readOnly` (las que no piden permiso) y `toolset` (lo que se enseña).
+ * @param {{specs: object[], run: (name: string, args: object) => Promise<{ok: boolean, value?: string, error?: {message: string}}>, askApproval: (request: object) => Promise<string>, onAction?: (entry: object) => void, now?: () => number, readOnly?: Set<string>, toolset?: string}} deps
  */
 export function createSessionTools(deps) {
   const now = deps.now ?? (() => Date.now());
+  const readOnly = deps.readOnly ?? SESSION_READ_ONLY;
+  const toolset = deps.toolset ?? 'UEFN session';
   return (deps.specs ?? []).map((spec) => {
-    const asks = !SESSION_READ_ONLY.has(spec.name);
+    const asks = !readOnly.has(spec.name);
     const properties = asks ? { ...spec.inputSchema.properties, purpose: { type: 'string', description: 'One sentence for the user: what this checks.' } } : spec.inputSchema.properties;
     return {
       name: spec.name,
@@ -271,11 +274,11 @@ export function createSessionTools(deps) {
       run: async (args = {}) => {
         const { purpose = '', ...rest } = args ?? {};
         const warning = spec.name === 'uefn_session_start' ? t('session.startWarning') : '';
-        const allowed = !asks || ['once', 'always'].includes(await deps.askApproval({ kind: 'tool', toolset: 'UEFN session', tool: spec.name, args: rest, purpose: [warning, purpose].filter(Boolean).join(' ') }));
+        const allowed = !asks || ['once', 'always'].includes(await deps.askApproval({ kind: 'tool', toolset, tool: spec.name, args: rest, purpose: [warning, purpose].filter(Boolean).join(' ') }));
         if (!allowed) return 'The user DENIED this action. It was not executed.';
         const started = now();
         const result = await deps.run(spec.name, rest);
-        deps.onAction?.({ at: started, toolset: 'UEFN session', tool: spec.name, kind: asks ? 'modify' : 'read', args: rest, ms: now() - started, outcome: result.ok ? 'ok' : 'error' });
+        deps.onAction?.({ at: started, toolset, tool: spec.name, kind: asks ? 'modify' : 'read', args: rest, ms: now() - started, outcome: result.ok ? 'ok' : 'error' });
         return result.ok ? result.value : `error: ${result.error?.message ?? result.error}`;
       },
     };

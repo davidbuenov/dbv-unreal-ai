@@ -47,7 +47,8 @@ const FAMILIES = {
   jobs: ['read', 'generation_jobs'],
   session: ['other', 'uefn_session_start uefn_session_push uefn_game uefn_session_stop uefn_session_status'],
   versions: ['other', 'CheckIn GetRevisionControlStatus'],
-  publish: ['read', 'uefn_publish_check', 'uefn_publish_memory'],
+  publish: ['read', 'uefn_publish_check uefn_publish_memory uefn_publish_profile'],
+  profiler: ['other', 'uefn_publish_profile_start uefn_publish_profile_stop'],
 };
 
 const FAMILY_OF = new Map(Object.entries(FAMILIES).flatMap(([family, [, tools]]) => tools.split(' ').map((tool) => [normal(tool), family])));

@@ -521,12 +521,13 @@ pub fn tool_specs() -> Vec<Value> {
         "description": "Read-only publishing review of the open UEFN island: Verse compiles, no @experimental APIs, memory against its limit, download/upload size, file limits, asset validation, textures that are not a power of two, zz_ test leftovers and unsaved versions. Each check is OK, WARNING, BLOCKS or NOT CHECKED. Call it before giving any opinion on whether the island is ready. Never tell the user the island is ready to publish or will pass Epic's review: the Publishing Report and Epic decide.",
         "inputSchema": { "type": "object", "properties": {}, "required": [] },
         "annotations": { "readOnlyHint": true }
-    })].into_iter().chain(super::measure::tool_specs()).collect()
+    })].into_iter().chain(super::measure::tool_specs()).chain(super::profiler::tool_specs()).collect()
 }
 
 /// Si `name` es una herramienta de publicación (revisión o medidas). @spec REQ-152, REQ-153
 pub fn is_tool(name: &str) -> bool {
-    name == CHECK || name == super::measure::MEMORY_REPORT
+    use super::profiler::{PROFILE, PROFILE_START, PROFILE_STOP};
+    [CHECK, super::measure::MEMORY_REPORT, PROFILE, PROFILE_START, PROFILE_STOP].contains(&name)
 }
 
 /// Ejecuta la herramienta para la IA. @spec REQ-152, REQ-153
@@ -535,7 +536,8 @@ pub fn run(name: &str, url: &str, project: Option<&Path>, git: Option<&Path>) ->
     let result = match name {
         CHECK => review(url, project, git).map(|r| render(&r)),
         super::measure::MEMORY_REPORT => super::measure::memory_report(url).map(|r| super::measure::render(r.as_ref())),
-        other => Err(format!("unknown UEFN publishing tool: {other}")),
+        // Las del profiler; `profiler::run` rechaza cualquier otro nombre.
+        other => super::profiler::run(other, url, project.parent().unwrap_or(Path::new("."))),
     };
     result
 }

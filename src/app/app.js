@@ -704,8 +704,9 @@ export function start() {
         if (state.connection?.uefn && state.connection?.status === 'online') {
           verse.push(...createSessionTools({ specs: uefnSessionSpecs, run: (name, args) => api.uefnSessionRun(state.connection.endpoint, name, args), askApproval, onAction: log.add }));
           verse.push(...createVerseTools({ specs: uefnRecipeSpecs, run: (name, args) => api.uefnRecipesRun(state.connection.endpoint, state.connection.projectPath ?? null, name, args) }));
-          // Revisión de publicación (REQ-152): solo lee, sin aprobación.
-          verse.push(...createVerseTools({ specs: uefnPublishSpecs, run: (name) => api.uefnPublishRun(state.connection.endpoint, state.connection.projectPath ?? null, name) }));
+          // Publicación (REQ-152, REQ-153): las lecturas sin aprobación; la prueba guiada del profiler la pide.
+          const publishReadOnly = new Set(uefnPublishSpecs.filter((spec) => spec.annotations?.readOnlyHint).map((spec) => spec.name));
+          verse.push(...createSessionTools({ specs: uefnPublishSpecs, readOnly: publishReadOnly, toolset: 'UEFN publishing', run: (name) => api.uefnPublishRun(state.connection.endpoint, state.connection.projectPath ?? null, name), askApproval, onAction: log.add }));
         }
         return withUsage(state.connection?.uefn ? [...toolsForUefn(all, uefnPolicy), ...verse] : all, turnContext?.usage);
       },

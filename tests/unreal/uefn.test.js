@@ -293,6 +293,21 @@ describe('sesión de UEFN (REQ-128)', () => {
     expect(run).not.toHaveBeenCalled();
   });
 
+  it('la prueba guiada del profiler pide permiso y las lecturas de publicación no', async () => {
+    // @spec REQ-153
+    const publish = ['uefn_publish_check', 'uefn_publish_profile', 'uefn_publish_profile_start'].map(spec);
+    const askApproval = vi.fn(async () => 'once');
+    const onAction = vi.fn();
+    const run = vi.fn(async () => ({ ok: true, value: 'ok' }));
+    const [check, profile, start] = createSessionTools({ specs: publish, readOnly: new Set(['uefn_publish_check', 'uefn_publish_profile']), toolset: 'UEFN publishing', run, askApproval, onAction });
+    await check.run({});
+    await profile.run({});
+    expect(askApproval).not.toHaveBeenCalled();
+    await start.run({ purpose: 'Medir la isla' });
+    expect(askApproval).toHaveBeenCalledWith(expect.objectContaining({ toolset: 'UEFN publishing', tool: 'uefn_publish_profile_start' }));
+    expect(onAction).toHaveBeenLastCalledWith(expect.objectContaining({ toolset: 'UEFN publishing', kind: 'modify' }));
+  });
+
   it('leer el estado y la salida de Verse no pide permiso', async () => {
     // @spec REQ-128
     const askApproval = vi.fn();

@@ -14,6 +14,7 @@
 //   · `verse`: conocimiento de Verse para cualquier IA y compilación (REQ-125..REQ-127).
 //   · `publish`: revisión de publicación de la isla, solo lectura (REQ-152).
 //   · `measure`: informe de memoria de la isla, solo lectura (REQ-153).
+//   · `profiler`: lo medido por el Spatial Profiler y la prueba guiada, que deja todo como estaba (REQ-153).
 //
 // UEFN solo existe para Windows: en macOS y Linux las funciones devuelven «no hay UEFN».
 
@@ -23,6 +24,7 @@ pub mod external;
 #[cfg(test)]
 pub mod fake_mcp;
 pub mod measure;
+pub mod profiler;
 pub mod publish;
 pub mod recipes;
 pub mod server;

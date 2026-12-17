@@ -80,7 +80,7 @@ describe('actividad agrupada @spec REQ-150', () => {
 
 describe('nombres de las acciones @spec REQ-150', () => {
   it('todas las familias están traducidas en los tres idiomas', async () => {
-    const tools = ['verse_api_search', 'verse_reference', 'unreal_list_toolsets', 'FindActors', 'unreal_capture_viewport', 'ListDeviceAssets', 'find_assets', 'get_properties', 'ReadFile', 'list_graphs', 'GetLogEntries', 'project_memory_read', 'add_to_scene_from_class', 'DeleteActor', 'set_actor_transform', 'SetLabel', 'SetClassicDeviceOption', 'SetProperties', 'AddExpression', 'Replace', 'ImportFile', 'unreal_run_python', 'generate_world', 'project_task_update', 'SaveActor', 'BuildAll', 'generation_jobs', 'uefn_session_push', 'CheckIn', 'uefn_publish_check'];
+    const tools = ['verse_api_search', 'verse_reference', 'unreal_list_toolsets', 'FindActors', 'unreal_capture_viewport', 'ListDeviceAssets', 'find_assets', 'get_properties', 'ReadFile', 'list_graphs', 'GetLogEntries', 'project_memory_read', 'add_to_scene_from_class', 'DeleteActor', 'set_actor_transform', 'SetLabel', 'SetClassicDeviceOption', 'SetProperties', 'AddExpression', 'Replace', 'ImportFile', 'unreal_run_python', 'generate_world', 'project_task_update', 'SaveActor', 'BuildAll', 'generation_jobs', 'uefn_session_push', 'CheckIn', 'uefn_publish_check', 'uefn_publish_memory', 'uefn_publish_profile_start'];
     for (const lang of ['es', 'en', 'zh']) {
       window.DBV_I18N.setLang(lang);
       for (const tool of tools) expect(describeActivity({ tool }).label, `${lang} ${tool}`).not.toMatch(/^act\./);
@@ -91,6 +91,9 @@ describe('nombres de las acciones @spec REQ-150', () => {
   it('la revisión de publicación es una lectura propia @spec REQ-152', () => {
     window.DBV_I18N.setLang('es');
     expect(describeActivity({ tool: 'uefn_publish_check' })).toMatchObject({ key: 'publish', kind: 'read', label: 'Revisión de publicación' });
+    expect(describeActivity({ tool: 'uefn_publish_memory' })).toMatchObject({ key: 'publish', kind: 'read' });
+    expect(describeActivity({ tool: 'uefn_publish_profile' })).toMatchObject({ key: 'publish', kind: 'read' });
+    expect(describeActivity({ tool: 'uefn_publish_profile_stop' })).toMatchObject({ key: 'profiler', kind: 'other', label: 'Prueba de eficiencia' });
   });
 
   it('una herramienta desconocida se enseña con palabras, y una del agente con su título', () => {
