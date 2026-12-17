@@ -668,6 +668,13 @@ pub async fn uefn_publish_review(endpoint: Endpoint, project: String) -> Result<
     .await
 }
 
+/// Tamaño del proyecto para la vista: puede tardar minutos y va en su propio hilo y conexión. @spec REQ-152
+#[tauri::command]
+pub async fn uefn_publish_size(endpoint: Endpoint, project: String, refresh: bool) -> Result<super::uefn::publish::Check, UnrealError> {
+    let url = endpoint.url();
+    blocking(move || super::uefn::publish::fetch_size(&url, Path::new(&project), refresh).map_err(UnrealError::Protocol)).await
+}
+
 /// Versión fijada de UEFNKit y si ya está descargada. @spec REQ-131
 #[tauri::command]
 pub fn uefn_kit_info() -> Value {

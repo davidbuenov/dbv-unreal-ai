@@ -12,7 +12,8 @@
 //   · Cada comprobación acaba en Correcto, Aviso, Bloquea o Sin comprobar. Lo que no se pudo comprobar nunca sale
 //     como correcto, y los límites se leen de UEFN, nunca del código (Epic los cambia).
 //   · Con una ventana modal abierta, UEFN rechaza todas las llamadas: la revisión entera se para y lo dice (R-74).
-//   · El tamaño del proyecto puede tardar minutos: aquí solo se lee el último guardado (`SIZE_FILE`, S195).
+//   · El tamaño del proyecto puede tardar minutos: la revisión solo lee el último guardado (`SIZE_FILE`); se pide
+//     aparte con `fetch_size`, en su propia conexión, para no bloquear al agente (S195).
 //   · La frase final nunca dice «lista para publicar»: lo deciden el Publishing Report y la moderación de Epic.
 
 use std::path::{Path, PathBuf};
@@ -479,6 +480,40 @@ pub fn review(url: &str, project: &Path, git: Option<&Path>) -> Result<Review, S
     Ok(Review { checks, dialog_open: false, summary })
 }
 
+/// Lo que tarda como mucho el tamaño del proyecto: UEFN puede tener que cocinar módulos (minutos).
+const SIZE_TIMEOUT: Duration = Duration::from_secs(1200);
+
+/// Guarda el tamaño en `SIZE_FILE`, con la fecha en que se pidió. @spec REQ-152
+pub fn save_size(project_dir: &Path, stats: &Value, now: u64) -> Result<(), String> {
+    let file = project_dir.join(SIZE_FILE);
+    let mut stored = stats.clone();
+    if let Some(map) = stored.as_object_mut() {
+        map.insert("dbvFetchedAt".to_string(), json!(now));
+    }
+    let text = serde_json::to_string_pretty(&stored).map_err(|e| e.to_string())?;
+    file.parent().map(std::fs::create_dir_all).transpose().map_err(|e| e.to_string())?;
+    crate::paths::replace_file(&file.with_extension("json.tmp"), &file, text.as_bytes()).map_err(|e| e.to_string())
+}
+
+/// Pide a UEFN el tamaño del proyecto, en una conexión propia, lo guarda y devuelve la comprobación. Puede tardar
+/// minutos (`bRefresh` recalcula). Si la persona deja de esperar, la llamada sigue y el valor se guarda igual al
+/// acabar: la vista lo dice («UEFN puede seguir calculando»). @spec REQ-152
+pub fn fetch_size(url: &str, project: &Path, refresh: bool) -> Result<Check, String> {
+    let dir = project.parent().map(Path::to_path_buf).unwrap_or_default();
+    let session = McpSession::connect(url).map_err(|e| e.to_string())?;
+    let limits = call(&session, SIZE, "FetchProjectLimits", json!({}), DEFAULT_TIMEOUT);
+    let stats = call(&session, SIZE, "FetchProjectSizeStats", json!({ "bRefresh": refresh }), SIZE_TIMEOUT);
+    let result = match (limits, stats) {
+        (Err(Failure::DialogOpen), _) | (_, Err(Failure::DialogOpen)) => Err("A window is open in UEFN: close it and try again.".to_string()),
+        (Ok(limits), Ok(stats)) => {
+            let now = std::time::SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+            save_size(&dir, &stats, now).map(|()| size_check(&limits, Some(&stats)))
+        }
+        (Err(failure), _) | (_, Err(failure)) => Ok(unchecked("size", "project size", &failure)),
+    };
+    result
+}
+
 /// Definición de la herramienta, la misma para la conversación y el `--mcp`. @spec REQ-152
 pub fn tool_specs() -> Vec<Value> {
     vec![json!({
@@ -644,6 +679,31 @@ mod tests {
         assert_eq!(scan.test_files, vec!["Content/zz_test.verse".to_string()]);
         assert_eq!(scan.test_lines, vec!["Content/zz_test.verse:2".to_string()]);
         assert!(scan.last_change.is_some());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn tamano_se_pide_aparte_se_guarda_y_la_revision_lo_usa() {
+        let dir = std::env::temp_dir().join(format!("dbv-publish-size-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("Isla.uefnproject"), "{}").unwrap();
+        let project = dir.join("Isla.uefnproject");
+        let url = serve(|body| {
+            let file = if tool_name(body) == "FetchProjectLimits" { "call_tool.ValkyrieProjectSize.FetchProjectLimits.ok.response.json" } else { "call_tool.ValkyrieProjectSize.FetchProjectSizeStats.cached.response.json" };
+            recorded_from("uefn-44.00", file)
+        });
+        let size = fetch_size(&url, &project, false).unwrap();
+        assert_eq!(size.status, Status::Ok, "{}", size.reason);
+        let saved = saved_size(&dir).unwrap();
+        assert!(saved["dbvFetchedAt"].as_u64().unwrap() > 0);
+        assert_eq!(saved["bIsValid"], json!(true));
+        let limits = returned("call_tool.ValkyrieProjectSize.FetchProjectLimits.ok.response.json");
+        assert_eq!(size_check(&limits, saved_size(&dir).as_ref()).status, Status::Ok);
+
+        let never = serve(|body| if tool_name(body) == "FetchProjectLimits" { recorded_from("uefn-44.00", "call_tool.ValkyrieProjectSize.FetchProjectLimits.ok.response.json") } else { text_result(r#"{"returnValue":{"bIsValid":false,"moduleSizes":[]}}"#) });
+        assert_eq!(fetch_size(&never, &project, false).unwrap().status, Status::Unchecked);
+        let blocked = serve(|_| json!({ "content": [{ "type": "text", "text": "a modal window is open" }], "isError": true }));
+        assert!(fetch_size(&blocked, &project, false).unwrap_err().contains("window is open"));
         let _ = std::fs::remove_dir_all(&dir);
     }
 

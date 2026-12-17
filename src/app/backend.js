@@ -41,6 +41,7 @@ export const uefnRecipesRun = (endpoint, project, name, args) => call('uefn_reci
 export const uefnPublishSpecs = () => call('uefn_publish_specs');
 export const uefnPublishRun = (endpoint, project, name) => call('uefn_publish_run', { endpoint, project, name });
 export const uefnPublishReview = (endpoint, project) => call('uefn_publish_review', { endpoint, project });
+export const uefnPublishSize = (endpoint, project, refresh) => call('uefn_publish_size', { endpoint, project, refresh });
 export const uefnKitInfo = () => call('uefn_kit_info');
 export const uefnKitRun = (command, confirmed = false) => call('uefn_kit_run', { command, confirmed });
 export const unrealEditors = () => call('unreal_editors');

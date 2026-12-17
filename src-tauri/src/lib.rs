@@ -399,6 +399,7 @@ pub fn run() {
             unreal::commands::uefn_publish_specs,
             unreal::commands::uefn_publish_run,
             unreal::commands::uefn_publish_review,
+            unreal::commands::uefn_publish_size,
             #[cfg(desktop)]
             unreal::commands::uefn_kit_info,
             #[cfg(desktop)]
