@@ -74,6 +74,16 @@ pub enum Failure {
     Other(String),
 }
 
+/// El error de una llamada en una frase para la persona y la IA. @spec REQ-152
+pub fn failure_message(text: &str) -> String {
+    let message = match classify(text) {
+        Failure::DialogOpen => "A window is open in UEFN: close it and try again.".to_string(),
+        Failure::MissingToolset => "This UEFN version does not have that tool.".to_string(),
+        Failure::Other(other) => other,
+    };
+    message
+}
+
 /// Clasifica el texto de error de una llamada. @spec REQ-152
 pub fn classify(text: &str) -> Failure {
     let lower = text.to_ascii_lowercase();
@@ -521,21 +531,23 @@ pub fn tool_specs() -> Vec<Value> {
         "description": "Read-only publishing review of the open UEFN island: Verse compiles, no @experimental APIs, memory against its limit, download/upload size, file limits, asset validation, textures that are not a power of two, zz_ test leftovers and unsaved versions. Each check is OK, WARNING, BLOCKS or NOT CHECKED. Call it before giving any opinion on whether the island is ready. Never tell the user the island is ready to publish or will pass Epic's review: the Publishing Report and Epic decide.",
         "inputSchema": { "type": "object", "properties": {}, "required": [] },
         "annotations": { "readOnlyHint": true }
-    })].into_iter().chain(super::measure::tool_specs()).chain(super::profiler::tool_specs()).collect()
+    })].into_iter().chain(super::measure::tool_specs()).chain(super::profiler::tool_specs()).chain(super::publish_images::tool_specs()).collect()
 }
 
 /// Si `name` es una herramienta de publicación (revisión o medidas). @spec REQ-152, REQ-153
 pub fn is_tool(name: &str) -> bool {
     use super::profiler::{PROFILE, PROFILE_START, PROFILE_STOP};
-    [CHECK, super::measure::MEMORY_REPORT, PROFILE, PROFILE_START, PROFILE_STOP].contains(&name)
+    use super::publish_images::{CAPTURE, FIT, IMAGES};
+    [CHECK, super::measure::MEMORY_REPORT, PROFILE, PROFILE_START, PROFILE_STOP, IMAGES, FIT, CAPTURE].contains(&name)
 }
 
-/// Ejecuta la herramienta para la IA. @spec REQ-152, REQ-153
-pub fn run(name: &str, url: &str, project: Option<&Path>, git: Option<&Path>) -> Result<String, String> {
+/// Ejecuta la herramienta para la IA. @spec REQ-152, REQ-153, REQ-157
+pub fn run(name: &str, args: &Value, url: &str, project: Option<&Path>, git: Option<&Path>) -> Result<String, String> {
     let project = project.ok_or_else(|| "no UEFN project is open in DBV Unreal AI".to_string())?;
     let result = match name {
         CHECK => review(url, project, git).map(|r| render(&r)),
         super::measure::MEMORY_REPORT => super::measure::memory_report(url).map(|r| super::measure::render(r.as_ref())),
+        images if super::publish_images::tool_specs().iter().any(|s| s["name"] == images) => super::publish_images::run(images, args, url, project.parent().unwrap_or(Path::new("."))),
         // Las del profiler; `profiler::run` rechaza cualquier otro nombre.
         other => super::profiler::run(other, url, project.parent().unwrap_or(Path::new("."))),
     };

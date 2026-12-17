@@ -181,7 +181,7 @@ pub const READ_ONLY_TOOLS: [&str; 29] = [
 #[tauri::command]
 pub fn app_mcp_read_only_tools() -> Vec<String> {
     // UEFN (REQ-125, REQ-126, REQ-128): las de Verse y las de sesión que solo leen.
-    let uefn = [crate::unreal::uefn::verse::REFERENCE_TOOL, crate::unreal::uefn::verse::API_SEARCH_TOOL, crate::unreal::uefn::recipes::LIST, crate::unreal::uefn::recipes::CHECK, crate::unreal::uefn::publish::CHECK, crate::unreal::uefn::measure::MEMORY_REPORT, crate::unreal::uefn::profiler::PROFILE].into_iter().chain(crate::unreal::uefn::session::READ_ONLY);
+    let uefn = [crate::unreal::uefn::verse::REFERENCE_TOOL, crate::unreal::uefn::verse::API_SEARCH_TOOL, crate::unreal::uefn::recipes::LIST, crate::unreal::uefn::recipes::CHECK, crate::unreal::uefn::publish::CHECK, crate::unreal::uefn::measure::MEMORY_REPORT, crate::unreal::uefn::profiler::PROFILE, crate::unreal::uefn::publish_images::IMAGES].into_iter().chain(crate::unreal::uefn::session::READ_ONLY);
     READ_ONLY_TOOLS
         .iter()
         .copied()
@@ -2093,7 +2093,7 @@ Thumbnails (show them as images if your client renders Markdown): {}", out.text,
                 } else if crate::unreal::uefn::publish::is_tool(&name) {
                     // Revisión de publicación y medidas (REQ-152, REQ-153); la prueba guiada del profiler cambia su estado y lo restaura.
                     let project = self.config.project_dir.as_deref().and_then(crate::unreal::uefn::verse::uefn_project_at).map(|p| std::path::PathBuf::from(p.path));
-                    match crate::unreal::uefn::publish::run(&name, &self.config.unreal_url, project.as_deref(), crate::ai::detect::which("git").as_deref()) {
+                    match crate::unreal::uefn::publish::run(&name, &arguments, &self.config.unreal_url, project.as_deref(), crate::ai::detect::which("git").as_deref()) {
                         Ok(text) => text_result(text, false),
                         Err(text) => text_result(text, true),
                     }

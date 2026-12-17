@@ -93,6 +93,8 @@ describe('nombres de las acciones @spec REQ-150', () => {
     expect(describeActivity({ tool: 'uefn_publish_check' })).toMatchObject({ key: 'publish', kind: 'read', label: 'Revisión de publicación' });
     expect(describeActivity({ tool: 'uefn_publish_memory' })).toMatchObject({ key: 'publish', kind: 'read' });
     expect(describeActivity({ tool: 'uefn_publish_profile' })).toMatchObject({ key: 'publish', kind: 'read' });
+    expect(describeActivity({ tool: 'uefn_publish_images' })).toMatchObject({ key: 'publish', kind: 'read' });
+    expect(describeActivity({ tool: 'uefn_publish_fit_image' })).toMatchObject({ key: 'publishImages', kind: 'modify', label: 'Imágenes de la ficha' });
     expect(describeActivity({ tool: 'uefn_publish_profile_stop' })).toMatchObject({ key: 'profiler', kind: 'other', label: 'Prueba de eficiencia' });
   });
 

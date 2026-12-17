@@ -759,6 +759,7 @@ export const ZH_APP = {
   'act.versions': '版本控制',
   'act.publish': '发布检查',
   'act.profiler': '性能测试',
+  'act.publishImages': '信息页图片',
   'act.agentRead': '读取文件',
   'act.agentSearch': '搜索文件',
   'act.agentFetch': '查询互联网',

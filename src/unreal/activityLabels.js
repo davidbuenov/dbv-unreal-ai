@@ -47,7 +47,8 @@ const FAMILIES = {
   jobs: ['read', 'generation_jobs'],
   session: ['other', 'uefn_session_start uefn_session_push uefn_game uefn_session_stop uefn_session_status'],
   versions: ['other', 'CheckIn GetRevisionControlStatus'],
-  publish: ['read', 'uefn_publish_check uefn_publish_memory uefn_publish_profile'],
+  publish: ['read', 'uefn_publish_check uefn_publish_memory uefn_publish_profile uefn_publish_images'],
+  publishImages: ['modify', 'uefn_publish_fit_image uefn_publish_capture'],
   profiler: ['other', 'uefn_publish_profile_start uefn_publish_profile_stop'],
 };
 

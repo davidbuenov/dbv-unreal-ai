@@ -15,6 +15,7 @@
 //   · `publish`: revisión de publicación de la isla, solo lectura (REQ-152).
 //   · `measure`: informe de memoria de la isla, solo lectura (REQ-153).
 //   · `publish_guide`: progreso de la guía de publicación y huella del proyecto (REQ-154).
+//   · `publish_images`: imágenes de la ficha: comprobar, recortar, componer el logotipo y capturar (REQ-157).
 //   · `profiler`: lo medido por el Spatial Profiler y la prueba guiada, que deja todo como estaba (REQ-153).
 //
 // UEFN solo existe para Windows: en macOS y Linux las funciones devuelven «no hay UEFN».
@@ -28,6 +29,7 @@ pub mod measure;
 pub mod profiler;
 pub mod publish;
 pub mod publish_guide;
+pub mod publish_images;
 pub mod recipes;
 pub mod server;
 pub mod session;

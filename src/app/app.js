@@ -713,7 +713,7 @@ export function start() {
           verse.push(...createVerseTools({ specs: uefnRecipeSpecs, run: (name, args) => api.uefnRecipesRun(state.connection.endpoint, state.connection.projectPath ?? null, name, args) }));
           // Publicación (REQ-152, REQ-153): las lecturas sin aprobación; la prueba guiada del profiler la pide.
           const publishReadOnly = new Set(uefnPublishSpecs.filter((spec) => spec.annotations?.readOnlyHint).map((spec) => spec.name));
-          verse.push(...createSessionTools({ specs: uefnPublishSpecs, readOnly: publishReadOnly, toolset: 'UEFN publishing', run: (name) => api.uefnPublishRun(state.connection.endpoint, state.connection.projectPath ?? null, name), askApproval, onAction: log.add }));
+          verse.push(...createSessionTools({ specs: uefnPublishSpecs, readOnly: publishReadOnly, toolset: 'UEFN publishing', run: (name, args) => api.uefnPublishRun(state.connection.endpoint, state.connection.projectPath ?? null, name, args), askApproval, onAction: log.add }));
         }
         return withUsage(state.connection?.uefn ? [...toolsForUefn(all, uefnPolicy), ...verse] : all, turnContext?.usage);
       },

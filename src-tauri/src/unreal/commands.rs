@@ -648,11 +648,11 @@ pub fn uefn_publish_specs() -> Vec<Value> {
 
 /// Ejecuta una herramienta de publicación para el proyecto UEFN `project` (`.uefnproject`). @spec REQ-152
 #[tauri::command]
-pub async fn uefn_publish_run(endpoint: Endpoint, project: Option<String>, name: String) -> Result<String, UnrealError> {
+pub async fn uefn_publish_run(endpoint: Endpoint, project: Option<String>, name: String, args: Option<Value>) -> Result<String, UnrealError> {
     let url = endpoint.url();
     blocking(move || {
         let git = crate::ai::detect::which("git");
-        super::uefn::publish::run(&name, &url, project.as_deref().map(Path::new), git.as_deref()).map_err(UnrealError::Protocol)
+        super::uefn::publish::run(&name, &args.unwrap_or(Value::Null), &url, project.as_deref().map(Path::new), git.as_deref()).map_err(UnrealError::Protocol)
     })
     .await
 }
