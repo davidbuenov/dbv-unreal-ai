@@ -58,6 +58,8 @@
     - [ ] REQ-152 (revisión), REQ-153 (memoria y eficiencia), REQ-154 (guía), REQ-155 (ficha) y REQ-156 (IA y manuales).
     - [ ] REQ-157 (2026-12-17): imágenes de la ficha. La IA guía las tomas (`publish/capturas.md`), la persona las guarda en `dbv-unreal-ai/publish/capturas/` o las saca la app del viewport, recorte con vista previa a los tamaños del Creator Portal en `publish/imagenes/`, logotipo compuesto, y generarlo solo si la IA puede y la persona acepta (si no, prompt para un generador externo).
     - [ ] Guía de Nikola Adamovic (aportada el 2026-12-17): criterios de miniatura, vista a tamaño Discover y «Después de publicar», citada en el manual, la ayuda y la vista. Fuera: variantes A/B, Analytics, primer minuto y marketing.
+    - [x] S194 (2026-12-17): `uefn/publish.rs` y `uefn_publish_check`, con comprobación de texturas sin potencia de 2 (nota del usuario). En vivo con su isla: 16 s, 2 avisos (memoria antigua, logotipo 1440×608 sin mipmaps).
+    - [ ] REQ-159 / S206 (pedido el 2026-12-17): apéndice técnico en la edición «produccion» del manual con los servicios MCP de la app.
     - [ ] P-44: tamaño de las imágenes de partida, capturar sin interfaz y `SceneCaptureToolset` en UEFN 44 (con la isla del usuario).
   - **Siguiente versión (caja negra en UEFN, estudiado el 2026-12-15; falta `/spec`, sin ID todavía) — SEGUIR AQUÍ:**
     - **Fallo:** el botón «Caja negra» (`chatPanel.js`, `runBlackbox` en `app.js`) sale en UEFN, donde `session_*` no existe (graban con Python en el editor).

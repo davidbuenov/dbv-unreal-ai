@@ -37,6 +37,10 @@ export const uefnRecipesAll = () => call('uefn_recipes_all');
 export const uefnRecipePrompt = (id) => call('uefn_recipe_prompt', { id });
 export const uefnRecipesSpecs = () => call('uefn_recipes_specs');
 export const uefnRecipesRun = (endpoint, project, name, args) => call('uefn_recipes_run', { endpoint, project, name, args });
+// Publicar una isla (REQ-152): revisión de solo lectura para la IA y para la vista.
+export const uefnPublishSpecs = () => call('uefn_publish_specs');
+export const uefnPublishRun = (endpoint, project, name) => call('uefn_publish_run', { endpoint, project, name });
+export const uefnPublishReview = (endpoint, project) => call('uefn_publish_review', { endpoint, project });
 export const uefnKitInfo = () => call('uefn_kit_info');
 export const uefnKitRun = (command, confirmed = false) => call('uefn_kit_run', { command, confirmed });
 export const unrealEditors = () => call('unreal_editors');

@@ -136,7 +136,7 @@ impl Call<'_> {
 }
 
 /// ¿Hay entidades o actores de prueba `zz_` en el nivel? (LevelToolset.FindActors por nombre.)
-fn test_actors(session: &McpSession) -> Vec<String> {
+pub(crate) fn test_actors(session: &McpSession) -> Vec<String> {
     let found = session
         .call_toolset_tool("EditorToolset.LevelToolset", "FindActors", json!({ "filter": { "name": "zz_" } }), DEFAULT_TIMEOUT)
         .ok()

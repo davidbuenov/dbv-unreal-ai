@@ -396,6 +396,9 @@ pub fn run() {
             unreal::commands::uefn_recipes_specs,
             #[cfg(desktop)]
             unreal::commands::uefn_recipes_run,
+            unreal::commands::uefn_publish_specs,
+            unreal::commands::uefn_publish_run,
+            unreal::commands::uefn_publish_review,
             #[cfg(desktop)]
             unreal::commands::uefn_kit_info,
             #[cfg(desktop)]

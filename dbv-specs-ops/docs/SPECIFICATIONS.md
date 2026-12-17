@@ -1434,6 +1434,7 @@ No hay ninguna herramienta que abra o lea el *Publishing Report*, lance el cálc
     5. Assets del proyecto validados con `ValidateAssets`: errores y avisos con su ruta.
     6. Restos de pruebas: entidades y ficheros `zz_` y líneas `ZZTEST` (*Aviso*).
     7. Versión guardada en el control de versiones (REQ-147): cambios sin guardar es *Aviso*.
+    8. Texturas de la isla que no son potencia de 2 y no tienen `PowerOfTwoMode`: salen sin mipmaps ni *streaming* y UEFN pide arreglarlas (*Aviso*, con cuáles y cómo). *Pedido por el usuario el 2026-12-17: las imágenes generadas salen a 1376×768 o 1264×848 y había que arreglarlas a mano en el editor; en su isla, 23 de 30, 22 ya con `StretchToPowerOfTwo` y el logotipo de la ficha, importado al juego, sin arreglar.*
   - **Reglas:**
     - Los límites se leen siempre de UEFN. No se escriben en el código: Epic los cambia y pueden variar por proyecto.
     - Lo que no se ha podido comprobar nunca sale como correcto.
@@ -1504,7 +1505,7 @@ No hay ninguna herramienta que abra o lea el *Publishing Report*, lance el cálc
   - *Aceptación:* tests de Rust del recorte y el redimensionado (16:9 a vertical, toma más pequeña que el destino, nunca amplía), del paso a JPG por peso, de la transparencia del logotipo, de la composición y de que no se escribe fuera de `publish/imagenes/`. Tests de Vitest de la lista de tomas guardada y del estado de cada imagen. En vivo, con la isla del usuario: las cinco obligatorias listas en `publish/imagenes/` y aceptadas por el Creator Portal sin errores de tamaño.
 
 - [ ] **REQ-156 · La IA y los manuales saben publicar:**
-  - **IA:** el prompt de UEFN explica los pasos de REQ-154, pide usar `uefn_publish_check` antes de opinar sobre si la isla está lista y prohíbe decir que la ha publicado o que pasará la moderación. Para las imágenes, sigue REQ-157: lista de tomas, `publish/capturas/` y ofrecer generar solo si puede y la persona acepta.
+  - **IA:** el prompt de UEFN explica los pasos de REQ-154, pide usar `uefn_publish_check` antes de opinar sobre si la isla está lista y prohíbe decir que la ha publicado o que pasará la moderación. Para las imágenes, sigue REQ-157: lista de tomas, `publish/capturas/` y ofrecer generar solo si puede y la persona acepta. Una imagen para usarla **dentro del juego** (cartel, UI, material) se importa a medidas potencia de 2 o, si no, con `PowerOfTwoMode` en *Stretch To Power Of Two* y mipmaps, para que la persona no tenga que arreglarla en el editor; las imágenes de la ficha no se importan al proyecto.
   - **Manual (`docs/manual/`):** tema propio después del de UEFN y Verse, con:
     - el *Publishing Report*: dónde está, que antes hay que subir una versión privada y cómo, qué significan sus cinco comprobaciones y cómo resolver lo que señala, con capturas reales de antes y después de subir;
     - pruebas de memoria: cálculo, límite, cómo leer los peores puntos y qué hacer si se supera;
@@ -1526,6 +1527,17 @@ No hay ninguna herramienta que abra o lea el *Publishing Report*, lance el cálc
   - La IA separa lo **medido** (lo que sale en los logs) de lo **calculado** (lo que deduce del código), y propone qué línea de log añadir al Verse si falta un dato (semilla, nivel, motivo y valores de un reinicio).
   - Las trazas continuas de Verse (paso 2 del estudio) quedan fuera hasta ver si esto no basta.
   - *Aceptación:* test de Vitest de que en UEFN el botón manda el prompt propio y ninguna herramienta `session_*`, y de que en Unreal sigue igual. En vivo, una pregunta sobre un fallo de la isla del usuario usa `uefn_verse_output`.
+
+### 3.32. Manual técnico en la edición de producción [v0.10.0]
+
+*Por qué (pedido por el usuario el 2026-12-17):* la edición «produccion» del manual (`docs/manual/styles.typ`) solo añade notas de autoría. Debería explicar también cómo está hecha la app por dentro, sobre todo los servicios MCP internos que la hacen *AI-native*: lo que permite que la IA integrada, o un agente, use toda su funcionalidad.
+
+- [ ] **REQ-159 · Apéndice técnico del manual (solo edición de producción):**
+  - **Servicios MCP de la app:** el servidor `--mcp` propio y las herramientas que da a la IA integrada, agrupadas por área (Unreal y UEFN, Verse y sesiones, Biblioteca y generación, memoria y plan, Fab, animación, publicación…), con qué hacen, cuáles solo leen y cuáles piden aprobación.
+  - **Arquitectura:** cómo llega una petición de la IA hasta el editor (app → MCP propio → MCP de Unreal o de UEFN → plugin), con un esquema.
+  - **Para desarrollo:** dónde vive cada cosa en el código (`src-tauri/src/mcp_server.rs`, `unreal/`, `src/ai/`…) y cómo probarlo (tests, `--ignored` en vivo, fixtures grabados).
+  - **Sin copiar a mano:** la lista de herramientas sale de las definiciones del código (`tool_specs`), generada por un script, para que no se quede vieja.
+  - *Aceptación:* `--input version=produccion` compila con el apéndice y las ediciones «usuario» y «formador» no lo incluyen. La lista coincide con las herramientas que expone la app (test que compara el número).
 
 ## 🏗️ 4. Propuesta de Solución Técnica (Resumen)
 

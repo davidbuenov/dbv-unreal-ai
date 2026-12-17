@@ -274,6 +274,8 @@ export function start() {
   let uefnSessionSpecs = [];
   // Recetas de UEFN (REQ-129): definidas en Rust, como en el MCP propio.
   let uefnRecipeSpecs = [];
+  // Publicar la isla (REQ-152): definidas en Rust, como en el MCP propio.
+  let uefnPublishSpecs = [];
   // Lo que se lanza desde la Biblioteca (riggear, animar, imagen → 3D) se sigue en Generar, con su consola.
   // Vista Fab (REQ-106): buscar, ver la ficha e instalar sin escribir a la IA, con las mismas reglas.
   views.fab = createFabView($('#view-fab'), { state, toast, confirm, openModal, closeModal });
@@ -702,6 +704,8 @@ export function start() {
         if (state.connection?.uefn && state.connection?.status === 'online') {
           verse.push(...createSessionTools({ specs: uefnSessionSpecs, run: (name, args) => api.uefnSessionRun(state.connection.endpoint, name, args), askApproval, onAction: log.add }));
           verse.push(...createVerseTools({ specs: uefnRecipeSpecs, run: (name, args) => api.uefnRecipesRun(state.connection.endpoint, state.connection.projectPath ?? null, name, args) }));
+          // Revisión de publicación (REQ-152): solo lee, sin aprobación.
+          verse.push(...createVerseTools({ specs: uefnPublishSpecs, run: (name) => api.uefnPublishRun(state.connection.endpoint, state.connection.projectPath ?? null, name) }));
         }
         return withUsage(state.connection?.uefn ? [...toolsForUefn(all, uefnPolicy), ...verse] : all, turnContext?.usage);
       },
@@ -750,8 +754,9 @@ export function start() {
 
   function loadAi() {
     if (!aiLoading) {
-      aiLoading = Promise.all([import('../ai/entry.js'), import('../ai/markdown.js'), api.generationToolSpecs(), api.memoryToolSpecs(), projectMemory.refresh(), api.zonesToolSpecs(), api.convaiCharactersSpec(), api.recipesToolSpecs(), api.guidesToolSpec(), api.appMcpReadOnlyTools(), api.sessionsToolSpecs(), api.fabToolSpecs(), api.uefnToolPolicy(), api.uefnVerseSpecs(), api.uefnSessionSpecs(), api.uefnRecipesSpecs(), api.animationToolSpecs()])
-        .then(([entry, markdown, specs, memory, , zones, characters, recipes, guides, readOnly, sessions, fab, uefn, verse, uefnSession, uefnRecipes, animationTools]) => {
+      aiLoading = Promise.all([import('../ai/entry.js'), import('../ai/markdown.js'), api.generationToolSpecs(), api.memoryToolSpecs(), projectMemory.refresh(), api.zonesToolSpecs(), api.convaiCharactersSpec(), api.recipesToolSpecs(), api.guidesToolSpec(), api.appMcpReadOnlyTools(), api.sessionsToolSpecs(), api.fabToolSpecs(), api.uefnToolPolicy(), api.uefnVerseSpecs(), api.uefnSessionSpecs(), api.uefnRecipesSpecs(), api.animationToolSpecs(), api.uefnPublishSpecs()])
+        .then(([entry, markdown, specs, memory, , zones, characters, recipes, guides, readOnly, sessions, fab, uefn, verse, uefnSession, uefnRecipes, animationTools, uefnPublish]) => {
+          uefnPublishSpecs = uefnPublish?.ok && Array.isArray(uefnPublish.value) ? uefnPublish.value : [];
           animationSpecs = animationTools?.ok && Array.isArray(animationTools.value) ? animationTools.value : [];
           uefnRecipeSpecs = uefnRecipes?.ok && Array.isArray(uefnRecipes.value) ? uefnRecipes.value : [];
           uefnSessionSpecs = uefnSession?.ok && Array.isArray(uefnSession.value) ? uefnSession.value : [];

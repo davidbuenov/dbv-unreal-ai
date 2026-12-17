@@ -757,6 +757,7 @@ export const ZH_APP = {
   'act.jobs': '等待生成结果',
   'act.session': 'Fortnite 会话',
   'act.versions': '版本控制',
+  'act.publish': '发布检查',
   'act.agentRead': '读取文件',
   'act.agentSearch': '搜索文件',
   'act.agentFetch': '查询互联网',

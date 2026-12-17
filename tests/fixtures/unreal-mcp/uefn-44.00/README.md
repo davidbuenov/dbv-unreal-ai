@@ -40,3 +40,12 @@ pasa a `TestIsland`/`TestLevel`, el creador a `creator` y el jugador a `Player1`
 - `call_tool.SceneCaptureToolset.CaptureActiveEditorView.4k`: pedida a 3840×2160 en modo `Lit`, **sale a 3840×2160**
   (`metadata.path: Offscreen`), en PNG RGBA de 16,7 MB, sin iconos ni rejilla del editor. La imagen real se ha
   sustituido por un PNG de 1×1: los tests no deben fiarse del tamaño de los bytes, sino de `width`/`height`.
+- `ValidateAssets` **no acepta carpetas** (`.folder`: «Asset or folder does not exist»): hay que listar antes con
+  `FindAssets` (`.all`, 81 assets de la isla, rutas `/<isla>/<nombre>.<nombre>`) y validar la lista (`.project`, 3,6 s):
+  un aviso real de carga en el nivel `Race` (`HotfixVolumePlacement` con comillas tipográficas).
+- `call_tool.NoToolset.Foo.missing`: texto de UEFN con un toolset que no existe («Toolset '…' not found»).
+- `FindAssets.textures` (filtro `assetType` `/Script/Engine.Texture2D`, 30 texturas) y `GetAssetTags.logo`: la textura
+  trae `Dimensions` (`1440x608`), `PowerOfTwoMode` (`None`), `MipGenSettings` (`TMGS_NoMipmaps`) y en
+  `AssetImportData` el fichero de origen (aquí, el logotipo de la ficha en `dbv-unreal-ai/publish/`, importado al
+  juego). En la isla del usuario, 23 de 30 no eran potencia de 2: 22 con `StretchToPowerOfTwo` (el *Fix* que hizo a
+  mano) y esta sin arreglar.

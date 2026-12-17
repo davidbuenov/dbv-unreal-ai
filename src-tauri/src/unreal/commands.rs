@@ -640,6 +640,34 @@ pub async fn uefn_recipes_run(endpoint: Endpoint, project: Option<String>, name:
     .await
 }
 
+/// Herramientas de publicación de UEFN para la IA integrada. @spec REQ-152
+#[tauri::command]
+pub fn uefn_publish_specs() -> Vec<Value> {
+    super::uefn::publish::tool_specs()
+}
+
+/// Ejecuta una herramienta de publicación para el proyecto UEFN `project` (`.uefnproject`). @spec REQ-152
+#[tauri::command]
+pub async fn uefn_publish_run(endpoint: Endpoint, project: Option<String>, name: String) -> Result<String, UnrealError> {
+    let url = endpoint.url();
+    blocking(move || {
+        let git = crate::ai::detect::which("git");
+        super::uefn::publish::run(&name, &url, project.as_deref().map(Path::new), git.as_deref()).map_err(UnrealError::Protocol)
+    })
+    .await
+}
+
+/// Revisión de publicación para la vista (S199). @spec REQ-152
+#[tauri::command]
+pub async fn uefn_publish_review(endpoint: Endpoint, project: String) -> Result<super::uefn::publish::Review, UnrealError> {
+    let url = endpoint.url();
+    blocking(move || {
+        let git = crate::ai::detect::which("git");
+        super::uefn::publish::review(&url, Path::new(&project), git.as_deref()).map_err(UnrealError::Protocol)
+    })
+    .await
+}
+
 /// Versión fijada de UEFNKit y si ya está descargada. @spec REQ-131
 #[tauri::command]
 pub fn uefn_kit_info() -> Value {

@@ -1,0 +1,37 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":{\"Format\":\"DXT5\",\"Filter\":\"TF_Default\",\"Dimensions\":\"1440x608\",\"Availability\":\"GPU\",\"AssetImportData\":\"[{ \\\"RelativeFilename\\\" : \\\"C:/Projects/TestIsland/dbv-unreal-ai/publish/logo_1440x608.png\\\", \\\"Timestamp\\\" : \\\"1797339542\\\", \\\"FileMD5\\\" : \\\"be1454e489018a66be1d2086b36ac97e\\\", \\\"DisplayLabelName\\\" : \\\"\\\" }]\",\"AddressX\":\"TA_Wrap\",\"AddressY\":\"TA_Wrap\",\"CompressionSettings\":\"TC_Default\",\"HasAlphaChannel\":\"True\",\"LODBias\":\"1\",\"LODGroup\":\"TEXTUREGROUP_World\",\"MipLoadOptions\":\"Default\",\"NeverStream\":\"False\",\"SourceCompression\":\"UE Delta\",\"SRGB\":\"True\",\"VirtualTextureStreaming\":\"False\",\"IsSourceValid\":\"True\",\"MaxTextureSize\":\"0\",\"MipGenSettings\":\"TMGS_NoMipmaps\",\"PowerOfTwoMode\":\"None\",\"SourceFormat\":\"TSF BGRA8\"}}"
+      }
+    ],
+    "structuredContent": {
+      "returnValue": {
+        "Format": "DXT5",
+        "Filter": "TF_Default",
+        "Dimensions": "1440x608",
+        "Availability": "GPU",
+        "AssetImportData": "[{ \"RelativeFilename\" : \"C:/Projects/TestIsland/dbv-unreal-ai/publish/logo_1440x608.png\", \"Timestamp\" : \"1797339542\", \"FileMD5\" : \"be1454e489018a66be1d2086b36ac97e\", \"DisplayLabelName\" : \"\" }]",
+        "AddressX": "TA_Wrap",
+        "AddressY": "TA_Wrap",
+        "CompressionSettings": "TC_Default",
+        "HasAlphaChannel": "True",
+        "LODBias": "1",
+        "LODGroup": "TEXTUREGROUP_World",
+        "MipLoadOptions": "Default",
+        "NeverStream": "False",
+        "SourceCompression": "UE Delta",
+        "SRGB": "True",
+        "VirtualTextureStreaming": "False",
+        "IsSourceValid": "True",
+        "MaxTextureSize": "0",
+        "MipGenSettings": "TMGS_NoMipmaps",
+        "PowerOfTwoMode": "None",
+        "SourceFormat": "TSF BGRA8"
+      }
+    }
+  }
+}

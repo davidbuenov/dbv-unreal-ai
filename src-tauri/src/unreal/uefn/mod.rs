@@ -12,6 +12,7 @@
 //   · `external`: repositorios de Epic que se descargan en la máquina del usuario, nunca se incluyen (REQ-124, REQ-131).
 //   · `session`: probar en una sesión de UEFN y leer lo que imprime Verse (REQ-128).
 //   · `verse`: conocimiento de Verse para cualquier IA y compilación (REQ-125..REQ-127).
+//   · `publish`: revisión de publicación de la isla, solo lectura (REQ-152).
 //
 // UEFN solo existe para Windows: en macOS y Linux las funciones devuelven «no hay UEFN».
 
@@ -20,6 +21,7 @@ pub mod discovery;
 pub mod external;
 #[cfg(test)]
 pub mod fake_mcp;
+pub mod publish;
 pub mod recipes;
 pub mod server;
 pub mod session;

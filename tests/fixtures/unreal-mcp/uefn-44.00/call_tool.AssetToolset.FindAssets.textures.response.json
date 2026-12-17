@@ -1,0 +1,46 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":[\"/TestIsland/Meshes/Model/model/Textures/Color_efeab90d79264d2380103f1461ea4ae8.Color_efeab90d79264d2380103f1461ea4ae8\",\"/TestIsland/Meshes/Model/model/Textures/NormalGL_efeab90d79264d2380103f1461ea4ae8.NormalGL_efeab90d79264d2380103f1461ea4ae8\",\"/TestIsland/Meshes/Model/model/Textures/ORM_efeab90d79264d2380103f1461ea4ae8.ORM_efeab90d79264d2380103f1461ea4ae8\",\"/TestIsland/Meshes/Model/LowPoly/model/Textures/tripo_node_efeab90d79264d2380103f1461ea4ae8_BaseColor.tripo_node_efeab90d79264d2380103f1461ea4ae8_BaseColor\",\"/TestIsland/Meshes/Model/LowPoly/model/Textures/tripo_node_efeab90d79264d2380103f1461ea4ae8_Normal_Bake.tripo_node_efeab90d79264d2380103f1461ea4ae8_Normal_Bake\",\"/TestIsland/Meshes/Model/LowPoly/model/Textures/T_ModelLP_Roughness.T_ModelLP_Roughness\",\"/TestIsland/Day4/T_WinnerTrophy.T_WinnerTrophy\",\"/TestIsland/IslandAssets/Textures/T_Cup_Freestyle.T_Cup_Freestyle\",\"/TestIsland/IslandAssets/Textures/T_IslandRidgeLogo.T_IslandRidgeLogo\",\"/TestIsland/IslandAssets/Textures/T_Arch_CP.T_Arch_CP\",\"/TestIsland/IslandAssets/Textures/T_Arch_CP01.T_Arch_CP01\",\"/TestIsland/IslandAssets/Textures/T_Arch_CP02.T_Arch_CP02\",\"/TestIsland/IslandAssets/Textures/T_Arch_CP03.T_Arch_CP03\",\"/TestIsland/IslandAssets/Textures/T_Arch_CP04.T_Arch_CP04\",\"/TestIsland/IslandAssets/Textures/T_Arch_Finish.T_Arch_Finish\",\"/TestIsland/IslandAssets/Textures/T_Arch_Pillar.T_Arch_Pillar\",\"/TestIsland/IslandAssets/Textures/T_Arch_Start.T_Arch_Start\",\"/TestIsland/IslandAssets/Textures/T_Cup_Classic.T_Cup_Classic\",\"/TestIsland/IslandAssets/Textures/T_Cup_Extreme.T_Cup_Extreme\",\"/TestIsland/IslandAssets/Textures/T_Cup_Glacier.T_Cup_Glacier\",\"/TestIsland/IslandAssets/Textures/T_Cup_Vertigo.T_Cup_Vertigo\",\"/TestIsland/IslandAssets/Textures/T_Mode_IslandRidge.T_Mode_IslandRidge\",\"/TestIsland/IslandAssets/Textures/T_Mode_IslandTrials.T_Mode_IslandTrials\",\"/TestIsland/IslandAssets/Textures/T_Mode_ArcadeMix.T_Mode_ArcadeMix\",\"/TestIsland/IslandAssets/Textures/T_Mode_GlacierDescent.T_Mode_GlacierDescent\",\"/TestIsland/IslandAssets/Textures/T_Mode_GrandPrix.T_Mode_GrandPrix\",\"/TestIsland/IslandAssets/Textures/T_Mode_MountainPass.T_Mode_MountainPass\",\"/TestIsland/IslandAssets/Textures/T_Mode_SkiJumping.T_Mode_SkiJumping\",\"/TestIsland/IslandAssets/Textures/T_Mode_SkyBridges.T_Mode_SkyBridges\",\"/TestIsland/IslandAssets/Textures/T_Mode_WhoopsCanyon.T_Mode_WhoopsCanyon\"]}"
+      }
+    ],
+    "structuredContent": {
+      "returnValue": [
+        "/TestIsland/Meshes/Model/model/Textures/Color_efeab90d79264d2380103f1461ea4ae8.Color_efeab90d79264d2380103f1461ea4ae8",
+        "/TestIsland/Meshes/Model/model/Textures/NormalGL_efeab90d79264d2380103f1461ea4ae8.NormalGL_efeab90d79264d2380103f1461ea4ae8",
+        "/TestIsland/Meshes/Model/model/Textures/ORM_efeab90d79264d2380103f1461ea4ae8.ORM_efeab90d79264d2380103f1461ea4ae8",
+        "/TestIsland/Meshes/Model/LowPoly/model/Textures/tripo_node_efeab90d79264d2380103f1461ea4ae8_BaseColor.tripo_node_efeab90d79264d2380103f1461ea4ae8_BaseColor",
+        "/TestIsland/Meshes/Model/LowPoly/model/Textures/tripo_node_efeab90d79264d2380103f1461ea4ae8_Normal_Bake.tripo_node_efeab90d79264d2380103f1461ea4ae8_Normal_Bake",
+        "/TestIsland/Meshes/Model/LowPoly/model/Textures/T_ModelLP_Roughness.T_ModelLP_Roughness",
+        "/TestIsland/Day4/T_WinnerTrophy.T_WinnerTrophy",
+        "/TestIsland/IslandAssets/Textures/T_Cup_Freestyle.T_Cup_Freestyle",
+        "/TestIsland/IslandAssets/Textures/T_IslandRidgeLogo.T_IslandRidgeLogo",
+        "/TestIsland/IslandAssets/Textures/T_Arch_CP.T_Arch_CP",
+        "/TestIsland/IslandAssets/Textures/T_Arch_CP01.T_Arch_CP01",
+        "/TestIsland/IslandAssets/Textures/T_Arch_CP02.T_Arch_CP02",
+        "/TestIsland/IslandAssets/Textures/T_Arch_CP03.T_Arch_CP03",
+        "/TestIsland/IslandAssets/Textures/T_Arch_CP04.T_Arch_CP04",
+        "/TestIsland/IslandAssets/Textures/T_Arch_Finish.T_Arch_Finish",
+        "/TestIsland/IslandAssets/Textures/T_Arch_Pillar.T_Arch_Pillar",
+        "/TestIsland/IslandAssets/Textures/T_Arch_Start.T_Arch_Start",
+        "/TestIsland/IslandAssets/Textures/T_Cup_Classic.T_Cup_Classic",
+        "/TestIsland/IslandAssets/Textures/T_Cup_Extreme.T_Cup_Extreme",
+        "/TestIsland/IslandAssets/Textures/T_Cup_Glacier.T_Cup_Glacier",
+        "/TestIsland/IslandAssets/Textures/T_Cup_Vertigo.T_Cup_Vertigo",
+        "/TestIsland/IslandAssets/Textures/T_Mode_IslandRidge.T_Mode_IslandRidge",
+        "/TestIsland/IslandAssets/Textures/T_Mode_IslandTrials.T_Mode_IslandTrials",
+        "/TestIsland/IslandAssets/Textures/T_Mode_ArcadeMix.T_Mode_ArcadeMix",
+        "/TestIsland/IslandAssets/Textures/T_Mode_GlacierDescent.T_Mode_GlacierDescent",
+        "/TestIsland/IslandAssets/Textures/T_Mode_GrandPrix.T_Mode_GrandPrix",
+        "/TestIsland/IslandAssets/Textures/T_Mode_MountainPass.T_Mode_MountainPass",
+        "/TestIsland/IslandAssets/Textures/T_Mode_SkiJumping.T_Mode_SkiJumping",
+        "/TestIsland/IslandAssets/Textures/T_Mode_SkyBridges.T_Mode_SkyBridges",
+        "/TestIsland/IslandAssets/Textures/T_Mode_WhoopsCanyon.T_Mode_WhoopsCanyon"
+      ]
+    }
+  }
+}

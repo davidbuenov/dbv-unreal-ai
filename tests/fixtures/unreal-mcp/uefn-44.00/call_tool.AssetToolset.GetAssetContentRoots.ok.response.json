@@ -1,0 +1,25 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":[\"/TestIsland/\",\"/VerseSocialSynergyFortnite/\",\"/VerseFortniteAbilities/\",\"/VerseFortHealthPipeline/\",\"/VerseFortniteLootPools/\",\"/Armory/\",\"/NPCTemplates/\",\"/SidekickRenders_Assets/\",\"/TestIsland/\"]}"
+      }
+    ],
+    "structuredContent": {
+      "returnValue": [
+        "/TestIsland/",
+        "/VerseSocialSynergyFortnite/",
+        "/VerseFortniteAbilities/",
+        "/VerseFortHealthPipeline/",
+        "/VerseFortniteLootPools/",
+        "/Armory/",
+        "/NPCTemplates/",
+        "/SidekickRenders_Assets/",
+        "/TestIsland/"
+      ]
+    }
+  }
+}

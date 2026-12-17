@@ -1,0 +1,13 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Toolset 'Nope.NoToolset' not found. Closest registered toolsets: Forge.ForgeToolset, PCGToolset.PCGToolset, MVVMToolset.MVVMToolset (+94 more; list the registered toolsets to see them all)"
+      }
+    ],
+    "isError": true
+  }
+}
