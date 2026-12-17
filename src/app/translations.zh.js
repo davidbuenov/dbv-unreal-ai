@@ -859,7 +859,7 @@ export const ZH_APP = {
   'publish.meter': '{used} MiB / {limit}',
   'publish.calculated': '计算于 {date}',
   'publish.loading': '正在读取…',
-  'publish.noMemory': '此 UEFN 会话中没有内存计算。上传私有版本时会进行计算（Project > Upload Private Version）。',
+  'publish.noMemory': '此 UEFN 会话中没有内存计算。请通过 Project > Launch Memory Calculation 运行：它在编辑器中进行，无需游戏会话，可能需要几分钟。',
   'publish.byType': '按资产类型',
   'publish.byActor': '按 Actor',
   'publish.actorsOverlap': 'Actor 之间共享包：不能相加。',

@@ -26,7 +26,7 @@ pub const MEMORY_REPORT: &str = "uefn_publish_memory";
 const POINTS: u64 = 5;
 const GROUPS: u64 = 8;
 const MIB: f64 = 1024.0 * 1024.0;
-const HOW: &str = "In UEFN, the memory calculation runs when you upload a private version (Project > Upload Private Version); then ask again. UEFN forgets the calculations when it closes.";
+const HOW: &str = "In UEFN, run Project > Launch Memory Calculation (it works from the editor, without a running session, and can take minutes; the result also shows in the Map Memory tab); then ask again. UEFN forgets the calculations when it closes.";
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -243,7 +243,7 @@ mod tests {
         let url = serve(|body| if tool_name(body) == "ListResults" { text_result(r#"{"returnValue":[]}"#) } else { text_result("unexpected") });
         let report = memory_report(&url).unwrap();
         assert_eq!(report, None);
-        assert!(render(None).contains("Upload Private Version"));
+        assert!(render(None).contains("Launch Memory Calculation"));
     }
 
     /// En vivo con UEFN abierto (solo lee): `cargo test --lib memoria_en_vivo -- --ignored --nocapture`.
