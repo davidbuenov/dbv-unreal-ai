@@ -6,7 +6,7 @@
 
 ## Descripción *
 
-(4240 / 10000)
+(4426 / 10000)
 
 ```text
 DBV Unreal AI es un copiloto de inteligencia artificial nativo para Unreal Engine 5.9 y 5.8.4, y para UEFN con Verse: ligero, rápido, local por defecto y respetuoso con tu privacidad — sin suscripciones forzosas, sin publicidad y sin telemetría invasiva.
@@ -18,6 +18,7 @@ Todo el flujo de trabajo con el motor es 100% local. El asistente de IA es flexi
 Características principales:
 • Comunicación nativa bidireccional con Unreal Engine 5.9 y 5.8.4 mediante MCP HTTP (puerto 8000)
 • UEFN y Verse: la IA escribe Verse con la API real de tu versión, la app lo compila con BuildAll y cada error vuelve a la IA hasta que compila; pruebas en una sesión de UEFN, recetas con Scene Graph y copias de pruebas con UEFNKit
+• Publicar islas de UEFN: revisión antes de enviarla, memoria por actor, prueba de rendimiento guiada con el Spatial Profiler, y ficha e imágenes del Creator Portal preparadas con la IA
 • Animaciones a partir de texto con el Kimodo de Epic en Unreal Engine 5.9: la IA genera la animación, la hornea con su root motion y la guarda en la Biblioteca; después se importa en la 5.8.4 o en la 5.9 y se lleva a otro personaje, MetaHumans incluidos
 • Contenido de Fab en Unreal Engine 5.8.4 y 5.9: busca y mira cada producto con su miniatura y su enlace antes de instalarlo; solo lo gratuito o lo que ya tienes y compatible con tu editor, Quixel Megascans incluidos
 • Caja negra: graba el juego sin tocar el proyecto, marca momentos con una tecla y analiza con datos para depurar fallos que solo ocurren al jugar
@@ -49,17 +50,17 @@ Características principales:
 
 ## Novedades de esta versión
 
-(907 / 1500)
+(906 / 1500)
 
 ```text
-v0.9.0: al día con Unreal Engine 5.9, UEFN 44 y el nuevo Epic Games Launcher
-• Unreal Engine 5.9 final es la versión de referencia: plugin recompilado y toda la app revisada en ella. La 5.8.4 sigue siendo compatible.
-• UEFN 44: la app vuelve a encontrar UEFN y tus proyectos con el nuevo Epic Games Launcher, y la IA escribe y compila Verse en la 43 y en la 44. Si no encuentra UEFN, elige tú la carpeta o el proyecto.
-• Temas y colores: diez temas, incluidos Nord, Dracula, Catppuccin, Solarized y Gruvbox, y uno a tu medida con aviso de contraste.
-• Accesibilidad: mejor contraste en todos los temas y diálogos que se manejan con el teclado.
-• Más control: los agentes por suscripción trabajan siempre en el modo de permisos que corresponde a tu nivel de autonomía.
-• Kimodo más fiable: respeta la duración que pides y se configura en un paso menos.
-• Si el editor está ocupado, la app espera y reintenta.
+v0.10.0: prepara la publicación de tu isla de UEFN con la IA
+• Preparar publicación: con la isla abierta en UEFN, la app revisa Verse, las API experimentales, la memoria, el tamaño, los assets y los cambios sin guardar, y dice qué bloquea y cómo arreglarlo. Solo lee.
+• Rendimiento: una prueba guiada con el Spatial Profiler enseña los tirones que UEFN esconde, con su zona del mapa, y deja el profiler como estaba.
+• Ficha e imágenes: la IA redacta título, descripción y etiquetas en español e inglés, y la app recorta tus capturas al tamaño exacto del Creator Portal sin estirarlas.
+• Al día con UEFN 44.10: «Enséñamelo» encuadra en UEFN el actor que más memoria ocupa.
+• Escribe a la IA mientras trabaja y ve en todo momento qué hace.
+• Control de versiones: Lore, Git o Perforce, guardar una versión desde la app y reparar Lore.
+• Manual de usuario en PDF, desde la instalación hasta publicar una isla.
 ```
 
 ---
@@ -246,7 +247,7 @@ Copiloto nativo de IA para Unreal Engine 5.9, 5.8.4 y UEFN con Verse. Conecta v�
 
 ## Notas para la certificación
 
-(3037 / 6000)
+(3462 / 6000)
 
 ```text
 DBV Unreal AI es una app que acompaña al editor de Unreal Engine 5.9 o 5.8.4 (y, opcionalmente, a UEFN). Se comunica con el editor en local mediante un servidor HTTP Model Context Protocol en localhost (puerto 8000).
@@ -267,6 +268,7 @@ FICHEROS QUE ESCRIBE LA APP
 FUNCIONES OPCIONALES QUE USAN SERVICIOS DE EPIC O DESCARGAS
 - Fab: usa la sesión que el usuario abre en su propio editor; su token no sale del editor. Solo se descarga contenido gratuito o que el usuario ya tiene. La app nunca compra nada ni acepta licencias por él.
 - UEFN y Verse: la app lee los proyectos UEFN del usuario, y solo escribe y compila ficheros .verse después de que el usuario apruebe el cambio. Nunca lee la línea de comandos del proceso de UEFN, que lleva el código de acceso de Epic del usuario.
+- Publicar una isla de UEFN: la app lee el estado del editor (memoria, tamaño, assets) y escribe solo en la carpeta dbv-unreal-ai/publish del proyecto (ficha, progreso de la guía e imágenes que el usuario aprueba). La prueba de rendimiento cambia, con permiso del usuario, qué mide el profiler de UEFN y lo deja como estaba al terminar. La app no publica nada: la publicación la hace el usuario en el Creator Portal de Epic.
 - Skill de Verse de Epic: documentación en Markdown, que se descarga de GitHub solo cuando el usuario pulsa «Instalar».
 - UEFNKit: script de PowerShell de Epic, que se descarga de GitHub solo cuando el usuario pide copiar, exportar o eliminar un proyecto UEFN o instalar un ejemplo. Está fijado a una versión revisada y se comprueba su SHA-256 antes de ejecutarlo; un script cambiado nunca se ejecuta. Eliminar un proyecto pide siempre confirmación.
 - Animaciones con Kimodo (Unreal Engine 5.9): las genera el plugin de Epic dentro del editor del usuario. Ese plugin descarga el modelo de Hugging Face con un token que el usuario pega en el editor; la app nunca pide, guarda ni muestra el token. «Preparar con Kimodo» necesita la aprobación del usuario y se puede revertir.

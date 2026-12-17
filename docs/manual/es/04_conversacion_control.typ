@@ -40,13 +40,13 @@ Cuando la IA espera tu aprobación y estás en Unreal Engine, la aplicación te 
 
 === Saber qué está haciendo la IA
 
-#nuevo Un indicador fijo sobre el cuadro de texto dice si la IA trabaja, qué hace, cuánto lleva y desde cuándo no da señales. También avisa si espera tu respuesta, y a qué hora terminó, se detuvo o falló.
+Un indicador fijo sobre el cuadro de texto dice si la IA trabaja, qué hace, cuánto lleva y desde cuándo no da señales. También avisa si espera tu respuesta, y a qué hora terminó, se detuvo o falló.
 
 La conversación enseña una línea por tipo de acción, como «Colocar objetos en el nivel · 13». Al desplegarla ves qué tocó en cada llamada. Los fallos se ven sin desplegar nada y, al acabar, hay un resumen de lo que ha cambiado.
 
 === Escribir mientras trabaja
 
-#nuevo No hace falta esperar a que termine para corregir el rumbo:
+No hace falta esperar a que termine para corregir el rumbo:
 
 - *Asistente integrado, Claude Code y Codex:* leen tu mensaje en mitad de la tarea.
 - *Los demás agentes,* como Antigravity: el mensaje queda en una cola a la vista y se envía al acabar. Con #boton("Enviar ahora") se interrumpe lo que hace y lo lee ya, sin perder la conversación.
@@ -75,7 +75,7 @@ La IA no tiene por qué trabajar «a ciegas»:
 
 == Editar y compilar código y documentos del proyecto
 
-La IA puede proponer cambios con *diff* revisable en `Source/` (incluyendo `*.Build.cs`), `Content/Python/`, `Config/*.ini`, los `.md` de la raíz y la documentación de `docs/` y `dbv-unreal-ai/docs/`. En UEFN, también en los `.verse` de `Content/` (Tema 10). Nunca modifica `.uasset`, `.umap` ni archivos fuera del proyecto. #nuevo En las dos carpetas de documentación valen, además de `.md`, los formatos `.typ`, `.txt`, `.toml`, `.bib`, `.csv` y `.svg`.
+La IA puede proponer cambios con *diff* revisable en `Source/` (incluyendo `*.Build.cs`), `Content/Python/`, `Config/*.ini`, los `.md` de la raíz y la documentación de `docs/` y `dbv-unreal-ai/docs/`. En UEFN, también en los `.verse` de `Content/` (Tema 10). Nunca modifica `.uasset`, `.umap` ni archivos fuera del proyecto. En las dos carpetas de documentación valen, además de `.md`, los formatos `.typ`, `.txt`, `.toml`, `.bib`, `.csv` y `.svg`.
 
 Al aceptar cambios en C++:
 - Si solo cambian ficheros `.cpp`, la app lanza *Live Coding* automáticamente con el editor abierto.

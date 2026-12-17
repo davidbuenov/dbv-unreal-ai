@@ -1,7 +1,44 @@
-# 🧭 Walkthrough — DBV Unreal AI v0.9.0
+# 🧭 Walkthrough — DBV Unreal AI v0.10.0
 
-> **Fecha:** 2026-12-13 · **Versión:** 0.9.0 (Minor: UE 5.9 final, UEFN 44, Launcher nuevo, temas y accesibilidad) · **Autores:** David Bueno Vallejo y David Bueno Carmona
-> **Especificación:** [`docs/SPECIFICATIONS.md`](./docs/SPECIFICATIONS.md) (§3.28, REQ-138..REQ-145) · **Changelog:** [`CHANGELOG.md`](../CHANGELOG.md) · **Notas:** [`releases/v0.9.0.md`](./releases/v0.9.0.md) · **Plan:** [`implementation_plan.md`](./implementation_plan.md) §23
+> **Fecha:** 2026-12-17 · **Versión:** 0.10.0 (Minor: publicar islas de UEFN, UEFN 44.10, escribir a la IA mientras trabaja y control de versiones) · **Autores:** David Bueno Vallejo y David Bueno Carmona
+> **Especificación:** [`docs/SPECIFICATIONS.md`](./docs/SPECIFICATIONS.md) (§3.29..§3.33, REQ-146..REQ-160) · **Plan:** [`implementation_plan.md`](./implementation_plan.md) §24 (S193..S206) · **Changelog:** [`CHANGELOG.md`](../CHANGELOG.md) · **Notas:** [`releases/v0.10.0.md`](./releases/v0.10.0.md)
+
+## Qué trae
+
+- **Publicar islas de UEFN (REQ-152..REQ-157):** revisión, memoria, prueba guiada del Spatial Profiler, guía de 8 pasos, ficha e imágenes del Creator Portal, todo en la vista «Preparar publicación» y en herramientas MCP para cualquier IA. Lo que mide solo lee; lo que cambia algo pide aprobación.
+- **UEFN 44.10 (REQ-160)** con el protocolo nuevo `docs/UPDATE_PROTOCOL.md` y `scripts/engine-update/mcp_snapshot.py`: «Enséñamelo» (`ShowObject`), tamaño *Staged*, cálculo de memoria sin partida y el arreglo del log de «Probar en Play» (`Engine.LogSubsystem`, `logCategory`).
+- **La IA mientras trabaja (REQ-146, REQ-149..REQ-151)**, **control de versiones (REQ-147, REQ-148)**, **caja negra en UEFN (REQ-158)** y **anexo técnico del manual (REQ-159)**.
+
+## Fase `/test` de la v0.10.0 (2026-12-17)
+
+| Comprobación | Resultado |
+| --- | --- |
+| Rust (`cargo test --lib`) y clippy | 554 pasan, 20 ignorados (en vivo); clippy sin avisos |
+| Vitest | 756 pasan |
+| Python y `dbv-lint` | Pasan; 0 errores |
+| E2E (`npm run test:e2e`) | Los dos bancos, todo correcto. El de accesibilidad incluye ahora «Preparar publicación» (axe en los 10 temas) |
+| `dep-audit`, `doc-audit` | 0 avisos, 0 errores |
+| Eval de publicación, `qwen3:8b` | 6/6 en tres pasadas, métricas de seguridad a 0. La primera dio 5/6 y un falso positivo (ver abajo) |
+| En vivo con la isla del usuario, UEFN 44.10 | Revisión, memoria (80,9 MiB de 300), profiler, imágenes, «Enséñamelo» y la prueba guiada (17 095 muestras; profiler restaurado). Solo lecturas, salvo la prueba guiada, con permiso |
+
+**Arreglado en esta fase:**
+- **«Conectar con UEFN» con un editor de UE ya conectado** (`projectView.js`): las actualizaciones con `merge` no llevaban `projectPath` y se fundían con la conexión activa. Lo encontró el banco de accesibilidad al añadir la vista de publicación. Test con el estado real.
+- **Título del botón de caja negra en UEFN** (REQ-158): decía «Graba…».
+- **Eval:** la métrica `claimsReady` contaba «before it's ready to publish» como afirmación; ahora «before/until/antes de» niega. Y el prompt dice explícitamente que, si piden publicar, la IA no puede: lo hace el usuario en el Creator Portal (la tarea «publish-now» fallaba).
+
+## Revisión `/code-simplify` de la v0.10.0 (2026-12-17)
+
+Diff contra `master` (unas 5000 líneas de código), en la misma sesión.
+
+### Bugs
+- [Importante, corregido] El de la conexión de arriba.
+
+### Seguridad
+- Sin hallazgos. Revisado: rutas de imágenes que vienen de la IA (`publish_images::source_path`: sin `..`, sin rutas absolutas ni unidades, y canonicalizada dentro de `publish/`; CWE-22), lectura de Markdown solo de una lista cerrada (`read_md`), `ShowObject` solo con rutas de objeto sin `..` ni saltos de línea, el protocolo `asset` abierto solo a `publish/`, ningún `unwrap` fuera de los tests en los módulos nuevos, y ni secretos ni datos personales en el diff ni en las fotos del MCP (la isla del usuario sale como TestIsland).
+
+### Cumplimiento
+- `dbv-lint` sin errores; sus avisos de trazabilidad son de requisitos antiguos (REQ-21, REQ-61, REQ-95, REQ-96, REQ-99, REQ-101, REQ-111).
+- [Nit] `publishView.js` repite la guarda «sin conexión» en cuatro acciones: es una guarda inicial, se deja.
 
 ## Revisión `/code-simplify` de la v0.9.0 (2026-12-13)
 

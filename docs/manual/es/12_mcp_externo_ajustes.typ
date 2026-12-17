@@ -65,7 +65,7 @@ El propio ejecutable de DBV Unreal AI es un *servidor MCP por stdio* (sin abrir 
   [#kbd("Esc")], [Cerrar cualquier ventana modal activa.],
   [#kbd("Intro") / #kbd("Mayús+Intro")], [Enviar el mensaje / saltar de línea en la Conversación.],
   [#kbd("@") (en Conversación)], [Mencionar un fichero del proyecto.],
-  [#kbd("Ctrl") y #kbd("+") o #kbd("−")], [Agrandar o reducir toda la ventana. #nuevo],
+  [#kbd("Ctrl") y #kbd("+") o #kbd("−")], [Agrandar o reducir toda la ventana.],
 )
 
 == Guía rápida de resolución de problemas frecuentes

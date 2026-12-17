@@ -93,8 +93,8 @@ El botón #boton("🎨") de la cabecera, o #menu("Ajustes", "Apariencia"), abre 
 
 Los temas incluidos mantienen un contraste de al menos 4,5:1 en textos, avisos y botones. El foco del teclado siempre se ve, y los diálogos lo recogen al abrirse y lo devuelven al cerrarse. Además:
 
-- #nuevo Con #kbd("Ctrl") y #kbd("+") o #kbd("−") (#kbd("Cmd") en Mac) agrandas o reduces toda la ventana.
-- #nuevo Si el sistema pide menos movimiento, la aplicación quita las animaciones.
+- Con #kbd("Ctrl") y #kbd("+") o #kbd("−") (#kbd("Cmd") en Mac) agrandas o reduces toda la ventana.
+- Si el sistema pide menos movimiento, la aplicación quita las animaciones.
 
 #actividad("Primer arranque")[
   + Instala y abre DBV Unreal AI.

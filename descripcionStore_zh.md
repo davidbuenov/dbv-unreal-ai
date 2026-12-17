@@ -6,7 +6,7 @@
 
 ## 描述 / Description *
 
-(1935 / 10000)
+(2026 / 10000)
 
 ```text
 DBV Unreal AI 是一款面向 Unreal Engine 5.9、5.8.4 以及 UEFN（Verse）的原生 AI 助手：轻量、快速、默认在本地运行，并尊重你的隐私——没有强制订阅、没有广告，也没有侵入性的遥测。
@@ -18,6 +18,7 @@ DBV Unreal AI 是一款面向 Unreal Engine 5.9、5.8.4 以及 UEFN（Verse）�
 主要功能：
 • 通过 MCP HTTP（端口 8000）与 Unreal Engine 5.9 和 5.8.4 原生双向通信
 • UEFN 与 Verse：AI 依据你所用版本的真实 API 编写 Verse，应用用 BuildAll 编译，每个错误都返回给 AI 直到编译通过；可在 UEFN 会话中测试，提供 Scene Graph 配方，并可用 UEFNKit 制作测试副本
+• 发布 UEFN 岛屿：提交前检查、按 actor 查看内存、使用 Spatial Profiler 的引导性能测试，并借助 AI 准备 Creator Portal 页面和图片
 • 在 Unreal Engine 5.9 中使用 Epic 的 Kimodo 从文本生成动画：AI 生成动画、烘焙根运动并保存到资源库；之后可导入 5.8.4 或 5.9，并转到其他角色（包括 MetaHuman）
 • Unreal Engine 5.8.4 和 5.9 中的 Fab 内容：安装前可查看每个产品的缩略图和链接；只安装免费或已拥有且与你的编辑器兼容的内容，包括 Quixel Megascans
 • 黑匣子：在不修改项目的情况下记录游戏，用按键标记时刻，并用数据分析，以调试只在游玩时出现的问题
@@ -49,17 +50,17 @@ DBV Unreal AI 是一款面向 Unreal Engine 5.9、5.8.4 以及 UEFN（Verse）�
 
 ## 此版本的新增功能 / What's new in this version
 
-(421 / 1500)
+(400 / 1500)
 
 ```text
-v0.9.0：适配 Unreal Engine 5.9、UEFN 44 和新版 Epic Games Launcher
-• 以 Unreal Engine 5.9 正式版为基准版本：插件已重新编译，并在其上检查了整个应用。仍然兼容 5.8.4。
-• UEFN 44：在新版 Epic Games Launcher 下，应用能重新找到 UEFN 和你的项目；AI 可在 43 和 44 中编写并编译 Verse。如果找不到 UEFN，可手动选择文件夹或项目。
-• 主题与颜色：十种主题（包括 Nord、Dracula、Catppuccin、Solarized 和 Gruvbox），以及带对比度提醒的自定义主题。
-• 无障碍：所有主题的对比度都得到改进，对话框可用键盘操作。
-• 更多控制：订阅类智能体始终在与你的自主级别相符的权限模式下工作。
-• Kimodo 更可靠：遵循你要求的时长，配置也少了一步。
-• 编辑器繁忙时，应用会等待并重试。
+v0.10.0：借助 AI 准备发布你的 UEFN 岛屿
+• 准备发布：在 UEFN 中打开岛屿后，应用会检查 Verse、实验性 API、内存、大小、资产和未保存的更改，并说明哪些问题会阻止发布以及如何修复。只读取，不修改。
+• 性能：使用 Spatial Profiler 的引导测试会显示 UEFN 隐藏的卡顿及其在地图上的位置，结束后恢复分析器原状。
+• 岛屿页面与图片：AI 用西班牙语和英语撰写标题、描述和标签，应用会把你的截图裁剪为 Creator Portal 要求的准确尺寸，不拉伸。
+• 适配 UEFN 44.10：「给我看看」会在 UEFN 中定位占用内存最多的 actor。
+• AI 工作时也能给它发消息，并随时看到它在做什么。
+• 版本控制：Lore、Git 或 Perforce，可在应用中保存版本并修复 Lore。
+• PDF 用户手册（西班牙语），从安装到发布岛屿。
 ```
 
 ---

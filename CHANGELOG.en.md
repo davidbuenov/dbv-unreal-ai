@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+_No changes yet._
+
+## [0.10.0] - 2026-12-17
+
 ### Added
 - **Write to the AI while it works (REQ-146):** the *Send* button is no longer blocked. The built-in assistant reads your message before its next step, and Claude Code and Codex receive it in the middle of the task. With other agents, such as Antigravity, it waits in a visible queue and is sent when they finish; *Send now* interrupts what they are doing so they read it right away, without losing the conversation. If the agent has asked you a question, what you write is the answer. With *Stop*, anything in the queue goes back to the text box.
 - **Project version control (REQ-147):** the *Project* view says whether you use Lore, Git, Perforce or another system, and warns you if you have none.
@@ -62,6 +66,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Changed
 - **The *Project* view is easier to follow (REQ-34, REQ-131):** when you select a project, its diagnostics and its memory appear right below its card, not after all the lists. The UEFNKit tools are folded under "Copy, share or delete the project", and each button says what it does. Exporting opens the folder of the `.zip`.
 - **On Windows, Microsoft Store only:** the GitHub Release no longer carries the `.exe` and `.msi` installers (also removed from v0.9.0), and the README and the website no longer link to them. The macOS and Linux ones stay in Releases.
+
+### Thanks
+- **Nikola Adamovic**, for his guide on island thumbnails, whose criteria the images view and the manual follow (REQ-157).
 
 ## [0.9.0] - 2026-12-13
 
@@ -624,7 +631,8 @@ First release: connection to Unreal 5.8 through MCP, project preparation, conver
 - **[Important]** A job id could clash between the window and an agent's `--mcp` if both launched in the same millisecond; it now carries the process id.
 - Review nits (3): early `return`s outside guard clauses in `tools::build`, `resolve_source` and `uploadable`.
 
-[Unreleased]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.6.2...v0.7.0

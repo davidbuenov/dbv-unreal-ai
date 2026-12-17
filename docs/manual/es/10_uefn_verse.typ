@@ -50,7 +50,7 @@ Uno de los grandes retos de Verse es que muchos modelos de IA mezclan sintaxis a
 - Si el código usa una API experimental, la app te avisa: una isla con funciones experimentales no se puede publicar.
 
 === Actores con carga espacial
-Map Check da el error «World references spatially loaded actor» cuando un componente apunta a un actor que se puede descargar durante la partida. #nuevo La IA lo comprueba en los actores que conecta a sus componentes. Si UEFN no le deja cambiarlo en algún dispositivo, te dice en cuáles desmarcar *Is Spatially Loaded* en el panel *Details*.
+Map Check da el error «World references spatially loaded actor» cuando un componente apunta a un actor que se puede descargar durante la partida. La IA lo comprueba en los actores que conecta a sus componentes. Si UEFN no le deja cambiarlo en algún dispositivo, te dice en cuáles desmarcar *Is Spatially Loaded* en el panel *Details*.
 
 == Recetas para UEFN y utilidades del proyecto
 

@@ -15,7 +15,7 @@
 
 #import "styles.typ": *
 
-#let app-version = "v0.9.0"
+#let app-version = "v0.10.0"
 #let fecha-edicion = "Diciembre 2026"
 #let autores = "David Bueno Vallejo y David Bueno Carmona"
 

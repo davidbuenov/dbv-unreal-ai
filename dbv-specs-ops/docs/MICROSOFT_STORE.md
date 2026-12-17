@@ -1,8 +1,8 @@
 # 🏬 Publicación en Microsoft Store: DBV Unreal AI
 
-> **Estado:** ✅ `v0.9.0` publicada el 2026-12-13 (§15).  
-> **Versión base:** `v0.9.0`  
-> **Última revisión:** 2026-12-13  
+> **Estado:** ⏳ `v0.10.0` preparada para enviar (§16); `v0.9.0` publicada el 2026-12-13 (§15).  
+> **Versión base:** `v0.10.0`  
+> **Última revisión:** 2026-12-17  
 
 Documento operativo: checklist accionable para empaquetar y publicar **DBV Unreal AI** en la **Microsoft Store** mediante paquetes MSIX auto-firmados por la tienda, siguiendo las lecciones y estándares de `MARKETPLACE_PUBLISHING.md`.
 
@@ -305,3 +305,23 @@ Todos los recuentos se han recalculado (algunos de la v0.7.0 estaban mal).
 - **Cambiado en las tres fichas:** novedades, descripción, descripción corta y características 1 y 13. La descripción y la característica 13 no incluían Kimodo, pendiente desde la v0.8.0.
 - **Notas para la certificación:** resumidas (2724 caracteres; el campo admite 6000), con el enlace al código. Se editan en «Información adicional sobre pruebas».
 - **Sin cambiar:** las 8 capturas en español son del 2026-10-27; conviene hacer nuevas con la 0.9.0.
+
+---
+
+## 16. Envío de la v0.10.0 (2026-12-17)
+
+**Paquete:** `src-tauri/target/msix/dbv-unreal-ai_0.10.0.0.msixbundle`, generado con `npm run tauri:windows:build`. Antes de subirlo, comprobar dentro del `.msix` la identidad `davidbuenov.DBVUnrealAI`, `Version="0.10.0.0"`, `x64`, las capacidades sin cambios (`runFullTrust`, `internetClient`), el alias `dbv-unreal-ai.exe` y el toolset de Python `0.9.0` (no cambia en esta versión).
+
+**Capacidades:** no hacen falta nuevas. Para publicar una isla, la app escribe solo en la carpeta `dbv-unreal-ai/publish/` del proyecto UEFN (ficha, progreso de la guía, tamaño guardado, estado previo del profiler e imágenes aprobadas) y abre al protocolo `asset` únicamente esa carpeta, para enseñar las imágenes. La prueba de rendimiento cambia, con permiso, qué mide el profiler de UEFN y lo restaura.
+
+**Fichas** (español, inglés y chino): cambian *Novedades de esta versión* (ES 906, EN 895, ZH 400 de 1500) y la descripción, con una línea nueva sobre publicar islas de UEFN (ES 4426, EN 4288, ZH 2026 de 10000). Las 20 características no cambian.
+
+**Notas para la certificación:** una línea nueva sobre publicar islas (qué escribe la app y que no publica nada; ES 3462, EN 3125 de 6000).
+
+**Pasos en Partner Center:**
+1. **Paquetes:** subir `dbv-unreal-ai_0.10.0.0.msixbundle` y retirar el anterior.
+2. **Fichas de Store:** pegar *Novedades* y *Descripción* de `descripcionStore_es.md`, `descripcionStore_en.md` y `descripcionStore_zh.md`.
+3. **Notas para la certificación:** pegar las de `descripcionStore_en.md` en «Información adicional sobre pruebas».
+4. **Enviar a certificación** (lo pulsa el usuario).
+
+- **Sin cambiar:** las 8 capturas en español siguen siendo del 2026-10-27; la vista «Preparar publicación» sería una buena captura nueva.

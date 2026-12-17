@@ -11,6 +11,10 @@ y el proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Sin publicar] / [Unreleased]
 
+_Sin cambios todavía._
+
+## [0.10.0] - 2026-12-17
+
 ### Añadido
 - **Escribir a la IA mientras trabaja (REQ-146):** el botón *Enviar* ya no se bloquea. El asistente integrado lee tu mensaje antes de su siguiente paso, y Claude Code y Codex lo reciben en mitad de la tarea. Con los demás agentes, como Antigravity, queda en una cola a la vista y se envía al acabar; con *Enviar ahora* se interrumpe lo que hace y lo lee ya, sin perder la conversación. Si el agente te ha hecho una pregunta, lo que escribas es la respuesta. Con *Detener*, lo que estuviera en cola vuelve al cuadro de texto.
 - **Control de versiones del proyecto (REQ-147):** la vista *Proyecto* dice si usas Lore, Git, Perforce u otro sistema, y avisa si no tienes ninguno.
@@ -62,6 +66,9 @@ y el proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 ### Cambiado
 - **Vista *Proyecto* más fácil de seguir (REQ-34, REQ-131):** al seleccionar un proyecto, su diagnóstico y su memoria salen justo debajo de su tarjeta, no al final de todas las listas. Las utilidades de UEFNKit quedan plegadas en «Copiar, compartir o eliminar el proyecto», y cada botón explica qué hace. Al exportar se abre la carpeta del `.zip`.
 - **En Windows, solo Microsoft Store:** la Release de GitHub deja de llevar los instaladores `.exe` y `.msi` (retirados también de la v0.9.0), y el README y la web ya no los enlazan. Los de macOS y Linux siguen en Releases.
+
+### Agradecimientos
+- **Nikola Adamovic**, por su guía sobre miniaturas de islas, cuyos criterios recogen la vista de imágenes y el manual (REQ-157).
 
 ## [0.9.0] - 2026-12-13
 
@@ -628,7 +635,8 @@ Primera versión: conexión con Unreal 5.8 por MCP, preparación del proyecto, c
 - **[Importante]** El id de un trabajo podía coincidir entre la ventana y el `--mcp` de un agente si lanzaban en el mismo milisegundo; ahora lleva el id del proceso.
 - Nits de la revisión (3): `return` tempranos fuera de las guardas en `tools::build`, `resolve_source` y `uploadable`.
 
-[Sin publicar]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.9.0...HEAD
+[Sin publicar]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/davidbuenov/dbv-unreal-ai/compare/v0.6.2...v0.7.0

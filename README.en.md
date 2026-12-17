@@ -5,9 +5,9 @@
 **[🇪🇸 Español](./README.md) · 🇬🇧 English**
 
 [![Website](https://img.shields.io/badge/Website-davidbuenov.github.io%2Fdbv--unreal--ai-0969da?style=flat&logo=googlechrome&logoColor=white)](https://davidbuenov.github.io/dbv-unreal-ai/en/)
-[![Releases v0.9.0](https://img.shields.io/badge/Releases-v0.9.0-2ea44f?style=flat&logo=github&logoColor=white)](https://github.com/davidbuenov/dbv-unreal-ai/releases)
+[![Releases v0.10.0](https://img.shields.io/badge/Releases-v0.10.0-2ea44f?style=flat&logo=github&logoColor=white)](https://github.com/davidbuenov/dbv-unreal-ai/releases)
 [![Microsoft Store](https://img.shields.io/badge/Microsoft_Store-9N5LS7ZKGTH5-0078D7?style=flat&logo=windows&logoColor=white)](https://apps.microsoft.com/detail/9n5ls7zkgth5?hl=en-EN&gl=EN)
-[![status](https://img.shields.io/badge/status-stable_%7C_v0.9.0-brightgreen?style=flat)](https://github.com/davidbuenov/dbv-unreal-ai/releases/tag/v0.9.0)
+[![status](https://img.shields.io/badge/status-stable_%7C_v0.10.0-brightgreen?style=flat)](https://github.com/davidbuenov/dbv-unreal-ai/releases/tag/v0.10.0)
 [![License MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat)](./LICENSE)
 [![Windows](https://img.shields.io/badge/Windows-10_%2F_11_(Microsoft_Store)-0078D7?style=flat&logo=windows&logoColor=white)](https://apps.microsoft.com/detail/9n5ls7zkgth5?hl=en-EN&gl=EN)
 [![macOS](https://img.shields.io/badge/macOS-Universal_(.dmg)-000000?style=flat&logo=apple&logoColor=white)](https://github.com/davidbuenov/dbv-unreal-ai/releases/latest)
@@ -139,6 +139,17 @@ These channels are not available yet; they will arrive in an upcoming version. I
 <a name="status"></a>
 
 ## 🚧 Status
+
+**v0.10.0** (2026-12-17). **Get your UEFN island ready to publish with the AI** (REQ-146..REQ-160):
+
+- **«Prepare publishing»:** with the island open in UEFN, the app checks Verse, experimental APIs, memory, size, assets and unsaved changes, and says what blocks and how to fix it. It only reads, and it never says the island is ready: that is for the *Publishing Report* and Epic to decide.
+- **Real performance:** a guided Spatial Profiler test shows the spikes UEFN hides, with their zone on the map, and leaves the profiler as it was.
+- **Island page and images:** the AI writes the page in Spanish and English, and the app crops your screenshots to the exact Creator Portal size without stretching them.
+- **Up to date with UEFN 44.10:** «Show me» frames in UEFN the actor that uses the most memory, and the review understands the *Staged* size.
+- **Write to the AI while it works** and always see what it is doing.
+- **Version control:** Lore, Git or Perforce; save a version from the app and repair Lore if it gets damaged.
+- **[User manual in PDF](https://davidbuenov.github.io/dbv-unreal-ai/manual/DBV-Unreal-AI-Manual-ES.pdf)** (Spanish).
+- **The toolset stays at 0.9.0:** no need to run "Prepare" again.
 
 **v0.9.0** (2026-12-13). **Up to date with the final UE 5.9, UEFN 44 and the new Epic Games Launcher** (REQ-138..REQ-145):
 
@@ -304,7 +315,7 @@ We review the app and the website using WCAG 2.2, level AA, as the reference:
 - **Screen readers:** icon buttons have names and AI replies are announced.
 - **Less motion:** the system setting that reduces animations is respected.
 
-The v0.9.0 review passed axe-core with no failures, but an automated checker cannot catch everything. If something gets in your way, [tell us](https://github.com/davidbuenov/dbv-unreal-ai/issues).
+The v0.10.0 review passed axe-core with no failures, including the new «Prepare publishing» view, but an automated checker cannot catch everything. If something gets in your way, [tell us](https://github.com/davidbuenov/dbv-unreal-ai/issues).
 
 <a name="requirements"></a>
 

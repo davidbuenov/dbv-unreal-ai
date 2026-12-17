@@ -31,7 +31,7 @@ Pulsa #boton("Planificar") en la vista *Plan*, describe un objetivo (por ejemplo
 - Estimación automática de créditos (calculada por la app con las tablas oficiales; aceptar el plan no gasta nada).
 - Botón #boton("Hacer esta tarea") para ejecutar paso a paso desde la conversación.
 
-En la *5.9 y la 5.8.4*, la app comprueba en el editor los criterios de «hecho». #nuevo En los proyectos de *UEFN* también funcionan el Plan y la memoria, pero el final de cada tarea lo confirmas tú.
+En la *5.9 y la 5.8.4*, la app comprueba en el editor los criterios de «hecho». En los proyectos de *UEFN* también funcionan el Plan y la memoria, pero el final de cada tarea lo confirmas tú.
 
 === Tus documentos, junto al proyecto
 Los manuales y guías que pidas a la IA van en `dbv-unreal-ai/docs/`. Tú también puedes dejar ahí los tuyos (documento de diseño, normas de nombres, referencias) para que la IA los lea.
@@ -56,7 +56,7 @@ Muchos bugs en videojuegos solo ocurren en ejecución («la cámara tiembla al g
 === El filtro anti-engaño: `gaps` siempre va primero
 Antes de sacar conclusiones, la Caja Negra ejecuta `gaps` para comprobar si la medición es fiable (si hubo FPS demasiado bajos, tirones prolongados o pausas). Si la grabación no es fiable, la IA te lo dice claramente y te pide repetir en lugar de inventar una causa falsa. Después analiza `frame_budget`, `stillness` (temblor en reposo), `oscillation` (vaivén entre dos valores), `jumps` (saltos), `follow` (seguimiento entre objetos), `transitions`, `timeline` y `around_marks`.
 
-=== #nuevo En UEFN: diagnóstico con los logs
+=== En UEFN: diagnóstico con los logs
 UEFN no tiene grabadora. En un proyecto UEFN, #boton("⏺ Caja negra") no abre los modos ni usa F10: le pide a la IA que te pregunte qué has notado y diagnostique con lo que ya hay, la salida de Verse (`uefn_verse_output`), el log del cliente (`uefn_client_log`) y tu código Verse. La respuesta separa lo *medido* (lo que sale en los logs, citado) de lo *calculado* (lo que deduce del código). Si falta un dato (la semilla, el nivel, el motivo de un reinicio…), te propone la línea de `Print` que añadir y espera a que vuelvas a jugar.
 
 #consejo[

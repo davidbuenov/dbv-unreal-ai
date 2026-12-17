@@ -45,8 +45,6 @@ Cuando seleccionas un proyecto (detectado entre los editores abiertos, en *Proye
 
 == Guardar versiones del proyecto
 
-#nuevo
-
 Una IA puede cambiar muchas cosas en poco tiempo, y no todo se puede deshacer desde el editor. Por eso la vista *Proyecto* dice si usas Lore, Git, Perforce u otro sistema de control de versiones, y avisa si no tienes ninguno.
 
 #captura("11-control-versiones.png", [Tarjeta «Control de versiones» de un proyecto con Git: rama, último commit y ficheros pendientes.], ancho: 80%)

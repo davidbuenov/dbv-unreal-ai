@@ -26,6 +26,10 @@ El asistente de IA es opcional: sin configurar nada puedes usar Fab, la Bibliote
 
 Ideal para aprender, trabajar sin conexión o proteger proyectos confidenciales. Nada sale de tu ordenador.
 
+#atencion[
+  *No recomendamos los modelos locales pequeños para trabajo real.* Un modelo como `qwen3:8b` sirve para consultas, recetas sencillas y Fab, pero no supera nuestras pruebas escribiendo Verse y se queda corto en tareas largas, en C++ y al preparar la publicación de una isla. Para eso, usa un agente por suscripción o un modelo en la nube. Además, con Unreal o una partida de UEFN abiertos la tarjeta gráfica suele estar llena, y el modelo local tarda minutos en cargar o no llega a hacerlo.
+]
+
 === Ollama (puerto `11434`) — la opción más sencilla
 + Instala Ollama desde #link("https://ollama.com/download")[ollama.com/download].
 + Abre una terminal y descarga un modelo con buen soporte de herramientas (ej. `qwen3:8b` si tienes ≥ 8 GB de VRAM, o `qwen2.5:3b` en portátiles modestos):

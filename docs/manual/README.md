@@ -4,7 +4,7 @@ El manual completo de la aplicación, en español, escrito en [Typst](https://ty
 
 **Para leerlo:** [PDF del manual](https://davidbuenov.github.io/dbv-unreal-ai/manual/DBV-Unreal-AI-Manual-ES.pdf).
 
-Corresponde a la **v0.9.0**. Las funciones terminadas que llegan con la versión siguiente van marcadas como «Posterior a la v0.9.0».
+Corresponde a la **v0.10.0**. Las funciones terminadas que llegan con la versión siguiente van marcadas como «Posterior a la v0.10.0».
 
 ## Compilar
 

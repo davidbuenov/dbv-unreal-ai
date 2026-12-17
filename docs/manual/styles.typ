@@ -51,7 +51,7 @@
     tools: "Requisitos y herramientas",
     evidence: "Cómo saber que ha ido bien",
     deepen: "Para profundizar",
-    since: "Posterior a la v0.9.0",
+    since: "Posterior a la v0.10.0",
     teacher: "Nota para formadores",
     teacher-short: "Edición para formadores",
     production: "Nota de producción (interna)",
@@ -76,7 +76,7 @@
     tools: "Requirements & tools",
     evidence: "How to know it worked",
     deepen: "Go deeper",
-    since: "After v0.9.0",
+    since: "After v0.10.0",
     teacher: "Note for trainers",
     teacher-short: "Trainer edition",
     production: "Production note (internal)",
@@ -101,7 +101,7 @@
     tools: "前置条件与工具",
     evidence: "预期结果",
     deepen: "延伸阅读",
-    since: "v0.9.0 之后新增",
+    since: "v0.10.0 之后新增",
     teacher: "讲师备注",
     teacher-short: "讲师版",
     production: "制作备注（内部）",
@@ -133,7 +133,7 @@
   etiqueta(n, c)
 }
 
-// Función que llega en la versión siguiente a la v0.9.0: todavía no está en la versión publicada.
+// Función que llega en la versión siguiente a la v0.10.0: todavía no está en la versión publicada.
 #let nuevo = etiqueta(tr("since"), morado)
 
 #let etiqueta-ue(v) = etiqueta(v, azul)

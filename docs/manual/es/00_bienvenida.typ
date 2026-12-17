@@ -26,7 +26,7 @@ En lugar de copiar y pegar código a ciegas desde un navegador —donde el model
 - *Si buscas algo concreto,* ve directamente a su tema; cada uno se entiende por separado. Las cajas *Pruébalo* son ejercicios cortos y opcionales.
 - *Si algo falla,* la tabla de problemas frecuentes está en el tema 12 y el glosario, en el 13.
 
-El manual describe la *v0.9.0*. Las funciones marcadas con #nuevo están terminadas en el código, pero llegan con la versión siguiente: si no las ves en tu aplicación, es por eso. Las capturas de la aplicación se han hecho con proyectos de ejemplo; las de la Biblioteca y el visor 3D son de una versión anterior, con menos pestañas.
+El manual describe la *v0.10.0*. Las capturas de la aplicación se han hecho con proyectos de ejemplo; las de la Biblioteca y el visor 3D son de una versión anterior, con menos pestañas.
 
 == Principios de diseño: tú siempre tienes el mando
 

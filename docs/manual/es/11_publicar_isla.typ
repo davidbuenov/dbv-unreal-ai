@@ -16,7 +16,7 @@
 
 Publicar es un proceso de UEFN y del Creator Portal, y lo haces tú: *DBV Unreal AI no sube ni publica la isla*. Lo que sí hace es comprobar lo que puede, medir la isla, preparar la ficha y las imágenes, y guiarte paso a paso.
 
-== #nuevo Con DBV Unreal AI: «Preparar publicación»
+== Con DBV Unreal AI: «Preparar publicación»
 
 Con tu proyecto UEFN conectado, pulsa #boton("Preparar publicación") en la vista *Proyecto*. Se abre una tarjeta con todo lo de este tema:
 
@@ -192,9 +192,9 @@ Para publicar hay que estar en el *Fortnite Developer Program*, que pide ser may
   Lee la memoria del proyecto y propón para la ficha de la isla un título, una descripción corta, hasta cuatro etiquetas y las instrucciones de juego, en español y en inglés. No describas nada que la isla no tenga todavía. Guárdalo en dbv-unreal-ai/publish/ficha.md.
 ]
 
-Elige bien el *género*: después de publicar no se puede volver a cambiar en 30 días. #nuevo La vista de publicación lee `ficha.md` por campos, avisa de lo que falta y de más de 4 etiquetas, y lista las atribuciones de lo que pasó por la Biblioteca o Fab (puede faltar alguno).
+Elige bien el *género*: después de publicar no se puede volver a cambiar en 30 días. La vista de publicación lee `ficha.md` por campos, avisa de lo que falta y de más de 4 etiquetas, y lista las atribuciones de lo que pasó por la Biblioteca o Fab (puede faltar alguno).
 
-=== #nuevo Preparar las imágenes con la app
+=== Preparar las imágenes con la app
 
 Todo vive en `dbv-unreal-ai/publish/`: tus tomas originales en `capturas/`, que la app nunca modifica, y las listas para subir en `imagenes/`, una por tipo (`horizontal.png`, `vertical.png`, `logotipo.png`…).
 
@@ -224,9 +224,9 @@ Al enviar, la isla pasa por dos revisiones: la de los textos e imágenes, y la d
 ]
 
 === Actualizar una isla ya publicada
-El camino es el mismo, con una versión privada nueva. Si guardas datos de los jugadores con Verse, en esas clases solo puedes *añadir* campos compatibles: cambiar o quitar los que ya existen hace fallar la validación. #nuevo Desde la 44.10, si los datos guardados de un jugador no cargan, *ese jugador no puede entrar* en la partida: prueba la actualización en una versión privada con una partida que ya tenga datos guardados.
+El camino es el mismo, con una versión privada nueva. Si guardas datos de los jugadores con Verse, en esas clases solo puedes *añadir* campos compatibles: cambiar o quitar los que ya existen hace fallar la validación. Desde la 44.10, si los datos guardados de un jugador no cargan, *ese jugador no puede entrar* en la partida: prueba la actualización en una versión privada con una partida que ya tenga datos guardados.
 
-== #nuevo Después de publicar
+== Después de publicar
 
 Publicar no es el final. Cuando la isla tenga jugadores:
 
