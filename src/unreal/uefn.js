@@ -298,6 +298,18 @@ export function createSessionTools(deps) {
   });
 }
 
+/**
+ * Lo que pide el botón «Caja negra» (REQ-94). En UEFN no hay grabadora: diagnosticar con la salida de Verse, el log
+ * del cliente y el código, sin F10 ni herramientas de grabación (REQ-158). En Unreal, la petición de cada modo.
+ * @spec REQ-158
+ */
+export function blackboxRequest({ uefn = false, mode = 'pie' } = {}) {
+  const request = uefn
+    ? { prompt: t('uefn.blackboxPrompt'), label: `⏺ ${t('uefn.blackboxLabel')}` }
+    : { prompt: t(`unreal.blackboxPrompt.${mode}`), label: `⏺ ${t(`ai.blackbox.${mode}`)}` };
+  return request;
+}
+
 /** Nombre válido para UEFNKit (`-Name`): empieza por letra y solo letras, cifras o `_` (REQ-131). */
 export const validKitName = (name) => /^[A-Za-z][A-Za-z0-9_]*$/.test(String(name ?? ''));
 

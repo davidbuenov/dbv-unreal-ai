@@ -264,6 +264,8 @@ export function createAiApp(deps) {
       autonomy: host.autonomy,
       // Caja negra (REQ-94): grabar lo que pasa mientras la persona juega; `mode` es pie, attach o choose.
       onBlackbox: host.runBlackbox ? (mode) => host.runBlackbox({ panel, ask, mode }) : undefined,
+      // Sin desplegable de modos (UEFN no tiene grabadora, REQ-158).
+      blackboxDirect: host.blackboxDirect,
       onCopy: (code) => navigator.clipboard.writeText(code).then(() => host.toast(t('ai.copied'))),
       onInsert: (code) => insertAtCursor(code),
     },

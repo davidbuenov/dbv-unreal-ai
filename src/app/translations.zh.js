@@ -818,6 +818,8 @@ export const ZH_APP = {
   'blackbox.key': '在游戏内按 {key} 标记，不会丢失焦点',
   'blackbox.finishing': '正在结束…',
   'blackbox.finished': '录制已结束',
+  'uefn.blackboxPrompt': '我想弄清楚我的岛屿里的一个故障。请先问我注意到了什么、何时发生以及是否会重复（一两个简短的问题）。然后用现有的信息诊断，不录制游戏，也不要让我按 F10：用 uefn_verse_output 读取 Verse 输出，用 uefn_client_log 读取客户端日志，并查看相关的 Verse 代码。分三部分回答：测得的（日志中显示的内容，引用其所在行）、推算的（从代码推断的内容，明确说明是推断）以及结论。如果缺少做判断所需的数据（种子、关卡、重置的原因和数值……），请提出要在 Verse 中添加的 Print 语句及其位置，并等我再玩一次后再下结论。',
+  'uefn.blackboxLabel': '根据日志诊断',
   'unreal.blackboxPrompt.pie': '我想调试游玩时出现的问题。请先问我注意到了什么以及何时发生（一两个简短的问题）。然后使用黑匣子：用 session_plan 提出方案并展示给我调整，我接受后用 session_start（pie 模式）开始。我游玩时无法在聊天中输入，不要让我输入“现在”或“好了”。请告诉我先在游戏内点击一次让游戏获得键盘，在游戏内按 F10 标记时刻而不丢失焦点（应用面板有“标记时刻”和“结束”，但点击它会让游戏失去键盘），结束时使用“结束”。用 session_wait 等待（每次标记和结束时都会返回）直到结束。结束后如有需要用 session_stop 停止，用 session_analyze 分析（先看 gaps），并分三部分回答：我注意到的 / 数据显示的 / 结论。',
   'unreal.blackboxPrompt.attach': '编辑器里已经有一局游戏在运行，我想调试其中出现的问题。请问我注意到了什么，用 session_plan 提出方案并展示给我，我接受后用 session_start（attach 模式，不要另开一局）记录这一局。我游玩时无法在聊天中输入：我在游戏内按 F10 标记（先在游戏内点击一次让它获得键盘），并用应用的录制面板（“结束”）结束。用 session_wait 等待直到结束，必要时用 session_stop 停止，用 session_analyze 分析（先看 gaps），并分三部分回答：我注意到的 / 数据显示的 / 结论。',
   'unreal.blackboxPrompt.choose': '我想用黑匣子记录一局游戏，但要先决定记录什么。请问我注意到什么故障、涉及哪些对象、何时发生；用 session_plan 提出信号以及我该做什么，让我编辑，在我同意之前不要开始记录。',

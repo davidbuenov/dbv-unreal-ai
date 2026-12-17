@@ -116,7 +116,8 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
   // «Probar en Play» (@spec REQ-82): lanza una prueba autónoma en PIE con movimiento, telemetría y captura.
   const playtest = button(`▶️ ${t('ai.playtest')}`, () => callbacks.onPlaytest?.(), 'button button--compact button--ghost ai-panel__playtest', t('ai.playtestHint'));
   if (!callbacks.onPlaytest) playtest.classList.add('hidden');
-  // «Caja negra» (@spec REQ-94): grabar lo que ocurre mientras la persona juega, con un desplegable de modos.
+  // «Caja negra» (@spec REQ-94): grabar lo que ocurre mientras la persona juega, con un desplegable de modos. Si el
+  // host dice que no hay modos (`blackboxDirect`, UEFN: REQ-158), el botón pide el diagnóstico directamente.
   const blackboxWrap = el('span', 'ai-panel__blackbox');
   const blackboxMenu = el('div', 'ai-panel__blackbox-menu hidden');
   blackboxMenu.setAttribute('role', 'menu');
@@ -125,6 +126,11 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
     blackbox.setAttribute('aria-expanded', 'false');
   };
   const blackbox = button(`⏺ ${t('ai.blackbox')}`, () => {
+    if (callbacks.blackboxDirect?.()) {
+      closeBlackboxMenu();
+      callbacks.onBlackbox?.('diagnose');
+      return;
+    }
     const opening = blackboxMenu.classList.contains('hidden');
     blackboxMenu.classList.toggle('hidden', !opening);
     blackbox.setAttribute('aria-expanded', String(opening));

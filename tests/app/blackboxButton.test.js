@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createChatPanel } from '../../src/ai/chatPanel.js';
 import { APP_TRANSLATIONS } from '../../src/app/translations.js';
+import { blackboxRequest } from '../../src/unreal/uefn.js';
 
 beforeAll(() => {
   window.DBV_I18N.register(APP_TRANSLATIONS);
@@ -83,5 +84,45 @@ describe('botón «Caja negra» (REQ-94)', () => {
     }
     // Las peticiones apuntan al flujo con las herramientas reales.
     for (const tool of ['session_plan', 'session_start', 'session_stop', 'session_analyze']) expect(appEs).toContain(tool);
+  });
+});
+
+describe('caja negra en UEFN (REQ-158)', () => {
+  it('sin modos, el botón pide el diagnóstico directamente y no abre el desplegable @spec REQ-158', () => {
+    const onBlackbox = vi.fn();
+    const { host } = panelWith({ onBlackbox, blackboxDirect: () => true });
+    host.querySelector('.ai-panel__blackbox-button').click();
+    expect(onBlackbox).toHaveBeenCalledWith('diagnose');
+    expect(host.querySelector('.ai-panel__blackbox-menu').classList.contains('hidden')).toBe(true);
+  });
+
+  it('en UEFN pide diagnosticar con los logs y el código, sin herramientas de grabación @spec REQ-158', () => {
+    const { prompt, label } = blackboxRequest({ uefn: true, mode: 'pie' });
+    for (const tool of ['uefn_verse_output', 'uefn_client_log']) expect(prompt).toContain(tool);
+    expect(prompt).not.toMatch(/session_/);
+    expect(prompt).toMatch(/MEDIDO/);
+    expect(prompt).toMatch(/CALCULADO/);
+    expect(prompt).toMatch(/Print/);
+    expect(label).toContain(window.DBV_I18N.t('uefn.blackboxLabel'));
+  });
+
+  it('en Unreal sigue igual: la petición de cada modo con la grabadora @spec REQ-158', () => {
+    for (const mode of ['pie', 'attach', 'choose']) {
+      const { prompt } = blackboxRequest({ uefn: false, mode });
+      expect(prompt).toBe(window.DBV_I18N.t(`unreal.blackboxPrompt.${mode}`));
+      expect(prompt).toContain('session_plan');
+    }
+  });
+
+  it('el prompt de UEFN existe en es, en y zh-CN, sin session_ @spec REQ-158', () => {
+    const read = (file) => readFileSync(resolve(process.cwd(), file), 'utf8');
+    for (const key of ["'uefn.blackboxPrompt':", "'uefn.blackboxLabel':"]) {
+      expect(read('src/app/translations.js').split(key).length - 1).toBe(2);
+      expect(read('src/app/translations.zh.js')).toContain(key);
+    }
+    const zh = read('src/app/translations.zh.js');
+    const line = zh.slice(zh.indexOf("'uefn.blackboxPrompt':")).split('\n')[0];
+    expect(line).toContain('uefn_verse_output');
+    expect(line).not.toMatch(/session_/);
   });
 });

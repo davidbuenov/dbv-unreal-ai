@@ -18,7 +18,7 @@ import { AUTONOMY_LEVELS, autonomyDecision, createPermissionMemory, loadAutonomy
 import { createUnrealTools, describeCapture, pythonNudge, unrealPrompt } from '../unreal/unrealTools.js';
 import { createFabTools } from '../unreal/fabTools.js';
 import { createAnimationTools } from '../unreal/animationTools.js';
-import { createSessionTools, createVerseTools, toolsForUefn, uefnPrompt } from '../unreal/uefn.js';
+import { blackboxRequest, createSessionTools, createVerseTools, toolsForUefn, uefnPrompt } from '../unreal/uefn.js';
 import { fabCardStrip } from './fabCards.js';
 import { createFabView } from './fabView.js';
 import { openExternalUrl } from '../ai/backend.js';
@@ -448,11 +448,14 @@ export function start() {
         if (state.connection?.status !== 'online') return toast(t('unreal.pill.offline'), 'error');
         return ask(t('unreal.playtestPrompt'), { label: `▶️ ${t('ai.playtest')}` });
       },
-      // Caja negra (REQ-94): le pide a la IA que proponga el plan, lo grabe mientras la persona juega y lo analice.
+      // Caja negra (REQ-94): le pide a la IA que proponga el plan, lo grabe mientras la persona juega y lo analice. En
+      // UEFN no hay grabadora: diagnostica con la salida de Verse, el log del cliente y el código (REQ-158).
       runBlackbox: async ({ ask, mode }) => {
         if (state.connection?.status !== 'online') return toast(t('unreal.pill.offline'), 'error');
-        return ask(t(`unreal.blackboxPrompt.${mode}`), { label: `⏺ ${t(`ai.blackbox.${mode}`)}` });
+        const request = blackboxRequest({ uefn: Boolean(state.connection?.uefn), mode });
+        return ask(request.prompt, { label: request.label });
       },
+      blackboxDirect: () => Boolean(state.connection?.uefn),
       beforeTurn: async () => {
         let startUndo = null;
         if (state.connection?.status === 'online') {
