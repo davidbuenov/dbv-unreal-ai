@@ -12,7 +12,7 @@
 //     (`horizontal.png`, `logotipo.png`…).
 //   · `check`: estado de cada tipo (correcta, aviso o falta) y los ficheros que no encajan con ninguno, con sus medidas.
 //   · `fit`: recorta con la proporción exacta (centrado o el recorte que se pida), redimensiona con Lanczos al tamaño
-//     exacto y guarda en `imagenes/`. Nunca estira, nunca añade bandas y nunca amplía. Si el PNG pasa del peso, JPG con
+//     exacto y guarda en `imagenes/`. Nunca estira, nunca añade bandas y amplía como mucho un 1 %. Si el PNG pasa del peso, JPG con
 //     la calidad justa; el logotipo siempre PNG. Al guardar un tipo se borra su otra extensión.
 //   · `compose`: pone `logotipo.png` sobre la horizontal o la vertical y guarda la versión con logotipo.
 //   · `capture`: la vista del editor a 3840×2160 (`CaptureActiveEditorView`, visto en S193) en `capturas/`.
@@ -178,9 +178,18 @@ pub fn judge(kind: Kind, file: Option<Measured>) -> ImageCheck {
     ImageCheck { kind, status, file: Some(found), problems }
 }
 
-/// Los tipos cuyas medidas coinciden con las de un fichero.
+/// Lo más que se amplía una toma: un 1 %, para capturas de pantalla a las que les faltan unos píxeles (1915×1070
+/// para 1920×1080). Decidido por el usuario el 2026-12-17. @spec REQ-157
+pub const MAX_ENLARGE: f64 = 0.01;
+
+/// ¿Llega `side` a `target` ampliando como mucho `MAX_ENLARGE`?
+fn reaches(side: u32, target: u32) -> bool {
+    side as f64 * (1.0 + MAX_ENLARGE) >= target as f64
+}
+
+/// Los tipos cuyas medidas coinciden con las de un fichero (o les faltan como mucho un 1 %).
 fn fits(width: u32, height: u32) -> Vec<&'static str> {
-    KINDS.iter().filter(|k| k.logo_over.is_none() && (k.width, k.height) == (width, height)).map(|k| k.id).collect()
+    KINDS.iter().filter(|k| k.logo_over.is_none() && width <= k.width && height <= k.height && reaches(width, k.width) && reaches(height, k.height)).map(|k| k.id).collect()
 }
 
 fn images_in(dir: &Path) -> Vec<PathBuf> {
@@ -275,7 +284,8 @@ pub fn centered(width: u32, height: u32, kind: &Kind) -> Crop {
     Crop { x: ((w - cw) / 2) as u32, y: ((h - ch) / 2) as u32, width: cw as u32, height: ch as u32 }
 }
 
-/// Comprueba un recorte: dentro de la imagen, con la proporción del tipo (un píxel de redondeo) y sin ampliar.
+/// Comprueba un recorte: dentro de la imagen, con la proporción del tipo (un píxel de redondeo) y sin ampliar más
+/// de `MAX_ENLARGE`.
 pub fn crop_problem(width: u32, height: u32, crop: &Crop, kind: &Kind) -> Option<String> {
     let inside = crop.width > 0 && crop.height > 0 && crop.x as u64 + crop.width as u64 <= width as u64 && crop.y as u64 + crop.height as u64 <= height as u64;
     let expected = (crop.width as u64 * kind.height as u64) as f64 / kind.width as f64;
@@ -284,8 +294,8 @@ pub fn crop_problem(width: u32, height: u32, crop: &Crop, kind: &Kind) -> Option
         Some(format!("the crop goes outside the {width}x{height} image"))
     } else if !ratio {
         Some(format!("the crop must have the {}:{} shape of {}; stretching is not allowed", kind.width, kind.height, kind.id))
-    } else if crop.width < kind.width || crop.height < kind.height {
-        Some(format!("the crop is {}x{}, smaller than {}x{}: the app never enlarges an image. Take a bigger shot (the app can capture the editor view at {}x{})", crop.width, crop.height, kind.width, kind.height, CAPTURE_SIZE.0, CAPTURE_SIZE.1))
+    } else if !reaches(crop.width, kind.width) || !reaches(crop.height, kind.height) {
+        Some(format!("the crop is {}x{}, smaller than {}x{}: the app enlarges an image at most 1 %. Take a bigger shot (the app can capture the editor view at {}x{})", crop.width, crop.height, kind.width, kind.height, CAPTURE_SIZE.0, CAPTURE_SIZE.1))
     } else {
         None
     };
@@ -326,7 +336,7 @@ fn save(project_dir: &Path, kind: &Kind, bytes: &[u8], extension: &str) -> Resul
     Ok(format!("{READY}/{}.{extension}", kind.id))
 }
 
-/// Recorta `source` para `kind` y la guarda lista para subir. Nunca estira, añade bandas ni amplía. @spec REQ-157
+/// Recorta `source` para `kind` y la guarda lista para subir. Nunca estira ni añade bandas; amplía como mucho un 1 %. @spec REQ-157
 pub fn fit(project_dir: &Path, kind_id: &str, source: &str, crop: Option<Crop>) -> Result<String, String> {
     let kind = kind_of(kind_id).filter(|k| k.logo_over.is_none()).ok_or_else(|| format!("{kind_id}: not an image type that is cropped (use one of horizontal, vertical, logotipo, partida-1..3, sala; the -logo versions are composed)"))?;
     let path = source_path(project_dir, source)?;
@@ -405,7 +415,7 @@ pub fn tool_specs() -> Vec<Value> {
         }),
         json!({
             "name": FIT,
-            "description": "Prepares one island page image in dbv-unreal-ai/publish/imagenes/. For horizontal, vertical, logotipo, partida-1..3 and sala: crops `source` (a file inside publish/, e.g. capturas/shot.png) to the exact shape, centred or with `crop`, and resizes it with Lanczos; it never stretches, adds bands or enlarges. For horizontal-logo and vertical-logo: puts logotipo.png over the prepared horizontal or vertical, at `logo` or centred at the bottom. Over the weight limit it saves a JPG, except the logo.",
+            "description": "Prepares one island page image in dbv-unreal-ai/publish/imagenes/. For horizontal, vertical, logotipo, partida-1..3 and sala: crops `source` (a file inside publish/, e.g. capturas/shot.png) to the exact shape, centred or with `crop`, and resizes it with Lanczos; it never stretches or adds bands, and enlarges at most 1 % (a screenshot a few pixels short). For horizontal-logo and vertical-logo: puts logotipo.png over the prepared horizontal or vertical, at `logo` or centred at the bottom. Over the weight limit it saves a JPG, except the logo.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -483,7 +493,12 @@ mod tests {
         assert_eq!(centered(3840, 2160, &h), Crop { x: 0, y: 0, width: 3840, height: 2160 });
         assert_eq!(centered(1376, 768, &kind_of("vertical").unwrap()), Crop { x: 400, y: 0, width: 576, height: 768 });
         assert_eq!(crop_problem(3840, 2160, &Crop { x: 0, y: 0, width: 3840, height: 2160 }, &h), None);
-        assert!(crop_problem(1376, 768, &centered(1376, 768, &h), &h).unwrap().contains("never enlarges"));
+        assert!(crop_problem(1376, 768, &centered(1376, 768, &h), &h).unwrap().contains("at most 1 %"));
+        // Una captura de pantalla a la que le faltan unos píxeles vale (amplía un 0,95 %); un 2 % menos, no.
+        assert_eq!(crop_problem(1915, 1070, &centered(1915, 1070, &h), &h), None);
+        assert!(crop_problem(1882, 1059, &centered(1882, 1059, &h), &h).is_some());
+        assert_eq!(fits(1915, 1075), vec!["horizontal", "partida-1", "partida-2", "partida-3"]);
+        assert!(fits(1880, 1058).is_empty());
         assert!(crop_problem(3840, 2160, &Crop { x: 0, y: 0, width: 3840, height: 1000 }, &h).unwrap().contains("stretching"));
         assert!(crop_problem(3840, 2160, &Crop { x: 100, y: 0, width: 3840, height: 2160 }, &h).unwrap().contains("outside"));
     }

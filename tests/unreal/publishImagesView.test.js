@@ -23,7 +23,7 @@ function report(images = {}) {
   const kinds = [kind('horizontal', 1920, 1080), kind('horizontal-logo', 1920, 1080, { logoOver: 'horizontal' }), kind('logotipo', 1440, 608, { transparent: true })];
   return {
     images: kinds.map((k) => images[k.id] ?? { kind: k, status: 'missing', file: null, problems: [] }),
-    unmatched: [{ file: measured('logo_1440x608.png', 1440, 608), reason: 'x', fits: ['logotipo'] }, { file: measured('lateral.png', 1915, 1070), reason: 'x', fits: [] }],
+    unmatched: [{ file: measured('logo_1440x608.png', 1440, 608), reason: 'x', fits: ['logotipo'] }, { file: measured('lateral.png', 1800, 1012), reason: 'x', fits: [] }, { file: measured('casi.png', 1915, 1070), reason: 'x', fits: ['horizontal'] }],
     captures: [measured('capturas/editor-1.png', 3840, 2160)],
   };
 }
@@ -75,15 +75,20 @@ describe('imágenes de la ficha en la vista (REQ-157)', () => {
     await vi.waitFor(() => expect(api.uefnPublishRun).toHaveBeenCalledWith({ port: 8000 }, 'D:/Islas/Test/Test.uefnproject', 'uefn_publish_fit_image', { kind: 'horizontal', source: 'capturas/editor-1.png', crop: { x: 1152, y: 540, width: 1920, height: 1080 } }));
   });
 
-  it('una toma más pequeña que el destino no se puede usar: la app no amplía', async () => {
+  it('una toma más de un 1 % más pequeña que el destino no se puede usar', async () => {
     // @spec REQ-157
     const { section } = await mount();
     click(section.node, 'Preparar');
     const select = section.node.querySelector('select');
     select.value = 'lateral.png';
     select.dispatchEvent(new Event('change'));
-    expect(section.node.querySelector('[role="alert"]').textContent).toContain('nunca la amplía');
+    expect(section.node.querySelector('[role="alert"]').textContent).toContain('como mucho un 1 %');
     expect([...section.node.querySelectorAll('button')].some((b) => b.textContent === 'Guardar')).toBe(false);
+    // A una captura de pantalla de 1915×1070 le falta menos de un 1 %: se puede usar.
+    select.value = 'casi.png';
+    select.dispatchEvent(new Event('change'));
+    expect(section.node.querySelector('[role="alert"]')).toBeNull();
+    expect([...section.node.querySelectorAll('button')].some((b) => b.textContent === 'Guardar')).toBe(true);
   });
 
   it('el logotipo pide antes la horizontal y un logotipo correctos; luego se coloca y se guarda', async () => {

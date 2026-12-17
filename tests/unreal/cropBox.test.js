@@ -21,7 +21,9 @@ describe('recorte de las imágenes de la ficha (REQ-157)', () => {
 
   it('nunca amplía: una toma más pequeña que el destino no cabe', () => {
     // @spec REQ-157
-    expect(canFit(1915, 1070, horizontal)).toBe(false);
+    // Como mucho un 1 % (decidido por el usuario el 2026-12-17): 1915×1070 vale, 1880×1058 no.
+    expect(canFit(1915, 1070, horizontal)).toBe(true);
+    expect(canFit(1880, 1058, horizontal)).toBe(false);
     expect(canFit(3840, 2160, horizontal)).toBe(true);
   });
 
@@ -31,8 +33,11 @@ describe('recorte de las imágenes de la ficha (REQ-157)', () => {
     expect(moveCrop(start, -5000, 0, 3840, 2160).x).toBe(0);
     expect(moveCrop(start, 5000, 0, 3840, 2160).x).toBe(3840 - start.width);
     const small = resizeCrop(start, 10, vertical, 3840, 2160);
-    expect(small.width).toBe(1440);
-    expect(small.height).toBe(1920);
+    // Hasta un 1 % por debajo del destino (1440×1920).
+    expect(small).toMatchObject({ width: 1426, height: 1901 });
+    const wide = resizeCrop(initialCrop(3840, 2160, horizontal), 10, horizontal, 3840, 2160);
+    expect(wide).toMatchObject({ width: 1903, height: 1070 });
+    expect(canFit(wide.width, wide.height, horizontal)).toBe(true);
     const big = resizeCrop(small, 99999, vertical, 3840, 2160);
     expect(big).toMatchObject({ width: start.width, height: start.height });
     expect(big.y).toBe(0);

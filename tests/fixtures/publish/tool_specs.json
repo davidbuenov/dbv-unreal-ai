@@ -73,7 +73,7 @@
   },
   {
     "name": "uefn_publish_fit_image",
-    "description": "Prepares one island page image in dbv-unreal-ai/publish/imagenes/. For horizontal, vertical, logotipo, partida-1..3 and sala: crops `source` (a file inside publish/, e.g. capturas/shot.png) to the exact shape, centred or with `crop`, and resizes it with Lanczos; it never stretches, adds bands or enlarges. For horizontal-logo and vertical-logo: puts logotipo.png over the prepared horizontal or vertical, at `logo` or centred at the bottom. Over the weight limit it saves a JPG, except the logo.",
+    "description": "Prepares one island page image in dbv-unreal-ai/publish/imagenes/. For horizontal, vertical, logotipo, partida-1..3 and sala: crops `source` (a file inside publish/, e.g. capturas/shot.png) to the exact shape, centred or with `crop`, and resizes it with Lanczos; it never stretches or adds bands, and enlarges at most 1 % (a screenshot a few pixels short). For horizontal-logo and vertical-logo: puts logotipo.png over the prepared horizontal or vertical, at `logo` or centred at the bottom. Over the weight limit it saves a JPG, except the logo.",
     "inputSchema": {
       "type": "object",
       "properties": {

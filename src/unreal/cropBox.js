@@ -9,13 +9,23 @@
 //
 // Las cuentas del recorte de la vista previa, en píxeles de la imagen de origen, las mismas que comprueba
 // `publish_images.rs`:
-//   · Siempre la proporción del destino y nunca más pequeño que él (la app no amplía).
+//   · Siempre la proporción del destino y como mucho un 1 % más pequeño que él (`MAX_ENLARGE`, decidido por el
+//     usuario el 2026-12-17: capturas de pantalla a las que les faltan unos píxeles).
 //   · Mover y cambiar de tamaño no saca el recorte de la imagen.
 //   · El logotipo se coloca en píxeles de la imagen final, sin pasar de su tamaño original ni salirse.
 // También lee la lista de tomas que escribe la IA (`publish/capturas.md`).
 
-/** ¿Cabe el destino en una imagen de `width`×`height` sin ampliar? */
-export const canFit = (width, height, kind) => width >= kind.width && height >= kind.height;
+/** Lo más que se amplía una toma, el mismo que `publish_images::MAX_ENLARGE`. */
+export const MAX_ENLARGE = 0.01;
+
+/** El lado más pequeño que llega a `target` ampliando como mucho `MAX_ENLARGE`. */
+const smallest = (target) => Math.ceil(target / (1 + MAX_ENLARGE));
+
+/** ¿Sale el destino de una imagen de `width`×`height` ampliando como mucho un 1 %? */
+export const canFit = (width, height, kind) => {
+  const crop = initialCrop(width, height, kind);
+  return crop.width >= smallest(kind.width) && crop.height >= smallest(kind.height);
+};
 
 /** El mayor recorte centrado con la proporción del destino. */
 export function initialCrop(width, height, kind) {
@@ -32,10 +42,12 @@ export function moveCrop(crop, dx, dy, width, height) {
   return { ...crop, x: clamp(Math.round(crop.x + dx), 0, width - crop.width), y: clamp(Math.round(crop.y + dy), 0, height - crop.height) };
 }
 
-/** Cambia el ancho del recorte manteniendo la proporción y el centro: entre el tamaño del destino y el mayor que cabe. */
+/** Cambia el ancho del recorte manteniendo la proporción y el centro: entre el destino (menos un 1 %) y el mayor que cabe. */
 export function resizeCrop(crop, nextWidth, kind, width, height) {
   const largest = initialCrop(width, height, kind).width;
-  const cropWidth = clamp(Math.round(nextWidth), Math.min(kind.width, largest), largest);
+  // El ancho más pequeño cuyo alto también llega al destino con el 1 %.
+  const least = Math.max(smallest(kind.width), Math.ceil((smallest(kind.height) * kind.width) / kind.height));
+  const cropWidth = clamp(Math.round(nextWidth), Math.min(least, largest), largest);
   const cropHeight = Math.round((cropWidth * kind.height) / kind.width);
   const centre = { x: crop.x + crop.width / 2, y: crop.y + crop.height / 2 };
   return moveCrop({ x: Math.round(centre.x - cropWidth / 2), y: Math.round(centre.y - cropHeight / 2), width: cropWidth, height: cropHeight }, 0, 0, width, height);

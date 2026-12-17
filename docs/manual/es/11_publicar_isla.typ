@@ -200,7 +200,7 @@ Todo vive en `dbv-unreal-ai/publish/`: tus tomas originales en `capturas/`, que 
 
 + *Lista de tomas.* Pulsa #boton("Pedir a la IA la lista de tomas"). La IA propone, a partir de tu isla, qué escena capturar para cada imagen, desde dónde y qué no debe salir, y la guarda en `publish/capturas.md`.
 + *Capturar.* Juega y captura sin interfaz, y guarda las tomas en `publish/capturas/`. O usa #boton("Capturar la vista del editor"), que la saca a 3840 × 2160, aunque *el editor no enseña la partida* (jugadores, efectos, interfaz).
-+ *Recortar.* En la tabla de imágenes, #boton("Preparar"), elige la toma y mueve el recuadro: arrástralo o usa las flechas (#kbd("Mayús") para ir más rápido). Tiene siempre la proporción exacta. La app nunca estira, nunca añade bandas y *nunca amplía*: una toma más pequeña que el destino no sirve.
++ *Recortar.* En la tabla de imágenes, #boton("Preparar"), elige la toma y mueve el recuadro: arrástralo o usa las flechas (#kbd("Mayús") para ir más rápido). Tiene siempre la proporción exacta. La app nunca estira y nunca añade bandas. Amplía *como mucho un 1 %*, lo justo para una captura de pantalla a la que le faltan unos píxeles (1915 × 1070 para 1920 × 1080); una toma más pequeña no sirve.
 + *Mirarla en pequeño.* La horizontal se ve también a unos 320 px, como una tarjeta de Discover.
 + *Logotipo.* Con un `logotipo.png` correcto, #boton("Poner el logotipo") lo coloca sobre la horizontal y la vertical, donde y del tamaño que elijas.
 

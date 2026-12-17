@@ -246,7 +246,7 @@ const TEXTS = {
       images: [
         'La IA escribe la ficha en <span class="mono">dbv-unreal-ai/publish/ficha.md</span>, en español e inglés, y la copias campo a campo.',
         'Propone las tomas en <span class="mono">publish/capturas.md</span>. Tú guardas tus capturas en <span class="mono">publish/capturas/</span>, o la app saca la vista del editor a 3840×2160.',
-        'La app recorta a 1920×1080, 1440×1920, el logotipo 1440×608 (PNG transparente) y el fondo de 2048×1024, sin estirar ni ampliar, y te enseña la horizontal a tamaño Discover.',
+        'La app recorta a 1920×1080, 1440×1920, el logotipo 1440×608 (PNG transparente) y el fondo de 2048×1024, sin estirar y ampliando como mucho un 1 %, y te enseña la horizontal a tamaño Discover.',
         'Si tu IA puede generar imágenes, te lo ofrece; si no, te da un prompt para otro generador.',
         'Las imágenes para usar dentro del juego van a potencia de 2 (1024, 2048…), para que no haya que arreglarlas en el editor.',
       ],
@@ -370,7 +370,7 @@ const TEXTS = {
       images: [
         'The AI writes the island page in <span class="mono">dbv-unreal-ai/publish/ficha.md</span>, in Spanish and English, and you copy it field by field.',
         'It suggests the shots in <span class="mono">publish/capturas.md</span>. You save your shots in <span class="mono">publish/capturas/</span>, or the app captures the editor view at 3840x2160.',
-        'The app crops to 1920x1080, 1440x1920, the 1440x608 logo (transparent PNG) and the 2048x1024 background, without stretching or enlarging, and shows the horizontal image at Discover size.',
+        'The app crops to 1920x1080, 1440x1920, the 1440x608 logo (transparent PNG) and the 2048x1024 background, without stretching and enlarging at most 1 %, and shows the horizontal image at Discover size.',
         'If your AI can generate images, it offers to; otherwise it gives you a prompt for another generator.',
         'Images used inside the game go at power-of-two sizes (1024, 2048…), so they do not need fixing in the editor.',
       ],
