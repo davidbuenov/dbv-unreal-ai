@@ -593,6 +593,36 @@ mod tests {
         println!("{}", render(profile_report("http://127.0.0.1:8000/mcp").unwrap().as_ref()));
     }
 
+    /// Prueba guiada en vivo, en dos pasos (`DBV_PROFILER_PHASE=start` y luego `stop`). Por defecto SOLO con
+    /// `DBVUnrealAITest`; otro proyecto, con su permiso, en `DBV_PROFILER_PROJECT` (la carpeta). Si el log del editor
+    /// dice que hay otro proyecto abierto, no toca nada. @spec REQ-153
+    #[test]
+    #[ignore]
+    fn prueba_guiada_en_vivo() {
+        let folder = std::env::var("DBV_PROFILER_PROJECT").unwrap_or_else(|_| "D:/Programacion/UEFN-Fornite/DBVUnrealAITest".to_string());
+        let project = Path::new(&folder);
+        let name = project.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+        let log = crate::unreal::uefn::discovery::editor_log().and_then(|l| std::fs::read_to_string(l).ok()).unwrap_or_default();
+        let open = log.lines().rev().find(|l| l.contains("Opening project '")).unwrap_or("");
+        assert!(!name.is_empty() && open.contains(&format!("/{name}/")), "UEFN no tiene abierto {name}: no se toca nada");
+        let url = "http://127.0.0.1:8000/mcp";
+        let phase = std::env::var("DBV_PROFILER_PHASE").unwrap_or_default();
+        let result = if phase == "stop" { stop(url, project) } else { start(url, project) };
+        println!("{phase}: {result:?}");
+    }
+
+    /// Solo lee: las fuentes del profiler tal como las da UEFN, para ver si hay un cliente vivo. @spec REQ-153
+    #[test]
+    #[ignore]
+    fn fuentes_en_vivo() {
+        let session = McpSession::connect("http://127.0.0.1:8000/mcp").unwrap();
+        let sources = ask(&session, "ListSources", json!({}), DEFAULT_TIMEOUT).unwrap();
+        for s in sources.as_array().cloned().unwrap_or_default() {
+            println!("alive={} remote={} session={} name_len={}", flag(&s, "bIsAlive"), flag(&s, "bIsRemote"), s["handle"]["sessionIndex"], label(&s).len());
+        }
+        println!("{}", ask(&session, "GetSamplingStatus", json!({}), DEFAULT_TIMEOUT).unwrap());
+    }
+
     #[test]
     fn nunca_borra_muestras() {
         let all: Vec<String> = tool_specs().iter().map(|s| s.to_string()).collect();
