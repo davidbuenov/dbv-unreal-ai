@@ -82,6 +82,23 @@ const audio = (s) => `
           <ol>${s.steps.map((item) => `<li>${item}</li>`).join('')}</ol>
         </div>`;
 
+/** Plantilla de la pestaña de publicar una isla (REQ-156). */
+const publish = (s) => `
+        <div class="help-section">
+          <h3>${s.title}</h3>
+          <p>${s.intro}</p>
+          <h3>${s.stepsTitle}</h3>
+          <ol>${s.steps.map((item) => `<li>${item}</li>`).join('')}</ol>
+          <div class="help-box">
+            <strong>${s.imagesTitle}</strong>
+            <ul>${s.images.map((item) => `<li>${item}</li>`).join('')}</ul>
+          </div>
+          <h3>${s.afterTitle}</h3>
+          <ul>${s.after.map((item) => `<li>${item}</li>`).join('')}</ul>
+          <p class="hint">${s.credit}</p>
+          <p class="hint">${s.manual}</p>
+        </div>`;
+
 /** Plantilla de la pestaña de atajos. */
 const shortcuts = (s) => `
         <div class="help-section">
@@ -211,6 +228,37 @@ const TEXTS = {
         'Los agentes de IA también pueden usar la herramienta <span class="mono">unreal_import_sound</span> para asociar sonidos a componentes de actores o eventos del nivel.',
       ],
     },
+    publish: {
+      title: 'Publicar una isla de UEFN',
+      intro: 'Con un proyecto UEFN conectado, el botón <strong>«Preparar publicación»</strong> de la vista <em>Proyecto</em> reúne lo que la app puede comprobar, las medidas de la isla, la ficha, las imágenes y los pasos hasta enviarla a revisión. La app solo lee; lo que cambie algo pasa por tu permiso. Nunca dice que la isla esté lista: lo deciden el <em>Publishing Report</em> y Epic.',
+      stepsTitle: 'Los 8 pasos',
+      steps: [
+        '<strong>Revisión</strong> sin nada que bloquee: Verse compila, sin API experimentales, memoria, tamaño, ficheros, assets, texturas, restos de pruebas y versión guardada.',
+        '<strong>Medidas:</strong> el informe de memoria y la prueba de eficiencia con el <em>Spatial Profiler</em>. La app deja el profiler como estaba.',
+        '<strong>Versión privada:</strong> <em>Project › Upload Private Version</em>, y pruébala con su código (no lo compartas: da acceso a la isla).',
+        '<strong>Publishing Report</strong> en UEFN (<em>Tools</em>), después de subir.',
+        '<strong>Cuenta:</strong> Fortnite Developer Program (18 años y actividad de compra).',
+        '<strong>Creator Portal:</strong> inicia el lanzamiento. La ruta de Verse queda fija al aprobarse el primero.',
+        '<strong>Formulario:</strong> ficha, edades (IARC), imágenes, atribuciones y visibilidad.',
+        '<strong>Enviar a revisión.</strong> Si la rechazan, pega el motivo en la conversación.',
+      ],
+      imagesTitle: 'Ficha e imágenes',
+      images: [
+        'La IA escribe la ficha en <span class="mono">dbv-unreal-ai/publish/ficha.md</span>, en español e inglés, y la copias campo a campo.',
+        'Propone las tomas en <span class="mono">publish/capturas.md</span>. Tú guardas tus capturas en <span class="mono">publish/capturas/</span>, o la app saca la vista del editor a 3840×2160.',
+        'La app recorta a 1920×1080, 1440×1920, el logotipo 1440×608 (PNG transparente) y el fondo de 2048×1024, sin estirar ni ampliar, y te enseña la horizontal a tamaño Discover.',
+        'Si tu IA puede generar imágenes, te lo ofrece; si no, te da un prompt para otro generador.',
+        'Las imágenes para usar dentro del juego van a potencia de 2 (1024, 2048…), para que no haya que arreglarlas en el editor.',
+      ],
+      afterTitle: 'Después de publicar',
+      after: [
+        'Mira qué métrica es la más floja (retención, partidas por jugador, clics en la miniatura) y arregla esa antes de añadir cosas.',
+        'Cambia una sola cosa cada vez y compara antes y después.',
+        'Al actualizar, en las clases persistentes de Verse solo se pueden añadir campos compatibles.',
+      ],
+      credit: 'Los criterios de la miniatura y «Después de publicar» se apoyan en la guía «Fix your weakest metric — not your favorite feature» (UEFN Creator Guide to Data Driven Game Development), de Nikola Adamovic (@celesticgames), con diseño de Nikita Kulchitskiy (@truekit3d), Serbian Games Association y Epic Games.',
+      manual: 'Todo el detalle, en el tema 11 del manual de usuario.',
+    },
     shortcuts: { title: 'Atajos de Teclado Globales', shortcut: 'Atajo', action: 'Acción', help: 'Abrir este Centro de Ayuda', shift: 'Ctrl+Mayús+I', chat: 'Abrir / alternar panel de Conversación', esc: 'Cerrar cualquier ventana modal activa', save: 'Guardar en vistas de edición' },
     links: { title: 'Enlaces y Documentación Oficial', intro: 'Accede a los recursos y guías detalladas:', repo: 'Repositorio oficial en GitHub' },
   },
@@ -303,6 +351,37 @@ const TEXTS = {
         'Click <strong>«Send to Unreal»</strong> to import into <span class="mono">/Game/DBV/Audio/</span> as a <span class="mono">USoundWave</span> asset (or <span class="mono">SoundCue</span> if looped).',
         'AI agents can also invoke the <span class="mono">unreal_import_sound</span> tool to attach sounds to actor components or level events.',
       ],
+    },
+    publish: {
+      title: 'Publish a UEFN island',
+      intro: 'With a UEFN project connected, the <strong>«Prepare publishing»</strong> button in the <em>Project</em> view brings together what the app can check, the island measurements, the island page, the images and the steps up to submitting it for review. The app only reads; anything that changes something needs your permission. It never says the island is ready: the <em>Publishing Report</em> and Epic decide.',
+      stepsTitle: 'The 8 steps',
+      steps: [
+        '<strong>Review</strong> with nothing blocking: Verse compiles, no experimental APIs, memory, size, files, assets, textures, test leftovers and saved version.',
+        '<strong>Measurements:</strong> the memory report and the efficiency test with the <em>Spatial Profiler</em>. The app leaves the profiler as it was.',
+        '<strong>Private version:</strong> <em>Project › Upload Private Version</em>, and test it with its code (do not share it: it gives access to the island).',
+        '<strong>Publishing Report</strong> in UEFN (<em>Tools</em>), after uploading.',
+        '<strong>Account:</strong> Fortnite Developer Program (18 years old and purchase activity).',
+        '<strong>Creator Portal:</strong> start the release. The Verse path becomes permanent when the first one is approved.',
+        '<strong>Form:</strong> island page, age rating (IARC), images, attributions and visibility.',
+        '<strong>Submit for review.</strong> If it is rejected, paste the reason in the conversation.',
+      ],
+      imagesTitle: 'Island page and images',
+      images: [
+        'The AI writes the island page in <span class="mono">dbv-unreal-ai/publish/ficha.md</span>, in Spanish and English, and you copy it field by field.',
+        'It suggests the shots in <span class="mono">publish/capturas.md</span>. You save your shots in <span class="mono">publish/capturas/</span>, or the app captures the editor view at 3840x2160.',
+        'The app crops to 1920x1080, 1440x1920, the 1440x608 logo (transparent PNG) and the 2048x1024 background, without stretching or enlarging, and shows the horizontal image at Discover size.',
+        'If your AI can generate images, it offers to; otherwise it gives you a prompt for another generator.',
+        'Images used inside the game go at power-of-two sizes (1024, 2048…), so they do not need fixing in the editor.',
+      ],
+      afterTitle: 'After publishing',
+      after: [
+        'Find your weakest metric (retention, plays per player, thumbnail clicks) and fix that one before adding features.',
+        'Change one thing at a time and compare before and after.',
+        'When updating, persistent Verse classes only accept compatible new fields.',
+      ],
+      credit: 'The thumbnail criteria and «After publishing» are based on the guide «Fix your weakest metric — not your favorite feature» (UEFN Creator Guide to Data Driven Game Development), by Nikola Adamovic (@celesticgames), designed by Nikita Kulchitskiy (@truekit3d), Serbian Games Association and Epic Games.',
+      manual: 'All the details are in topic 11 of the user manual.',
     },
     shortcuts: { title: 'Global Keyboard Shortcuts', shortcut: 'Shortcut', action: 'Action', help: 'Open this Help Center', shift: 'Ctrl+Shift+I', chat: 'Open / toggle Conversation panel', esc: 'Close any active modal dialog', save: 'Save in edit views' },
     links: { title: 'Official Links and Documentation', intro: 'Access detailed resources and guides:', repo: 'Official GitHub repository' },
@@ -397,6 +476,37 @@ const TEXTS = {
         'AI 智能体也可以调用 <span class="mono">unreal_import_sound</span> 工具将声音关联到 Actor 组件或关卡事件。',
       ],
     },
+    publish: {
+      title: '发布 UEFN 岛屿',
+      intro: '连接 UEFN 项目后，<em>项目</em>视图中的<strong>“准备发布”</strong>按钮汇集了应用能检查的内容、岛屿测量数据、信息页、图片以及直到提交审核的步骤。应用只读取；任何更改都需要你的许可。它从不说岛屿已准备好：由 <em>Publishing Report</em> 和 Epic 决定。',
+      stepsTitle: '8 个步骤',
+      steps: [
+        '<strong>检查</strong>无阻止项：Verse 可编译、无实验性 API、内存、大小、文件、资产、纹理、测试残留和已保存的版本。',
+        '<strong>测量：</strong>内存报告和 <em>Spatial Profiler</em> 性能测试。应用会将分析器恢复原状。',
+        '<strong>私有版本：</strong><em>Project › Upload Private Version</em>，并用其代码测试（不要分享：它可访问岛屿）。',
+        '上传后在 UEFN 中查看 <strong>Publishing Report</strong>（<em>Tools</em>）。',
+        '<strong>账户：</strong>Fortnite Developer Program（年满 18 岁且有购买记录）。',
+        '<strong>Creator Portal：</strong>开始发布。首次发布获批后 Verse 路径将永久固定。',
+        '<strong>表单：</strong>信息页、年龄分级（IARC）、图片、署名和可见性。',
+        '<strong>提交审核。</strong>如被拒绝，把原因粘贴到对话中。',
+      ],
+      imagesTitle: '信息页和图片',
+      images: [
+        'AI 用西班牙语和英语将信息页写入 <span class="mono">dbv-unreal-ai/publish/ficha.md</span>，你逐项复制。',
+        'AI 在 <span class="mono">publish/capturas.md</span> 中提出拍摄画面。你把截图保存到 <span class="mono">publish/capturas/</span>，或由应用以 3840×2160 截取编辑器视图。',
+        '应用将图片裁剪为 1920×1080、1440×1920、1440×608 标志（透明 PNG）和 2048×1024 背景，不拉伸也不放大，并以 Discover 尺寸显示横向图。',
+        '如果你的 AI 能生成图片，它会主动提出；否则会给你一个用于其他生成器的提示词。',
+        '游戏内使用的图片应为 2 的幂尺寸（1024、2048…），这样无需在编辑器中修正。',
+      ],
+      afterTitle: '发布之后',
+      after: [
+        '找出最弱的指标（留存、每位玩家的游玩次数、缩略图点击），先修复它再添加功能。',
+        '每次只改一处，并比较前后变化。',
+        '更新时，Verse 持久类只能添加兼容的字段。',
+      ],
+      credit: '缩略图标准和“发布之后”参考了 Nikola Adamovic (@celesticgames) 的指南《Fix your weakest metric — not your favorite feature》(UEFN Creator Guide to Data Driven Game Development)，设计 Nikita Kulchitskiy (@truekit3d)，Serbian Games Association 与 Epic Games。',
+      manual: '详细内容见用户手册第 11 章。',
+    },
     shortcuts: { title: '全局快捷键', shortcut: '快捷键', action: '操作', help: '打开此帮助中心', shift: 'Ctrl+Shift+I', chat: '打开 / 切换对话面板', esc: '关闭当前的模态窗口', save: '在编辑视图中保存' },
     links: { title: '链接和官方文档', intro: '访问资源和详细指南：', repo: 'GitHub 官方仓库' },
   },
@@ -417,6 +527,7 @@ export function helpTab(tab, lang) {
     worldlabs: () => worldlabs(s.worldlabs),
     audio: () => audio(s.audio),
     convai: () => convai(s.convai),
+    publish: () => publish(s.publish),
     shortcuts: () => shortcuts(s.shortcuts),
     links: () => links(s.links),
   };
@@ -424,4 +535,4 @@ export function helpTab(tab, lang) {
 }
 
 /** Pestañas que existen. */
-export const HELP_TABS = ['ue', 'ai', 'tripo', 'worldlabs', 'audio', 'convai', 'shortcuts', 'links'];
+export const HELP_TABS = ['ue', 'ai', 'tripo', 'worldlabs', 'audio', 'convai', 'publish', 'shortcuts', 'links'];

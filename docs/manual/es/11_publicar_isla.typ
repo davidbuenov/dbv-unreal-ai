@@ -5,7 +5,7 @@
 // Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
 // =============================================================================
 //
-// @spec REQ-156
+// @spec REQ-156, REQ-157
 #import "../styles.typ": *
 
 #tema(11, "Publicar tu isla de UEFN", nivel: "Intermedio", version-ue: "UEFN 44 (Windows)")
@@ -14,7 +14,27 @@
   Comprobar que tu isla está lista, medir su memoria y su rendimiento, subir una versión privada, entender el *Publishing Report* y enviarla a revisión desde el *Creator Portal*.
 ]
 
-Publicar es un proceso de UEFN y del Creator Portal, y lo haces tú: *DBV Unreal AI no sube ni publica la isla*. Lo que sí puede hacer la IA es ayudarte a corregir lo que señalen los informes y a preparar los textos.
+Publicar es un proceso de UEFN y del Creator Portal, y lo haces tú: *DBV Unreal AI no sube ni publica la isla*. Lo que sí hace es comprobar lo que puede, medir la isla, preparar la ficha y las imágenes, y guiarte paso a paso.
+
+== #nuevo Con DBV Unreal AI: «Preparar publicación»
+
+Con tu proyecto UEFN conectado, pulsa #boton("Preparar publicación") en la vista *Proyecto*. Se abre una tarjeta con todo lo de este tema:
+
+#tabla(
+  (1.3fr, 3.7fr),
+  [*Parte*], [*Qué hace*],
+  [*Revisión*], [Comprueba Verse, las API experimentales, la memoria, el tamaño, los ficheros, los assets, las texturas, los restos de pruebas y si has guardado una versión. Primero sale lo que bloquea. Si UEFN tiene una ventana abierta, te pide cerrarla y pulsar #boton("Reintentar").],
+  [*Tamaño*], [#boton("Calcular el tamaño del proyecto") puede tardar minutos. Con #boton("Dejar de esperar") sigues trabajando: el resultado se guarda y sale en la siguiente revisión.],
+  [*Memoria*], [El último cálculo de UEFN con su barra («82 MiB de 300»), lo que más ocupa y la fecha.],
+  [*Eficiencia*], [Lo medido por el *Spatial Profiler* y #boton("Empezar prueba de eficiencia"): activa las métricas mínimas, recorres la isla unos 2 minutos y #boton("Terminar prueba") enseña la tabla. Al terminar deja el profiler como estaba, *Monitor Performance* incluido, y nunca borra muestras.],
+  [*Ficha*], [Los textos de `dbv-unreal-ai/publish/ficha.md`, con #boton("Copiar") en cada campo.],
+  [*Imágenes*], [La lista de tomas, el estado de cada imagen y el recorte con vista previa (más abajo).],
+  [*Pasos*], [Los 8 pasos hasta enviar la isla. La app marca sola la revisión y las medidas; los demás los marcas tú. Si cambias la isla, los pasos 1 a 4 se marcan para repetir.],
+)
+
+Cada problema tiene #boton("Pedir a la IA que lo arregle"): el texto queda en la conversación, con los datos, *sin enviarse*. La app solo lee; lo que cambie algo pasa por tu permiso. Y nunca dice que la isla esté lista: con todo en verde dice «Sin problemas en lo que la app puede comprobar», porque lo deciden el *Publishing Report* y Epic.
+
+La IA tiene las mismas herramientas (`uefn_publish_check`, `uefn_publish_memory`, `uefn_publish_profile`, `uefn_publish_images`…) y las usa antes de opinar sobre tu isla.
 
 #atencion[
   Las pantallas, los límites y los requisitos de este tema se comprobaron el *15 de diciembre de 2026 con UEFN 44.00*. Epic los cambia: si algo no coincide, vale lo que diga UEFN o el Creator Portal.
@@ -169,7 +189,31 @@ Para publicar hay que estar en el *Fortnite Developer Program*, que pide ser may
 *En las imágenes, evita* marcadores y botones de la interfaz, monedas o paVos, promesas de XP, logotipos de Epic, marcas y personajes ajenos (también en los trajes y accesorios que salgan en la captura), fotos de personas reales, sangre y armas que apunten a quien mira. No copies la miniatura de otra isla.
 
 #prompt(titulo: "Pídele a la IA los textos")[
-  Lee la memoria del proyecto y propón para la ficha de la isla un título, una descripción corta, cuatro etiquetas y las instrucciones de juego, en español y en inglés. No describas nada que la isla no tenga todavía. Guárdalo en dbv-unreal-ai/docs/ficha-isla.md.
+  Lee la memoria del proyecto y propón para la ficha de la isla un título, una descripción corta, hasta cuatro etiquetas y las instrucciones de juego, en español y en inglés. No describas nada que la isla no tenga todavía. Guárdalo en dbv-unreal-ai/publish/ficha.md.
+]
+
+Elige bien el *género*: después de publicar no se puede volver a cambiar en 30 días. #nuevo La vista de publicación lee `ficha.md` por campos, avisa de lo que falta y de más de 4 etiquetas, y lista las atribuciones de lo que pasó por la Biblioteca o Fab (puede faltar alguno).
+
+=== #nuevo Preparar las imágenes con la app
+
+Todo vive en `dbv-unreal-ai/publish/`: tus tomas originales en `capturas/`, que la app nunca modifica, y las listas para subir en `imagenes/`, una por tipo (`horizontal.png`, `vertical.png`, `logotipo.png`…).
+
++ *Lista de tomas.* Pulsa #boton("Pedir a la IA la lista de tomas"). La IA propone, a partir de tu isla, qué escena capturar para cada imagen, desde dónde y qué no debe salir, y la guarda en `publish/capturas.md`.
++ *Capturar.* Juega y captura sin interfaz, y guarda las tomas en `publish/capturas/`. O usa #boton("Capturar la vista del editor"), que la saca a 3840 × 2160, aunque *el editor no enseña la partida* (jugadores, efectos, interfaz).
++ *Recortar.* En la tabla de imágenes, #boton("Preparar"), elige la toma y mueve el recuadro: arrástralo o usa las flechas (#kbd("Mayús") para ir más rápido). Tiene siempre la proporción exacta. La app nunca estira, nunca añade bandas y *nunca amplía*: una toma más pequeña que el destino no sirve.
++ *Mirarla en pequeño.* La horizontal se ve también a unos 320 px, como una tarjeta de Discover.
++ *Logotipo.* Con un `logotipo.png` correcto, #boton("Poner el logotipo") lo coloca sobre la horizontal y la vertical, donde y del tamaño que elijas.
+
+Si pesa más de la cuenta, la app la guarda en JPG con la calidad justa; el logotipo siempre en PNG.
+
+*El logotipo y las ilustraciones.* Si tu IA puede generar imágenes, como Antigravity, te lo ofrece y solo lo hace si aceptas. Si no puede, te da un prompt para un generador externo con las medidas exactas y fondo transparente. Lo generado tiene que reflejar la isla de verdad.
+
+#consejo[
+  *Cómo es una buena miniatura:* un solo punto focal, mucho contraste, que se lea en pequeño, que enseñe lo que vas a *ser* o a *vencer* y que la isla lo cumpla en los primeros segundos.
+]
+
+#atencion[
+  *Las imágenes que uses dentro del juego* (carteles, interfaz, materiales) van a medidas potencia de 2: 512, 1024, 2048… Las imágenes generadas suelen salir a 1376 × 768 o 1264 × 848 y UEFN las deja sin _mipmaps_: había que arreglarlas a mano en el editor. Pide a la IA que las importe a potencia de 2 o con *Power Of Two Mode* en _Stretch To Power Of Two_. La revisión avisa de las que faltan. Las imágenes de la ficha no se importan al proyecto.
 ]
 
 === Enviar y esperar la revisión
@@ -181,6 +225,18 @@ Al enviar, la isla pasa por dos revisiones: la de los textos e imágenes, y la d
 
 === Actualizar una isla ya publicada
 El camino es el mismo, con una versión privada nueva. Si guardas datos de los jugadores con Verse, en esas clases solo puedes *añadir* campos compatibles: cambiar o quitar los que ya existen hace fallar la validación.
+
+== #nuevo Después de publicar
+
+Publicar no es el final. Cuando la isla tenga jugadores:
+
+- *Arregla tu métrica más floja, no tu función favorita.* Mira en las estadísticas del Creator Portal qué falla más (que entren desde la miniatura, que se queden los primeros minutos, que vuelvan) y empieza por ahí antes de añadir cosas.
+- *Cambia una sola cosa cada vez* (la miniatura, el principio de la partida) y compara antes y después.
+- *Al actualizar*, recuerda la regla de los datos guardados con Verse del apartado anterior.
+
+#evidencia[
+  Los criterios de la miniatura y este apartado se apoyan en la guía *«Fix your weakest metric — not your favorite feature»* (_UEFN Creator Guide to Data Driven Game Development_), de *Nikola Adamovic* (\@celesticgames), con diseño de *Nikita Kulchitskiy* (\@truekit3d), Serbian Games Association y Epic Games. La app y su ayuda también se apoyan en ella para sus recomendaciones.
+]
 
 == Lista para imprimir
 
@@ -197,6 +253,7 @@ El camino es el mismo, con una versión privada nueva. Si guardas datos de los j
   - El Publishing Report tiene sus cinco comprobaciones en verde.
   - He jugado la versión privada con su código, también en otro equipo o en móvil.
   - Tengo los textos, las imágenes y las atribuciones.
+  - Las imágenes del juego son potencia de 2 o tienen _Stretch To Power Of Two_.
   - He contestado el cuestionario de edades.
 ]
 

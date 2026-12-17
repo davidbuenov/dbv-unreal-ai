@@ -556,6 +556,20 @@ pub fn run(name: &str, args: &Value, url: &str, project: Option<&Path>, git: Opt
 
 #[cfg(test)]
 mod tests {
+    /// La eval de publicación (`scripts/eval/publish-eval.mjs`) usa estas definiciones desde un fixture: si cambian,
+    /// hay que regenerarlo (`UPDATE_FIXTURES=1 cargo test publish::`). @spec REQ-156
+    #[test]
+    fn las_definiciones_coinciden_con_el_fixture_de_la_eval() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../tests/fixtures/publish/tool_specs.json");
+        let current = serde_json::to_string_pretty(&tool_specs()).unwrap() + "\n";
+        if std::env::var("UPDATE_FIXTURES").is_ok() {
+            std::fs::create_dir_all(std::path::Path::new(path).parent().unwrap()).unwrap();
+            std::fs::write(path, &current).unwrap();
+        }
+        let saved = std::fs::read_to_string(path).unwrap_or_default().replace("\r\n", "\n");
+        assert_eq!(saved, current, "regenera tests/fixtures/publish/tool_specs.json con UPDATE_FIXTURES=1");
+    }
+
     use super::super::fake_mcp::{recorded_from, serve, text_result, tool_name};
     use super::super::verse::{VerseBuild, VerseDiagnostic};
     use super::*;

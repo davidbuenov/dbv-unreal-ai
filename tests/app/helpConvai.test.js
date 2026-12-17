@@ -13,7 +13,7 @@ beforeAll(() => window.DBV_I18N.register(APP_TRANSLATIONS));
 
 function modal() {
   const root = document.createElement('div');
-  root.innerHTML = '<div class="help-card"><button data-help-tab="ue"></button><button data-help-tab="convai"></button><button data-help-tab="tripo"></button><button data-help-tab="worldlabs"></button><button data-help-tab="audio"></button><div id="content"></div></div>';
+  root.innerHTML = '<div class="help-card"><button data-help-tab="ue"></button><button data-help-tab="convai"></button><button data-help-tab="tripo"></button><button data-help-tab="worldlabs"></button><button data-help-tab="audio"></button><button data-help-tab="publish"></button><div id="content"></div></div>';
   return { root, help: createHelpModal(root, root.querySelector('#content')) };
 }
 
@@ -30,6 +30,18 @@ describe('Tutorial de Convai en F1 (REQ-59)', () => {
     window.DBV_I18N.setLang('en');
     help.open('convai');
     expect(root.textContent).toContain('What you need');
+    window.DBV_I18N.setLang('es');
+  });
+
+  it('la ayuda de publicar una isla da los 8 pasos, las imágenes, «Después de publicar» y cita la guía @spec REQ-156', () => {
+    window.DBV_I18N.setLang('es');
+    const { root, help } = modal();
+    help.open('publish');
+    const text = root.textContent;
+    for (const needed of ['Preparar publicación', 'Los 8 pasos', 'Upload Private Version', 'Publishing Report', 'queda fija', 'ficha.md', 'potencia de 2', 'Después de publicar', 'Nikola Adamovic', 'tema 11']) expect(text).toContain(needed);
+    window.DBV_I18N.setLang('en');
+    help.open('publish');
+    expect(root.textContent).toContain('After publishing');
     window.DBV_I18N.setLang('es');
   });
 

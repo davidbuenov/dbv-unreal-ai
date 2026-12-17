@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { APP_TRANSLATIONS } from '../../src/app/translations.js';
-import { canEnablePython, uefnKitCard, validKitName, createSessionTools, createVerseTools, skillAttribution, toolsForUefn, uefnDiagnosticCard, uefnPrompt, uefnRows, uefnSection, VERSE_RULES, verseHeader } from '../../src/unreal/uefn.js';
+import { canEnablePython, uefnKitCard, validKitName, createSessionTools, createVerseTools, skillAttribution, toolsForUefn, uefnDiagnosticCard, uefnPrompt, uefnRows, uefnSection, PUBLISH_RULES, VERSE_RULES, verseHeader } from '../../src/unreal/uefn.js';
 
 beforeAll(() => {
   window.DBV_I18N.register(APP_TRANSLATIONS);
@@ -224,6 +224,33 @@ describe('conocimiento de Verse para cualquier IA (REQ-125)', () => {
     expect(prompt).toContain('World references spatially loaded actor');
     expect(prompt).toContain('set bIsSpatiallyLoaded to false');
     expect(prompt).toContain('untick "Is Spatially Loaded"');
+  });
+
+  it('publicar: revisa antes de opinar, nunca dice «lista», sigue los 8 pasos y no guarda el código privado', () => {
+    // @spec REQ-156, REQ-154
+    const prompt = uefnPrompt({ agent: true });
+    expect(prompt).toContain('before giving ANY opinion on whether the island is ready, call uefn_publish_check');
+    expect(prompt).toContain('Never say the island is ready to publish');
+    expect(prompt).toContain('never ask for it, store it or repeat it');
+    expect(prompt).toContain('becomes permanent when the first release is approved');
+    expect(prompt).toContain('You never enter the Creator Portal, answer IARC, accept terms or submit');
+    for (const step of ['1 review', '2 memory', '3 upload a private version', '4 Tools > Publishing Report', '5 Fortnite Developer Program', '6 Creator Portal', '7 release form', '8 submit for review']) expect(prompt).toContain(step);
+  });
+
+  it('ficha e imágenes: 4 etiquetas, sin inventar, generar solo si se acepta y potencia de 2 dentro del juego', () => {
+    // @spec REQ-155, REQ-156, REQ-157
+    const prompt = uefnPrompt({});
+    expect(PUBLISH_RULES).toContain('dbv-unreal-ai/publish/ficha.md');
+    expect(prompt).toContain('At most 4 tags');
+    expect(prompt).toContain('cannot be changed again for 30 days');
+    expect(prompt).toContain('Never invent features the island does not have');
+    expect(prompt).toContain('OFFER it and generate only if the user accepts');
+    expect(prompt).toContain('give a ready prompt for an external image generator');
+    expect(prompt).toContain('a single focal point, strong contrast, readable when small');
+    expect(prompt).toContain('never promise clicks');
+    expect(prompt).toContain('Stretch To Power Of Two');
+    expect(prompt).toContain('Island page images are NOT imported into the project');
+    expect(prompt).toContain('the *.md files of dbv-unreal-ai/publish/');
   });
 
   it('la IA puede guardar una versión en Lore si se lo piden, y solo entonces', () => {

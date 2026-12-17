@@ -1,0 +1,161 @@
+[
+  {
+    "name": "uefn_publish_check",
+    "description": "Read-only publishing review of the open UEFN island: Verse compiles, no @experimental APIs, memory against its limit, download/upload size, file limits, asset validation, textures that are not a power of two, zz_ test leftovers and unsaved versions. Each check is OK, WARNING, BLOCKS or NOT CHECKED. Call it before giving any opinion on whether the island is ready. Never tell the user the island is ready to publish or will pass Epic's review: the Publishing Report and Epic decide.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "uefn_publish_memory",
+    "description": "Read-only memory report of the open UEFN island from UEFN's last memory calculation: the worst points of the map and, at the worst one, what fills it by asset type and by actor, with what removing it would free when UEFN knows it; and the change since the previous calculation. If there is no calculation, it says how to run one. Recommend only from these data, naming the asset or actor.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "uefn_publish_profile",
+    "description": "Read-only report of what UEFN's Spatial Profiler has already measured (the connected source with data, or the latest one): for each metric, the median against its budget, the worst value, the share of samples outside the budget and the worst zones. A green median can hide spikes. If there is nothing measured, it says how to run the guided test.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "uefn_publish_profile_start",
+    "description": "Starts the guided efficiency test on the connected game client: saves how the profiler was, enables the minimum metrics (frame, game, render and GPU time, memory, draw calls, actors) and starts sampling. Needs a running session. Then ask the user to go through the island for about 2 minutes and call uefn_publish_profile_stop.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "uefn_publish_profile_stop",
+    "description": "Stops the guided efficiency test, reports each metric against its budget (median, worst, share outside, worst zones) and puts the profiler back as it was, Monitor Performance included. Never discards samples.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "uefn_publish_images",
+    "description": "Read-only check of the island page images for the Creator Portal in dbv-unreal-ai/publish/imagenes/ (horizontal 1920x1080, vertical 1440x1920, both also with logo, logotipo 1440x608 transparent PNG, partida-1..3 and sala 2048x1024): each is OK, WARNING or MISSING with size, format, weight and transparency. Also lists files in publish/ that do not match any type, with their sizes, and the shots in publish/capturas/. Call it before proposing shots or generating images.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "uefn_publish_fit_image",
+    "description": "Prepares one island page image in dbv-unreal-ai/publish/imagenes/. For horizontal, vertical, logotipo, partida-1..3 and sala: crops `source` (a file inside publish/, e.g. capturas/shot.png) to the exact shape, centred or with `crop`, and resizes it with Lanczos; it never stretches, adds bands or enlarges. For horizontal-logo and vertical-logo: puts logotipo.png over the prepared horizontal or vertical, at `logo` or centred at the bottom. Over the weight limit it saves a JPG, except the logo.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "horizontal",
+            "horizontal-logo",
+            "vertical",
+            "vertical-logo",
+            "logotipo",
+            "partida-1",
+            "partida-2",
+            "partida-3",
+            "sala"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "description": "File inside dbv-unreal-ai/publish/, e.g. capturas/shot.png. Not used for the -logo kinds."
+        },
+        "crop": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "integer"
+            },
+            "y": {
+              "type": "integer"
+            },
+            "width": {
+              "type": "integer"
+            },
+            "height": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ]
+        },
+        "logo": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "integer"
+            },
+            "y": {
+              "type": "integer"
+            },
+            "width": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width"
+          ]
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  },
+  {
+    "name": "uefn_publish_capture",
+    "description": "Captures the active UEFN editor view at 3840x2160 into dbv-unreal-ai/publish/capturas/. It is the editor view, not the game: no players, effects or interface. Frame the view in UEFN first.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    },
+    "annotations": {
+      "readOnlyHint": false
+    }
+  }
+]
