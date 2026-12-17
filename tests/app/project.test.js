@@ -8,6 +8,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createProjectView, diagnosticSteps, diagnosticsText } from '../../src/app/projectView.js';
 import { APP_TRANSLATIONS } from '../../src/app/translations.js';
+import { createState } from '../../src/app/state.js';
 
 const PROJECT = 'D:/Unreal/Demo/Demo.uproject';
 let invoked;
@@ -37,7 +38,7 @@ beforeEach(() => {
 describe('Vista Proyecto', () => {
   const ISLAND = 'E:/Islas/Mia/Mia.uefnproject';
   /** Pulsa «Elegir proyecto…» con `picked` en el diálogo. */
-  async function pick(picked, replies) {
+  async function pick(picked, replies, extraDeps = {}) {
     const base = window.__TAURI__.core.invoke.getMockImplementation();
     window.__TAURI__.core.invoke.mockImplementation(async (command, args) => {
       if (!(command in replies)) return base(command, args);
@@ -47,7 +48,7 @@ describe('Vista Proyecto', () => {
     });
     window.__TAURI__.dialog = { open: vi.fn(async () => picked) };
     const host = document.createElement('div');
-    const deps = { state: { connection: null, setConnection: vi.fn() }, toast: vi.fn(), openModal: vi.fn(), closeModal: vi.fn(), onMemoryChanged: vi.fn(), showView: vi.fn() };
+    const deps = { state: { connection: null, setConnection: vi.fn() }, toast: vi.fn(), openModal: vi.fn(), closeModal: vi.fn(), onMemoryChanged: vi.fn(), showView: vi.fn(), ...extraDeps };
     await createProjectView(host, deps).render();
     [...host.querySelectorAll('button')].find((b) => b.textContent === 'Elegir proyecto…').click();
     return { host, deps };
@@ -102,6 +103,21 @@ describe('Vista Proyecto', () => {
     const other = document.createElement('div');
     await createProjectView(other, { ...deps, state: { connection: { status: 'online', projectPath: ISLAND, uefn: true } } }).render();
     expect(activate(other)).toBeTruthy();
+  });
+
+  it('con un editor de UE ya conectado, «Conectar con UEFN» conecta la isla y la deja activa sin tocar la de UE @spec REQ-07, REQ-152', async () => {
+    const island = { title: 'Mia', path: ISLAND, dir: 'E:/Islas/Mia', compatibilityVersion: '44.00' };
+    const state = createState();
+    state.setConnection({ projectPath: PROJECT, projectName: 'Demo', status: 'online', endpoint: { port: 8001, path: '/mcp' }, toolsets: 3 });
+    const { host } = await pick(ISLAND, { uefn_add_project: island, uefn_overview: { install: null, running: false, projects: [island] }, uefn_diagnostics: [], uefn_skill_status: null, unreal_connect: { endpoint: { port: 8000, path: '/mcp' }, toolsets: [{ name: 'x' }], uefn: true, instructions: '' } }, { state });
+    const connectUefn = () => [...host.querySelectorAll('button')].find((b) => b.textContent === 'Conectar con UEFN');
+    await vi.waitFor(() => expect(connectUefn()).toBeTruthy());
+    connectUefn().click();
+    await vi.waitFor(() => expect(state.connections.find((c) => c.projectPath === ISLAND)?.status).toBe('online'));
+    expect(state.connection).toMatchObject({ projectPath: ISLAND, uefn: true, toolsets: 1 });
+    const ue = state.connections.find((c) => c.projectPath === PROJECT);
+    expect(ue).toMatchObject({ status: 'online', toolsets: 3, endpoint: { port: 8001 } });
+    expect(ue.uefn).toBeUndefined();
   });
 
   it('un .uefnproject que no se puede leer se explica y no cambia nada @spec REQ-141', async () => {

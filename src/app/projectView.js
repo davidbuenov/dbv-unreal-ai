@@ -137,7 +137,7 @@ export function createProjectView(host, deps) {
       const actualEndpoint = Array.isArray(result.value) ? endpoint : (result.value.endpoint ?? endpoint);
       const identity = await editorIdentity(actualEndpoint, toolsets);
       if (identity?.project_name && project.name && identity.project_name.toLowerCase() !== project.name.toLowerCase()) {
-        deps.state.setConnection({ status: 'offline' }, true);
+        deps.state.setConnection({ projectPath: project.path, status: 'offline' }, true);
         deps.toast(t('unreal.identityMismatch', { port: String(actualEndpoint.port), found: identity.project_name, expected: project.name }), 'error');
         return;
       }
@@ -149,11 +149,11 @@ export function createProjectView(host, deps) {
       // Con Convai en el editor, la conversación recibe sus reglas (REQ-56).
       // REQ-115: las instrucciones que el usuario puso en el MCP del editor (UE 5.9) van al prompt de la IA integrada.
       const editorInstructions = Array.isArray(result.value) ? '' : (result.value.instructions ?? '');
-      deps.state.setConnection({ status: 'online', endpoint: actualEndpoint, engineVersion, toolsets: toolsets.length, convai: hasConvaiToolsets(toolsets), editorInstructions }, true);
+      deps.state.setConnection({ projectPath: project.path, status: 'online', endpoint: actualEndpoint, engineVersion, toolsets: toolsets.length, convai: hasConvaiToolsets(toolsets), editorInstructions }, true);
       deps.toast(mismatch ? t('unreal.versionMismatch', mismatch) : t('project.connected', { n: String(toolsets.length) }), mismatch ? 'error' : undefined);
       await api.unrealRememberProject(project.path);
     } else {
-      deps.state.setConnection({ status: readiness?.ready === false ? 'prep' : 'offline' }, true);
+      deps.state.setConnection({ projectPath: project.path, status: readiness?.ready === false ? 'prep' : 'offline' }, true);
       deps.toast(result.error.message, 'error');
     }
   }
@@ -269,10 +269,12 @@ export function createProjectView(host, deps) {
       deps.state.setConnection({ projectPath: project.path, projectName: project.title, engineVersion: `UEFN ${install?.version?.version ?? ''}`.trim(), endpoint, status: 'connecting', toolsets: 0, uefn: true });
       const result = await api.unrealConnect(endpoint);
       if (!result.ok || !result.value.uefn) {
-        deps.state.setConnection({ status: 'offline' }, true);
+        deps.state.setConnection({ projectPath: project.path, status: 'offline' }, true);
         deps.toast(result.ok ? t('uefn.fix.otherEditor', { detail: String(port) }) : result.error.message, 'error');
       } else {
-        deps.state.setConnection({ status: 'online', endpoint: result.value.endpoint ?? endpoint, toolsets: result.value.toolsets.length, editorInstructions: result.value.instructions ?? '', uefn: true }, true);
+        deps.state.setConnection({ projectPath: project.path, status: 'online', endpoint: result.value.endpoint ?? endpoint, toolsets: result.value.toolsets.length, editorInstructions: result.value.instructions ?? '', uefn: true }, true);
+        // La isla que el usuario acaba de conectar pasa a ser la activa, aunque ya hubiera un editor de UE conectado.
+        deps.state.setActiveProject?.(project.path);
         deps.toast(t('project.connected', { n: String(result.value.toolsets.length) }));
       }
       await render();
