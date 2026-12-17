@@ -11,6 +11,7 @@ import { resolve } from 'node:path';
 import { createChatPanel } from '../../src/ai/chatPanel.js';
 import { APP_TRANSLATIONS } from '../../src/app/translations.js';
 import { blackboxRequest } from '../../src/unreal/uefn.js';
+import { t } from '../../src/ai/i18nBridge.js';
 
 beforeAll(() => {
   window.DBV_I18N.register(APP_TRANSLATIONS);
@@ -94,6 +95,18 @@ describe('caja negra en UEFN (REQ-158)', () => {
     host.querySelector('.ai-panel__blackbox-button').click();
     expect(onBlackbox).toHaveBeenCalledWith('diagnose');
     expect(host.querySelector('.ai-panel__blackbox-menu').classList.contains('hidden')).toBe(true);
+  });
+
+  it('su título dice que diagnostica sin grabar, y cambia si cambia la conexión @spec REQ-158', () => {
+    let direct = true;
+    const { host } = panelWith({ onBlackbox: vi.fn(), blackboxDirect: () => direct });
+    const node = host.querySelector('.ai-panel__blackbox-button');
+    expect(node.title).toBe(t('ai.blackboxDirectHint'));
+    expect(node.hasAttribute('aria-haspopup')).toBe(false);
+    direct = false;
+    node.dispatchEvent(new Event('focus'));
+    expect(node.title).toBe(t('ai.blackboxHint'));
+    expect(node.getAttribute('aria-haspopup')).toBe('menu');
   });
 
   it('en UEFN pide diagnosticar con los logs y el código, sin herramientas de grabación @spec REQ-158', () => {

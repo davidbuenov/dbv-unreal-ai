@@ -43,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **User manual (REQ-156):** the complete guide to the app, in Spanish for now, [as a PDF](https://davidbuenov.github.io/dbv-unreal-ai/manual/DBV-Unreal-AI-Manual-ES.pdf) and linked from the website. It goes from installing the app to publishing a UEFN island, with the *Publishing Report* and the memory and performance tests. Its Typst sources are in [`docs/manual/`](./docs/manual/), with an optional edition with notes for people who run workshops.
 
 ### Fixed
+- **The black-box button in UEFN (REQ-158):** its description no longer says «Record…»: it says it diagnoses from the logs and the code, and it no longer announces itself as a menu.
 - **«Connect to UEFN» with a UE editor already connected (REQ-07, REQ-152):** the island's connection stayed at «Connecting» and the UE one started believing it was UEFN, so «Prepare publishing» did not show up. Every update now says which project it belongs to, and the island you connect becomes the active one. Found by the accessibility bench, which now covers the publishing view.
 - **«Play test» came back without the log warnings and errors (REQ-82):** in UE 5.9.0 and UEFN 44.10 the log toolset is called `Engine.LogSubsystem`, and the app also sent `category` instead of `logCategory`, which the editor rejects. It now finds it under both names and uses the right parameter. Found by the new update protocol.
 - **Pasting an image on Linux:** with many images pasted before, cleaning the temporary folder could delete the one just pasted.

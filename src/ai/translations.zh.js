@@ -149,6 +149,7 @@ export const ZH_AI = {
   'ai.playtestHint': '启动编辑器内运行（PIE），驱动角色移动，检查日志并截取视口以验证关卡。',
   'ai.blackbox': '黑匣子',
   'ai.blackboxHint': '在你游玩时记录发生的事情（不修改项目），并用数据进行分析。',
+  'ai.blackboxDirectHint': '根据日志和代码诊断问题，不录制游戏。',
   'ai.blackbox.pie': '在编辑器中（PIE）',
   'ai.blackbox.pieHint': '在编辑器中启动 Play 并记录。',
   'ai.blackbox.attach': '已在运行的游戏',

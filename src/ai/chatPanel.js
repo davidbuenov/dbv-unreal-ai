@@ -135,8 +135,17 @@ export function createChatPanel({ host, callbacks, renderMarkdown }) {
     blackboxMenu.classList.toggle('hidden', !opening);
     blackbox.setAttribute('aria-expanded', String(opening));
   }, 'button button--compact button--ghost ai-panel__blackbox-button', t('ai.blackboxHint'));
-  blackbox.setAttribute('aria-haspopup', 'menu');
+  // Sin modos (UEFN, REQ-158) el botón no graba ni abre menú: su título y su rol lo dicen al llegar el ratón o el foco.
+  const describeBlackbox = () => {
+    const direct = Boolean(callbacks.blackboxDirect?.());
+    blackbox.title = t(direct ? 'ai.blackboxDirectHint' : 'ai.blackboxHint');
+    if (direct) blackbox.removeAttribute('aria-haspopup');
+    else blackbox.setAttribute('aria-haspopup', 'menu');
+  };
   blackbox.setAttribute('aria-expanded', 'false');
+  describeBlackbox();
+  blackbox.addEventListener('pointerenter', describeBlackbox);
+  blackbox.addEventListener('focus', describeBlackbox);
   for (const mode of ['pie', 'attach', 'choose']) {
     const item = button(t(`ai.blackbox.${mode}`), () => {
       closeBlackboxMenu();
