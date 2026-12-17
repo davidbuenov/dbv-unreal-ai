@@ -142,6 +142,18 @@ export function formatResult(result) {
  * (`SceneTools` → `editor_toolset.toolsets.scene.SceneTools`) si es único.
  * @returns {{name: string|null, candidates: string[]}}
  */
+/**
+ * El toolset del log de salida: `LogsToolset` hasta UE 5.8 y UEFN 44.00, `Engine.LogSubsystem` en UE 5.9.0 y UEFN 44.10
+ * (visto con el protocolo de actualización el 2026-12-17). @spec REQ-82
+ */
+export function logToolset(toolsets) {
+  const found = resolveToolset('LogsToolset', toolsets).name ?? resolveToolset('LogSubsystem', toolsets).name;
+  return found;
+}
+
+/** Avisos y errores del log; el parámetro es `logCategory` (con `category`, el editor rechaza la llamada). @spec REQ-82 */
+export const LOG_ENTRIES_ARGS = { logCategory: '', pattern: 'Warning|Error', maxEntries: 50 };
+
 export function resolveToolset(wanted, toolsets) {
   const names = toolsets.map((t) => t.name);
   const value = String(wanted ?? '').trim();
@@ -586,9 +598,9 @@ export function createUnrealTools(deps) {
         await sleep(secs * 1000 + 200);
         const readRes = await invoke(dbv, 'run_python', { code: 'import dbv_unreal_ai.editor as _e\nresult = _e.read_pie_playtest_telemetry()\n' }, 'read');
         telemetry = valueOf(readRes)?.result ?? telemetry;
-        const resolvedLogs = resolveToolset('LogsToolset', await loadToolsets());
-        if (resolvedLogs.name) {
-          const logRes = await invoke(resolvedLogs.name, 'GetLogEntries', { category: '', pattern: 'Warning|Error', maxEntries: 50 }, 'read');
+        const resolvedLogs = logToolset(await loadToolsets());
+        if (resolvedLogs) {
+          const logRes = await invoke(resolvedLogs, 'GetLogEntries', LOG_ENTRIES_ARGS, 'read');
           logs = valueOf(logRes) ?? [];
         }
         if (deps.vision && deps.backend.captureViewport) {

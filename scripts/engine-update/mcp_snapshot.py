@@ -198,10 +198,15 @@ def diff(before, after, repo):
                 found.append(f"obligatorios {a['required']} → {b['required']}")
             if a["access"] != b["access"]:
                 found.append(f"acceso {a['access'] or '—'} → {b['access'] or '—'}")
-            if a["returns"] != b["returns"]:
-                found.append(f"respuesta {a['returns']} → {b['returns']}")
+            gone = [k for k in a["returns"] if k not in b["returns"]]
+            added = [k for k in b["returns"] if k not in a["returns"]]
+            if gone:
+                found.append(f"respuesta: quitado {gone}")
+            if added:
+                found.append(f"respuesta: campos nuevos {added}")
             if found:
                 line = f"`{name}.{tool}`: " + "; ".join(found)
+                # Un campo nuevo en la respuesta o un parámetro opcional nuevo no rompen nada.
                 breaking = any(("quitado" in f) or ("obligatorio" in f) or ("→" in f and "acceso" not in f) for f in found)
                 (critical if breaking and toolset_used and used(code, tool) else changes).append(line + (" — **la usa la app**" if toolset_used and used(code, tool) else ""))
             elif a["description"] != b["description"]:

@@ -7,7 +7,7 @@
 
 import { describe, expect, it, vi } from 'vitest';
 import { classifyTool, createPermissionMemory, firstWord } from '../../src/unreal/permissions.js';
-import { createUnrealTools, describeCapture, formatResult, isDbvToolset, pythonNudge, resolveToolset, unrealPrompt } from '../../src/unreal/unrealTools.js';
+import { createUnrealTools, describeCapture, formatResult, isDbvToolset, logToolset, LOG_ENTRIES_ARGS, pythonNudge, resolveToolset, unrealPrompt } from '../../src/unreal/unrealTools.js';
 import { isKimodoAnimation, sendToUnreal } from '../../src/unreal/sendToUnreal.js';
 import { formArgs } from '../../src/app/generateView.js';
 
@@ -525,6 +525,16 @@ describe('MetaHumans y playtest autónomo (REQ-80, REQ-81, REQ-82)', () => {
     expect(calledTools[calledTools.length - 1]).toBe('StopPIE');
     // El esquema real de StartPIE exige `options` (comprobado en UE 5.8.2).
     expect(backend.calls[0].args.options).toEqual({ bSimulate: false, playMode: 'PlayMode_InViewPort', warmupSeconds: 0 });
+  });
+
+  it('el log se lee con el nombre de cada versión y con logCategory @spec REQ-82', () => {
+    expect(logToolset([{ name: 'EditorToolset.LogsToolset' }])).toBe('EditorToolset.LogsToolset');
+    expect(logToolset([{ name: 'ConsoleToolset.LogsToolset' }])).toBe('ConsoleToolset.LogsToolset');
+    // UE 5.9.0 y UEFN 44.10: el mismo esquema con otro nombre.
+    expect(logToolset([{ name: 'Engine.LogSubsystem' }, { name: 'Engine.ConsoleSubsystem' }])).toBe('Engine.LogSubsystem');
+    expect(logToolset([{ name: 'EditorToolset.LevelToolset' }])).toBeNull();
+    // El editor rechaza `category` («unrecognized parameter(s) [category]», visto en vivo en la 44.10).
+    expect(LOG_ENTRIES_ARGS).toEqual({ logCategory: '', pattern: 'Warning|Error', maxEntries: 50 });
   });
 });
 

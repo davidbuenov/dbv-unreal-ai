@@ -1836,15 +1836,17 @@ Thumbnails (show them as images if your client renders Markdown): {}", out.text,
             .ok()
             .and_then(|ran| ran.get("result").cloned())
             .unwrap_or_else(|| json!({ "pawn_spawned": false }));
+        // `LogsToolset` hasta UE 5.8 y UEFN 44.00; `Engine.LogSubsystem` en UE 5.9.0 y UEFN 44.10. @spec REQ-82
         let logs = self
             .resolve("LogsToolset")
+            .or_else(|_| self.resolve("LogSubsystem"))
             .ok()
             .and_then(|toolset| {
                 self.editor(|s| {
                     s.call_toolset_tool(
                         &toolset,
                         "GetLogEntries",
-                        json!({ "category": "", "pattern": "Warning|Error", "maxEntries": 50 }),
+                        json!({ "logCategory": "", "pattern": "Warning|Error", "maxEntries": 50 }),
                         DEFAULT_TIMEOUT,
                     )
                 })
