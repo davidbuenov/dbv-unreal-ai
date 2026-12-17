@@ -1,0 +1,572 @@
+{
+  "total": 81,
+  "tools": [
+    {
+      "name": "unreal_list_toolsets",
+      "area": "Editor de Unreal",
+      "editor": "Unreal y UEFN",
+      "readOnly": true,
+      "summary": "List the toolsets (groups of tools) of the connected Unreal Editor, one line each."
+    },
+    {
+      "name": "unreal_describe_toolset",
+      "area": "Editor de Unreal",
+      "editor": "Unreal y UEFN",
+      "readOnly": true,
+      "summary": "Describe one Unreal Editor toolset in a compact form: one line per tool with its parameters (* = required) and first sentence."
+    },
+    {
+      "name": "unreal_call_tool",
+      "area": "Editor de Unreal",
+      "editor": "Unreal y UEFN",
+      "readOnly": false,
+      "summary": "Call a tool of an Unreal Editor toolset with its arguments."
+    },
+    {
+      "name": "unreal_run_python",
+      "area": "Editor de Unreal",
+      "editor": "Unreal",
+      "readOnly": false,
+      "summary": "Run Python in the Unreal Editor (one undoable transaction)."
+    },
+    {
+      "name": "unreal_capture_viewport",
+      "area": "Editor de Unreal",
+      "editor": "Unreal",
+      "readOnly": true,
+      "summary": "Look at the level viewport of the Unreal Editor: returns an image (and the camera) to check what you placed or changed."
+    },
+    {
+      "name": "unreal_scene_summary",
+      "area": "Editor de Unreal",
+      "editor": "Unreal",
+      "readOnly": true,
+      "summary": "Actors of the open level: name, class, location and mesh, compact."
+    },
+    {
+      "name": "unreal_describe_python_api",
+      "area": "Editor de Unreal",
+      "editor": "Unreal",
+      "readOnly": true,
+      "summary": "Exact reference of an `unreal` Python API name in this engine version."
+    },
+    {
+      "name": "library_list",
+      "area": "Biblioteca",
+      "editor": "Unreal y UEFN",
+      "readOnly": true,
+      "summary": "List the assets of the DBV Unreal AI library (models, rigs, animations, images, and world scenarios with visual Gaussian Splat .spz and physical collider mesh .glb): id, name, kind, files and prompt."
+    },
+    {
+      "name": "library_rename",
+      "area": "Biblioteca",
+      "editor": "Unreal y UEFN",
+      "readOnly": false,
+      "summary": "Give a library asset a short, meaningful name in the user's language."
+    },
+    {
+      "name": "library_import",
+      "area": "Biblioteca",
+      "editor": "Unreal",
+      "readOnly": false,
+      "summary": "Copy into the library a model (.glb, .gltf, .fbx, .obj, .usdz) or an image (.png, .jpg, .webp) from a local path, with the files it needs."
+    },
+    {
+      "name": "unreal_import_sound",
+      "area": "Editor de Unreal",
+      "editor": "Unreal",
+      "readOnly": false,
+      "summary": "Import an audio or sound effect file (.wav, .mp3, .ogg) into Unreal under /Game/DBV/Audio as a USoundWave asset."
+    },
+    {
+      "name": "library_send_to_unreal",
+      "area": "Biblioteca",
+      "editor": "Unreal",
+      "readOnly": false,
+      "summary": "Import a library asset into the Unreal project under /Game/DBV/Generated and place it in front of the editor camera."
+    },
+    {
+      "name": "unreal_list_metahumans",
+      "area": "MetaHumans y Convai",
+      "editor": "Unreal",
+      "readOnly": true,
+      "summary": "List the MetaHuman characters in the open level: actor label, Body SkeletalMesh, build (e.g. f_med_nrw, m_tal_nrw) and current outfit slots (Torso, Legs, Feet)."
+    },
+    {
+      "name": "unreal_equip_metahuman_outfit",
+      "area": "MetaHumans y Convai",
+      "editor": "Unreal",
+      "readOnly": false,
+      "summary": "Auto-rig a 3D garment (library asset id, local .glb/.fbx path, or /Game/."
+    },
+    {
+      "name": "unreal_dress_metahuman",
+      "area": "MetaHumans y Convai",
+      "editor": "Unreal",
+      "readOnly": false,
+      "summary": "Dress a MetaHuman character with a 3D garment (library asset id, local .glb/.fbx path, or /Game/."
+    },
+    {
+      "name": "unreal_validate_metahuman_outfit",
+      "area": "MetaHumans y Convai",
+      "editor": "Unreal",
+      "readOnly": true,
+      "summary": "Validate open border edges, clearance with body, cloth leader pose linkage, and optional PIE playtest / 3-angle captures for an equipped MetaHuman outfit (REQ-89)."
+    },
+    {
+      "name": "unreal_export_outfit",
+      "area": "MetaHumans y Convai",
+      "editor": "Unreal",
+      "readOnly": false,
+      "summary": "Export an optimized tailored garment from an equipped MetaHuman in Unreal Engine, saving it to the DBV Unreal AI Library as a reusable 3D asset with body archetype metadata (REQ-100)."
+    },
+    {
+      "name": "unreal_playtest",
+      "area": "Editor de Unreal",
+      "editor": "Unreal",
+      "readOnly": false,
+      "summary": "Run an autonomous Play-In-Editor (PIE) playtest: starts PIE, drives the PlayerPawn across Slate ticks (forward/backward/left/right/jump), measures start/end location, distance moved, whether it fell out of the world, average FPS and recent Warning/Error log entries, captures the PIE viewport screenshot, and always stops PIE."
+    },
+    {
+      "name": "compile_project_code",
+      "area": "Editor de Unreal",
+      "editor": "Unreal",
+      "readOnly": false,
+      "summary": "Compile the project C++ after you changed it, and get the compiler errors to fix."
+    },
+    {
+      "name": "generation_jobs",
+      "area": "Generación (Tripo y World Labs)",
+      "editor": "Unreal y UEFN",
+      "readOnly": true,
+      "summary": "Status and progress of the generation jobs of this session (also those started from the app)."
+    },
+    {
+      "name": "generate_3d_model",
+      "area": "Generación (Tripo y World Labs)",
+      "editor": "Unreal y UEFN",
+      "readOnly": false,
+      "summary": "Generate 3D models from a text description with Tripo (≈20 credits each with texture; smart_low_poly +10; garment_slot +10 for quad retopology)."
+    },
+    {
+      "name": "image_to_3d_model",
+      "area": "Generación (Tripo y World Labs)",
+      "editor": "Unreal y UEFN",
+      "readOnly": false,
+      "summary": "Generate 3D models from ONE reference image with Tripo (≈30 credits each; garment_slot +10 for quad retopology). `image` is a local file path (an image the user attached), a library id of an image, or an http(s) URL."
+    },
+    {
+      "name": "generate_metahuman_outfit",
+      "area": "MetaHumans y Convai",
+      "editor": "Unreal y UEFN",
+      "readOnly": false,
+      "summary": "Generate a 3D garment for a MetaHuman character (`kind`: top, pants, skirt, dress or shoes; `cut`: male, female or neutral, to match the body) with Tripo (30 credits: 20 text_to_model + 10 quad convert)."
+    },
+    {
+      "name": "rig_model",
+      "area": "Generación (Tripo y World Labs)",
+      "editor": "Unreal y UEFN",
+      "readOnly": false,
+      "summary": "Add a skeleton and skinning to a library model with Tripo (25 credits) so it can be animated. `preset`: \"tripo_animations\" (default; biped rig v1.0 that supports the 101 Tripo animations: dances, emotions, sports, combat…) or \"unreal_skeleton\" (humanoid rig v3.0 with Unreal bone names, for Unreal's own animations; only 16 Tripo animations)."
+    },
+    {
+      "name": "animate_model",
+      "area": "Generación (Tripo y World Labs)",
+      "editor": "Unreal y UEFN",
+      "readOnly": false,
+      "summary": "Apply up to 5 animations to a RIGGED library asset (kind \"rig\", from rig_model) with Tripo (10 credits per animation)."
+    },
+    {
+      "name": "tripo_run",
+      "area": "Generación (Tripo y World Labs)",
+      "editor": "Unreal y UEFN",
+      "readOnly": false,
+      "summary": "Run ANY other Tripo operation: text_to_model, image_to_model, multiview_to_model, image_to_splat, text_to_image, image_to_image, image_to_multiview, edit_multiview, texture, convert, retopology, smart_uv, segment, part_completion, smart_segment, rig_check, rig, retarget, generate_world, export_world_mesh."
+    },
+    {
+      "name": "generate_world",
+      "area": "Generación (Tripo y World Labs)",
+      "editor": "Unreal y UEFN",
+      "readOnly": false,
+      "summary": "Generate a photorealistic 3D world with World Labs Marble (1580 World Labs credits for marble-1.1; 230 for marble-1.0-draft)."
+    },
+    {
+      "name": "export_world_mesh",
+      "area": "Generación (Tripo y World Labs)",
+      "editor": "Unreal",
+      "readOnly": false,
+      "summary": "Export high-resolution 3D mesh (GLB) from an existing World Labs world in the library (3500 World Labs credits; check them with worldlabs_balance)."
+    },
+    {
+      "name": "tripo_operations",
+      "area": "Generación (Tripo y World Labs)",
+      "editor": "Unreal y UEFN",
+      "readOnly": true,
+      "summary": "List every Tripo operation (generation, images, multiview, splats, texture, convert to FBX/USDZ, retopology, UV, segmentation, rig check, rig, animations) with its price; with `operation`, its full parameters."
+    },
+    {
+      "name": "tripo_balance",
+      "area": "Generación (Tripo y World Labs)",
+      "editor": "Unreal y UEFN",
+      "readOnly": true,
+      "summary": "Credits available in the user's Tripo account (and credits reserved by running tasks)."
+    },
+    {
+      "name": "worldlabs_balance",
+      "area": "Generación (Tripo y World Labs)",
+      "editor": "Unreal y UEFN",
+      "readOnly": true,
+      "summary": "Credits available in the user's World Labs account (for generate_world and export_world_mesh; separate from Tripo)."
+    },
+    {
+      "name": "project_memory_read",
+      "area": "Memoria, plan y zonas",
+      "editor": "Unreal y UEFN",
+      "readOnly": true,
+      "summary": "Read the memory of this Unreal project (dbv-unreal-ai/memory.md: what the project is, its conventions, decisions and lessons) or its task list (dbv-unreal-ai/task.md)."
+    },
+    {
+      "name": "project_memory_propose",
+      "area": "Memoria, plan y zonas",
+      "editor": "Unreal y UEFN",
+      "readOnly": false,
+      "summary": "Propose saving entries in the project memory when the user takes decisions, sets conventions or you both learn something about THIS project that should survive this conversation (where assets go, naming, scale, art style, why something was done)."
+    },
+    {
+      "name": "project_tasks_list",
+      "area": "Memoria, plan y zonas",
+      "editor": "Unreal y UEFN",
+      "readOnly": true,
+      "summary": "List the tasks of this project's plan (dbv-unreal-ai/task.md): title, done or open, how to check it is done and the estimated credits."
+    },
+    {
+      "name": "project_tasks_propose",
+      "area": "Memoria, plan y zonas",
+      "editor": "Unreal y UEFN",
+      "readOnly": false,
+      "summary": "Propose a plan for a goal of the user: a short list of concrete tasks in order (any Unreal work: levels, Blueprints, C++, lighting, assets…)."
+    },
+    {
+      "name": "project_task_update",
+      "area": "Memoria, plan y zonas",
+      "editor": "Unreal y UEFN",
+      "readOnly": false,
+      "summary": "Mark a task of the plan as done (or reopen it) when you finished it."
+    },
+    {
+      "name": "level_zones_propose",
+      "area": "Memoria, plan y zonas",
+      "editor": "Unreal",
+      "readOnly": false,
+      "summary": "Propose named zones of the open level (\"Kitchen: the long table and the wood oven\") so characters know these places and can walk to them, and so you can place things \"in the kitchen\"."
+    },
+    {
+      "name": "level_zones_list",
+      "area": "Memoria, plan y zonas",
+      "editor": "Unreal",
+      "readOnly": true,
+      "summary": "List the zones of the open level (name, description, position in meters, radius, and whether Convai sees them)."
+    },
+    {
+      "name": "recipes_list",
+      "area": "Recetas y guías",
+      "editor": "Unreal",
+      "readOnly": true,
+      "summary": "Guided recipes of DBV Unreal AI (test level, Tripo character with animations, walk through a World Labs world, MetaHuman that talks with Convai): id, what it builds, what it needs and the steps to follow."
+    },
+    {
+      "name": "recipe_check",
+      "area": "Recetas y guías",
+      "editor": "Unreal",
+      "readOnly": true,
+      "summary": "Check in the editor what a recipe has already achieved and what is missing (for example floor, light, sky, PlayerStart and NavMesh for test_level)."
+    },
+    {
+      "name": "search_unreal_guides",
+      "area": "Recetas y guías",
+      "editor": "Unreal",
+      "readOnly": true,
+      "summary": "Search the Unreal Engine 5.8 guides (concepts and how-to pages of dev.epicgames.com) in the local copy the user set up, without the network."
+    },
+    {
+      "name": "convai_characters",
+      "area": "MetaHumans y Convai",
+      "editor": "Unreal",
+      "readOnly": true,
+      "summary": "List the Convai characters the user registered in DBV Unreal AI (Settings → Convai): name, Character ID and notes."
+    },
+    {
+      "name": "session_list",
+      "area": "Caja negra",
+      "editor": "Unreal",
+      "readOnly": true,
+      "summary": "List the black-box recordings of this project (newest first): id, status, level, duration, rows, columns and warnings."
+    },
+    {
+      "name": "session_analyze",
+      "area": "Caja negra",
+      "editor": "Unreal",
+      "readOnly": true,
+      "summary": "Run analyses on a recorded session and get a compact result (never the raw samples)."
+    },
+    {
+      "name": "session_query",
+      "area": "Caja negra",
+      "editor": "Unreal",
+      "readOnly": true,
+      "summary": "Read a slice of the raw samples of a session, with a strict row limit (max 200)."
+    },
+    {
+      "name": "session_wait",
+      "area": "Caja negra",
+      "editor": "Unreal",
+      "readOnly": true,
+      "summary": "Wait until the recording finishes or the user adds a mark, up to timeout_s (max 120)."
+    },
+    {
+      "name": "session_delete",
+      "area": "Caja negra",
+      "editor": "Unreal",
+      "readOnly": false,
+      "summary": "Delete a recorded session from disk."
+    },
+    {
+      "name": "session_plan",
+      "area": "Caja negra",
+      "editor": "Unreal",
+      "readOnly": true,
+      "summary": "Propose WHAT to record and WHAT to ask the user to do, from the symptom they describe (\"it trembles\", \"it stutters\", \"it jumps\", \"it does not follow\", \"it gets stuck\")."
+    },
+    {
+      "name": "session_start",
+      "area": "Caja negra",
+      "editor": "Unreal",
+      "readOnly": false,
+      "summary": "Start a black-box recording with a plan the user accepted."
+    },
+    {
+      "name": "session_status",
+      "area": "Caja negra",
+      "editor": "Unreal",
+      "readOnly": true,
+      "summary": "Status of the recording in progress (or the last one): rows recorded, disabled signals, warnings and the measured cost per frame."
+    },
+    {
+      "name": "session_mark",
+      "area": "Caja negra",
+      "editor": "Unreal",
+      "readOnly": false,
+      "summary": "Add a mark (a labelled moment) to the recording in progress, for example when the user says \"now\" or \"it just happened\"."
+    },
+    {
+      "name": "session_stop",
+      "area": "Caja negra",
+      "editor": "Unreal",
+      "readOnly": false,
+      "summary": "Stop the recording and (in mode pie) stop Play."
+    },
+    {
+      "name": "fab_search",
+      "area": "Fab",
+      "editor": "Unreal",
+      "readOnly": true,
+      "summary": "Search the Fab catalog (no sign-in needed)."
+    },
+    {
+      "name": "fab_listing_details",
+      "area": "Fab",
+      "editor": "Unreal",
+      "readOnly": true,
+      "summary": "Details of one Fab listing (no sign-in needed): description, licenses, formats compatible with this editor, thumbnail and fab.com link."
+    },
+    {
+      "name": "fab_my_library",
+      "area": "Fab",
+      "editor": "Unreal",
+      "readOnly": true,
+      "summary": "Search the user's own Fab library (needs the Fab session of the open editor)."
+    },
+    {
+      "name": "fab_install",
+      "area": "Fab",
+      "editor": "Unreal",
+      "readOnly": false,
+      "summary": "Install one Fab listing into the open Unreal project (asks the user for approval)."
+    },
+    {
+      "name": "fab_sign_in",
+      "area": "Fab",
+      "editor": "Unreal",
+      "readOnly": false,
+      "summary": "Check the Fab session of the open editor."
+    },
+    {
+      "name": "unreal_generate_animation",
+      "area": "Animación (Kimodo)",
+      "editor": "Unreal",
+      "readOnly": false,
+      "summary": "Generate a skeleton animation from English text with the Kimodo plugin of Epic (UE 5.9 only, with the Kimodo and AnimGenOffline plugins)."
+    },
+    {
+      "name": "unreal_list_generated_animations",
+      "area": "Animación (Kimodo)",
+      "editor": "Unreal",
+      "readOnly": true,
+      "summary": "List the skeleton animations generated from text with Kimodo in the open UE 5.9 project: every \"Generated Animation\" section of its Level Sequences (actor, frame range, the text sent to the model, seed, variations) and the AnimSequences in /Game/DBV/Animations (REQ-133)."
+    },
+    {
+      "name": "unreal_export_animation",
+      "area": "Animación (Kimodo)",
+      "editor": "Unreal",
+      "readOnly": false,
+      "summary": "Export an AnimSequence of the open project to the DBV Unreal AI Library as FBX plus animation_metadata.json (skeleton, bones, fps, frames, root motion), so it can be imported into any UE 5.8.4 or 5.9 project (REQ-133)."
+    },
+    {
+      "name": "unreal_import_animation",
+      "area": "Animación (Kimodo)",
+      "editor": "Unreal",
+      "readOnly": false,
+      "summary": "Import a Kimodo animation from the DBV Unreal AI Library (FBX + metadata) into the open UE 5.8.4 or 5.9 project, on an existing skeleton, and optionally play it on an actor."
+    },
+    {
+      "name": "unreal_retarget_animation",
+      "area": "Animación (Kimodo)",
+      "editor": "Unreal",
+      "readOnly": false,
+      "summary": "Retarget an AnimSequence of the open project to another character with the engine's IK Retargeter (automatic IK Rigs and retargeter per mesh pair, reused, in /Game/DBV/Animations/Retarget)."
+    },
+    {
+      "name": "verse_reference",
+      "area": "Verse",
+      "editor": "UEFN",
+      "readOnly": true,
+      "summary": "Read Epic's Verse reference (the Verse skill by Epic Games installed on this machine)."
+    },
+    {
+      "name": "verse_api_search",
+      "area": "Verse",
+      "editor": "UEFN",
+      "readOnly": true,
+      "summary": "Search the real Verse API of the user's UEFN version (the *.digest.verse files of the project: Verse, UnrealEngine, Fortnite and the project assets)."
+    },
+    {
+      "name": "uefn_session_start",
+      "area": "Sesiones de UEFN",
+      "editor": "UEFN",
+      "readOnly": false,
+      "summary": "Start a UEFN play-test session: UEFN saves the level, uploads the project and launches the Fortnite client (about 2 minutes; the call waits)."
+    },
+    {
+      "name": "uefn_session_push",
+      "area": "Sesiones de UEFN",
+      "editor": "UEFN",
+      "readOnly": false,
+      "summary": "Push your Verse changes to the running session (verse_only=true, ~15 s; it re-runs OnBegin)."
+    },
+    {
+      "name": "uefn_game",
+      "area": "Sesiones de UEFN",
+      "editor": "UEFN",
+      "readOnly": false,
+      "summary": "Start or stop the in-game match on the connected session (action: start | stop)."
+    },
+    {
+      "name": "uefn_session_status",
+      "area": "Sesiones de UEFN",
+      "editor": "UEFN",
+      "readOnly": true,
+      "summary": "Session connection status and in-game match state."
+    },
+    {
+      "name": "uefn_verse_output",
+      "area": "Sesiones de UEFN",
+      "editor": "UEFN",
+      "readOnly": true,
+      "summary": "Read what Verse printed in the session (Print, Verse log and runtime errors with file and line)."
+    },
+    {
+      "name": "uefn_client_log",
+      "area": "Sesiones de UEFN",
+      "editor": "UEFN",
+      "readOnly": true,
+      "summary": "Search the Fortnite client log of the session (engine warnings and errors), e.g. pattern \"Error|Warning\"."
+    },
+    {
+      "name": "uefn_session_stop",
+      "area": "Sesiones de UEFN",
+      "editor": "UEFN",
+      "readOnly": false,
+      "summary": "Stop and tear down the play-test session."
+    },
+    {
+      "name": "uefn_recipes_list",
+      "area": "Recetas y guías",
+      "editor": "UEFN",
+      "readOnly": true,
+      "summary": "Guided UEFN recipes (scoring zone, players with late join, timer and fuse, bring a Library model to the island): components, steps and the ZZTEST lines to expect."
+    },
+    {
+      "name": "uefn_recipe_check",
+      "area": "Recetas y guías",
+      "editor": "UEFN",
+      "readOnly": true,
+      "summary": "Check a UEFN recipe: builds Verse with BuildAll and, if a play session is connected, looks for its expected ZZTEST lines in the Verse output."
+    },
+    {
+      "name": "uefn_publish_check",
+      "area": "Publicación de islas",
+      "editor": "UEFN",
+      "readOnly": true,
+      "summary": "Read-only publishing review of the open UEFN island: Verse compiles, no @experimental APIs, memory against its limit, download/upload size, file limits, asset validation, textures that are not a power of two, zz_ test leftovers and unsaved versions."
+    },
+    {
+      "name": "uefn_publish_memory",
+      "area": "Publicación de islas",
+      "editor": "UEFN",
+      "readOnly": true,
+      "summary": "Read-only memory report of the open UEFN island from UEFN's last memory calculation: the worst points of the map and, at the worst one, what fills it by asset type and by actor, with what removing it would free when UEFN knows it; and the change since the previous calculation."
+    },
+    {
+      "name": "uefn_publish_profile",
+      "area": "Publicación de islas",
+      "editor": "UEFN",
+      "readOnly": true,
+      "summary": "Read-only report of what UEFN's Spatial Profiler has already measured (the connected source with data, or the latest one): for each metric, the median against its budget, the worst value, the share of samples outside the budget and the worst zones."
+    },
+    {
+      "name": "uefn_publish_profile_start",
+      "area": "Publicación de islas",
+      "editor": "UEFN",
+      "readOnly": false,
+      "summary": "Starts the guided efficiency test on the connected game client: saves how the profiler was, enables the minimum metrics (frame, game, render and GPU time, memory, draw calls, actors) and starts sampling."
+    },
+    {
+      "name": "uefn_publish_profile_stop",
+      "area": "Publicación de islas",
+      "editor": "UEFN",
+      "readOnly": false,
+      "summary": "Stops the guided efficiency test, reports each metric against its budget (median, worst, share outside, worst zones) and puts the profiler back as it was, Monitor Performance included."
+    },
+    {
+      "name": "uefn_publish_images",
+      "area": "Publicación de islas",
+      "editor": "UEFN",
+      "readOnly": true,
+      "summary": "Read-only check of the island page images for the Creator Portal in dbv-unreal-ai/publish/imagenes/ (horizontal 1920x1080, vertical 1440x1920, both also with logo, logotipo 1440x608 transparent PNG, partida-1..3 and sala 2048x1024): each is OK, WARNING or MISSING with size, format, weight and transparency."
+    },
+    {
+      "name": "uefn_publish_fit_image",
+      "area": "Publicación de islas",
+      "editor": "UEFN",
+      "readOnly": false,
+      "summary": "Prepares one island page image in dbv-unreal-ai/publish/imagenes/."
+    },
+    {
+      "name": "uefn_publish_capture",
+      "area": "Publicación de islas",
+      "editor": "UEFN",
+      "readOnly": false,
+      "summary": "Captures the active UEFN editor view at 3840x2160 into dbv-unreal-ai/publish/capturas/."
+    }
+  ]
+}

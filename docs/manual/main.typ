@@ -69,3 +69,6 @@
 
 // Anexo para quien imparte un taller: solo en la edición para formadores
 #if es-formador { include "es/90_anexo_taller.typ" }
+
+// Anexo técnico (REQ-159): solo en la edición de producción
+#if es-produccion { include "es/95_anexo_tecnico.typ" }

@@ -2186,6 +2186,73 @@ pub fn run(args: &[String]) -> i32 {
 
 #[cfg(test)]
 mod tests {
+    /// Área del apéndice técnico del manual para cada herramienta (REQ-159). Una herramienta nueva sin área hace
+    /// fallar `el_catalogo_del_manual_esta_al_dia`.
+    fn manual_area(name: &str) -> Option<&'static str> {
+        let has = |parts: &[&str]| parts.iter().any(|p| name.contains(p));
+        let area = if name.starts_with("uefn_publish") {
+            "Publicación de islas"
+        } else if name.starts_with("verse_") {
+            "Verse"
+        } else if name.starts_with("uefn_recipe") || name.starts_with("recipe") || name == "search_unreal_guides" {
+            "Recetas y guías"
+        } else if name.starts_with("uefn_") {
+            "Sesiones de UEFN"
+        } else if name.starts_with("session_") {
+            "Caja negra"
+        } else if name.starts_with("fab_") {
+            "Fab"
+        } else if name.starts_with("library_") {
+            "Biblioteca"
+        } else if has(&["metahuman", "outfit", "convai"]) {
+            "MetaHumans y Convai"
+        } else if name.ends_with("_animation") || name.ends_with("_animations") {
+            "Animación (Kimodo)"
+        } else if has(&["generat", "tripo", "worldlabs", "world", "rig_model", "animate_model", "3d_model"]) {
+            "Generación (Tripo y World Labs)"
+        } else if name.starts_with("project_") || name.starts_with("level_zones") {
+            "Memoria, plan y zonas"
+        } else if name.starts_with("unreal_") || name == "compile_project_code" {
+            "Editor de Unreal"
+        } else {
+            ""
+        };
+        (!area.is_empty()).then_some(area)
+    }
+
+    /// El catálogo de herramientas del apéndice técnico del manual (REQ-159) sale de las definiciones, no se copia a
+    /// mano: si cambian, hay que regenerarlo con `UPDATE_FIXTURES=1 cargo test --lib el_catalogo_del_manual`.
+    /// @spec REQ-159
+    #[test]
+    fn el_catalogo_del_manual_esta_al_dia() {
+        let read_only = app_mcp_read_only_tools();
+        // La primera frase: acaba en «. » seguido de mayúscula (no en «e.g. » ni en «(e.g. glb»).
+        let summary = |description: &str| {
+            let chars: Vec<char> = description.chars().collect();
+            let end = (0..chars.len().saturating_sub(2)).find(|&i| chars[i] == '.' && chars[i + 1] == ' ' && chars[i + 2].is_uppercase()).unwrap_or(chars.len());
+            chars[..end].iter().collect::<String>().trim_end_matches('.').to_string() + "."
+        };
+        let entry = |spec: &Value, editor: &str| {
+            let name = spec["name"].as_str().unwrap_or("");
+            let area = manual_area(name).unwrap_or_else(|| panic!("{name} no tiene área en manual_area"));
+            json!({ "name": name, "area": area, "editor": editor, "readOnly": read_only.iter().any(|r| r == name), "summary": summary(spec["description"].as_str().unwrap_or("")) })
+        };
+        let shared: Vec<Value> = tool_specs().iter().map(|spec| {
+            let both = spec["name"].as_str().is_some_and(crate::unreal::uefn::server::available_in_uefn);
+            entry(spec, if both { "Unreal y UEFN" } else { "Unreal" })
+        }).collect();
+        let uefn: Vec<Value> = crate::unreal::uefn::verse::tool_specs().into_iter().chain(crate::unreal::uefn::session::tool_specs()).chain(crate::unreal::uefn::recipes::tool_specs()).chain(crate::unreal::uefn::publish::tool_specs()).map(|spec| entry(&spec, "UEFN")).collect();
+        let tools: Vec<Value> = shared.into_iter().chain(uefn).collect();
+        let current = serde_json::to_string_pretty(&json!({ "total": tools.len(), "tools": tools })).unwrap() + "\n";
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../docs/manual/data/herramientas-mcp.json");
+        if std::env::var("UPDATE_FIXTURES").is_ok() {
+            std::fs::create_dir_all(std::path::Path::new(path).parent().unwrap()).unwrap();
+            std::fs::write(path, &current).unwrap();
+        }
+        let saved = std::fs::read_to_string(path).unwrap_or_default().replace("\r\n", "\n");
+        assert_eq!(saved, current, "regenera docs/manual/data/herramientas-mcp.json con UPDATE_FIXTURES=1 cargo test --lib el_catalogo_del_manual");
+    }
+
     use super::*;
     use crate::library::LibraryEntry;
 
