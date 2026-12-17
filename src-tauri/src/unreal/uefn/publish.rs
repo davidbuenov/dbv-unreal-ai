@@ -25,7 +25,7 @@ use serde_json::{json, Value};
 use crate::unreal::mcp_client::{McpSession, DEFAULT_TIMEOUT};
 
 pub const CHECK: &str = "uefn_publish_check";
-const MEMORY: &str = "ValkyrieFortniteToolset.MemoryCalculationToolset";
+pub(super) const MEMORY: &str = "ValkyrieFortniteToolset.MemoryCalculationToolset";
 const SIZE: &str = "ValkyrieEditor.ValkyrieProjectSize";
 const ASSETS: &str = "EditorToolset.AssetToolset";
 const REVISION: &str = "ValkyrieEditor.ValkyrieRevisionControl";
@@ -402,7 +402,7 @@ fn saved_size(project_dir: &Path) -> Option<Value> {
 // ─── Editor ──────────────────────────────────────────────────────────────────
 
 /// Una llamada que se para si hay una ventana abierta.
-fn call(session: &McpSession, toolset: &str, tool: &str, args: Value, timeout: Duration) -> Result<Value, Failure> {
+pub(super) fn call(session: &McpSession, toolset: &str, tool: &str, args: Value, timeout: Duration) -> Result<Value, Failure> {
     let answer = match session.call_toolset_tool(toolset, tool, args, timeout) {
         Err(error) => Err(classify(&error.to_string())),
         Ok(r) if r.is_error => Err(classify(&r.text)),
@@ -521,14 +521,20 @@ pub fn tool_specs() -> Vec<Value> {
         "description": "Read-only publishing review of the open UEFN island: Verse compiles, no @experimental APIs, memory against its limit, download/upload size, file limits, asset validation, textures that are not a power of two, zz_ test leftovers and unsaved versions. Each check is OK, WARNING, BLOCKS or NOT CHECKED. Call it before giving any opinion on whether the island is ready. Never tell the user the island is ready to publish or will pass Epic's review: the Publishing Report and Epic decide.",
         "inputSchema": { "type": "object", "properties": {}, "required": [] },
         "annotations": { "readOnlyHint": true }
-    })]
+    })].into_iter().chain(super::measure::tool_specs()).collect()
 }
 
-/// Ejecuta la herramienta para la IA. @spec REQ-152
+/// Si `name` es una herramienta de publicación (revisión o medidas). @spec REQ-152, REQ-153
+pub fn is_tool(name: &str) -> bool {
+    name == CHECK || name == super::measure::MEMORY_REPORT
+}
+
+/// Ejecuta la herramienta para la IA. @spec REQ-152, REQ-153
 pub fn run(name: &str, url: &str, project: Option<&Path>, git: Option<&Path>) -> Result<String, String> {
     let project = project.ok_or_else(|| "no UEFN project is open in DBV Unreal AI".to_string())?;
     let result = match name {
         CHECK => review(url, project, git).map(|r| render(&r)),
+        super::measure::MEMORY_REPORT => super::measure::memory_report(url).map(|r| super::measure::render(r.as_ref())),
         other => Err(format!("unknown UEFN publishing tool: {other}")),
     };
     result
