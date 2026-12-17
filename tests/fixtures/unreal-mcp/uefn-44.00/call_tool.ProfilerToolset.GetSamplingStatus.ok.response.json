@@ -1,0 +1,21 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":{\"bHasRemoteSession\":true,\"bIsSampling\":false,\"samplingInitiator\":\"\",\"numSessions\":2,\"numSources\":2}}"
+      }
+    ],
+    "structuredContent": {
+      "returnValue": {
+        "bHasRemoteSession": true,
+        "bIsSampling": false,
+        "samplingInitiator": "",
+        "numSessions": 2,
+        "numSources": 2
+      }
+    }
+  }
+}

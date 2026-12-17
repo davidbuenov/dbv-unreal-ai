@@ -1,0 +1,26 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":{\"mode\":{\"name\":\"Lit\",\"displayName\":\"Lit\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},\"description\":\"Establish an offscreen scene reference before comparing diagnostic views.\",\"subModes\":[],\"defaultSubMode\":\"\"}}"
+      }
+    ],
+    "structuredContent": {
+      "returnValue": {
+        "mode": {
+          "name": "Lit",
+          "displayName": "Lit",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        "description": "Establish an offscreen scene reference before comparing diagnostic views.",
+        "subModes": [],
+        "defaultSubMode": ""
+      }
+    }
+  }
+}

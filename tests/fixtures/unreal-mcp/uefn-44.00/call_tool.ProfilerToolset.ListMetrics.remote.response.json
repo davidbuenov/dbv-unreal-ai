@@ -1,0 +1,268 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":[{\"metric\":{\"classPath\":\"/Script/SpatialMetrics.SpatialMetricsActorCount\"},\"label\":\"Actor Count\",\"category\":\"Object Counts\",\"description\":\"Tracks actors in the world, accounting for streaming events.\\nCounts actors currently loaded in the world, affected by dynamic spawning and streaming (if World Partition is enabled).\\nHigh actor counts may impact game update time, render time, memory usage, and network bandwidth.\",\"unit\":\"\",\"bHasThreshold\":true,\"thresholdValue\":10000,\"bIsHigherBetter\":false,\"bIsEnabled\":false,\"bHasData\":false},{\"metric\":{\"classPath\":\"/Script/SpatialMetrics.SpatialMetricsAvailableMemory\"},\"label\":\"Available Memory\",\"category\":\"Memory\",\"description\":\"Tracks the platform's available physical memory.\\nUse this to evaluate headroom for each target platform.\\nLower values indicate memory pressure and potential performance degradation.\",\"unit\":\"B\",\"bHasThreshold\":true,\"thresholdValue\":512000000,\"bIsHigherBetter\":true,\"bIsEnabled\":false,\"bHasData\":false},{\"metric\":{\"classPath\":\"/Script/SpatialMetrics.SpatialMetricsDrawCallCount\"},\"label\":\"Draw Call Count\",\"category\":\"Rendering\",\"description\":\"Tracks the number of draw calls issued in a single frame.\\nEach draw call has CPU overhead.\\nMinimise draw calls through instancing, batching, or merging meshes where appropriate.\",\"unit\":\"\",\"bHasThreshold\":true,\"thresholdValue\":2500,\"bIsHigherBetter\":false,\"bIsEnabled\":false,\"bHasData\":false},{\"metric\":{\"classPath\":\"/Script/SpatialMetrics.SpatialMetricsFrameTime\"},\"label\":\"Frame Time\",\"category\":\"Frame Time\",\"description\":\"Tracks the total time to update a single frame.\\nIncludes both Game Update Time and Render Time.\\nThis represents the actual frame duration experienced by users.\",\"unit\":\"µs\",\"bHasThreshold\":true,\"thresholdValue\":16667,\"bIsHigherBetter\":false,\"bIsEnabled\":true,\"bHasData\":true},{\"metric\":{\"classPath\":\"/Script/SpatialMetrics.SpatialMetricsGameUpdateTime\"},\"label\":\"Game Update Time\",\"category\":\"Frame Time\",\"description\":\"Tracks the game thread time to update a single frame.\\nMeasures time spent on game logic, including actor updates, collision detection, and gameplay code.\\nHigh values indicate CPU-bound game logic.\",\"unit\":\"µs\",\"bHasThreshold\":true,\"thresholdValue\":15000,\"bIsHigherBetter\":false,\"bIsEnabled\":false,\"bHasData\":false},{\"metric\":{\"classPath\":\"/Script/SpatialMetrics.SpatialMetricsGpuTime\"},\"label\":\"GPU Time\",\"category\":\"Frame Time\",\"description\":\"Tracks the GPU time to render a single frame.\\nHigh values indicate GPU-bound rendering, often from complex materials, high-resolution textures, dense geometry, or excessive overdraw.\\nConsider simplifying materials, reducing texture resolution, using LODs, or optimising post-process effects.\",\"unit\":\"µs\",\"bHasThreshold\":true,\"thresholdValue\":15000,\"bIsHigherBetter\":false,\"bIsEnabled\":true,\"bHasData\":true},{\"metric\":{\"classPath\":\"/Script/SpatialMetrics.SpatialMetricsMemoryUsage\"},\"label\":\"Memory Usage\",\"category\":\"Memory\",\"description\":\"Tracks the game's memory usage.\\nUse this to evaluate memory requirements for each target platform.\\nHigher values indicate increased memory consumption and potential performance degradation.\",\"unit\":\"B\",\"bHasThreshold\":true,\"thresholdValue\":7680000000,\"bIsHigherBetter\":false,\"bIsEnabled\":true,\"bHasData\":true},{\"metric\":{\"classPath\":\"/Script/SpatialMetrics.SpatialMetricsPrimitiveCount\"},\"label\":\"Primitive Count\",\"category\":\"Rendering\",\"description\":\"Tracks the number of primitives rendered in a single frame.\\nPrimitives are individual mesh components, including static meshes, skeletal meshes, and particle systems.\\nHigh counts may impact GPU performance and memory bandwidth.\\nConsider using LODs to reduce mesh complexity at distance, culling off-screen objects, or merging static meshes to reduce primitive counts.\",\"unit\":\"\",\"bHasThreshold\":true,\"thresholdValue\":2000000,\"bIsHigherBetter\":false,\"bIsEnabled\":false,\"bHasData\":false},{\"metric\":{\"classPath\":\"/Script/SpatialMetrics.SpatialMetricsRenderTime\"},\"label\":\"Render Time\",\"category\":\"Frame Time\",\"description\":\"Tracks the render thread time to update a single frame.\\nMeasures time spent preparing draw commands and managing rendering resources.\\nHigh values may indicate render thread bottlenecks.\",\"unit\":\"µs\",\"bHasThreshold\":true,\"thresholdValue\":13000,\"bIsHigherBetter\":false,\"bIsEnabled\":false,\"bHasData\":false},{\"metric\":{\"classPath\":\"/Script/SpatialMetrics.SpatialMetricsRhiTime\"},\"label\":\"RHI Time\",\"category\":\"Frame Time\",\"description\":\"Tracks the Render Hardware Interface thread time.\\nHigh values often correlate with high draw call counts or complex rendering workloads.\\nConsider optimising draw calls and render complexity if this metric is elevated.\",\"unit\":\"µs\",\"bHasThreshold\":true,\"thresholdValue\":7500,\"bIsHigherBetter\":false,\"bIsEnabled\":false,\"bHasData\":false},{\"metric\":{\"classPath\":\"/Script/SpatialMetrics.SpatialMetricsSceneGraphEntityCount\"},\"label\":\"Scene Graph Entity Count\",\"category\":\"Object Counts\",\"description\":\"Tracks entities in the world, accounting for streaming events.\\nCounts entities currently loaded in the world, affected by dynamic spawning and streaming (if World Partition is enabled).\\nEntities are part of Scene Graph, Unreal Engine's Entity-Component system.\\nHigh entity counts may impact game update time, render time, memory usage, and network bandwidth.\",\"unit\":\"\",\"bHasThreshold\":true,\"thresholdValue\":10000,\"bIsHigherBetter\":false,\"bIsEnabled\":false,\"bHasData\":false},{\"metric\":{\"classPath\":\"/Script/SpatialMetrics.SpatialMetricsShadersLoadedCount\"},\"label\":\"Shaders Loaded Count\",\"category\":\"Rendering\",\"description\":\"Tracks the number of shader variations currently loaded in memory.\\nEach unique material configuration generates shader variations.\\nHigh counts may indicate too many unique materials or complex material settings.\\nConsider consolidating materials or simplifying material parameters.\",\"unit\":\"\",\"bHasThreshold\":false,\"thresholdValue\":0,\"bIsHigherBetter\":false,\"bIsEnabled\":false,\"bHasData\":false},{\"metric\":{\"classPath\":\"/Script/SpatialMetrics.SpatialMetricsTextureStreamingMemoryUsage\"},\"label\":\"Texture Streaming Memory Usage\",\"category\":\"Memory\",\"description\":\"Tracks memory consumed by streamed textures.\\nTexture streaming automatically loads and unloads texture detail based on distance and screen size.\\nHigh usage may indicate too many high-resolution textures visible simultaneously, or textures with unnecessarily large maximum mip levels.\\nConsider reducing texture resolutions, adjusting streaming settings per texture, or using texture atlases to share memory more efficiently.\",\"unit\":\"B\",\"bHasThreshold\":false,\"thresholdValue\":0,\"bIsHigherBetter\":false,\"bIsEnabled\":false,\"bHasData\":false},{\"metric\":{\"classPath\":\"/Script/SpatialMetrics.SpatialMetricsUObjectCount\"},\"label\":\"UObject Count\",\"category\":\"Object Counts\",\"description\":\"Tracks the total number of UObject instances in memory.\\nUObjects include actors, components, assets, and most engine objects.\\nHigh counts may indicate excessive spawned objects, loaded assets, or opportunities to use object pooling.\\nConsider despawning unused actors, unloading unnecessary assets, or implementing pooling for frequently spawned objects.\",\"unit\":\"\",\"bHasThreshold\":true,\"thresholdValue\":1800000,\"bIsHigherBetter\":false,\"bIsEnabled\":false,\"bHasData\":false},{\"metric\":{\"classPath\":\"/Script/SpatialMetrics.SpatialMetricsUniqueCollisionMeshCount\"},\"label\":\"Unique Collision Mesh Count\",\"category\":\"Object Counts\",\"description\":\"Tracks the number of unique collision meshes loaded in memory.\\nEach unique collision mesh consumes memory and affects physics simulation performance.\\nConsider using simpler collision primitives or shared collision assets where possible.\",\"unit\":\"\",\"bHasThreshold\":true,\"thresholdValue\":2000,\"bIsHigherBetter\":false,\"bIsEnabled\":false,\"bHasData\":false},{\"metric\":{\"classPath\":\"/Script/FortSpatialMetrics.FortSpatialMetricsBuildingCount\"},\"label\":\"Building Count\",\"category\":\"Object Counts\",\"description\":\"Tracks actors categorised as buildings, including persistent static mesh actors.\\nCounts actors currently loaded in the world, affected by dynamic spawning and streaming (if World Partition is enabled).\\nHigh building counts may impact game update time, render time, memory usage, and network bandwidth.\",\"unit\":\"\",\"bHasThreshold\":true,\"thresholdValue\":8000,\"bIsHigherBetter\":false,\"bIsEnabled\":false,\"bHasData\":false},{\"metric\":{\"classPath\":\"/Script/FortSpatialMetrics.FortSpatialMetricsLootContainerCount\"},\"label\":\"Loot Container Count\",\"category\":\"Object Counts\",\"description\":\"Tracks actors categorised as loot containers: chests, ammo boxes, and other pickup spawners.\\nCounts actors currently loaded in the world, affected by dynamic spawning and streaming (if World Partition is enabled).\\nHigh loot container counts may impact game update time, render time, memory usage, and network bandwidth.\",\"unit\":\"\",\"bHasThreshold\":true,\"thresholdValue\":150,\"bIsHigherBetter\":false,\"bIsEnabled\":false,\"bHasData\":false},{\"metric\":{\"classPath\":\"/Script/FortSpatialMetrics.FortSpatialMetricsPickupCount\"},\"label\":\"Pickup Count\",\"category\":\"Object Counts\",\"description\":\"Tracks actors categorised as pickups, including lootable gameplay items.\\nCounts actors currently loaded in the world, affected by dynamic spawning and streaming (if World Partition is enabled).\\nHigh pickup counts may impact game update time, render time, memory usage, and network bandwidth.\",\"unit\":\"\",\"bHasThreshold\":true,\"thresholdValue\":200,\"bIsHigherBetter\":false,\"bIsEnabled\":false,\"bHasData\":false}]}"
+      }
+    ],
+    "structuredContent": {
+      "returnValue": [
+        {
+          "metric": {
+            "classPath": "/Script/SpatialMetrics.SpatialMetricsActorCount"
+          },
+          "label": "Actor Count",
+          "category": "Object Counts",
+          "description": "Tracks actors in the world, accounting for streaming events.\nCounts actors currently loaded in the world, affected by dynamic spawning and streaming (if World Partition is enabled).\nHigh actor counts may impact game update time, render time, memory usage, and network bandwidth.",
+          "unit": "",
+          "bHasThreshold": true,
+          "thresholdValue": 10000,
+          "bIsHigherBetter": false,
+          "bIsEnabled": false,
+          "bHasData": false
+        },
+        {
+          "metric": {
+            "classPath": "/Script/SpatialMetrics.SpatialMetricsAvailableMemory"
+          },
+          "label": "Available Memory",
+          "category": "Memory",
+          "description": "Tracks the platform's available physical memory.\nUse this to evaluate headroom for each target platform.\nLower values indicate memory pressure and potential performance degradation.",
+          "unit": "B",
+          "bHasThreshold": true,
+          "thresholdValue": 512000000,
+          "bIsHigherBetter": true,
+          "bIsEnabled": false,
+          "bHasData": false
+        },
+        {
+          "metric": {
+            "classPath": "/Script/SpatialMetrics.SpatialMetricsDrawCallCount"
+          },
+          "label": "Draw Call Count",
+          "category": "Rendering",
+          "description": "Tracks the number of draw calls issued in a single frame.\nEach draw call has CPU overhead.\nMinimise draw calls through instancing, batching, or merging meshes where appropriate.",
+          "unit": "",
+          "bHasThreshold": true,
+          "thresholdValue": 2500,
+          "bIsHigherBetter": false,
+          "bIsEnabled": false,
+          "bHasData": false
+        },
+        {
+          "metric": {
+            "classPath": "/Script/SpatialMetrics.SpatialMetricsFrameTime"
+          },
+          "label": "Frame Time",
+          "category": "Frame Time",
+          "description": "Tracks the total time to update a single frame.\nIncludes both Game Update Time and Render Time.\nThis represents the actual frame duration experienced by users.",
+          "unit": "µs",
+          "bHasThreshold": true,
+          "thresholdValue": 16667,
+          "bIsHigherBetter": false,
+          "bIsEnabled": true,
+          "bHasData": true
+        },
+        {
+          "metric": {
+            "classPath": "/Script/SpatialMetrics.SpatialMetricsGameUpdateTime"
+          },
+          "label": "Game Update Time",
+          "category": "Frame Time",
+          "description": "Tracks the game thread time to update a single frame.\nMeasures time spent on game logic, including actor updates, collision detection, and gameplay code.\nHigh values indicate CPU-bound game logic.",
+          "unit": "µs",
+          "bHasThreshold": true,
+          "thresholdValue": 15000,
+          "bIsHigherBetter": false,
+          "bIsEnabled": false,
+          "bHasData": false
+        },
+        {
+          "metric": {
+            "classPath": "/Script/SpatialMetrics.SpatialMetricsGpuTime"
+          },
+          "label": "GPU Time",
+          "category": "Frame Time",
+          "description": "Tracks the GPU time to render a single frame.\nHigh values indicate GPU-bound rendering, often from complex materials, high-resolution textures, dense geometry, or excessive overdraw.\nConsider simplifying materials, reducing texture resolution, using LODs, or optimising post-process effects.",
+          "unit": "µs",
+          "bHasThreshold": true,
+          "thresholdValue": 15000,
+          "bIsHigherBetter": false,
+          "bIsEnabled": true,
+          "bHasData": true
+        },
+        {
+          "metric": {
+            "classPath": "/Script/SpatialMetrics.SpatialMetricsMemoryUsage"
+          },
+          "label": "Memory Usage",
+          "category": "Memory",
+          "description": "Tracks the game's memory usage.\nUse this to evaluate memory requirements for each target platform.\nHigher values indicate increased memory consumption and potential performance degradation.",
+          "unit": "B",
+          "bHasThreshold": true,
+          "thresholdValue": 7680000000,
+          "bIsHigherBetter": false,
+          "bIsEnabled": true,
+          "bHasData": true
+        },
+        {
+          "metric": {
+            "classPath": "/Script/SpatialMetrics.SpatialMetricsPrimitiveCount"
+          },
+          "label": "Primitive Count",
+          "category": "Rendering",
+          "description": "Tracks the number of primitives rendered in a single frame.\nPrimitives are individual mesh components, including static meshes, skeletal meshes, and particle systems.\nHigh counts may impact GPU performance and memory bandwidth.\nConsider using LODs to reduce mesh complexity at distance, culling off-screen objects, or merging static meshes to reduce primitive counts.",
+          "unit": "",
+          "bHasThreshold": true,
+          "thresholdValue": 2000000,
+          "bIsHigherBetter": false,
+          "bIsEnabled": false,
+          "bHasData": false
+        },
+        {
+          "metric": {
+            "classPath": "/Script/SpatialMetrics.SpatialMetricsRenderTime"
+          },
+          "label": "Render Time",
+          "category": "Frame Time",
+          "description": "Tracks the render thread time to update a single frame.\nMeasures time spent preparing draw commands and managing rendering resources.\nHigh values may indicate render thread bottlenecks.",
+          "unit": "µs",
+          "bHasThreshold": true,
+          "thresholdValue": 13000,
+          "bIsHigherBetter": false,
+          "bIsEnabled": false,
+          "bHasData": false
+        },
+        {
+          "metric": {
+            "classPath": "/Script/SpatialMetrics.SpatialMetricsRhiTime"
+          },
+          "label": "RHI Time",
+          "category": "Frame Time",
+          "description": "Tracks the Render Hardware Interface thread time.\nHigh values often correlate with high draw call counts or complex rendering workloads.\nConsider optimising draw calls and render complexity if this metric is elevated.",
+          "unit": "µs",
+          "bHasThreshold": true,
+          "thresholdValue": 7500,
+          "bIsHigherBetter": false,
+          "bIsEnabled": false,
+          "bHasData": false
+        },
+        {
+          "metric": {
+            "classPath": "/Script/SpatialMetrics.SpatialMetricsSceneGraphEntityCount"
+          },
+          "label": "Scene Graph Entity Count",
+          "category": "Object Counts",
+          "description": "Tracks entities in the world, accounting for streaming events.\nCounts entities currently loaded in the world, affected by dynamic spawning and streaming (if World Partition is enabled).\nEntities are part of Scene Graph, Unreal Engine's Entity-Component system.\nHigh entity counts may impact game update time, render time, memory usage, and network bandwidth.",
+          "unit": "",
+          "bHasThreshold": true,
+          "thresholdValue": 10000,
+          "bIsHigherBetter": false,
+          "bIsEnabled": false,
+          "bHasData": false
+        },
+        {
+          "metric": {
+            "classPath": "/Script/SpatialMetrics.SpatialMetricsShadersLoadedCount"
+          },
+          "label": "Shaders Loaded Count",
+          "category": "Rendering",
+          "description": "Tracks the number of shader variations currently loaded in memory.\nEach unique material configuration generates shader variations.\nHigh counts may indicate too many unique materials or complex material settings.\nConsider consolidating materials or simplifying material parameters.",
+          "unit": "",
+          "bHasThreshold": false,
+          "thresholdValue": 0,
+          "bIsHigherBetter": false,
+          "bIsEnabled": false,
+          "bHasData": false
+        },
+        {
+          "metric": {
+            "classPath": "/Script/SpatialMetrics.SpatialMetricsTextureStreamingMemoryUsage"
+          },
+          "label": "Texture Streaming Memory Usage",
+          "category": "Memory",
+          "description": "Tracks memory consumed by streamed textures.\nTexture streaming automatically loads and unloads texture detail based on distance and screen size.\nHigh usage may indicate too many high-resolution textures visible simultaneously, or textures with unnecessarily large maximum mip levels.\nConsider reducing texture resolutions, adjusting streaming settings per texture, or using texture atlases to share memory more efficiently.",
+          "unit": "B",
+          "bHasThreshold": false,
+          "thresholdValue": 0,
+          "bIsHigherBetter": false,
+          "bIsEnabled": false,
+          "bHasData": false
+        },
+        {
+          "metric": {
+            "classPath": "/Script/SpatialMetrics.SpatialMetricsUObjectCount"
+          },
+          "label": "UObject Count",
+          "category": "Object Counts",
+          "description": "Tracks the total number of UObject instances in memory.\nUObjects include actors, components, assets, and most engine objects.\nHigh counts may indicate excessive spawned objects, loaded assets, or opportunities to use object pooling.\nConsider despawning unused actors, unloading unnecessary assets, or implementing pooling for frequently spawned objects.",
+          "unit": "",
+          "bHasThreshold": true,
+          "thresholdValue": 1800000,
+          "bIsHigherBetter": false,
+          "bIsEnabled": false,
+          "bHasData": false
+        },
+        {
+          "metric": {
+            "classPath": "/Script/SpatialMetrics.SpatialMetricsUniqueCollisionMeshCount"
+          },
+          "label": "Unique Collision Mesh Count",
+          "category": "Object Counts",
+          "description": "Tracks the number of unique collision meshes loaded in memory.\nEach unique collision mesh consumes memory and affects physics simulation performance.\nConsider using simpler collision primitives or shared collision assets where possible.",
+          "unit": "",
+          "bHasThreshold": true,
+          "thresholdValue": 2000,
+          "bIsHigherBetter": false,
+          "bIsEnabled": false,
+          "bHasData": false
+        },
+        {
+          "metric": {
+            "classPath": "/Script/FortSpatialMetrics.FortSpatialMetricsBuildingCount"
+          },
+          "label": "Building Count",
+          "category": "Object Counts",
+          "description": "Tracks actors categorised as buildings, including persistent static mesh actors.\nCounts actors currently loaded in the world, affected by dynamic spawning and streaming (if World Partition is enabled).\nHigh building counts may impact game update time, render time, memory usage, and network bandwidth.",
+          "unit": "",
+          "bHasThreshold": true,
+          "thresholdValue": 8000,
+          "bIsHigherBetter": false,
+          "bIsEnabled": false,
+          "bHasData": false
+        },
+        {
+          "metric": {
+            "classPath": "/Script/FortSpatialMetrics.FortSpatialMetricsLootContainerCount"
+          },
+          "label": "Loot Container Count",
+          "category": "Object Counts",
+          "description": "Tracks actors categorised as loot containers: chests, ammo boxes, and other pickup spawners.\nCounts actors currently loaded in the world, affected by dynamic spawning and streaming (if World Partition is enabled).\nHigh loot container counts may impact game update time, render time, memory usage, and network bandwidth.",
+          "unit": "",
+          "bHasThreshold": true,
+          "thresholdValue": 150,
+          "bIsHigherBetter": false,
+          "bIsEnabled": false,
+          "bHasData": false
+        },
+        {
+          "metric": {
+            "classPath": "/Script/FortSpatialMetrics.FortSpatialMetricsPickupCount"
+          },
+          "label": "Pickup Count",
+          "category": "Object Counts",
+          "description": "Tracks actors categorised as pickups, including lootable gameplay items.\nCounts actors currently loaded in the world, affected by dynamic spawning and streaming (if World Partition is enabled).\nHigh pickup counts may impact game update time, render time, memory usage, and network bandwidth.",
+          "unit": "",
+          "bHasThreshold": true,
+          "thresholdValue": 200,
+          "bIsHigherBetter": false,
+          "bIsEnabled": false,
+          "bHasData": false
+        }
+      ]
+    }
+  }
+}

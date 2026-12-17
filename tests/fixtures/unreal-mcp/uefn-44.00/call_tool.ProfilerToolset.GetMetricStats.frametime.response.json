@@ -1,0 +1,36 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":{\"metric\":{\"classPath\":\"/Script/SpatialMetrics.SpatialMetricsFrameTime\"},\"label\":\"Frame Time\",\"unit\":\"µs\",\"stats\":{\"numValues\":8744,\"numValuesOutsideThreshold\":3196,\"medianValue\":11263,\"meanValue\":18761,\"minValue\":3827,\"maxValue\":1428298,\"sumValue\":164052340},\"reductionMethod\":\"MedianValue\",\"bHasData\":true,\"reducedValue\":11263,\"normalizedValue\":0.6757664680480957,\"bHasThreshold\":true,\"thresholdValue\":16667}}"
+      }
+    ],
+    "structuredContent": {
+      "returnValue": {
+        "metric": {
+          "classPath": "/Script/SpatialMetrics.SpatialMetricsFrameTime"
+        },
+        "label": "Frame Time",
+        "unit": "µs",
+        "stats": {
+          "numValues": 8744,
+          "numValuesOutsideThreshold": 3196,
+          "medianValue": 11263,
+          "meanValue": 18761,
+          "minValue": 3827,
+          "maxValue": 1428298,
+          "sumValue": 164052340
+        },
+        "reductionMethod": "MedianValue",
+        "bHasData": true,
+        "reducedValue": 11263,
+        "normalizedValue": 0.6757664680480957,
+        "bHasThreshold": true,
+        "thresholdValue": 16667
+      }
+    }
+  }
+}

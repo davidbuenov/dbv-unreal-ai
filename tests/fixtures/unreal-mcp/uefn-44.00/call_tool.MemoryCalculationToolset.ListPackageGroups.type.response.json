@@ -1,0 +1,74 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":{\"numGroups\":73,\"groups\":[{\"id\":\"/Script/Engine.StaticMesh\",\"name\":\"Static Mesh\",\"bytes\":14063084,\"exclusiveBytes\":0,\"sharedBytes\":0,\"numPackages\":257,\"assetClasses\":[\"/Script/Engine.StaticMesh\"]},{\"id\":\"/Script/Engine.AnimSequence\",\"name\":\"Animation Sequence\",\"bytes\":9079945,\"exclusiveBytes\":0,\"sharedBytes\":0,\"numPackages\":709,\"assetClasses\":[\"/Script/Engine.AnimSequence\"]},{\"id\":\"/Script/Solaris.VerseDebugData\",\"name\":\"Verse Debug Data\",\"bytes\":7515843,\"exclusiveBytes\":0,\"sharedBytes\":0,\"numPackages\":2,\"assetClasses\":[\"/Script/Solaris.VerseDebugData\"]},{\"id\":\"/Script/Engine.MaterialInstanceConstant\",\"name\":\"Material Instance\",\"bytes\":6927213,\"exclusiveBytes\":0,\"sharedBytes\":0,\"numPackages\":362,\"assetClasses\":[\"/Script/Engine.MaterialInstanceConstant\"]},{\"id\":\"/Script/Engine.BlueprintGeneratedClass\",\"name\":\"Compiled Blueprint Class\",\"bytes\":6776976,\"exclusiveBytes\":0,\"sharedBytes\":0,\"numPackages\":502,\"assetClasses\":[\"/Script/Engine.BlueprintGeneratedClass\"]}]}}"
+      }
+    ],
+    "structuredContent": {
+      "returnValue": {
+        "numGroups": 73,
+        "groups": [
+          {
+            "id": "/Script/Engine.StaticMesh",
+            "name": "Static Mesh",
+            "bytes": 14063084,
+            "exclusiveBytes": 0,
+            "sharedBytes": 0,
+            "numPackages": 257,
+            "assetClasses": [
+              "/Script/Engine.StaticMesh"
+            ]
+          },
+          {
+            "id": "/Script/Engine.AnimSequence",
+            "name": "Animation Sequence",
+            "bytes": 9079945,
+            "exclusiveBytes": 0,
+            "sharedBytes": 0,
+            "numPackages": 709,
+            "assetClasses": [
+              "/Script/Engine.AnimSequence"
+            ]
+          },
+          {
+            "id": "/Script/Solaris.VerseDebugData",
+            "name": "Verse Debug Data",
+            "bytes": 7515843,
+            "exclusiveBytes": 0,
+            "sharedBytes": 0,
+            "numPackages": 2,
+            "assetClasses": [
+              "/Script/Solaris.VerseDebugData"
+            ]
+          },
+          {
+            "id": "/Script/Engine.MaterialInstanceConstant",
+            "name": "Material Instance",
+            "bytes": 6927213,
+            "exclusiveBytes": 0,
+            "sharedBytes": 0,
+            "numPackages": 362,
+            "assetClasses": [
+              "/Script/Engine.MaterialInstanceConstant"
+            ]
+          },
+          {
+            "id": "/Script/Engine.BlueprintGeneratedClass",
+            "name": "Compiled Blueprint Class",
+            "bytes": 6776976,
+            "exclusiveBytes": 0,
+            "sharedBytes": 0,
+            "numPackages": 502,
+            "assetClasses": [
+              "/Script/Engine.BlueprintGeneratedClass"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":{\"numChecked\":1,\"numValid\":1,\"numInvalid\":0,\"numWarnings\":0,\"numSkipped\":0,\"bAssetLimitReached\":false,\"errors\":[],\"warnings\":[]}}"
+      }
+    ],
+    "structuredContent": {
+      "returnValue": {
+        "numChecked": 1,
+        "numValid": 1,
+        "numInvalid": 0,
+        "numWarnings": 0,
+        "numSkipped": 0,
+        "bAssetLimitReached": false,
+        "errors": [],
+        "warnings": []
+      }
+    }
+  }
+}

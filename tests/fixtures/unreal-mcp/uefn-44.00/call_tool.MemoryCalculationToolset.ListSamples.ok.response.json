@@ -1,0 +1,46 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":[{\"sampleIndex\":12,\"location\":{\"x\":38400.5,\"y\":0,\"z\":0},\"bytes\":85989154,\"numCells\":23},{\"sampleIndex\":7,\"location\":{\"x\":34266.435689731472,\"y\":-6400,\"z\":0},\"bytes\":85979281,\"numCells\":22},{\"sampleIndex\":18,\"location\":{\"x\":29926.969366500991,\"y\":11357.676877833001,\"z\":0},\"bytes\":85979281,\"numCells\":22}]}"
+      }
+    ],
+    "structuredContent": {
+      "returnValue": [
+        {
+          "sampleIndex": 12,
+          "location": {
+            "x": 38400.5,
+            "y": 0,
+            "z": 0
+          },
+          "bytes": 85989154,
+          "numCells": 23
+        },
+        {
+          "sampleIndex": 7,
+          "location": {
+            "x": 34266.43568973147,
+            "y": -6400,
+            "z": 0
+          },
+          "bytes": 85979281,
+          "numCells": 22
+        },
+        {
+          "sampleIndex": 18,
+          "location": {
+            "x": 29926.96936650099,
+            "y": 11357.676877833,
+            "z": 0
+          },
+          "bytes": 85979281,
+          "numCells": 22
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":[{\"location\":{\"x\":-400,\"y\":-200,\"z\":1600},\"value\":1428298,\"bExceedsThreshold\":true}]}"
+      }
+    ],
+    "structuredContent": {
+      "returnValue": [
+        {
+          "location": {
+            "x": -400,
+            "y": -200,
+            "z": 1600
+          },
+          "value": 1428298,
+          "bExceedsThreshold": true
+        }
+      ]
+    }
+  }
+}

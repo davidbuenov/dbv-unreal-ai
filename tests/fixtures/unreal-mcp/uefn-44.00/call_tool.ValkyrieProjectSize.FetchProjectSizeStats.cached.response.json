@@ -1,0 +1,425 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":{\"lastUploaded\":\"2026.12.16-21.11.20\",\"rootModuleVersion\":{\"moduleId\":\"9ac1e49f-465d-53e5-6c54-af9ca8f22f94\",\"version\":51},\"moduleSizes\":[{\"moduleVersionId\":{\"moduleId\":\"9ac1e49f-465d-53e5-6c54-af9ca8f22f94\",\"version\":51},\"moduleName\":\"/creator@fortnite.com/TestIsland\",\"externalContentGroupKey\":\"\",\"externalContentGroupLabel\":\"\",\"bIsOwnedByRootProject\":true,\"downloadSizeBytes\":10381555,\"uploadSizeBytes\":55136991,\"cookedSize\":{\"downloadSizeBytes\":10071413,\"uploadSizeBytes\":60405251,\"perTypeSizesBytes\":{\"/Script/Engine.Material\":{\"downloadSize\":325167,\"uploadSize\":354936},\"/Script/Engine.MaterialInstanceConstant\":{\"downloadSize\":23986,\"uploadSize\":371034},\"/Script/Engine.World\":{\"downloadSize\":423126,\"uploadSize\":1024376},\"/Script/Engine.Texture2D\":{\"downloadSize\":6715337,\"uploadSize\":49480855},\"/Script/Engine.StaticMesh\":{\"downloadSize\":1442773,\"uploadSize\":1239345},\"/Script/Solaris.VerseDebugData\":{\"downloadSize\":1118379,\"uploadSize\":7515843},\"/Script/Solaris.VerseDigest\":{\"downloadSize\":1159395,\"uploadSize\":7761543},\"/Script/CoreUObject.VerseClass\":{\"downloadSize\":1118379,\"uploadSize\":7515843},\"/Script/CoreUObject.VersePathRegistryPayload\":{\"downloadSize\":1118379,\"uploadSize\":7515843},\"/Script/Entity.EntityPrefab\":{\"downloadSize\":4562,\"uploadSize\":35704},\"/Script/Engine.BlueprintGeneratedClass\":{\"downloadSize\":4562,\"uploadSize\":35704},\"/Script/LevelSequence.LevelSequence\":{\"downloadSize\":1689,\"uploadSize\":14366},\"/Script/FortniteGame.FortGameFeatureData\":{\"downloadSize\":479,\"uploadSize\":1818},\"/Script/Niagara.NiagaraSystem\":{\"downloadSize\":15915,\"uploadSize\":366974}},\"perPackageSizesBytes\":{\"/TestIsland/Shaders\":{\"downloadSize\":316251,\"uploadSize\":287501},\"/TestIsland/IslandAssets/Materials/M_Island_Base\":{\"downloadSize\":3138,\"uploadSize\":27778},\"/TestIsland/IslandAssets/Materials/MI_Island_Gravel\":{\"downloadSize\":1059,\"uploadSize\":20993},\"/TestIsland/TestLevel\":{\"downloadSize\":423126,\"uploadSize\":1024376},\"/TestIsland/IslandAssets/Textures/T_Mode_IslandRidge\":{\"downloadSize\":274985,\"uploadSize\":1193605},\"/TestIsland/IslandAssets/Textures/T_Mode_SkiJumping\":{\"downloadSize\":250745,\"uploadSize\":1121297},\"/TestIsland/IslandAssets/Textures/T_Mode_GlacierDescent\":{\"downloadSize\":285260,\"uploadSize\":1206826},\"/TestIsland/IslandAssets/Textures/T_Mode_ArcadeMix\":{\"downloadSize\":301776,\"uploadSize\":1206726},\"/TestIsland/IslandAssets/Textures/T_Arch_Start\":{\"downloadSize\":85332,\"uploadSize\":949528},\"/TestIsland/IslandAssets/Materials/M_Island_ArchBanner\":{\"downloadSize\":3206,\"uploadSize\":20109},\"/TestIsland/IslandAssets/Materials/MI_Arch_Start\":{\"downloadSize\":749,\"uploadSize\":12967},\"/TestIsland/Meshes/GorilaKaiju/LowPoly/model/Textures/tripo_node_efeab90d79264d2380103f1461ea4ae8_Normal_Bake\":{\"downloadSize\":954703,\"uploadSize\":7536627},\"/TestIsland/Meshes/GorilaKaiju/LowPoly/model/Textures/T_GorilaLP_Roughness\":{\"downloadSize\":408523,\"uploadSize\":5057249},\"/TestIsland/Meshes/GorilaKaiju/LowPoly/model/Textures/tripo_node_efeab90d79264d2380103f1461ea4ae8_BaseColor\":{\"downloadSize\":486654,\"uploadSize\":13280573},\"/TestIsland/Meshes/GorilaKaiju/LowPoly/model/Materials/tripo_node_efeab90d79264d2380103f1461ea4ae8_material\":{\"downloadSize\":4931,\"uploadSize\":82294},\"/TestIsland/Meshes/GorilaKaiju/model/StaticMeshes/SM_Gorila_Kaiju\":{\"downloadSize\":1428527,\"uploadSize\":1201214},\"/TestIsland/IslandAssets/Materials/MI_Island_Origin\":{\"downloadSize\":795,\"uploadSize\":8836},\"/TestIsland/IslandAssets/Textures/T_Arch_CP01\":{\"downloadSize\":53722,\"uploadSize\":734653},\"/TestIsland/IslandAssets/Materials/MI_Arch_CP01\":{\"downloadSize\":739,\"uploadSize\":11432},\"/TestIsland/IslandAssets/Textures/T_Arch_Pillar\":{\"downloadSize\":62044,\"uploadSize\":795575},\"/TestIsland/IslandAssets/Materials/MI_Arch_Pillar\":{\"downloadSize\":750,\"uploadSize\":15845},\"/TestIsland/Dia4/T_WinnerTrophy\":{\"downloadSize\":265694,\"uploadSize\":625072},\"/TestIsland/IslandAssets/Textures/T_Arch_CP03\":{\"downloadSize\":68806,\"uploadSize\":713126},\"/TestIsland/IslandAssets/Materials/MI_Arch_CP03\":{\"downloadSize\":739,\"uploadSize\":11996},\"/TestIsland/IslandAssets/Textures/T_Arch_CP\":{\"downloadSize\":103353,\"uploadSize\":1106465},\"/TestIsland/IslandAssets/Materials/MI_Arch_CP\":{\"downloadSize\":823,\"uploadSize\":10180},\"/TestIsland/IslandAssets/Textures/T_Arch_CP04\":{\"downloadSize\":71672,\"uploadSize\":722688},\"/TestIsland/IslandAssets/Materials/MI_Arch_CP04\":{\"downloadSize\":739,\"uploadSize\":11698},\"/TestIsland/IslandAssets/Textures/T_Arch_Finish\":{\"downloadSize\":105772,\"uploadSize\":1000811},\"/TestIsland/IslandAssets/Materials/MI_Arch_Finish\":{\"downloadSize\":837,\"uploadSize\":10982},\"/TestIsland/IslandAssets/Textures/T_Arch_CP02\":{\"downloadSize\":78982,\"uploadSize\":766702},\"/TestIsland/IslandAssets/Materials/MI_Arch_CP02\":{\"downloadSize\":739,\"uploadSize\":11635},\"/TestIsland/_Verse/Assets\":{\"downloadSize\":41016,\"uploadSize\":245700},\"/TestIsland/Dia3/TheBox\":{\"downloadSize\":4562,\"uploadSize\":35704},\"/TestIsland/IslandAssets/LS_TrialsSideCam\":{\"downloadSize\":1689,\"uploadSize\":14366},\"/TestIsland/_Verse\":{\"downloadSize\":1077363,\"uploadSize\":7270143},\"/TestIsland/IslandAssets/Materials/MI_Arch_NavyPanel\":{\"downloadSize\":850,\"uploadSize\":9653},\"/TestIsland/IslandAssets/Materials/MI_Arch_TrussMetal\":{\"downloadSize\":917,\"uploadSize\":10305},\"/TestIsland/Meshes/MyBox\":{\"downloadSize\":2940,\"uploadSize\":18554},\"/TestIsland/IslandAssets/Materials/MI_Island_SnowValley\":{\"downloadSize\":1001,\"uploadSize\":11036},\"/TestIsland/IslandAssets/Textures/T_Cup_Classic\":{\"downloadSize\":292477,\"uploadSize\":1366661},\"/TestIsland/IslandAssets/Materials/MI_Island_Dirt\":{\"downloadSize\":983,\"uploadSize\":17290},\"/TestIsland/IslandAssets/Textures/T_Cup_Glacier\":{\"downloadSize\":288206,\"uploadSize\":1151161},\"/TestIsland/IslandAssets/Materials/MI_Island_SnowTrack\":{\"downloadSize\":1068,\"uploadSize\":14637},\"/TestIsland/IslandAssets/Materials/MI_Island_CheckpointCleared\":{\"downloadSize\":884,\"uploadSize\":9726},\"/TestIsland/IslandAssets/Materials/MI_Island_Asphalt\":{\"downloadSize\":1068,\"uploadSize\":17830},\"/TestIsland/IslandAssets/Textures/T_Mode_GrandPrix\":{\"downloadSize\":258711,\"uploadSize\":1011945},\"/TestIsland/IslandAssets/Textures/T_Cup_Vertigo\":{\"downloadSize\":257481,\"uploadSize\":983929},\"/TestIsland/IslandAssets/Materials/MI_Arch_TealPanel\":{\"downloadSize\":850,\"uploadSize\":10045},\"/TestIsland/IslandAssets/Materials/MI_Island_Support\":{\"downloadSize\":866,\"uploadSize\":18976},\"/TestIsland/IslandAssets/Textures/T_IslandRidgeLogo\":{\"downloadSize\":76593,\"uploadSize\":257295},\"/TestIsland/IslandAssets/Textures/T_Mode_SkyBridges\":{\"downloadSize\":280874,\"uploadSize\":1191031},\"/TestIsland/IslandAssets/Materials/MI_Island_Timber\":{\"downloadSize\":866,\"uploadSize\":17174},\"/TestIsland/IslandAssets/Textures/T_Mode_MountainPass\":{\"downloadSize\":244220,\"uploadSize\":978129},\"/TestIsland/IslandAssets/Materials/M_Island_WoodPlanks\":{\"downloadSize\":2572,\"uploadSize\":19548},\"/TestIsland/Meshes/DBVArrow\":{\"downloadSize\":11306,\"uploadSize\":19577},\"/TestIsland/IslandAssets/Materials/MI_Island_Ramp\":{\"downloadSize\":938,\"uploadSize\":16109},\"/TestIsland/IslandAssets/Materials/MI_Island_Finish\":{\"downloadSize\":795,\"uploadSize\":9395},\"/TestIsland/GameFeatureData\":{\"downloadSize\":479,\"uploadSize\":1818},\"/TestIsland/IslandAssets/Textures/T_Mode_IslandTrials\":{\"downloadSize\":289638,\"uploadSize\":1226419},\"/TestIsland/IslandAssets/Textures/T_Cup_Freestyle\":{\"downloadSize\":297441,\"uploadSize\":1108037},\"/TestIsland/Dia3/ParticleVFX\":{\"downloadSize\":15915,\"uploadSize\":366974},\"/TestIsland/IslandAssets/Textures/T_Cup_Extreme\":{\"downloadSize\":296281,\"uploadSize\":1174110},\"/TestIsland/IslandAssets/Textures/T_Mode_WhoopsCanyon\":{\"downloadSize\":275392,\"uploadSize\":1014615}},\"perPackagePrimaryTypes\":{\"/TestIsland/Shaders\":\"/Script/Engine.Material\",\"/TestIsland/IslandAssets/Materials/M_Island_Base\":\"/Script/Engine.Material\",\"/TestIsland/IslandAssets/Materials/MI_Island_Gravel\":\"/Script/Engine.MaterialInstanceConstant\",\"/TestIsland/TestLevel\":\"/Script/Engine.World\",\"/TestIsland/IslandAssets/Textures/T_Mode_IslandRidge\":\"/Script/Engine.Texture2D\",\"/TestIsland/IslandAssets/Textures/T_Mode_SkiJumping\":\"/Script/Engine.Texture2D\",\"/TestIsland/IslandAssets/Textures/T_Mode_GlacierDescent\":\"/Script/Engine.Texture2D\",\"/TestIsland/IslandAssets/Textures/T_Mode_ArcadeMix\":\"/Script/Engine.Texture2D\",\"/TestIsland/IslandAssets/Textures/T_Arch_Start\":\"/Script/Engine.Texture2D\",\"/TestIsland/IslandAssets/Materials/M_Island_ArchBanner\":\"/Script/Engine.Material\",\"/TestIsland/IslandAssets/Materials/MI_Arch_Start\":\"/Script/Engine.MaterialInstanceConstant\",\"/TestIsland/Meshes/GorilaKaiju/LowPoly/model/Textures/tripo_node_efeab90d79264d2380103f1461ea4ae8_Normal_Bake\":\"/Script/Engine.Texture2D\",\"/TestIsland/Meshes/GorilaKaiju/LowPoly/model/Textures/T_GorilaLP_Roughness\":\"/Script/Engine.Texture2D\",\"/TestIsland/Meshes/GorilaKaiju/LowPoly/model/Textures/tripo_node_efeab90d79264d2380103f1461ea4ae8_BaseColor\":\"/Script/Engine.Texture2D\",\"/TestIsland/Meshes/GorilaKaiju/LowPoly/model/Materials/tripo_node_efeab90d79264d2380103f1461ea4ae8_material\":\"/Script/Engine.MaterialInstanceConstant\",\"/TestIsland/Meshes/GorilaKaiju/model/StaticMeshes/SM_Gorila_Kaiju\":\"/Script/Engine.StaticMesh\",\"/TestIsland/IslandAssets/Materials/MI_Island_Origin\":\"/Script/Engine.MaterialInstanceConstant\",\"/TestIsland/IslandAssets/Textures/T_Arch_CP01\":\"/Script/Engine.Texture2D\",\"/TestIsland/IslandAssets/Materials/MI_Arch_CP01\":\"/Script/Engine.MaterialInstanceConstant\",\"/TestIsland/IslandAssets/Textures/T_Arch_Pillar\":\"/Script/Engine.Texture2D\",\"/TestIsland/IslandAssets/Materials/MI_Arch_Pillar\":\"/Script/Engine.MaterialInstanceConstant\",\"/TestIsland/Dia4/T_WinnerTrophy\":\"/Script/Engine.Texture2D\",\"/TestIsland/IslandAssets/Textures/T_Arch_CP03\":\"/Script/Engine.Texture2D\",\"/TestIsland/IslandAssets/Materials/MI_Arch_CP03\":\"/Script/Engine.MaterialInstanceConstant\",\"/TestIsland/IslandAssets/Textures/T_Arch_CP\":\"/Script/Engine.Texture2D\",\"/TestIsland/IslandAssets/Materials/MI_Arch_CP\":\"/Script/Engine.MaterialInstanceConstant\",\"/TestIsland/IslandAssets/Textures/T_Arch_CP04\":\"/Script/Engine.Texture2D\",\"/TestIsland/IslandAssets/Materials/MI_Arch_CP04\":\"/Script/Engine.MaterialInstanceConstant\",\"/TestIsland/IslandAssets/Textures/T_Arch_Finish\":\"/Script/Engine.Texture2D\",\"/TestIsland/IslandAssets/Materials/MI_Arch_Finish\":\"/Script/Engine.MaterialInstanceConstant\",\"/TestIsland/IslandAssets/Textures/T_Arch_CP02\":\"/Script/Engine.Texture2D\",\"/TestIsland/IslandAssets/Materials/MI_Arch_CP02\":\"/Script/Engine.MaterialInstanceConstant\",\"/TestIsland/_Verse/Assets\":\"/Script/Solaris.VerseDebugData\",\"/TestIsland/Dia3/TheBox\":\"/Script/Entity.EntityPrefab\",\"/TestIsland/IslandAssets/LS_TrialsSideCam\":\"/Script/LevelSequence.LevelSequence\",\"/TestIsland/_Verse\":\"/Script/Solaris.VerseDebugData\",\"/TestIsland/IslandAssets/Materials/MI_Arch_NavyPanel\":\"/Script/Engine.MaterialInstanceConstant\",\"/TestIsland/IslandAssets/Materials/MI_Arch_TrussMetal\":\"/Script/Engine.MaterialInstanceConstant\",\"/TestIsland/Meshes/MyBox\":\"/Script/Engine.StaticMesh\",\"/TestIsland/IslandAssets/Materials/MI_Island_SnowValley\":\"/Script/Engine.MaterialInstanceConstant\",\"/TestIsland/IslandAssets/Textures/T_Cup_Classic\":\"/Script/Engine.Texture2D\",\"/TestIsland/IslandAssets/Materials/MI_Island_Dirt\":\"/Script/Engine.MaterialInstanceConstant\",\"/TestIsland/IslandAssets/Textures/T_Cup_Glacier\":\"/Script/Engine.Texture2D\",\"/TestIsland/IslandAssets/Materials/MI_Island_SnowTrack\":\"/Script/Engine.MaterialInstanceConstant\",\"/TestIsland/IslandAssets/Materials/MI_Island_CheckpointCleared\":\"/Script/Engine.MaterialInstanceConstant\",\"/TestIsland/IslandAssets/Materials/MI_Island_Asphalt\":\"/Script/Engine.MaterialInstanceConstant\",\"/TestIsland/IslandAssets/Textures/T_Mode_GrandPrix\":\"/Script/Engine.Texture2D\",\"/TestIsland/IslandAssets/Textures/T_Cup_Vertigo\":\"/Script/Engine.Texture2D\",\"/TestIsland/IslandAssets/Materials/MI_Arch_TealPanel\":\"/Script/Engine.MaterialInstanceConstant\",\"/TestIsland/IslandAssets/Materials/MI_Island_Support\":\"/Script/Engine.MaterialInstanceConstant\",\"/TestIsland/IslandAssets/Textures/T_IslandRidgeLogo\":\"/Script/Engine.Texture2D\",\"/TestIsland/IslandAssets/Textures/T_Mode_SkyBridges\":\"/Script/Engine.Texture2D\",\"/TestIsland/IslandAssets/Materials/MI_Island_Timber\":\"/Script/Engine.MaterialInstanceConstant\",\"/TestIsland/IslandAssets/Textures/T_Mode_MountainPass\":\"/Script/Engine.Texture2D\",\"/TestIsland/IslandAssets/Materials/M_Island_WoodPlanks\":\"/Script/Engine.Material\",\"/TestIsland/Meshes/DBVArrow\":\"/Script/Engine.StaticMesh\",\"/TestIsland/IslandAssets/Materials/MI_Island_Ramp\":\"/Script/Engine.MaterialInstanceConstant\",\"/TestIsland/IslandAssets/Materials/MI_Island_Finish\":\"/Script/Engine.MaterialInstanceConstant\",\"/TestIsland/GameFeatureData\":\"/Script/FortniteGame.FortGameFeatureData\",\"/TestIsland/IslandAssets/Textures/T_Mode_IslandTrials\":\"/Script/Engine.Texture2D\",\"/TestIsland/IslandAssets/Textures/T_Cup_Freestyle\":\"/Script/Engine.Texture2D\",\"/TestIsland/Dia3/ParticleVFX\":\"/Script/Niagara.NiagaraSystem\",\"/TestIsland/IslandAssets/Textures/T_Cup_Extreme\":\"/Script/Engine.Texture2D\",\"/TestIsland/IslandAssets/Textures/T_Mode_WhoopsCanyon\":\"/Script/Engine.Texture2D\"}}}],\"bIsValid\":true,\"bEngineVersionMismatch\":false,\"bHasBaseGameOnDemandSize\":false,\"baseGameOnDemandDownloadSizeBytes\":0}}"
+      }
+    ],
+    "structuredContent": {
+      "returnValue": {
+        "lastUploaded": "2026.12.16-21.11.20",
+        "rootModuleVersion": {
+          "moduleId": "9ac1e49f-465d-53e5-6c54-af9ca8f22f94",
+          "version": 51
+        },
+        "moduleSizes": [
+          {
+            "moduleVersionId": {
+              "moduleId": "9ac1e49f-465d-53e5-6c54-af9ca8f22f94",
+              "version": 51
+            },
+            "moduleName": "/creator@fortnite.com/TestIsland",
+            "externalContentGroupKey": "",
+            "externalContentGroupLabel": "",
+            "bIsOwnedByRootProject": true,
+            "downloadSizeBytes": 10381555,
+            "uploadSizeBytes": 55136991,
+            "cookedSize": {
+              "downloadSizeBytes": 10071413,
+              "uploadSizeBytes": 60405251,
+              "perTypeSizesBytes": {
+                "/Script/Engine.Material": {
+                  "downloadSize": 325167,
+                  "uploadSize": 354936
+                },
+                "/Script/Engine.MaterialInstanceConstant": {
+                  "downloadSize": 23986,
+                  "uploadSize": 371034
+                },
+                "/Script/Engine.World": {
+                  "downloadSize": 423126,
+                  "uploadSize": 1024376
+                },
+                "/Script/Engine.Texture2D": {
+                  "downloadSize": 6715337,
+                  "uploadSize": 49480855
+                },
+                "/Script/Engine.StaticMesh": {
+                  "downloadSize": 1442773,
+                  "uploadSize": 1239345
+                },
+                "/Script/Solaris.VerseDebugData": {
+                  "downloadSize": 1118379,
+                  "uploadSize": 7515843
+                },
+                "/Script/Solaris.VerseDigest": {
+                  "downloadSize": 1159395,
+                  "uploadSize": 7761543
+                },
+                "/Script/CoreUObject.VerseClass": {
+                  "downloadSize": 1118379,
+                  "uploadSize": 7515843
+                },
+                "/Script/CoreUObject.VersePathRegistryPayload": {
+                  "downloadSize": 1118379,
+                  "uploadSize": 7515843
+                },
+                "/Script/Entity.EntityPrefab": {
+                  "downloadSize": 4562,
+                  "uploadSize": 35704
+                },
+                "/Script/Engine.BlueprintGeneratedClass": {
+                  "downloadSize": 4562,
+                  "uploadSize": 35704
+                },
+                "/Script/LevelSequence.LevelSequence": {
+                  "downloadSize": 1689,
+                  "uploadSize": 14366
+                },
+                "/Script/FortniteGame.FortGameFeatureData": {
+                  "downloadSize": 479,
+                  "uploadSize": 1818
+                },
+                "/Script/Niagara.NiagaraSystem": {
+                  "downloadSize": 15915,
+                  "uploadSize": 366974
+                }
+              },
+              "perPackageSizesBytes": {
+                "/TestIsland/Shaders": {
+                  "downloadSize": 316251,
+                  "uploadSize": 287501
+                },
+                "/TestIsland/IslandAssets/Materials/M_Island_Base": {
+                  "downloadSize": 3138,
+                  "uploadSize": 27778
+                },
+                "/TestIsland/IslandAssets/Materials/MI_Island_Gravel": {
+                  "downloadSize": 1059,
+                  "uploadSize": 20993
+                },
+                "/TestIsland/TestLevel": {
+                  "downloadSize": 423126,
+                  "uploadSize": 1024376
+                },
+                "/TestIsland/IslandAssets/Textures/T_Mode_IslandRidge": {
+                  "downloadSize": 274985,
+                  "uploadSize": 1193605
+                },
+                "/TestIsland/IslandAssets/Textures/T_Mode_SkiJumping": {
+                  "downloadSize": 250745,
+                  "uploadSize": 1121297
+                },
+                "/TestIsland/IslandAssets/Textures/T_Mode_GlacierDescent": {
+                  "downloadSize": 285260,
+                  "uploadSize": 1206826
+                },
+                "/TestIsland/IslandAssets/Textures/T_Mode_ArcadeMix": {
+                  "downloadSize": 301776,
+                  "uploadSize": 1206726
+                },
+                "/TestIsland/IslandAssets/Textures/T_Arch_Start": {
+                  "downloadSize": 85332,
+                  "uploadSize": 949528
+                },
+                "/TestIsland/IslandAssets/Materials/M_Island_ArchBanner": {
+                  "downloadSize": 3206,
+                  "uploadSize": 20109
+                },
+                "/TestIsland/IslandAssets/Materials/MI_Arch_Start": {
+                  "downloadSize": 749,
+                  "uploadSize": 12967
+                },
+                "/TestIsland/Meshes/GorilaKaiju/LowPoly/model/Textures/tripo_node_efeab90d79264d2380103f1461ea4ae8_Normal_Bake": {
+                  "downloadSize": 954703,
+                  "uploadSize": 7536627
+                },
+                "/TestIsland/Meshes/GorilaKaiju/LowPoly/model/Textures/T_GorilaLP_Roughness": {
+                  "downloadSize": 408523,
+                  "uploadSize": 5057249
+                },
+                "/TestIsland/Meshes/GorilaKaiju/LowPoly/model/Textures/tripo_node_efeab90d79264d2380103f1461ea4ae8_BaseColor": {
+                  "downloadSize": 486654,
+                  "uploadSize": 13280573
+                },
+                "/TestIsland/Meshes/GorilaKaiju/LowPoly/model/Materials/tripo_node_efeab90d79264d2380103f1461ea4ae8_material": {
+                  "downloadSize": 4931,
+                  "uploadSize": 82294
+                },
+                "/TestIsland/Meshes/GorilaKaiju/model/StaticMeshes/SM_Gorila_Kaiju": {
+                  "downloadSize": 1428527,
+                  "uploadSize": 1201214
+                },
+                "/TestIsland/IslandAssets/Materials/MI_Island_Origin": {
+                  "downloadSize": 795,
+                  "uploadSize": 8836
+                },
+                "/TestIsland/IslandAssets/Textures/T_Arch_CP01": {
+                  "downloadSize": 53722,
+                  "uploadSize": 734653
+                },
+                "/TestIsland/IslandAssets/Materials/MI_Arch_CP01": {
+                  "downloadSize": 739,
+                  "uploadSize": 11432
+                },
+                "/TestIsland/IslandAssets/Textures/T_Arch_Pillar": {
+                  "downloadSize": 62044,
+                  "uploadSize": 795575
+                },
+                "/TestIsland/IslandAssets/Materials/MI_Arch_Pillar": {
+                  "downloadSize": 750,
+                  "uploadSize": 15845
+                },
+                "/TestIsland/Dia4/T_WinnerTrophy": {
+                  "downloadSize": 265694,
+                  "uploadSize": 625072
+                },
+                "/TestIsland/IslandAssets/Textures/T_Arch_CP03": {
+                  "downloadSize": 68806,
+                  "uploadSize": 713126
+                },
+                "/TestIsland/IslandAssets/Materials/MI_Arch_CP03": {
+                  "downloadSize": 739,
+                  "uploadSize": 11996
+                },
+                "/TestIsland/IslandAssets/Textures/T_Arch_CP": {
+                  "downloadSize": 103353,
+                  "uploadSize": 1106465
+                },
+                "/TestIsland/IslandAssets/Materials/MI_Arch_CP": {
+                  "downloadSize": 823,
+                  "uploadSize": 10180
+                },
+                "/TestIsland/IslandAssets/Textures/T_Arch_CP04": {
+                  "downloadSize": 71672,
+                  "uploadSize": 722688
+                },
+                "/TestIsland/IslandAssets/Materials/MI_Arch_CP04": {
+                  "downloadSize": 739,
+                  "uploadSize": 11698
+                },
+                "/TestIsland/IslandAssets/Textures/T_Arch_Finish": {
+                  "downloadSize": 105772,
+                  "uploadSize": 1000811
+                },
+                "/TestIsland/IslandAssets/Materials/MI_Arch_Finish": {
+                  "downloadSize": 837,
+                  "uploadSize": 10982
+                },
+                "/TestIsland/IslandAssets/Textures/T_Arch_CP02": {
+                  "downloadSize": 78982,
+                  "uploadSize": 766702
+                },
+                "/TestIsland/IslandAssets/Materials/MI_Arch_CP02": {
+                  "downloadSize": 739,
+                  "uploadSize": 11635
+                },
+                "/TestIsland/_Verse/Assets": {
+                  "downloadSize": 41016,
+                  "uploadSize": 245700
+                },
+                "/TestIsland/Dia3/TheBox": {
+                  "downloadSize": 4562,
+                  "uploadSize": 35704
+                },
+                "/TestIsland/IslandAssets/LS_TrialsSideCam": {
+                  "downloadSize": 1689,
+                  "uploadSize": 14366
+                },
+                "/TestIsland/_Verse": {
+                  "downloadSize": 1077363,
+                  "uploadSize": 7270143
+                },
+                "/TestIsland/IslandAssets/Materials/MI_Arch_NavyPanel": {
+                  "downloadSize": 850,
+                  "uploadSize": 9653
+                },
+                "/TestIsland/IslandAssets/Materials/MI_Arch_TrussMetal": {
+                  "downloadSize": 917,
+                  "uploadSize": 10305
+                },
+                "/TestIsland/Meshes/MyBox": {
+                  "downloadSize": 2940,
+                  "uploadSize": 18554
+                },
+                "/TestIsland/IslandAssets/Materials/MI_Island_SnowValley": {
+                  "downloadSize": 1001,
+                  "uploadSize": 11036
+                },
+                "/TestIsland/IslandAssets/Textures/T_Cup_Classic": {
+                  "downloadSize": 292477,
+                  "uploadSize": 1366661
+                },
+                "/TestIsland/IslandAssets/Materials/MI_Island_Dirt": {
+                  "downloadSize": 983,
+                  "uploadSize": 17290
+                },
+                "/TestIsland/IslandAssets/Textures/T_Cup_Glacier": {
+                  "downloadSize": 288206,
+                  "uploadSize": 1151161
+                },
+                "/TestIsland/IslandAssets/Materials/MI_Island_SnowTrack": {
+                  "downloadSize": 1068,
+                  "uploadSize": 14637
+                },
+                "/TestIsland/IslandAssets/Materials/MI_Island_CheckpointCleared": {
+                  "downloadSize": 884,
+                  "uploadSize": 9726
+                },
+                "/TestIsland/IslandAssets/Materials/MI_Island_Asphalt": {
+                  "downloadSize": 1068,
+                  "uploadSize": 17830
+                },
+                "/TestIsland/IslandAssets/Textures/T_Mode_GrandPrix": {
+                  "downloadSize": 258711,
+                  "uploadSize": 1011945
+                },
+                "/TestIsland/IslandAssets/Textures/T_Cup_Vertigo": {
+                  "downloadSize": 257481,
+                  "uploadSize": 983929
+                },
+                "/TestIsland/IslandAssets/Materials/MI_Arch_TealPanel": {
+                  "downloadSize": 850,
+                  "uploadSize": 10045
+                },
+                "/TestIsland/IslandAssets/Materials/MI_Island_Support": {
+                  "downloadSize": 866,
+                  "uploadSize": 18976
+                },
+                "/TestIsland/IslandAssets/Textures/T_IslandRidgeLogo": {
+                  "downloadSize": 76593,
+                  "uploadSize": 257295
+                },
+                "/TestIsland/IslandAssets/Textures/T_Mode_SkyBridges": {
+                  "downloadSize": 280874,
+                  "uploadSize": 1191031
+                },
+                "/TestIsland/IslandAssets/Materials/MI_Island_Timber": {
+                  "downloadSize": 866,
+                  "uploadSize": 17174
+                },
+                "/TestIsland/IslandAssets/Textures/T_Mode_MountainPass": {
+                  "downloadSize": 244220,
+                  "uploadSize": 978129
+                },
+                "/TestIsland/IslandAssets/Materials/M_Island_WoodPlanks": {
+                  "downloadSize": 2572,
+                  "uploadSize": 19548
+                },
+                "/TestIsland/Meshes/DBVArrow": {
+                  "downloadSize": 11306,
+                  "uploadSize": 19577
+                },
+                "/TestIsland/IslandAssets/Materials/MI_Island_Ramp": {
+                  "downloadSize": 938,
+                  "uploadSize": 16109
+                },
+                "/TestIsland/IslandAssets/Materials/MI_Island_Finish": {
+                  "downloadSize": 795,
+                  "uploadSize": 9395
+                },
+                "/TestIsland/GameFeatureData": {
+                  "downloadSize": 479,
+                  "uploadSize": 1818
+                },
+                "/TestIsland/IslandAssets/Textures/T_Mode_IslandTrials": {
+                  "downloadSize": 289638,
+                  "uploadSize": 1226419
+                },
+                "/TestIsland/IslandAssets/Textures/T_Cup_Freestyle": {
+                  "downloadSize": 297441,
+                  "uploadSize": 1108037
+                },
+                "/TestIsland/Dia3/ParticleVFX": {
+                  "downloadSize": 15915,
+                  "uploadSize": 366974
+                },
+                "/TestIsland/IslandAssets/Textures/T_Cup_Extreme": {
+                  "downloadSize": 296281,
+                  "uploadSize": 1174110
+                },
+                "/TestIsland/IslandAssets/Textures/T_Mode_WhoopsCanyon": {
+                  "downloadSize": 275392,
+                  "uploadSize": 1014615
+                }
+              },
+              "perPackagePrimaryTypes": {
+                "/TestIsland/Shaders": "/Script/Engine.Material",
+                "/TestIsland/IslandAssets/Materials/M_Island_Base": "/Script/Engine.Material",
+                "/TestIsland/IslandAssets/Materials/MI_Island_Gravel": "/Script/Engine.MaterialInstanceConstant",
+                "/TestIsland/TestLevel": "/Script/Engine.World",
+                "/TestIsland/IslandAssets/Textures/T_Mode_IslandRidge": "/Script/Engine.Texture2D",
+                "/TestIsland/IslandAssets/Textures/T_Mode_SkiJumping": "/Script/Engine.Texture2D",
+                "/TestIsland/IslandAssets/Textures/T_Mode_GlacierDescent": "/Script/Engine.Texture2D",
+                "/TestIsland/IslandAssets/Textures/T_Mode_ArcadeMix": "/Script/Engine.Texture2D",
+                "/TestIsland/IslandAssets/Textures/T_Arch_Start": "/Script/Engine.Texture2D",
+                "/TestIsland/IslandAssets/Materials/M_Island_ArchBanner": "/Script/Engine.Material",
+                "/TestIsland/IslandAssets/Materials/MI_Arch_Start": "/Script/Engine.MaterialInstanceConstant",
+                "/TestIsland/Meshes/GorilaKaiju/LowPoly/model/Textures/tripo_node_efeab90d79264d2380103f1461ea4ae8_Normal_Bake": "/Script/Engine.Texture2D",
+                "/TestIsland/Meshes/GorilaKaiju/LowPoly/model/Textures/T_GorilaLP_Roughness": "/Script/Engine.Texture2D",
+                "/TestIsland/Meshes/GorilaKaiju/LowPoly/model/Textures/tripo_node_efeab90d79264d2380103f1461ea4ae8_BaseColor": "/Script/Engine.Texture2D",
+                "/TestIsland/Meshes/GorilaKaiju/LowPoly/model/Materials/tripo_node_efeab90d79264d2380103f1461ea4ae8_material": "/Script/Engine.MaterialInstanceConstant",
+                "/TestIsland/Meshes/GorilaKaiju/model/StaticMeshes/SM_Gorila_Kaiju": "/Script/Engine.StaticMesh",
+                "/TestIsland/IslandAssets/Materials/MI_Island_Origin": "/Script/Engine.MaterialInstanceConstant",
+                "/TestIsland/IslandAssets/Textures/T_Arch_CP01": "/Script/Engine.Texture2D",
+                "/TestIsland/IslandAssets/Materials/MI_Arch_CP01": "/Script/Engine.MaterialInstanceConstant",
+                "/TestIsland/IslandAssets/Textures/T_Arch_Pillar": "/Script/Engine.Texture2D",
+                "/TestIsland/IslandAssets/Materials/MI_Arch_Pillar": "/Script/Engine.MaterialInstanceConstant",
+                "/TestIsland/Dia4/T_WinnerTrophy": "/Script/Engine.Texture2D",
+                "/TestIsland/IslandAssets/Textures/T_Arch_CP03": "/Script/Engine.Texture2D",
+                "/TestIsland/IslandAssets/Materials/MI_Arch_CP03": "/Script/Engine.MaterialInstanceConstant",
+                "/TestIsland/IslandAssets/Textures/T_Arch_CP": "/Script/Engine.Texture2D",
+                "/TestIsland/IslandAssets/Materials/MI_Arch_CP": "/Script/Engine.MaterialInstanceConstant",
+                "/TestIsland/IslandAssets/Textures/T_Arch_CP04": "/Script/Engine.Texture2D",
+                "/TestIsland/IslandAssets/Materials/MI_Arch_CP04": "/Script/Engine.MaterialInstanceConstant",
+                "/TestIsland/IslandAssets/Textures/T_Arch_Finish": "/Script/Engine.Texture2D",
+                "/TestIsland/IslandAssets/Materials/MI_Arch_Finish": "/Script/Engine.MaterialInstanceConstant",
+                "/TestIsland/IslandAssets/Textures/T_Arch_CP02": "/Script/Engine.Texture2D",
+                "/TestIsland/IslandAssets/Materials/MI_Arch_CP02": "/Script/Engine.MaterialInstanceConstant",
+                "/TestIsland/_Verse/Assets": "/Script/Solaris.VerseDebugData",
+                "/TestIsland/Dia3/TheBox": "/Script/Entity.EntityPrefab",
+                "/TestIsland/IslandAssets/LS_TrialsSideCam": "/Script/LevelSequence.LevelSequence",
+                "/TestIsland/_Verse": "/Script/Solaris.VerseDebugData",
+                "/TestIsland/IslandAssets/Materials/MI_Arch_NavyPanel": "/Script/Engine.MaterialInstanceConstant",
+                "/TestIsland/IslandAssets/Materials/MI_Arch_TrussMetal": "/Script/Engine.MaterialInstanceConstant",
+                "/TestIsland/Meshes/MyBox": "/Script/Engine.StaticMesh",
+                "/TestIsland/IslandAssets/Materials/MI_Island_SnowValley": "/Script/Engine.MaterialInstanceConstant",
+                "/TestIsland/IslandAssets/Textures/T_Cup_Classic": "/Script/Engine.Texture2D",
+                "/TestIsland/IslandAssets/Materials/MI_Island_Dirt": "/Script/Engine.MaterialInstanceConstant",
+                "/TestIsland/IslandAssets/Textures/T_Cup_Glacier": "/Script/Engine.Texture2D",
+                "/TestIsland/IslandAssets/Materials/MI_Island_SnowTrack": "/Script/Engine.MaterialInstanceConstant",
+                "/TestIsland/IslandAssets/Materials/MI_Island_CheckpointCleared": "/Script/Engine.MaterialInstanceConstant",
+                "/TestIsland/IslandAssets/Materials/MI_Island_Asphalt": "/Script/Engine.MaterialInstanceConstant",
+                "/TestIsland/IslandAssets/Textures/T_Mode_GrandPrix": "/Script/Engine.Texture2D",
+                "/TestIsland/IslandAssets/Textures/T_Cup_Vertigo": "/Script/Engine.Texture2D",
+                "/TestIsland/IslandAssets/Materials/MI_Arch_TealPanel": "/Script/Engine.MaterialInstanceConstant",
+                "/TestIsland/IslandAssets/Materials/MI_Island_Support": "/Script/Engine.MaterialInstanceConstant",
+                "/TestIsland/IslandAssets/Textures/T_IslandRidgeLogo": "/Script/Engine.Texture2D",
+                "/TestIsland/IslandAssets/Textures/T_Mode_SkyBridges": "/Script/Engine.Texture2D",
+                "/TestIsland/IslandAssets/Materials/MI_Island_Timber": "/Script/Engine.MaterialInstanceConstant",
+                "/TestIsland/IslandAssets/Textures/T_Mode_MountainPass": "/Script/Engine.Texture2D",
+                "/TestIsland/IslandAssets/Materials/M_Island_WoodPlanks": "/Script/Engine.Material",
+                "/TestIsland/Meshes/DBVArrow": "/Script/Engine.StaticMesh",
+                "/TestIsland/IslandAssets/Materials/MI_Island_Ramp": "/Script/Engine.MaterialInstanceConstant",
+                "/TestIsland/IslandAssets/Materials/MI_Island_Finish": "/Script/Engine.MaterialInstanceConstant",
+                "/TestIsland/GameFeatureData": "/Script/FortniteGame.FortGameFeatureData",
+                "/TestIsland/IslandAssets/Textures/T_Mode_IslandTrials": "/Script/Engine.Texture2D",
+                "/TestIsland/IslandAssets/Textures/T_Cup_Freestyle": "/Script/Engine.Texture2D",
+                "/TestIsland/Dia3/ParticleVFX": "/Script/Niagara.NiagaraSystem",
+                "/TestIsland/IslandAssets/Textures/T_Cup_Extreme": "/Script/Engine.Texture2D",
+                "/TestIsland/IslandAssets/Textures/T_Mode_WhoopsCanyon": "/Script/Engine.Texture2D"
+              }
+            }
+          }
+        ],
+        "bIsValid": true,
+        "bEngineVersionMismatch": false,
+        "bHasBaseGameOnDemandSize": false,
+        "baseGameOnDemandDownloadSizeBytes": 0
+      }
+    }
+  }
+}

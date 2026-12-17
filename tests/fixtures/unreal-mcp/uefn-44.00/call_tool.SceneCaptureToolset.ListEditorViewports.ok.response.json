@@ -1,0 +1,28 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":[{\"viewportId\":\"EEA4EBCC-4E9C-9530-35D2-26839E5E5D1D\",\"kind\":\"LevelEditor\",\"displayName\":\"Level Viewport (Perspective)\",\"assetPath\":\"\",\"size\":{\"x\":1282,\"y\":554},\"bIsLastInteracted\":true,\"bIsVisible\":true}]}"
+      }
+    ],
+    "structuredContent": {
+      "returnValue": [
+        {
+          "viewportId": "EEA4EBCC-4E9C-9530-35D2-26839E5E5D1D",
+          "kind": "LevelEditor",
+          "displayName": "Level Viewport (Perspective)",
+          "assetPath": "",
+          "size": {
+            "x": 1282,
+            "y": 554
+          },
+          "bIsLastInteracted": true,
+          "bIsVisible": true
+        }
+      ]
+    }
+  }
+}

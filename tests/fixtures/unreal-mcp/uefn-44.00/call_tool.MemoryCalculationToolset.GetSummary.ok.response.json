@@ -1,0 +1,32 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":{\"peakBytes\":85989154,\"thresholdBytes\":314572800,\"bWithinBudget\":true,\"resultTime\":\"2026-12-16T21:24:16.319Z\",\"resultId\":51,\"bIsRecalculating\":false,\"worlds\":[{\"world\":0,\"name\":\"/TestIsland/TestLevel\",\"bGoverning\":true,\"peakBytes\":85989154,\"alwaysLoadedBytes\":63430306,\"numSamples\":22}]}}"
+      }
+    ],
+    "structuredContent": {
+      "returnValue": {
+        "peakBytes": 85989154,
+        "thresholdBytes": 314572800,
+        "bWithinBudget": true,
+        "resultTime": "2026-12-16T21:24:16.319Z",
+        "resultId": 51,
+        "bIsRecalculating": false,
+        "worlds": [
+          {
+            "world": 0,
+            "name": "/TestIsland/TestLevel",
+            "bGoverning": true,
+            "peakBytes": 85989154,
+            "alwaysLoadedBytes": 63430306,
+            "numSamples": 22
+          }
+        ]
+      }
+    }
+  }
+}

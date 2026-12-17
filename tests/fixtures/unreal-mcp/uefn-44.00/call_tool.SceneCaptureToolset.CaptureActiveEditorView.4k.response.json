@@ -1,0 +1,45 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\": {\"image\": {\"mimeType\": \"image/png\", \"label\": \"Lit\", \"fOVDegrees\": 90, \"uri\": \"urn:toolresult:SceneCaptureToolset.SceneCaptureToolset.CaptureActiveEditorView:fa773ed0-4a81-5fd8-83ec-28b87abb5c12:/returnValue/image\"}, \"width\": 3840, \"height\": 2160, \"metadata\": {\"path\": \"Offscreen\", \"world\": {\"world\": {\"refPath\": \"/TestIsland/TestLevel.TestLevel\"}, \"worldType\": \"Editor\", \"mapPath\": \"/TestIsland/TestLevel\", \"pIEInstance\": -1, \"bCanCapture\": true}, \"viewSource\": \"Active editor level viewport\", \"mode\": \"Lit\", \"screenPercentage\": 1}, \"warnings\": []}}"
+      },
+      {
+        "type": "image",
+        "mimeType": "image/png",
+        "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+      }
+    ],
+    "structuredContent": {
+      "returnValue": {
+        "image": {
+          "mimeType": "image/png",
+          "label": "Lit",
+          "fOVDegrees": 90,
+          "uri": "urn:toolresult:SceneCaptureToolset.SceneCaptureToolset.CaptureActiveEditorView:fa773ed0-4a81-5fd8-83ec-28b87abb5c12:/returnValue/image"
+        },
+        "width": 3840,
+        "height": 2160,
+        "metadata": {
+          "path": "Offscreen",
+          "world": {
+            "world": {
+              "refPath": "/TestIsland/TestLevel.TestLevel"
+            },
+            "worldType": "Editor",
+            "mapPath": "/TestIsland/TestLevel",
+            "pIEInstance": -1,
+            "bCanCapture": true
+          },
+          "viewSource": "Active editor level viewport",
+          "mode": "Lit",
+          "screenPercentage": 1
+        },
+        "warnings": []
+      }
+    }
+  }
+}

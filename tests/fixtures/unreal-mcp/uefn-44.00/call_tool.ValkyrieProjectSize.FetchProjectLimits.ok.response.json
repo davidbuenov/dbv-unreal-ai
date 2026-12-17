@@ -1,0 +1,22 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":{\"publishingMemorySize\":314572800,\"publishingDownloadSize\":419430400,\"projectUploadSize\":4294967296,\"moduleUploadConcurrencyLimit\":3,\"fileCount\":20480,\"individualFileSizeKb\":5242880}}"
+      }
+    ],
+    "structuredContent": {
+      "returnValue": {
+        "publishingMemorySize": 314572800,
+        "publishingDownloadSize": 419430400,
+        "projectUploadSize": 4294967296,
+        "moduleUploadConcurrencyLimit": 3,
+        "fileCount": 20480,
+        "individualFileSizeKb": 5242880
+      }
+    }
+  }
+}

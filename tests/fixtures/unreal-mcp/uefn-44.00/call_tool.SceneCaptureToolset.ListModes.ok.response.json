@@ -1,0 +1,443 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":[{\"name\":\"BaseColor\",\"displayName\":\"Base Color\",\"group\":\"GBuffer\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"Normal\",\"displayName\":\"Normal\",\"group\":\"GBuffer\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"SceneDepth\",\"displayName\":\"Scene Depth\",\"group\":\"GBuffer\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"Lit\",\"displayName\":\"Lit\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"Unlit\",\"displayName\":\"Unlit\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"Wireframe\",\"displayName\":\"Wireframe\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"DetailLighting\",\"displayName\":\"Detail Lighting\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"LightingOnly\",\"displayName\":\"Lighting Only\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"ShaderComplexity\",\"displayName\":\"Shader Complexity\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"QuadOverdraw\",\"displayName\":\"Quad Overdraw\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"ShaderComplexityWithQuads\",\"displayName\":\"Shader Complexity + Quads\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"LightComplexity\",\"displayName\":\"Light Complexity\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"StationaryLightOverlap\",\"displayName\":\"Stationary Light Overlap\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"LightmapDensity\",\"displayName\":\"Lightmap Density\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"Reflections\",\"displayName\":\"Reflections\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"LODColoration\",\"displayName\":\"LOD Coloration\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"HLODColoration\",\"displayName\":\"HLOD Coloration\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"PlayerCollision\",\"displayName\":\"Player Collision\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"VisibilityCollision\",\"displayName\":\"Visibility Collision\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"AmbientOcclusion\",\"displayName\":\"Ambient Occlusion\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"Specular\",\"displayName\":\"Specular\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"VisualizeHDR\",\"displayName\":\"HDR (Eye Adaptation)\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"VisualizeLocalExposure\",\"displayName\":\"Local Exposure\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"VisualizeColorGrading\",\"displayName\":\"Visualize Color Grading\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"VisualizeDOF\",\"displayName\":\"Depth of Field Layers\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"VisualizeOutOfBoundsPixels\",\"displayName\":\"Out of Bounds Pixels\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"GBufferHints\",\"displayName\":\"GBuffer Hints\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"VisualizeSSS\",\"displayName\":\"Subsurface Scattering (SS)\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"VisualizeShadingModels\",\"displayName\":\"Shading Models\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"VisualizeMeshDistanceFields\",\"displayName\":\"Mesh Distance Fields\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"VisualizeDistanceFieldAO\",\"displayName\":\"Distance Field Ambient Occlusion\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"VisualizeGlobalDistanceField\",\"displayName\":\"Global Distance Field\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"PreviewShadowsIndicator\",\"displayName\":\"Preview Shadows Indicator\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"PrecomputedVisibilityCells\",\"displayName\":\"Precomputed Visibility Cells\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"VisualizeVolumetricLightmap\",\"displayName\":\"Volumetric Lightmap\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"VolumeLightingSamples\",\"displayName\":\"Volume Lighting Samples\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"OcclusionMeshes\",\"displayName\":\"Visualize Occlusion Queries\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"VisualizeNanite\",\"displayName\":\"Nanite Visualization\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"VisualizeVirtualShadowMap\",\"displayName\":\"Virtual Shadow Map Visualization\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"VisualizeSubstrate\",\"displayName\":\"Substrate Visualization\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"VisualizeSkyAtmosphere\",\"displayName\":\"Sky Atmosphere\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"VisualizeSkyLightIlluminance\",\"displayName\":\"Sky Light Illuminance\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"VisualizeLocalFogVolumes\",\"displayName\":\"Local Fog Volumes\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"VisualizePostProcessStack\",\"displayName\":\"Post Process Stack\",\"group\":\"ViewModes\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"CustomDepth\",\"displayName\":\"Custom Depth\",\"group\":\"Buffer\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"CustomStencil\",\"displayName\":\"Custom Stencil\",\"group\":\"Buffer\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"FinalImage\",\"displayName\":\"Final Image\",\"group\":\"Buffer\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"ShadingModel\",\"displayName\":\"Shading Model\",\"group\":\"Buffer\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"MaterialAO\",\"displayName\":\"Material Ambient Occlusion\",\"group\":\"Buffer\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"Metallic\",\"displayName\":\"Metallic\",\"group\":\"Buffer\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"Opacity\",\"displayName\":\"Opacity\",\"group\":\"Buffer\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"Roughness\",\"displayName\":\"Roughness\",\"group\":\"Buffer\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"Anisotropy\",\"displayName\":\"Anisotropy\",\"group\":\"Buffer\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"SceneColor\",\"displayName\":\"Scene Color\",\"group\":\"Buffer\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"SeparateTranslucencyRGB\",\"displayName\":\"Separate Translucency RGB\",\"group\":\"Buffer\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"SeparateTranslucencyA\",\"displayName\":\"Separate Translucency Alpha\",\"group\":\"Buffer\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"SubsurfaceColor\",\"displayName\":\"Subsurface Color\",\"group\":\"Buffer\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"WorldTangent\",\"displayName\":\"World Tangent\",\"group\":\"Buffer\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"Velocity\",\"displayName\":\"Velocity\",\"group\":\"Buffer\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"PreTonemapHDRColor\",\"displayName\":\"Pre Tonemap HDR Color\",\"group\":\"Buffer\",\"bAvailable\":true,\"unavailableReason\":\"\"},{\"name\":\"PostTonemapHDRColor\",\"displayName\":\"Post Tonemap HDR Color\",\"group\":\"Buffer\",\"bAvailable\":true,\"unavailableReason\":\"\"}]}"
+      }
+    ],
+    "structuredContent": {
+      "returnValue": [
+        {
+          "name": "BaseColor",
+          "displayName": "Base Color",
+          "group": "GBuffer",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "Normal",
+          "displayName": "Normal",
+          "group": "GBuffer",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "SceneDepth",
+          "displayName": "Scene Depth",
+          "group": "GBuffer",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "Lit",
+          "displayName": "Lit",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "Unlit",
+          "displayName": "Unlit",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "Wireframe",
+          "displayName": "Wireframe",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "DetailLighting",
+          "displayName": "Detail Lighting",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "LightingOnly",
+          "displayName": "Lighting Only",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "ShaderComplexity",
+          "displayName": "Shader Complexity",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "QuadOverdraw",
+          "displayName": "Quad Overdraw",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "ShaderComplexityWithQuads",
+          "displayName": "Shader Complexity + Quads",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "LightComplexity",
+          "displayName": "Light Complexity",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "StationaryLightOverlap",
+          "displayName": "Stationary Light Overlap",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "LightmapDensity",
+          "displayName": "Lightmap Density",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "Reflections",
+          "displayName": "Reflections",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "LODColoration",
+          "displayName": "LOD Coloration",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "HLODColoration",
+          "displayName": "HLOD Coloration",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "PlayerCollision",
+          "displayName": "Player Collision",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "VisibilityCollision",
+          "displayName": "Visibility Collision",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "AmbientOcclusion",
+          "displayName": "Ambient Occlusion",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "Specular",
+          "displayName": "Specular",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "VisualizeHDR",
+          "displayName": "HDR (Eye Adaptation)",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "VisualizeLocalExposure",
+          "displayName": "Local Exposure",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "VisualizeColorGrading",
+          "displayName": "Visualize Color Grading",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "VisualizeDOF",
+          "displayName": "Depth of Field Layers",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "VisualizeOutOfBoundsPixels",
+          "displayName": "Out of Bounds Pixels",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "GBufferHints",
+          "displayName": "GBuffer Hints",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "VisualizeSSS",
+          "displayName": "Subsurface Scattering (SS)",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "VisualizeShadingModels",
+          "displayName": "Shading Models",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "VisualizeMeshDistanceFields",
+          "displayName": "Mesh Distance Fields",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "VisualizeDistanceFieldAO",
+          "displayName": "Distance Field Ambient Occlusion",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "VisualizeGlobalDistanceField",
+          "displayName": "Global Distance Field",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "PreviewShadowsIndicator",
+          "displayName": "Preview Shadows Indicator",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "PrecomputedVisibilityCells",
+          "displayName": "Precomputed Visibility Cells",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "VisualizeVolumetricLightmap",
+          "displayName": "Volumetric Lightmap",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "VolumeLightingSamples",
+          "displayName": "Volume Lighting Samples",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "OcclusionMeshes",
+          "displayName": "Visualize Occlusion Queries",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "VisualizeNanite",
+          "displayName": "Nanite Visualization",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "VisualizeVirtualShadowMap",
+          "displayName": "Virtual Shadow Map Visualization",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "VisualizeSubstrate",
+          "displayName": "Substrate Visualization",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "VisualizeSkyAtmosphere",
+          "displayName": "Sky Atmosphere",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "VisualizeSkyLightIlluminance",
+          "displayName": "Sky Light Illuminance",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "VisualizeLocalFogVolumes",
+          "displayName": "Local Fog Volumes",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "VisualizePostProcessStack",
+          "displayName": "Post Process Stack",
+          "group": "ViewModes",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "CustomDepth",
+          "displayName": "Custom Depth",
+          "group": "Buffer",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "CustomStencil",
+          "displayName": "Custom Stencil",
+          "group": "Buffer",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "FinalImage",
+          "displayName": "Final Image",
+          "group": "Buffer",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "ShadingModel",
+          "displayName": "Shading Model",
+          "group": "Buffer",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "MaterialAO",
+          "displayName": "Material Ambient Occlusion",
+          "group": "Buffer",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "Metallic",
+          "displayName": "Metallic",
+          "group": "Buffer",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "Opacity",
+          "displayName": "Opacity",
+          "group": "Buffer",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "Roughness",
+          "displayName": "Roughness",
+          "group": "Buffer",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "Anisotropy",
+          "displayName": "Anisotropy",
+          "group": "Buffer",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "SceneColor",
+          "displayName": "Scene Color",
+          "group": "Buffer",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "SeparateTranslucencyRGB",
+          "displayName": "Separate Translucency RGB",
+          "group": "Buffer",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "SeparateTranslucencyA",
+          "displayName": "Separate Translucency Alpha",
+          "group": "Buffer",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "SubsurfaceColor",
+          "displayName": "Subsurface Color",
+          "group": "Buffer",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "WorldTangent",
+          "displayName": "World Tangent",
+          "group": "Buffer",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "Velocity",
+          "displayName": "Velocity",
+          "group": "Buffer",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "PreTonemapHDRColor",
+          "displayName": "Pre Tonemap HDR Color",
+          "group": "Buffer",
+          "bAvailable": true,
+          "unavailableReason": ""
+        },
+        {
+          "name": "PostTonemapHDRColor",
+          "displayName": "Post Tonemap HDR Color",
+          "group": "Buffer",
+          "bAvailable": true,
+          "unavailableReason": ""
+        }
+      ]
+    }
+  }
+}

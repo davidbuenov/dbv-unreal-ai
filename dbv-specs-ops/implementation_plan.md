@@ -1100,3 +1100,75 @@ Un commit por rebanada.
 ### Rollback
 
 Un commit por rebanada. S183 conserva la lectura del `.dat` antiguo. S185 mantiene los nombres de la 43.10. S188 cambia solo `unreal-plugin-bin/5.9`: revertirla devuelve las DLL de la Preview. S181 no borra ninguna clave de `localStorage`.
+
+## 24. Plan v0.10.0 — Publicar una isla de UEFN y caja negra en UEFN (`REQ-152..REQ-158`)
+
+```yaml
+dependencies:
+  - UEFN 44.00 MCP: ValkyrieEditor.ValkyrieProjectSize, ValkyrieFortniteToolset.MemoryCalculationToolset, SpatialProfilerToolset.ProfilerToolset, EditorToolset.AssetToolset, SceneCaptureToolset.SceneCaptureToolset  # nombres verificados en list_toolsets (fixture del 2026-12-13); firmas de los métodos «no verificadas» hasta S193
+  - image 0.25 (png, jpeg), ya en Cargo.toml: recorte, redimensionado y composición sin dependencias nuevas
+  - Creator Portal: medidas de las imágenes vistas por el usuario el 2026-12-15; 1920x1080, 1440x608 y 2048x1024 confirmadas en dev.epicgames.com (2026-12-17); 1440x1920 solo vista en el portal
+risks:
+  - R-74 dar por publicable una isla que no lo es
+  - R-75 Epic cambia límites, menús o medidas
+  - R-76 medir altera el Monitor Performance de la persona
+  - R-77 imágenes rechazadas
+  - S193 toca el proyecto importante del usuario (solo lecturas; muestrear el profiler, con permiso y en una isla de prueba)
+rollback_strategy: un commit por rebanada; todo lo nuevo vive en módulos nuevos (`uefn/publish*.rs`, `src/unreal/publish*.js`) y solo se ve con un proyecto UEFN; revertir una rebanada no toca lo publicado en la 0.9.0. Las herramientas que escriben solo escriben en `dbv-unreal-ai/publish/`.
+```
+
+> **Modo:** Orquestador. Rust (`unreal/uefn/`, `mcp_server.rs`, `unreal/commands.rs`, `code_policy.rs`), JS (vista Proyecto, una vista de publicación nueva, `chatPanel.js`/`app.js`, prompt de UEFN), manual y ayuda.
+> **Aprobación:** aprobado por el usuario el 2026-12-17.
+> **Origen:** §3.30 (REQ-152..REQ-157, `/spec` del 2026-12-15 y del 2026-12-17) y §3.31 (REQ-158). La isla del usuario es la prueba de fuego.
+> **Ya construido para la 0.10.0** (solo falta probarlo en la app): REQ-146..REQ-151, accesibilidad y arreglos de UEFN y Antigravity (ver `task.md`).
+
+### Evidencias (2026-12-17)
+
+1. `tests/fixtures/unreal-mcp/uefn-44.00/list_toolsets.response.json` publica los cinco toolsets de la tabla de §3.30, `SceneCaptureToolset` incluido. No hay `describe_toolsets` grabado de ninguno: los métodos de §3.30 se leyeron en vivo el 2026-12-15 pero sus firmas no están en fixtures.
+2. `uefn/session.rs` marca el patrón: `tool_specs()` común a la conversación y al `--mcp`, `READ_ONLY` sin aprobación y `run()` despachado desde `mcp_server.rs:2086` y `commands.rs:599`. Las herramientas nuevas siguen ese patrón en `uefn/publish.rs` e `uefn/publish_images.rs`.
+3. `capture.rs:67` (`shrink`) reduce siempre a 1568 px para los modelos con visión: para la ficha hace falta la captura a resolución completa, sin pasar por `shrink`.
+4. `code_policy.rs:74` (`UEFN_ALLOWED`) no deja escribir en `dbv-unreal-ai/publish/`: la IA no podría guardar `ficha.md` ni `capturas.md`.
+5. `versioning::status` (`versioning.rs:204`) ya da los cambios sin guardar de Lore o Git: la comprobación 7 de REQ-152 lo reutiliza.
+6. `uefn_session_start` ya detecta entidades `zz_` (`session.rs`, `allow_test_entities`): la comprobación 6 reutiliza esa detección.
+7. `chatPanel.js:144` esconde el botón solo si falta `onBlackbox`; `app.js:443` (`runBlackbox`) no distingue UEFN.
+8. REJECTED-03: `prepare::revert` borra lo creado después de preparar, pero `dbv-unreal-ai/` es de la memoria del proyecto y «Revertir» no lo toca: `publish/` va dentro.
+
+### Architect Review
+
+```xml
+<architect_review>
+  <builder>Dos módulos Rust nuevos con el patrón de `session.rs`. `uefn/publish.rs`: revisión (REQ-152) como lista de `Check { id, status: Correcto|Aviso|Bloquea|SinComprobar, reason, fix }`, informe de memoria y del profiler (REQ-153) y guía guardada en `dbv-unreal-ai/publish/guia.json` (REQ-154). `uefn/publish_images.rs`: la tabla de medidas de REQ-157 en una constante, comprobar, recortar, redimensionar y componer con `image`, y capturar el viewport sin `shrink`. En JS, una vista de publicación que abre el botón de la vista Proyecto, con pasos, imágenes y recorte en un `<canvas>`. La ficha y la lista de tomas son Markdown que escribe la IA en `publish/` (se abre `code_policy`). En UEFN la caja negra manda un prompt propio (REQ-158).</builder>
+  <adversary>(1) Con un diálogo modal abierto en UEFN todas las llamadas fallan: si cada comprobación lo trata como su propio error, la revisión sale llena de «Sin comprobar» sin decir la causa, o peor, un fallo de lectura de la memoria se toma como «no hay cálculo». (2) `FetchProjectSizeStats` tarda minutos y la sesión MCP es compartida: bloquearía las herramientas del agente durante la espera, y «dejar de esperar» no cancela nada en UEFN. (3) `uefn_publish_fit_image` recibe rutas de la IA: un `../` o una ruta absoluta escribiría fuera de `publish/imagenes/`; y si pasa de PNG a JPG por peso, quedaría un `horizontal.png` viejo junto al `horizontal.jpg` nuevo y la persona subiría el equivocado. (4) Antigravity genera imágenes con sus propias herramientas y puede guardarlas en cualquier sitio, o con 1024 px: la app diría «Falta» sin explicar por qué. (5) Con «Correcto» en todo, la persona lee «lista para publicar» aunque la app no vea *Cooked for Platforms* ni las funciones experimentales que no son de Verse. (6) Iniciar el muestreo del *Spatial Profiler* en la isla importante del usuario le cambia su *Monitor Performance* (R-76) y, si la app se cierra a mitad, nadie lo restaura. (7) La guía invalida los pasos 1 a 4 «si el proyecto cambia»: ¿cambia respecto a qué? Si se usa la fecha de los ficheros, cualquier guardado automático de UEFN los reinicia. (8) Las firmas de los métodos de memoria, tamaño, profiler y `ValidateAssets` no están grabadas: escribir el parser antes de verlas repetiría el «0 errores» de `parse_build` (v0.9.0, evidencia 6).</adversary>
+  <evidence>SPECIFICATIONS.md §3.30: REQ-152 «Ventana abierta en UEFN… sin reintentos automáticos», «El tamaño del proyecto puede tardar minutos: se pide aparte… se puede dejar de esperar», «Lo que no se ha podido comprobar nunca sale como correcto», «nunca "Lista para publicar"»; REQ-153 «No alterar lo de la persona… Nunca se llama a `ClearSamples`»; REQ-154 «Si el proyecto cambia después, los pasos 1 a 4 se marcan para repetir»; REQ-157 «`uefn_publish_fit_image` solo escribe en `publish/imagenes/`». Fixture `list_toolsets` de la 44.00; `capture.rs:67`; `code_policy.rs:74`; `mcp_client.rs` (`DEFAULT_TIMEOUT`); `memory.md` v0.9.0 (`parse_build` daba «0 errores» con un objeto). Medidas: dev.epicgames.com, «thumbnail image policies» y «lobby background image guidelines» (2026-12-17).</evidence>
+  <builder>Resolución: (1) un clasificador único de errores del MCP de UEFN (`classify`) que reconoce el rechazo por ventana modal; si sale, la revisión entera se para con «Cierra la ventana abierta en UEFN» y *Reintentar*, y nunca se interpreta como dato. (2) El tamaño va por un comando aparte con su propia conexión MCP y en un hilo; *Dejar de esperar* suelta el resultado y lo dice («UEFN puede seguir calculando»), y el agente no lo llama dentro de `uefn_publish_check` (allí sale el último valor conocido o *Sin comprobar*). (3) La herramienta no acepta rutas de destino: recibe el tipo (`horizontal`, `vertical`…) y el nombre de origen dentro de `publish/capturas/` o `publish/imagenes/`, canonizado y comprobado bajo `publish/`; al escribir un tipo borra las otras extensiones de ese mismo tipo, solo en `imagenes/`. (4) `uefn_publish_images` lista también los ficheros de `publish/` que no encajan con ningún tipo y dice por qué (medidas, nombre, carpeta); el prompt da la ruta y las medidas exactas antes de generar. (5) La frase final es la de la spec, y la revisión lista siempre lo que no puede ver (*Cooked for Platforms*, experimentales fuera de Verse) con el paso del *Publishing Report*. (6) S193 solo lee en el proyecto del usuario; el muestreo se prueba en `DBVUnrealAITest`, con permiso. El estado previo se guarda en `publish/profiler-previo.json` antes de empezar y la app lo restaura al abrir la vista si encuentra uno pendiente. (7) Cambia respecto a una huella: la revisión de Lore o el commit de Git (REQ-147) y la fecha del último `BuildAll` correcto, guardados al marcar el paso; sin control de versiones, la fecha de modificación más reciente de los `.verse` y los `.umap`, y se dice que es aproximado. (8) S193 graba las respuestas en vivo antes de escribir ningún parser, y una respuesta con forma desconocida es error, como en la v0.9.0.</builder>
+  <confidence_score edge_cases="medium" security="high" concurrency="medium" />
+</architect_review>
+```
+
+*Por qué `edge_cases` y `concurrency` son `medium`:* las firmas de cuatro toolsets están sin grabar (S193 lo resuelve antes de construir sobre ellas), y el tamaño del proyecto con una conexión aparte no se ha probado mientras un agente usa la otra. Ninguno está en `low`.
+
+### Rebanadas
+
+| # | Req. | Qué | Test |
+| --- | --- | --- | --- |
+| S193 | P-43, P-44 | (**hecho**, 2026-12-17) En vivo con UEFN 44: `describe_toolsets` y respuestas de memoria, tamaño, profiler (leer), `ValidateAssets` y `SceneCaptureToolset` (resolución). En el proyecto del usuario, solo lecturas; muestreo y captura de prueba en `DBVUnrealAITest`. Grabar fixtures anonimizados y anotar P-43/P-44 | Fixtures en `tests/fixtures/unreal-mcp/uefn-44.00/` |
+| S194 | REQ-152 | `uefn/publish.rs`: `Check`, `classify` (ventana modal, toolset ausente, sesión en marcha), límites, memoria, `@experimental` (aviso 2304 de `BuildAll`), restos `zz_`/`ZZTEST`, control de versiones, `ValidateAssets`; `uefn_publish_check` en la conversación y el `--mcp` | Los 8 casos de la aceptación con fixtures |
+| S195 | REQ-152 | Tamaño del proyecto con conexión aparte, en un hilo y con *Dejar de esperar*; último valor guardado en `publish/` | Rust: `bIsValid: false`, espera soltada, valor guardado |
+| S196 | REQ-153 | Memoria: peores puntos, por tipo y por actor, `exclusiveBytes` como estimación, comparar los dos últimos, cómo lanzarlo si no hay | Fixtures: sin cálculo, uno, dos |
+| S197 | REQ-153 | Profiler: leer muestreo terminado (fuente conectada con datos), peor valor, % fuera y zonas; guiado iniciar/parar con estado previo en disco y restauración, nunca `ClearSamples` | Métrica fuera, mediana bien con picos, varias fuentes, sin datos, sesión cerrada a mitad, restaurado tras fallo |
+| S198 | REQ-154 | Guía: pasos, enlaces en `src/unreal/publishLinks.js`, `publish/guia.json` con huella, invalidación de 1 a 4, aviso de la ruta de Verse permanente; el código privado no se guarda ni se registra | Vitest de orden, estado y huella |
+| S199 | REQ-152..154 | Vista de publicación: botón *Preparar publicación* en la vista Proyecto (solo UEFN), revisión, *Reintentar*, tamaño en marcha, memoria, profiler y guía | Vitest de la vista; axe en el e2e |
+| S200 | REQ-155 | `code_policy`: `.md` en `dbv-unreal-ai/publish/`. Ficha: leer `publish/ficha.md` por campos, copiar por campo, hasta 4 etiquetas, aviso del género (30 días), atribuciones de la Biblioteca y Fab | Rust de la política; Vitest de los campos |
+| S201 | REQ-157 | `uefn/publish_images.rs`: tabla de medidas, `uefn_publish_images` (estado, transparencia, ficheros que no encajan), `uefn_publish_fit_image` (recorte, Lanczos, nunca amplía, JPG por peso, logotipo siempre PNG, composición, rutas bajo `publish/`, borra la otra extensión) y captura del viewport a resolución completa en `publish/capturas/` | Rust: los casos de la aceptación y rutas con `..` o absolutas |
+| S202 | REQ-157 | En la vista: lista de tomas de `publish/capturas.md` con casillas, tabla de imágenes, recorte con vista previa (arrastrar y flechas del teclado, proporción fija), vista a tamaño Discover (~320 px) y posición del logotipo | Vitest del recorte y de la lista; axe |
+| S203 | REQ-156, REQ-157 | Prompt de UEFN: pasos, `uefn_publish_check` antes de opinar, imágenes (tomas con los criterios de miniatura, `publish/capturas/`, generar solo si puede y la persona acepta, si no un prompt); ayuda ES/EN; manual tema 11 al día con «Después de publicar» y la guía de Nikola Adamovic citada (también en la ayuda y la vista); eval `scripts/eval/publish-eval.mjs` | Vitest del prompt; eval; el manual compila |
+| S204 | REQ-158 | Caja negra en UEFN: prompt propio con `uefn_verse_output`, `uefn_client_log` y el código, medido frente a calculado | Vitest: UEFN sin `session_*`; Unreal igual |
+| S205 | todos | En vivo con la isla del usuario: revisión, guía hasta la versión privada, imágenes aceptadas por el Creator Portal; y las pruebas pendientes de REQ-146..REQ-151 | `walkthrough.md` |
+
+**Orden:** S193 primero (sin él no se escriben S194..S197). Después S194 → S195 → S196 → S197 → S198 → S199. S200..S202 (ficha e imágenes) no dependen de S193 salvo la resolución de captura, y pueden ir en paralelo si se quiere ir antes a por las imágenes de la isla. S203 y S204 al final; S205 cierra antes de `/test`.
+
+**CI y distribución:** sin cambios.
+
+### Rollback
+
+Un commit por rebanada. Las herramientas nuevas solo aparecen con un proyecto UEFN conectado; quitar el botón de la vista Proyecto desactiva toda la vista. S200 solo amplía `code_policy` a `.md` de `dbv-unreal-ai/publish/`. S204 deja el comportamiento de Unreal intacto.

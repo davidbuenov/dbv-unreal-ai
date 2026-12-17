@@ -1,0 +1,84 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"returnValue\":[{\"handle\":{\"sessionIndex\":0,\"sourceIndex\":0,\"serialNumber\":6},\"label\":\"Publish\",\"bIsRemote\":false,\"bIsAlive\":false,\"state\":\"Ready\",\"bHasValidSignature\":true,\"bIsReadyForSampling\":true,\"bHasQuantityData\":true,\"bHasLocationData\":true,\"locationCellSize\":100,\"numLocationSamples\":22,\"bHasSampledBounds\":true,\"sampledBoundsMin\":{\"x\":25600.5,\"y\":-25600.5,\"z\":0},\"sampledBoundsMax\":{\"x\":76900.5,\"y\":25699.5,\"z\":100},\"numAvailableQuantityMetrics\":10,\"numEnabledQuantityMetrics\":10,\"locationMetric\":{\"refPath\":\"/Script/ValkyrieFortniteEditor.ValkyrieFortniteEditorSampleLocation\"},\"activeProfileName\":\"None\"},{\"handle\":{\"sessionIndex\":1,\"sourceIndex\":0,\"serialNumber\":4},\"label\":\"Player1\",\"bIsRemote\":true,\"bIsAlive\":false,\"state\":\"Ready\",\"bHasValidSignature\":true,\"bIsReadyForSampling\":true,\"bHasQuantityData\":true,\"bHasLocationData\":true,\"locationCellSize\":100,\"numLocationSamples\":8744,\"bHasSampledBounds\":true,\"sampledBoundsMin\":{\"x\":-450,\"y\":-250,\"z\":1550},\"sampledBoundsMax\":{\"x\":-350,\"y\":-150,\"z\":1650},\"numAvailableQuantityMetrics\":18,\"numEnabledQuantityMetrics\":3,\"locationMetric\":{\"refPath\":\"/Script/SpatialMetrics.SpatialMetricsPlayerLocation\"},\"activeProfileName\":\"Desktop\"}]}"
+      }
+    ],
+    "structuredContent": {
+      "returnValue": [
+        {
+          "handle": {
+            "sessionIndex": 0,
+            "sourceIndex": 0,
+            "serialNumber": 6
+          },
+          "label": "Publish",
+          "bIsRemote": false,
+          "bIsAlive": false,
+          "state": "Ready",
+          "bHasValidSignature": true,
+          "bIsReadyForSampling": true,
+          "bHasQuantityData": true,
+          "bHasLocationData": true,
+          "locationCellSize": 100,
+          "numLocationSamples": 22,
+          "bHasSampledBounds": true,
+          "sampledBoundsMin": {
+            "x": 25600.5,
+            "y": -25600.5,
+            "z": 0
+          },
+          "sampledBoundsMax": {
+            "x": 76900.5,
+            "y": 25699.5,
+            "z": 100
+          },
+          "numAvailableQuantityMetrics": 10,
+          "numEnabledQuantityMetrics": 10,
+          "locationMetric": {
+            "refPath": "/Script/ValkyrieFortniteEditor.ValkyrieFortniteEditorSampleLocation"
+          },
+          "activeProfileName": "None"
+        },
+        {
+          "handle": {
+            "sessionIndex": 1,
+            "sourceIndex": 0,
+            "serialNumber": 4
+          },
+          "label": "Player1",
+          "bIsRemote": true,
+          "bIsAlive": false,
+          "state": "Ready",
+          "bHasValidSignature": true,
+          "bIsReadyForSampling": true,
+          "bHasQuantityData": true,
+          "bHasLocationData": true,
+          "locationCellSize": 100,
+          "numLocationSamples": 8744,
+          "bHasSampledBounds": true,
+          "sampledBoundsMin": {
+            "x": -450,
+            "y": -250,
+            "z": 1550
+          },
+          "sampledBoundsMax": {
+            "x": -350,
+            "y": -150,
+            "z": 1650
+          },
+          "numAvailableQuantityMetrics": 18,
+          "numEnabledQuantityMetrics": 3,
+          "locationMetric": {
+            "refPath": "/Script/SpatialMetrics.SpatialMetricsPlayerLocation"
+          },
+          "activeProfileName": "Desktop"
+        }
+      ]
+    }
+  }
+}
