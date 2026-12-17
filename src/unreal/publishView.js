@@ -1,0 +1,293 @@
+// =============================================================================
+// DBV Unreal AI — Vista «Preparar publicación» de una isla de UEFN
+// Copyright (c) 2026 David Bueno Vallejo and David Bueno Carmona
+// Licensed under the MIT License. See LICENSE for details.
+// Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
+// =============================================================================
+//
+// @spec REQ-152, REQ-153, REQ-154
+//
+// La tarjeta que abre el botón «Preparar publicación» de la vista Proyecto (DESIGN.md, 2026-12-15):
+//   · Revisión (REQ-152): primero lo que bloquea; icono y texto, nunca solo color. Con una ventana abierta en UEFN,
+//     un aviso y «Reintentar», sin reintentos automáticos. El tamaño se pide aparte y se puede dejar de esperar.
+//   · Medidas (REQ-153): la memoria con su barra y la fecha del cálculo; la eficiencia en una tabla. La prueba guiada
+//     la empieza la persona con un botón y, mientras dura, un aviso fijo con el tiempo y «Terminar prueba».
+//   · Guía (REQ-154): los 8 pasos, uno abierto cada vez, el primero que falta. La app marca la revisión y las medidas.
+//   · «Pedir a la IA»: pone el texto en la conversación sin enviarlo.
+// Los motivos de cada comprobación vienen en inglés de Rust (son para la IA): se enseñan como detalle, con `lang`.
+
+import { t } from '../ai/i18nBridge.js';
+import { button, el } from '../app/dom.js';
+import { applyAutoMarks, autoMarks, emptyGuide, markStep, nextStep, sanitize, stepStates } from './publishGuide.js';
+
+const ORDER = { blocks: 0, warning: 1, unchecked: 2, ok: 3 };
+const ICON = { ok: '✓', warning: '!', blocks: '✗', unchecked: '–' };
+const STATUS_CLASS = { ok: 'check-ok', warning: 'check-warn', blocks: 'check-fail', unchecked: 'check-off' };
+const MIB = 1024 * 1024;
+
+/** Comprobaciones en el orden de la vista: lo que bloquea primero. */
+export const sortChecks = (checks) => [...(checks ?? [])].sort((a, b) => (ORDER[a.status] ?? 9) - (ORDER[b.status] ?? 9));
+
+/** «82 MiB de 300» y el porcentaje para la barra. */
+export function meter(used, limit) {
+  const percent = limit > 0 ? Math.min(100, Math.round((100 * used) / limit)) : 0;
+  return { text: t('publish.meter', { used: String(Math.round(used / MIB)), limit: String(Math.round(limit / MIB)) }), percent };
+}
+
+/** Un valor del profiler en su unidad: µs en ms, bytes en MiB. */
+export function metricValue(value, unit) {
+  const text = unit === 'B' ? `${Math.round(value / MIB)} MiB` : /s$/.test(unit ?? '') && unit !== 's' ? `${(value / 1000).toFixed(1)} ms` : String(Math.round(value));
+  return text;
+}
+
+/** Lo que se pide a la IA para arreglar una comprobación (sin enviarlo). */
+export const fixPrompt = (check) => t('publish.askFixPrompt', { title: t(`publish.check.${check.id}`), reason: check.reason, fix: check.fix || '-' });
+
+const fmtTime = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
+/**
+ * La tarjeta de publicación. Se pinta sola y se refresca con cada resultado.
+ * @param {{path: string, title: string, versePath?: string}} project
+ * @param {{api: object, endpoint: () => object | null, toast: (text: string, kind?: string) => void, askAi: (text: string) => void, openUrl: (url: string) => void, now?: () => number}} deps
+ */
+export function createPublishPanel(project, deps) {
+  const now = deps.now ?? (() => Date.now());
+  const node = el('section', { className: 'card stack publish-panel', attrs: { 'aria-label': t('publish.title') } });
+  const state = { review: null, reviewing: false, size: 'idle', memory: undefined, profile: undefined, profiling: null, pending: false, guide: emptyGuide(), fingerprint: null, versePathOk: false };
+  let timer = null;
+
+  const endpoint = () => deps.endpoint?.() ?? null;
+
+  async function saveGuide(next) {
+    state.guide = next;
+    const saved = await deps.api.uefnPublishGuideSave(project.path, next);
+    if (!saved.ok) deps.toast(saved.error.message, 'error');
+  }
+
+  async function autoMark() {
+    if (!state.fingerprint) return;
+    const marks = autoMarks(state.review, { memory: Boolean(state.memory), profile: Boolean(state.profile) });
+    const next = applyAutoMarks(state.guide, marks, state.fingerprint.key, now());
+    if (JSON.stringify(next) !== JSON.stringify(state.guide)) await saveGuide(next);
+  }
+
+  async function runReview() {
+    const target = endpoint();
+    if (!target) return deps.toast(t('publish.notConnected'), 'error');
+    state.reviewing = true;
+    render();
+    const reviewed = await deps.api.uefnPublishReview(target, project.path);
+    state.reviewing = false;
+    state.review = reviewed.ok ? reviewed.value : null;
+    if (!reviewed.ok) deps.toast(reviewed.error.message, 'error');
+    await autoMark();
+    render();
+  }
+
+  async function runSize() {
+    const target = endpoint();
+    if (!target) return deps.toast(t('publish.notConnected'), 'error');
+    state.size = 'running';
+    render();
+    const fetched = await deps.api.uefnPublishSize(target, project.path, false);
+    // Si la persona dejó de esperar, el resultado llega igual y queda guardado para la próxima revisión.
+    if (state.size !== 'running') return;
+    state.size = 'idle';
+    if (!fetched.ok) deps.toast(fetched.error.message, 'error');
+    else if (state.review) state.review = { ...state.review, checks: state.review.checks.map((check) => (check.id === 'size' ? fetched.value : check)) };
+    render();
+  }
+
+  async function loadMeasures() {
+    const target = endpoint();
+    if (!target) return;
+    const [memory, profile] = await Promise.all([deps.api.uefnPublishMemoryReport(target), deps.api.uefnPublishProfileReport(target)]);
+    state.memory = memory.ok ? memory.value : null;
+    state.profile = profile.ok ? profile.value : null;
+    await autoMark();
+    render();
+  }
+
+  async function startTest() {
+    const target = endpoint();
+    if (!target) return deps.toast(t('publish.notConnected'), 'error');
+    const started = await deps.api.uefnPublishRun(target, project.path, 'uefn_publish_profile_start');
+    if (!started.ok) return deps.toast(started.error.message, 'error');
+    state.profiling = { startedAt: now() };
+    render();
+  }
+
+  async function finishTest() {
+    const target = endpoint();
+    if (!target) return deps.toast(t('publish.notConnected'), 'error');
+    const stopped = await deps.api.uefnPublishRun(target, project.path, 'uefn_publish_profile_stop');
+    state.profiling = null;
+    state.pending = false;
+    deps.toast(stopped.ok ? t('publish.testDone') : stopped.error.message, stopped.ok ? undefined : 'error');
+    await loadMeasures();
+  }
+
+  function checkItem(check) {
+    const ask = check.status === 'blocks' || check.status === 'warning' ? button(t('publish.askFix'), () => deps.askAi(fixPrompt(check)), 'btn-ghost') : null;
+    return el(
+      'li',
+      { className: 'check' },
+      el('span', { className: STATUS_CLASS[check.status] ?? '', text: ICON[check.status] ?? '?', attrs: { 'aria-hidden': 'true' } }),
+      el(
+        'div',
+        { className: 'stack' },
+        el('span', {}, el('strong', { text: t(`publish.check.${check.id}`) }), ' · ', el('span', { className: STATUS_CLASS[check.status] ?? '', text: t(`publish.status.${check.status}`) })),
+        el('span', { className: 'hint', text: check.reason, attrs: { lang: 'en' } }),
+        check.fix && check.status !== 'ok' ? el('span', { className: 'check-fix', text: check.fix, attrs: { lang: 'en' } }) : null,
+        ask,
+      ),
+    );
+  }
+
+  function reviewSection() {
+    const review = state.review;
+    const actions = el('div', { className: 'row' }, button(state.reviewing ? t('publish.reviewing') : review ? t('publish.retry') : t('publish.review'), runReview, 'btn-primary'));
+    actions.firstChild.disabled = state.reviewing;
+    const size =
+      state.size === 'running'
+        ? el('div', { className: 'row', attrs: { role: 'status' } }, el('span', { className: 'pill pill--prep', text: t('publish.sizeRunning') }), button(t('publish.stopWaiting'), () => { state.size = 'abandoned'; render(); }, 'btn-ghost'))
+        : el('div', { className: 'row' }, button(t('publish.size'), runSize), state.size === 'abandoned' ? el('span', { className: 'hint', text: t('publish.sizeAbandoned') }) : null);
+    const body = !review
+      ? el('p', { className: 'hint', text: t('publish.reviewIntro') })
+      : review.dialogOpen
+        ? el('p', { className: 'warning', attrs: { role: 'alert' }, text: t('publish.dialogOpen') })
+        : el('div', { className: 'stack' }, el('p', { text: review.summary, attrs: { lang: 'en' } }), el('ul', { className: 'checklist' }, sortChecks(review.checks).map(checkItem)));
+    return el('div', { className: 'stack' }, el('h4', { text: t('publish.reviewTitle') }), body, actions, size);
+  }
+
+  function memorySection() {
+    if (state.memory === undefined) return el('p', { className: 'hint', text: t('publish.loading') });
+    if (!state.memory) return el('p', { className: 'hint', text: t('publish.noMemory') });
+    const m = state.memory;
+    const bar = meter(m.peakBytes, m.limitBytes);
+    const top = (groups) => el('ul', {}, (groups ?? []).slice(0, 3).map((g) => el('li', { text: `${g.name} · ${Math.round(g.bytes / MIB)} MiB` })));
+    return el(
+      'div',
+      { className: 'stack' },
+      el('span', { text: bar.text }),
+      el('div', { className: 'progress', attrs: { role: 'progressbar', 'aria-valuenow': String(bar.percent), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': bar.text } }, el('div', { attrs: { style: `width:${bar.percent}%` } })),
+      el('span', { className: 'hint', text: t('publish.calculated', { date: m.resultTime }) }),
+      el('div', { className: 'row' }, el('div', {}, el('strong', { text: t('publish.byType') }), top(m.byType)), el('div', {}, el('strong', { text: t('publish.byActor') }), top(m.byActor))),
+      el('p', { className: 'hint', text: t('publish.actorsOverlap') }),
+      button(t('publish.askMemory'), () => deps.askAi(t('publish.askMemoryPrompt')), 'btn-ghost'),
+    );
+  }
+
+  function profileSection() {
+    const running = state.profiling || state.pending;
+    const banner = running
+      ? el(
+          'div',
+          { className: 'warning row', attrs: { role: 'status' } },
+          el('span', { className: 'publish-timer', text: state.profiling ? t('publish.testRunning', { time: fmtTime(Math.floor((now() - state.profiling.startedAt) / 1000)) }) : t('publish.testPending') }),
+          button(t('publish.finishTest'), finishTest, 'btn-primary'),
+        )
+      : el('div', { className: 'row' }, button(t('publish.startTest'), startTest), el('span', { className: 'hint', text: t('publish.startHint') }));
+    const profile = state.profile;
+    const table = !profile
+      ? el('p', { className: 'hint', text: state.profile === undefined ? t('publish.loading') : t('publish.noProfile') })
+      : el(
+          'table',
+          { className: 'publish-table' },
+          el('caption', { text: t('publish.source', { source: profile.source }) }),
+          el('thead', {}, el('tr', {}, ['metric', 'median', 'budget', 'worst', 'outside', 'zone'].map((key) => el('th', { text: t(`publish.col.${key}`), attrs: { scope: 'col' } })))),
+          el(
+            'tbody',
+            {},
+            profile.metrics.map((m) => {
+              const zone = m.hotspots.find((h) => h.exceeds);
+              const share = m.values ? ((100 * m.outside) / m.values).toFixed(1) : '0.0';
+              return el(
+                'tr',
+                {},
+                el('th', { text: m.label, attrs: { scope: 'row' } }),
+                el('td', { text: metricValue(m.median, m.unit) }),
+                el('td', { text: m.threshold ? metricValue(m.threshold, m.unit) : '–' }),
+                el('td', { text: metricValue(m.worst, m.unit) }),
+                el('td', { text: `${m.outside} (${share} %)` }),
+                el('td', { text: zone ? `${Math.round(zone.x)}, ${Math.round(zone.y)}, ${Math.round(zone.z)}` : '–' }),
+              );
+            }),
+          ),
+        );
+    return el('div', { className: 'stack' }, banner, table, el('p', { className: 'hint', text: t('publish.medianNote') }));
+  }
+
+  function stepItem(step, index, open) {
+    const mark = { done: '✓', repeat: '↻', pending: '○' }[step.state];
+    const who = step.auto ? t('publish.byApp') : t('publish.byYou');
+    const header = el('span', {}, el('span', { className: step.state === 'done' ? 'check-ok' : step.state === 'repeat' ? 'check-warn' : '', text: `${mark} `, attrs: { 'aria-hidden': 'true' } }), el('strong', { text: `${index + 1}. ${t(`publish.step.${step.id}`)}` }), ' · ', el('span', { className: 'hint', text: step.state === 'repeat' ? t('publish.repeat') : who }));
+    if (!open) return el('li', { className: 'publish-step' }, header);
+    const verse = step.warning === 'versePath'
+      ? el(
+          'div',
+          { className: 'warning stack', attrs: { role: 'note' } },
+          el('span', { text: t('publish.versePathWarning', { path: project.versePath || t('publish.versePathMissing') }) }),
+          el('label', { className: 'row' }, el('input', { attrs: { type: 'checkbox', ...(state.versePathOk ? { checked: '' } : {}) }, on: { change: (event) => { state.versePathOk = event.target.checked; render(); } } }), t('publish.versePathConfirm')),
+        )
+      : null;
+    const canMark = !step.auto && (step.warning !== 'versePath' || state.versePathOk);
+    const done = step.auto ? null : button(t('publish.markDone'), () => saveGuide(markStep(state.guide, step.id, true, state.fingerprint?.key ?? '', now())).then(render), 'btn-primary');
+    if (done) done.disabled = !canMark;
+    return el(
+      'li',
+      { className: 'publish-step publish-step--open', attrs: { 'aria-current': 'step' } },
+      header,
+      el('p', { text: t(`publish.stepText.${step.id}`) }),
+      verse,
+      el('div', { className: 'row' }, button(t('publish.openEpic'), () => deps.openUrl(step.link), 'btn-ghost'), done),
+    );
+  }
+
+  function guideSection() {
+    const states = stepStates(state.guide, state.fingerprint?.key ?? '');
+    const next = nextStep(states);
+    const approximate = state.fingerprint?.approximate ? el('p', { className: 'hint', text: t('publish.approximate') }) : null;
+    const done = !next ? el('p', { className: 'check-ok', text: t('publish.allDone') }) : null;
+    const undo = states.some((s) => s.state !== 'pending' && !s.auto) ? button(t('publish.resetGuide'), () => saveGuide(emptyGuide()).then(render), 'btn-ghost') : null;
+    return el('div', { className: 'stack' }, el('ol', { className: 'publish-steps' }, states.map((step, index) => stepItem(step, index, step === next))), done, approximate, el('p', { className: 'hint', text: t('publish.onlyYou') }), undo);
+  }
+
+  function render() {
+    node.replaceChildren(
+      el('h3', { text: t('publish.title') }),
+      el('p', { className: 'hint', text: t('publish.intro') }),
+      reviewSection(),
+      el('h4', { text: t('publish.memoryTitle') }),
+      memorySection(),
+      el('h4', { text: t('publish.profileTitle') }),
+      profileSection(),
+      el('h4', { text: t('publish.guideTitle') }),
+      guideSection(),
+    );
+  }
+
+  /** El reloj de la prueba: se para solo cuando la tarjeta sale de la vista. */
+  function tick() {
+    if (!node.isConnected && timer) {
+      clearInterval(timer);
+      timer = null;
+      return;
+    }
+    const clock = node.querySelector('.publish-timer');
+    if (clock && state.profiling) clock.textContent = t('publish.testRunning', { time: fmtTime(Math.floor((now() - state.profiling.startedAt) / 1000)) });
+  }
+
+  async function open() {
+    render();
+    const [guide, fingerprint, pending] = await Promise.all([deps.api.uefnPublishGuideLoad(project.path), deps.api.uefnPublishFingerprint(project.path), deps.api.uefnPublishProfilePending(project.path)]);
+    state.guide = sanitize(guide.ok ? guide.value : null);
+    state.fingerprint = fingerprint.ok ? fingerprint.value : null;
+    state.pending = pending.ok && pending.value === true;
+    render();
+    timer = setInterval(tick, 1000);
+    await Promise.all([runReview(), loadMeasures()]);
+  }
+
+  return { node, open, state, render };
+}

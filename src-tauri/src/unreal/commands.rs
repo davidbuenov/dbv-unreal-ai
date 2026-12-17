@@ -680,6 +680,26 @@ fn project_dir(project: &str) -> std::path::PathBuf {
     Path::new(project).parent().map(Path::to_path_buf).unwrap_or_default()
 }
 
+/// Informe de memoria para la vista: el último cálculo de UEFN, o `None` si no hay. Solo lee. @spec REQ-153
+#[tauri::command]
+pub async fn uefn_publish_memory_report(endpoint: Endpoint) -> Result<Option<super::uefn::measure::MemoryReport>, UnrealError> {
+    let url = endpoint.url();
+    blocking(move || super::uefn::measure::memory_report(&url).map_err(UnrealError::Protocol)).await
+}
+
+/// Lo medido por el Spatial Profiler para la vista, o `None` si no hay muestras. Solo lee. @spec REQ-153
+#[tauri::command]
+pub async fn uefn_publish_profile_report(endpoint: Endpoint) -> Result<Option<super::uefn::profiler::Profile>, UnrealError> {
+    let url = endpoint.url();
+    blocking(move || super::uefn::profiler::profile_report(&url).map_err(UnrealError::Protocol)).await
+}
+
+/// Si hay una prueba guiada sin terminar (la app se cerró a mitad): la vista ofrece terminarla. @spec REQ-153
+#[tauri::command]
+pub fn uefn_publish_profile_pending(project: String) -> bool {
+    super::uefn::profiler::saved_state(&project_dir(&project)).is_some()
+}
+
 /// Progreso guardado de la guía de publicación. @spec REQ-154
 #[tauri::command]
 pub fn uefn_publish_guide_load(project: String) -> Option<Value> {

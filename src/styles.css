@@ -179,6 +179,15 @@ label { display: grid; gap: 4px; font-size: 12px; font-weight: 500; color: var(-
 .check { display: grid; grid-template-columns: 20px 1fr; gap: 6px; align-items: start; }
 .check-ok { color: var(--status-ok); }
 .check-fail { color: var(--status-error); }
+.check-warn { color: var(--status-warn); }
+.check-off { color: var(--text-muted); }
+/* Preparar publicación (REQ-152..REQ-154): tabla del profiler y pasos de la guía. */
+.publish-panel h4 { margin: 12px 0 4px; }
+.publish-table { border-collapse: collapse; width: 100%; font-size: 12px; }
+.publish-table caption { text-align: left; color: var(--text-muted); padding-bottom: 4px; }
+.publish-table th, .publish-table td { border-bottom: 1px solid var(--border); padding: 4px 6px; text-align: left; }
+.publish-steps { padding-left: 0; list-style: none; display: grid; gap: 6px; margin: 4px 0; }
+.publish-step--open { border-left: 3px solid var(--accent); padding-left: 8px; }
 .check details { color: var(--text-muted); font-size: 12px; }
 .diff { background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px; max-height: 260px; overflow: auto; white-space: pre; margin: 6px 0 12px; }
 .diff-add { color: var(--status-ok); }

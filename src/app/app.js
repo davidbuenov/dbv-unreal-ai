@@ -214,7 +214,14 @@ export function start() {
   // Control de versiones (REQ-147): tarjeta en Proyecto y recordatorio antes de que trabaje un agente.
   const versioning = createVersioning({ api, getConnection: () => state.connection, toast, confirm, openModal, closeModal });
   const remindVersion = createVersionReminder({ versioning, confirm });
-  views.project = createProjectView($('#view-project'), { versioning, state, toast, confirm, openModal, closeModal, onMemoryChanged: () => projectMemory.refresh(), showView: (name) => show(name) });
+  // «Pedir a la IA» desde la vista de publicación (REQ-152): el texto queda en el cuadro, sin enviarse.
+  const askAi = (text) => {
+    if (!aiApp) return toast(t('publish.aiNotReady'), 'error');
+    show('chat');
+    aiApp.panel.returnToInput(text);
+    aiApp.focusInput();
+  };
+  views.project = createProjectView($('#view-project'), { versioning, state, toast, confirm, openModal, closeModal, askAi, onMemoryChanged: () => projectMemory.refresh(), showView: (name) => show(name) });
   /** Lo que se ve de un trabajo terminado: el modelo girando (o su miniatura) y el camino a la biblioteca (REQ-31). */
   async function renderJobResult(record, slot) {
     const listed = record.entryId ? await api.libraryList() : null;

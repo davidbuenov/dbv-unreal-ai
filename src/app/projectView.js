@@ -19,6 +19,7 @@ import { kimodoCard } from './kimodoCard.js';
 import { isDbvToolset } from '../unreal/unrealTools.js';
 import { shortVersion, versionMismatch } from '../unreal/engineVersion.js';
 import { uefnDiagnosticCard, uefnKitCard, uefnOpenCards, uefnSection, validKitName } from '../unreal/uefn.js';
+import { createPublishPanel } from '../unreal/publishView.js';
 
 const BACKUP_KEY = 'dbv-unreal-ai:lastBackup:';
 
@@ -122,6 +123,8 @@ export function createProjectView(host, deps) {
   let readiness = null;
   // Proyecto UEFN elegido (REQ-122): va aparte de `selected`, que es un `.uproject` con su diagnóstico de UE.
   let selectedUefn = null;
+  // Vista «Preparar publicación» abierta (REQ-152): se conserva entre repintados para no perder la revisión.
+  let publishing = null;
 
   async function connect(project, mcp) {
     const endpoint = { port: mcp.port, path: mcp.path };
@@ -231,6 +234,29 @@ export function createProjectView(host, deps) {
   /**
    * Diagnóstico de un proyecto UEFN y su conexión (REQ-123). El MCP de UEFN está en el puerto de la fila 5.
    */
+  /**
+   * Botón «Preparar publicación» o la vista ya abierta (REQ-152..REQ-154). Solo con este proyecto conectado: todo lo
+   * que mide va por el MCP de UEFN.
+   */
+  function publishEntry(project) {
+    const connection = deps.state.connection;
+    const connected = connection?.uefn && connection?.status === 'online' && sameProjectPath(connection.projectPath, project.path);
+    if (!connected) return null;
+    if (publishing && sameProjectPath(publishing.path, project.path)) {
+      return el('div', { className: 'stack' }, el('div', { className: 'row' }, button(t('publish.close'), () => { publishing = null; render(); }, 'btn-ghost')), publishing.panel.node);
+    }
+    const openPanel = async () => {
+      const panel = createPublishPanel(
+        { path: project.path, title: project.title, versePath: project.versePath },
+        { api, endpoint: () => deps.state.connection?.endpoint ?? null, toast: deps.toast, askAi: (text) => deps.askAi?.(text), openUrl: (url) => window.__TAURI__?.opener?.openUrl?.(url) },
+      );
+      publishing = { path: project.path, panel };
+      await render();
+      await panel.open();
+    };
+    return el('div', { className: 'row' }, button(t('publish.open'), openPanel, 'btn-primary'));
+  }
+
   async function uefnPanel(project, install) {
     const [rows, skillStatus] = await Promise.all([api.uefnDiagnostics(project.path), api.uefnSkillStatus(project.path)]);
     const skill = skillStatus.ok ? skillStatus.value : null;
@@ -416,7 +442,7 @@ export function createProjectView(host, deps) {
     const target = selected ?? uefnProject?.path ?? deps.state.connection?.projectPath;
     const details = [];
     const memory = target ? el('div', { className: 'stack' }, deps.versioning?.card(target), await memoryCard(target)) : null;
-    if (uefnProject) details.push(await uefnPanel(uefnProject, uefn.value.install), memory, await kitPanel(uefnProject));
+    if (uefnProject) details.push(await uefnPanel(uefnProject, uefn.value.install), publishEntry(uefnProject), memory, await kitPanel(uefnProject));
     else if (!selected || !readiness) details.push(memory);
     if (selected && readiness) {
       // Encima del diagnóstico: el agente vería el editor dos veces (REQ-52).
