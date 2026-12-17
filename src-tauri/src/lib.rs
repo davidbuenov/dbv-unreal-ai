@@ -404,6 +404,8 @@ pub fn run() {
             unreal::commands::uefn_publish_read_md,
             unreal::commands::uefn_publish_images_check,
             unreal::commands::uefn_publish_memory_report,
+            unreal::commands::uefn_show_object_available,
+            unreal::commands::uefn_show_object,
             unreal::commands::uefn_publish_profile_report,
             unreal::commands::uefn_publish_profile_pending,
             unreal::commands::uefn_publish_guide_save,

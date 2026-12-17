@@ -687,6 +687,20 @@ pub async fn uefn_publish_memory_report(endpoint: Endpoint) -> Result<Option<sup
     blocking(move || super::uefn::measure::memory_report(&url).map_err(UnrealError::Protocol)).await
 }
 
+/// ¿Puede esta versión de UEFN enseñar un actor o un asset en el editor (`ShowObject`, 44.10)? Solo lee. @spec REQ-160
+#[tauri::command]
+pub async fn uefn_show_object_available(endpoint: Endpoint) -> Result<bool, UnrealError> {
+    let url = endpoint.url();
+    blocking(move || Ok(super::uefn::show::available(&url))).await
+}
+
+/// «Enséñamelo»: encuadra un actor o muestra un asset en UEFN. Solo mueve la vista del editor. @spec REQ-160
+#[tauri::command]
+pub async fn uefn_show_object(endpoint: Endpoint, path: String) -> Result<String, UnrealError> {
+    let url = endpoint.url();
+    blocking(move || super::uefn::show::show(&url, &path).map_err(UnrealError::Protocol)).await
+}
+
 /// Lo medido por el Spatial Profiler para la vista, o `None` si no hay muestras. Solo lee. @spec REQ-153
 #[tauri::command]
 pub async fn uefn_publish_profile_report(endpoint: Endpoint) -> Result<Option<super::uefn::profiler::Profile>, UnrealError> {

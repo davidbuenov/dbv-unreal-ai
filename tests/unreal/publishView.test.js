@@ -169,3 +169,27 @@ describe('vista de publicación (REQ-152, REQ-153, REQ-154)', () => {
     expect(enabled.disabled).toBe(false);
   });
 });
+
+describe('«Enséñamelo» en la memoria (REQ-160)', () => {
+  const actor = { id: '/TestIsland/TestLevel.TestLevel:PersistentLevel.Device_Powerup_VisualEffect_V2_C_UAID_1', name: 'Island_VFX', bytes: 23 * MIB };
+  const memory = () => ok({ peakBytes: 82 * MIB, limitBytes: 300 * MIB, resultTime: 'x', byType: [{ id: 'Static Mesh', name: 'Static Mesh', bytes: 16 * MIB }], byActor: [actor] });
+
+  it('con ShowObject, cada actor lleva su botón y encuadra el actor por su ruta @spec REQ-160', async () => {
+    const api = fakeApi({ uefnPublishMemoryReport: vi.fn(async () => memory()), uefnShowObjectAvailable: vi.fn(async () => ok(true)), uefnShowObject: vi.fn(async () => ok('Shown')) });
+    const { panel, deps } = await mount(api);
+    const buttons = [...panel.node.querySelectorAll('button')].filter((b) => b.textContent === 'Enséñamelo');
+    // Solo los actores: un tipo de asset no se puede enseñar.
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0].getAttribute('aria-label')).toBe('Enseñar Island_VFX en UEFN');
+    buttons[0].click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(api.uefnShowObject).toHaveBeenCalledWith({ port: 8000, path: '/mcp' }, actor.id);
+    expect(deps.toast).toHaveBeenCalledWith('Island_VFX, en el viewport de UEFN.', 'info');
+  });
+
+  it('sin ShowObject (UEFN 44.00) el botón no aparece @spec REQ-160', async () => {
+    const api = fakeApi({ uefnPublishMemoryReport: vi.fn(async () => memory()), uefnShowObjectAvailable: vi.fn(async () => ok(false)), uefnShowObject: vi.fn() });
+    const { panel } = await mount(api);
+    expect([...panel.node.querySelectorAll('button')].some((b) => b.textContent === 'Enséñamelo')).toBe(false);
+  });
+});

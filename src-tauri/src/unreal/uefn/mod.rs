@@ -33,5 +33,6 @@ pub mod publish_images;
 pub mod recipes;
 pub mod server;
 pub mod session;
+pub mod show;
 pub mod toolsets;
 pub mod verse;

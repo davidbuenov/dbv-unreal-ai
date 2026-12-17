@@ -59,7 +59,7 @@ const fmtTime = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60)
 export function createPublishPanel(project, deps) {
   const now = deps.now ?? (() => Date.now());
   const node = el('section', { className: 'card stack publish-panel', attrs: { 'aria-label': t('publish.title') } });
-  const state = { page: undefined, credits: [], review: null, reviewing: false, size: 'idle', memory: undefined, profile: undefined, profiling: null, pending: false, guide: emptyGuide(), fingerprint: null, versePathOk: false };
+  const state = { page: undefined, credits: [], review: null, reviewing: false, size: 'idle', memory: undefined, profile: undefined, profiling: null, pending: false, guide: emptyGuide(), fingerprint: null, versePathOk: false, canShow: false };
   let timer = null;
   const images = createImagesSection(project, deps);
 
@@ -108,9 +108,11 @@ export function createPublishPanel(project, deps) {
   async function loadMeasures() {
     const target = endpoint();
     if (!target) return;
-    const [memory, profile] = await Promise.all([deps.api.uefnPublishMemoryReport(target), deps.api.uefnPublishProfileReport(target)]);
+    // «Enséñamelo» solo si esta versión de UEFN tiene ShowObject (44.10, REQ-160).
+    const [memory, profile, canShow] = await Promise.all([deps.api.uefnPublishMemoryReport(target), deps.api.uefnPublishProfileReport(target), deps.api.uefnShowObjectAvailable?.(target) ?? { ok: false }]);
     state.memory = memory.ok ? memory.value : null;
     state.profile = profile.ok ? profile.value : null;
+    state.canShow = canShow.ok && canShow.value === true;
     await autoMark();
     render();
   }
@@ -167,19 +169,30 @@ export function createPublishPanel(project, deps) {
     return el('div', { className: 'stack' }, el('h4', { text: t('publish.reviewTitle') }), body, actions, size);
   }
 
+  /** «Enséñamelo»: encuadra el actor en UEFN. Solo mueve la vista del editor. @spec REQ-160 */
+  function showButton(group) {
+    const show = button(t('publish.showMe'), async () => {
+      const shown = await deps.api.uefnShowObject(endpoint(), group.id);
+      deps.toast?.(shown.ok ? t('publish.shown', { name: group.name }) : shown.error.message, shown.ok ? 'info' : 'error');
+    }, 'btn-ghost');
+    show.setAttribute('aria-label', t('publish.showMeLabel', { name: group.name }));
+    return show;
+  }
+
   function memorySection() {
     if (state.memory === undefined) return el('p', { className: 'hint', text: t('publish.loading') });
     if (!state.memory) return el('p', { className: 'hint', text: t('publish.noMemory') });
     const m = state.memory;
     const bar = meter(m.peakBytes, m.limitBytes);
-    const top = (groups) => el('ul', {}, (groups ?? []).slice(0, 3).map((g) => el('li', { text: `${g.name} · ${Math.round(g.bytes / MIB)} MiB` })));
+    const top = (groups, showable = false) =>
+      el('ul', {}, (groups ?? []).slice(0, 3).map((g) => el('li', {}, el('span', { text: `${g.name} · ${Math.round(g.bytes / MIB)} MiB` }), showable && state.canShow && g.id ? showButton(g) : null)));
     return el(
       'div',
       { className: 'stack' },
       el('span', { text: bar.text }),
       el('div', { className: 'progress', attrs: { role: 'progressbar', 'aria-valuenow': String(bar.percent), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': bar.text } }, el('div', { attrs: { style: `width:${bar.percent}%` } })),
       el('span', { className: 'hint', text: t('publish.calculated', { date: m.resultTime }) }),
-      el('div', { className: 'row' }, el('div', {}, el('strong', { text: t('publish.byType') }), top(m.byType)), el('div', {}, el('strong', { text: t('publish.byActor') }), top(m.byActor))),
+      el('div', { className: 'row' }, el('div', {}, el('strong', { text: t('publish.byType') }), top(m.byType)), el('div', {}, el('strong', { text: t('publish.byActor') }), top(m.byActor, true))),
       el('p', { className: 'hint', text: t('publish.actorsOverlap') }),
       button(t('publish.askMemory'), () => deps.askAi(t('publish.askMemoryPrompt')), 'btn-ghost'),
     );

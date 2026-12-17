@@ -197,6 +197,7 @@ export const UEFN_TOOLSETS_GUIDE = [
   '- Scene Graph entities and prefabs: EntityEditor.SceneGraphEditorSubsystem (44) or ValkyrieToolset.EntityToolset and ValkyrieToolset.PrefabToolset (43).',
   '- Epic devices: CreativeDeviceTools.CreativeDeviceSubsystem (44; place a device with EditorToolset.LevelToolset AddToSceneFromAsset) or ValkyrieFortniteToolset.DeviceToolset (43; PlaceDevice).',
   '- Play-test sessions and GetVerseOutput: ValkyrieFortniteToolset.SessionToolset. Level: EditorToolset.LevelToolset. Import .glb/.fbx: EditorToolset.StaticMeshToolset.',
+  '- Show the user an actor or asset you talk about (UEFN 44.10): EditorToolset.EditorAppToolset ShowObject with object.refPath (an actor is framed in the viewport, an asset is shown in the Content Browser; it only moves the view). The actor groups of uefn_publish_memory carry that path. Output log: Engine.LogSubsystem (44.10) or ConsoleToolset.LogsToolset (44.00), with logCategory.',
 ].join('\n');
 
 /**
