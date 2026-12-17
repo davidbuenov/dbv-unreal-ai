@@ -310,7 +310,7 @@ Todos los recuentos se han recalculado (algunos de la v0.7.0 estaban mal).
 
 ## 16. Envío de la v0.10.0 (2026-12-17)
 
-**Paquete:** `src-tauri/target/msix/dbv-unreal-ai_0.10.0.0.msixbundle`, generado con `npm run tauri:windows:build`. Antes de subirlo, comprobar dentro del `.msix` la identidad `davidbuenov.DBVUnrealAI`, `Version="0.10.0.0"`, `x64`, las capacidades sin cambios (`runFullTrust`, `internetClient`), el alias `dbv-unreal-ai.exe` y el toolset de Python `0.9.0` (no cambia en esta versión).
+**Paquete:** `src-tauri/target/msix/dbv-unreal-ai_0.10.0.0.msixbundle` (10,6 MB, generado con `npm run tauri:windows:build` el 2026-12-17). Comprobado dentro del `.msix`: identidad `davidbuenov.DBVUnrealAI`, `Version="0.10.0.0"`, `x64`; capacidades sin cambios (`runFullTrust`, `internetClient`); alias `dbv-unreal-ai.exe`; toolset de Python `0.9.0` (no cambia en esta versión) y plugin C++ `0.6.1`.
 
 **Capacidades:** no hacen falta nuevas. Para publicar una isla, la app escribe solo en la carpeta `dbv-unreal-ai/publish/` del proyecto UEFN (ficha, progreso de la guía, tamaño guardado, estado previo del profiler e imágenes aprobadas) y abre al protocolo `asset` únicamente esa carpeta, para enseñar las imágenes. La prueba de rendimiento cambia, con permiso, qué mide el profiler de UEFN y lo restaura.
 
