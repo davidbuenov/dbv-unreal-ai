@@ -5,8 +5,6 @@
 // Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
 // =============================================================================
 //
-// @spec REQ-67
-//
 // Un agente puede retirar un modelo que la conexión tiene guardado, y la lista de su CLI puede traer modelos que su
 // servidor ACP rechaza (Antigravity, 2026-12-13: `agy models` da los Orchestrator y Claude; `agy_acp_server`, no).
 // Lo que vale es lo que el agente anuncia al abrir la sesión: se recuerda aquí para enseñarlo en Ajustes.

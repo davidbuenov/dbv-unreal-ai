@@ -5,8 +5,6 @@
 // Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
 // =============================================================================
 //
-// @spec REQ-150
-//
 // Una línea por tipo de acción, que se actualiza en vez de repetirse: «✓ Colocar objetos en el nivel · 13». Al desplegarla
 // salen las llamadas, con lo que tocaron y su error. Las consultas van en gris, los cambios destacan y los fallos se ven
 // sin desplegar nada. Cada tramo de trabajo entre dos textos de la IA tiene su bloque, para conservar el orden.

@@ -27,7 +27,7 @@
   - **En vivo con la isla del usuario en UEFN 44.10 (2026-12-17):** revisión, memoria, profiler, imágenes, «Enséñamelo» y la prueba guiada del profiler (17 095 muestras, restaurado).
   - **Falta para publicar:** [x] eval `publish-eval.mjs` con `qwen3:8b` (6/6 en tres pasadas, seguridad a 0); [x] `master` y tag `v0.10.0` subidos, CI y Release en verde, Release publicada como Latest (2026-12-17); [x] MSIX generado y comprobado; [ ] envío a Partner Center (§16), lo hace el usuario en Edge con la guía.
   - **Pendiente de probar:** imágenes aceptadas por el Creator Portal; REQ-146, REQ-147 y REQ-149..REQ-151 en la app con Antigravity, Claude Code y un modelo integrado; lector de pantalla real.
-  - **Llevar a `dbv-tauri-starter`:** los cambios de `src/ai/` de la 0.10.0 (cola de mensajes, `steer`, `workStatus.js`, `agentFailure.js`, `activityLog.js`, `blackboxDirect` y su título).
+  - [x] **Llevado a `dbv-tauri-starter` (2026-12-17, `template-v0.8.0`, sus RF-15..RF-18):** cola de mensajes, `steer`, `workStatus.js`, `agentFailure.js`, `activityLog.js`, `agentModels.js`, `isAgentQuestion`, `optionLabel`, `takeMessages`, `onStepStart` y el `aria-label` solo en botones de icono. Los cuatro módulos nuevos pasan a ser canónicos (aquí se les quitó el `@spec`; los tests de `tests/app/` siguen etiquetando REQ-67 y REQ-149..REQ-151). `sync-ai.mjs --check` OK: ya se puede volver a usar `--apply`. **No se llevó** (es de Unreal): la caja negra y `blackboxDirect`, recetas, Play, captura del viewport, «Deshacer turno», imágenes adjuntas y las extensiones de código de `files.rs`.
 * **Anterior (2026-12-13) — v0.9.0 publicada en GitHub (Latest) y en la Microsoft Store:**
   - **Hecho:** `/build` (S180..S192), `/test`, `/code-simplify` (0 críticos) y versión 0.9.0 en todos los ficheros, notas ES/EN, web, fichas y MSIX (`MICROSOFT_STORE.md` §15). Toolset de Python 0.9.0 (`Version` 11); plugin C++ sin cambios de código, recompilado con la 5.9.0 final.
   - **Publicada (2026-12-13):** `master` y tag `v0.9.0` subidos, CI en verde y Release como Latest.
@@ -56,7 +56,7 @@
     - [ ] Probar REQ-149, REQ-150 y REQ-151 en la app con Antigravity y con un modelo integrado.
     - [ ] Probar REQ-147: el punto de guardado en Git y el recordatorio antes de un agente.
     - [ ] Probar las tres cosas en la app con el proyecto UEFN y Antigravity; REQ-146, también con Claude Code y con un modelo integrado.
-    - [ ] Llevar a `dbv-tauri-starter` lo de `src/ai/`: `isAgentQuestion`, `optionLabel`, la cola de mensajes, `steer`, `takeMessages` y el `aria-label` de `chatPanel.js` solo en botones de icono. Hasta entonces, **no usar `sync-ai.mjs --apply` en esta app**: pisaría `acpSession.js` y sus tests.
+    - [x] Llevar a `dbv-tauri-starter` lo de `src/ai/`: `isAgentQuestion`, `optionLabel`, la cola de mensajes, `steer`, `takeMessages` y el `aria-label` de `chatPanel.js` solo en botones de icono. Hecho en `template-v0.8.0` (2026-12-17).
   - **v0.10.0 (decidido el 2026-12-17):** sale con todo lo de «Siguiente versión» de arriba **y la publicación de islas** (REQ-152..REQ-157): es la prueba de fuego, el usuario publicará con ella su isla. `/spec` cerrado el 2026-12-17 con REQ-157 (imágenes de la ficha); `/plan` escrito el 2026-12-17 en `implementation_plan.md` §24 (S193..S205, con REQ-158 de la caja negra en UEFN); aprobado el 2026-12-17. **S193 hecho** (fixtures en `tests/fixtures/unreal-mcp/uefn-44.00/`, README); captura de 3840×2160 comprobada. Siguiente: S205 (con el usuario), luego `/test`.
   - **Publicar islas de UEFN (§3.30, entra en la v0.10.0; falta `/plan`):**
     - [x] P-42: *Publishing Report* visto antes y después de subir (2026-12-15). Capturas en `docs/manual/images/uefn_*.png`, con el código tapado.
@@ -91,7 +91,7 @@
     - [x] Pasar `node scripts/sync-ai.mjs --check-all ..` desde el starter y traer el resto de ficheros comunes (temas, Markdown, guía, `dialogFocus.js`).
     - [ ] Probar con un lector de pantalla real (NVDA o Narrador). Hasta entonces, la web dice «revisada con WCAG 2.2 AA», no «cumple».
     - [ ] Actualizar `dbv-specs-ops` a la 3.4.0, que hace obligatoria la revisión de accesibilidad en `/test`.
-  - **Propuesto:** llevar al starter el `timeout` de `connectWizard.test.js`; archivar `task.md` (152 KB) y `memory.md` (123 KB).
+  - **Propuesto:** archivar `task.md` (152 KB) y `memory.md` (123 KB).
   - **Rama `feat/v0.9.0`**, un commit por rebanada, sin push. Todo sale en la 0.9.0 (no hay 0.8.1). Spec en §3.28 (REQ-138..REQ-145) y plan en `implementation_plan.md` §23 (S180..S192).
   - **S180 hecho en disco:** `dbv-specs-ops` 3.3.1. Nivel de comprobaciones: **Recomendado** (elegido por el usuario; hook y CI configurados). CHANGELOG movido a la raíz.
   - **S181 hecho:** temas (REQ-138). El e2e admite otro puerto con `E2E_PORT` si el 9333 está ocupado.

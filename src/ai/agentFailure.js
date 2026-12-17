@@ -5,8 +5,6 @@
 // Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
 // =============================================================================
 //
-// @spec REQ-149
-//
 // Antigravity escribe el fallo de su servicio («Request contains an invalid argument.») como el último mensaje del turno,
 // que para el protocolo acaba bien. Aquí se reconoce para explicarlo. Solo si el mensaje ES el error, entero y corto: una
 // respuesta que hable de un error no cuenta.

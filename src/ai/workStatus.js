@@ -5,9 +5,7 @@
 // Built with dbv-specs-ops · https://github.com/davidbuenov/dbv-specs-ops
 // =============================================================================
 //
-// @spec REQ-151
-//
-// Desde que se puede escribir con la IA trabajando (REQ-146), «Enviar» ya no dice si sigue en marcha. Esto lo dice siempre:
+// Desde que se puede escribir con la IA trabajando, «Enviar» ya no dice si sigue en marcha. Esto lo dice siempre:
 // girando mientras trabaja (con qué hace y desde cuándo no da señales), quieto si espera una respuesta de la persona, y
 // con la hora al acabar, para no tener que deducirlo del silencio.
 
