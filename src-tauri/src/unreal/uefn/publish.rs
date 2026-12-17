@@ -193,7 +193,8 @@ pub fn memory_check(results: &Value, last_change: Option<i64>) -> Check {
     result
 }
 
-/// Descarga y subida: el último tamaño pedido (`FetchProjectSizeStats`) frente a `FetchProjectLimits`. @spec REQ-152
+/// Descarga y subida: el último tamaño pedido (`FetchProjectSizeStats`) frente a `FetchProjectLimits`. Desde UEFN 44.10
+/// trae `sizeSource`: con `Staged` solo da lo que mandaría la próxima subida, sin descarga (REQ-160). @spec REQ-152, REQ-160
 pub fn size_check(limits: &Value, stats: Option<&Value>) -> Check {
     let how = "Ask for the project size in the publishing view (it can take minutes), then check again.";
     let Some(stats) = stats else {
@@ -208,12 +209,19 @@ pub fn size_check(limits: &Value, stats: Option<&Value>) -> Check {
     let limit = |k: &str| limits.get(k).and_then(Value::as_f64).unwrap_or(0.0);
     let (max_download, max_upload) = (limit("publishingDownloadSize"), limit("projectUploadSize"));
     let uploaded = stats.get("lastUploaded").and_then(Value::as_str).unwrap_or("");
-    let data = json!({ "downloadBytes": download, "uploadBytes": upload, "downloadLimit": max_download, "uploadLimit": max_upload, "lastUploaded": uploaded });
-    let values = format!("download {} of {}, upload {} of {} (last upload {uploaded})", mib(download), mib(max_download), mib(upload), mib(max_upload));
+    let source = stats.get("sizeSource").and_then(Value::as_str).unwrap_or("Uploaded");
+    let staged = source == "Staged";
+    let data = json!({ "downloadBytes": download, "uploadBytes": upload, "downloadLimit": max_download, "uploadLimit": max_upload, "lastUploaded": uploaded, "source": source });
+    let values = if staged {
+        format!("staged upload {} of {} (what the next upload would send; UEFN gives no download size for staged data)", mib(upload), mib(max_upload))
+    } else {
+        format!("download {} of {}, upload {} of {} (last upload {uploaded})", mib(download), mib(max_download), mib(upload), mib(max_upload))
+    };
+    let fix = "Remove or reduce the largest assets (the Project Size tab in UEFN lists them). To see what the next upload would send, set the source of the Project Size tab to Staged after launching a session (UEFN 44.10).";
     let result = if max_download <= 0.0 || max_upload <= 0.0 {
         check("size", Status::Unchecked, "UEFN gave no size limits", how, data)
-    } else if download > max_download || upload > max_upload {
-        check("size", Status::Blocks, format!("over the size limit: {values}"), "Remove or reduce the largest assets (the Project Size tab in UEFN lists them).", data)
+    } else if (!staged && download > max_download) || upload > max_upload {
+        check("size", Status::Blocks, format!("over the size limit: {values}"), fix, data)
     } else {
         check("size", Status::Ok, values, "", data)
     };
@@ -643,7 +651,27 @@ mod tests {
         assert_eq!(size_check(&limits, None).status, Status::Unchecked);
         let mut big = stats.clone();
         big["moduleSizes"][0]["downloadSizeBytes"] = json!(500.0 * MIB);
-        assert_eq!(size_check(&limits, Some(&big)).status, Status::Blocks);
+        let blocked = size_check(&limits, Some(&big));
+        assert_eq!(blocked.status, Status::Blocks);
+        assert!(blocked.fix.contains("Staged"), "{}", blocked.fix);
+    }
+
+    /// UEFN 44.10: con la fuente `Staged` solo hay subida (lo que mandaría la próxima). @spec REQ-160
+    #[test]
+    fn tamano_staged_solo_cuenta_la_subida() {
+        let limits = returned("call_tool.ValkyrieProjectSize.FetchProjectLimits.ok.response.json");
+        let mut staged = returned("call_tool.ValkyrieProjectSize.FetchProjectSizeStats.cached.response.json");
+        staged["sizeSource"] = json!("Staged");
+        staged["moduleSizes"][0]["downloadSizeBytes"] = json!(500.0 * MIB);
+        let ok = size_check(&limits, Some(&staged));
+        assert_eq!(ok.status, Status::Ok, "{}", ok.reason);
+        assert!(ok.reason.starts_with("staged upload") && !ok.reason.contains("download 500"), "{}", ok.reason);
+        assert_eq!(ok.data["source"], "Staged");
+        staged["moduleSizes"][0]["uploadSizeBytes"] = json!(5000.0 * MIB);
+        assert_eq!(size_check(&limits, Some(&staged)).status, Status::Blocks);
+        // Sin el campo (44.00), es lo subido.
+        let old = returned("call_tool.ValkyrieProjectSize.FetchProjectSizeStats.cached.response.json");
+        assert_eq!(size_check(&limits, Some(&old)).data["source"], "Uploaded");
     }
 
     #[test]
