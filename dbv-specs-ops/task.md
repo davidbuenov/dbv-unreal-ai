@@ -21,11 +21,11 @@
       - Soporte para ficheros binarios (`.uasset`) en `prepare.rs` sin errores UTF-8.
       - Corrección de firma en `setup_cloth_for_character` (`dest_folder`) e importación automática de mallas de tela en `pipeline.py`.
       - Plugin sincronizado a `D:\Programacion\Unreal\DBVMCPFirst\Plugins\DBVUnrealAI` y `Plugins\DBVUnrealAICpp`.
-* **RETOMAR AQUÍ PRIMERO (2026-12-17) — v0.10.0 lista para publicar, en `feat/v0.10.0`:**
+* **RETOMAR AQUÍ PRIMERO (2026-12-17) — v0.10.0 publicada en GitHub (Latest); falta la Microsoft Store:**
   - **Hecho:** `/build` (S193..S206 y REQ-160), `/test`, `/code-simplify` y `/ship` en disco: versión 0.10.0, CHANGELOG, notas ES/EN (`releases/v0.10.0*.md`), README, web, fichas de la Store, `MICROSOFT_STORE.md` §16 y manual en v0.10.0 (marcas «Posterior a» quitadas, PDF recompilado). El toolset de Python sigue en 0.9.0: no hace falta «Preparar».
   - **`/test` (2026-12-17):** 554 tests de Rust (20 en vivo aparte), 756 de Vitest, Python y lint en verde; los dos bancos e2e en verde. El banco de accesibilidad incluye ya «Preparar publicación» (axe en los 10 temas) y encontró un fallo real: «Conectar con UEFN» con un editor de UE conectado fundía las conexiones (arreglado, con test). Título del botón de caja negra en UEFN arreglado.
   - **En vivo con la isla del usuario en UEFN 44.10 (2026-12-17):** revisión, memoria, profiler, imágenes, «Enséñamelo» y la prueba guiada del profiler (17 095 muestras, restaurado).
-  - **Falta para publicar:** [x] eval `publish-eval.mjs` con `qwen3:8b` (6/6 en tres pasadas, seguridad a 0); [ ] push de la rama y `master`, tag `v0.10.0`, CI y Release como Latest; [ ] MSIX con `npm run tauri:windows:build` y envío a Partner Center (§16).
+  - **Falta para publicar:** [x] eval `publish-eval.mjs` con `qwen3:8b` (6/6 en tres pasadas, seguridad a 0); [x] `master` y tag `v0.10.0` subidos, CI y Release en verde, Release publicada como Latest (2026-12-17); [x] MSIX generado y comprobado; [ ] envío a Partner Center (§16), lo hace el usuario en Edge con la guía.
   - **Pendiente de probar:** imágenes aceptadas por el Creator Portal; REQ-146, REQ-147 y REQ-149..REQ-151 en la app con Antigravity, Claude Code y un modelo integrado; lector de pantalla real.
   - **Llevar a `dbv-tauri-starter`:** los cambios de `src/ai/` de la 0.10.0 (cola de mensajes, `steer`, `workStatus.js`, `agentFailure.js`, `activityLog.js`, `blackboxDirect` y su título).
 * **Anterior (2026-12-13) — v0.9.0 publicada en GitHub (Latest) y en la Microsoft Store:**
