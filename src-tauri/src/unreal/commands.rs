@@ -675,6 +675,33 @@ pub async fn uefn_publish_size(endpoint: Endpoint, project: String, refresh: boo
     blocking(move || super::uefn::publish::fetch_size(&url, Path::new(&project), refresh).map_err(UnrealError::Protocol)).await
 }
 
+/// Carpeta de un `.uefnproject`.
+fn project_dir(project: &str) -> std::path::PathBuf {
+    Path::new(project).parent().map(Path::to_path_buf).unwrap_or_default()
+}
+
+/// Progreso guardado de la guía de publicación. @spec REQ-154
+#[tauri::command]
+pub fn uefn_publish_guide_load(project: String) -> Option<Value> {
+    super::uefn::publish_guide::load(&project_dir(&project))
+}
+
+/// Guarda el progreso de la guía en su ruta fija. @spec REQ-154
+#[tauri::command]
+pub fn uefn_publish_guide_save(project: String, guide: Value) -> Result<(), UnrealError> {
+    super::uefn::publish_guide::save(&project_dir(&project), &guide).map_err(UnrealError::Protocol)
+}
+
+/// Huella del proyecto para saber si cambió tras marcar un paso. @spec REQ-154
+#[tauri::command]
+pub async fn uefn_publish_fingerprint(project: String) -> Result<super::uefn::publish_guide::Fingerprint, UnrealError> {
+    blocking(move || {
+        let git = crate::ai::detect::which("git");
+        Ok(super::uefn::publish_guide::fingerprint(&project_dir(&project), git.as_deref()))
+    })
+    .await
+}
+
 /// Versión fijada de UEFNKit y si ya está descargada. @spec REQ-131
 #[tauri::command]
 pub fn uefn_kit_info() -> Value {
