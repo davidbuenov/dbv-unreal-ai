@@ -193,7 +193,9 @@ describe('conocimiento de Verse para cualquier IA (REQ-125)', () => {
   it('el prompt lleva la regla de efectos, Scene Graph primero y BuildAll', () => {
     // @spec REQ-125
     const prompt = uefnPrompt({ projectName: 'DBVUnrealAITest', version: '43.12' });
-    expect(VERSE_RULES).toHaveLength(10);
+    expect(VERSE_RULES).toHaveLength(11);
+    // Lo nuevo de la 44.10 (REQ-160).
+    expect(VERSE_RULES[10]).toMatch(/<predicts>.*Timeline.*Experimental APIs block publishing/s);
     expect(prompt).toContain('<transacts><no_rollback>');
     expect(prompt).toContain('class<final_super>(component)');
     expect(prompt).toContain('BuildAll');
@@ -264,7 +266,7 @@ describe('conocimiento de Verse para cualquier IA (REQ-125)', () => {
 
   it('funciona aunque la skill no esté instalada: las reglas van en el prompt', () => {
     // @spec REQ-125
-    expect(uefnPrompt({}).split('\n').filter((line) => /^\d+\. /.test(line))).toHaveLength(10);
+    expect(uefnPrompt({}).split('\n').filter((line) => /^\d+\. /.test(line))).toHaveLength(VERSE_RULES.length);
   });
 
   it('las herramientas de Verse llaman a Rust y devuelven su texto', async () => {

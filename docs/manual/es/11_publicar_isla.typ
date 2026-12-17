@@ -224,7 +224,7 @@ Al enviar, la isla pasa por dos revisiones: la de los textos e imágenes, y la d
 ]
 
 === Actualizar una isla ya publicada
-El camino es el mismo, con una versión privada nueva. Si guardas datos de los jugadores con Verse, en esas clases solo puedes *añadir* campos compatibles: cambiar o quitar los que ya existen hace fallar la validación.
+El camino es el mismo, con una versión privada nueva. Si guardas datos de los jugadores con Verse, en esas clases solo puedes *añadir* campos compatibles: cambiar o quitar los que ya existen hace fallar la validación. #nuevo Desde la 44.10, si los datos guardados de un jugador no cargan, *ese jugador no puede entrar* en la partida: prueba la actualización en una versión privada con una partida que ya tenga datos guardados.
 
 == #nuevo Después de publicar
 
@@ -233,6 +233,7 @@ Publicar no es el final. Cuando la isla tenga jugadores:
 - *Arregla tu métrica más floja, no tu función favorita.* Mira en las estadísticas del Creator Portal qué falla más (que entren desde la miniatura, que se queden los primeros minutos, que vuelvan) y empieza por ahí antes de añadir cosas.
 - *Cambia una sola cosa cada vez* (la miniatura, el principio de la partida) y compara antes y después.
 - *Al actualizar*, recuerda la regla de los datos guardados con Verse del apartado anterior.
+- *Si rechazan una revisión*, el Creator Portal te deja valorar si la explicación te ha servido (desde la 44.10). Tu valoración no cambia la decisión.
 
 #evidencia[
   Los criterios de la miniatura y este apartado se apoyan en la guía *«Fix your weakest metric — not your favorite feature»* (_UEFN Creator Guide to Data Driven Game Development_), de *Nikola Adamovic* (\@celesticgames), con diseño de *Nikita Kulchitskiy* (\@truekit3d), Serbian Games Association y Epic Games. La app y su ayuda también se apoyan en ella para sus recomendaciones.

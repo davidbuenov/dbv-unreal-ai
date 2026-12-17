@@ -254,7 +254,8 @@ const TEXTS = {
       after: [
         'Mira qué métrica es la más floja (retención, partidas por jugador, clics en la miniatura) y arregla esa antes de añadir cosas.',
         'Cambia una sola cosa cada vez y compara antes y después.',
-        'Al actualizar, en las clases persistentes de Verse solo se pueden añadir campos compatibles.',
+        'Al actualizar, en las clases persistentes de Verse solo se pueden añadir campos compatibles. Desde la 44.10, si los datos guardados no cargan, el jugador no puede entrar: prueba la actualización con datos guardados en una versión privada.',
+        'Si rechazan una revisión, en el Creator Portal puedes valorar si la explicación te ha servido. No cambia la decisión.',
       ],
       credit: 'Los criterios de la miniatura y «Después de publicar» se apoyan en la guía «Fix your weakest metric — not your favorite feature» (UEFN Creator Guide to Data Driven Game Development), de Nikola Adamovic (@celesticgames), con diseño de Nikita Kulchitskiy (@truekit3d), Serbian Games Association y Epic Games.',
       manual: 'Todo el detalle, en el tema 11 del manual de usuario.',
@@ -378,7 +379,8 @@ const TEXTS = {
       after: [
         'Find your weakest metric (retention, plays per player, thumbnail clicks) and fix that one before adding features.',
         'Change one thing at a time and compare before and after.',
-        'When updating, persistent Verse classes only accept compatible new fields.',
+        'When updating, persistent Verse classes only accept compatible new fields. Since 44.10, if saved data fails to load the player cannot join: test the update with saved data in a private version.',
+        'If a review is rejected, you can rate in the Creator Portal whether the explanation helped. It does not change the decision.',
       ],
       credit: 'The thumbnail criteria and «After publishing» are based on the guide «Fix your weakest metric — not your favorite feature» (UEFN Creator Guide to Data Driven Game Development), by Nikola Adamovic (@celesticgames), designed by Nikita Kulchitskiy (@truekit3d), Serbian Games Association and Epic Games.',
       manual: 'All the details are in topic 11 of the user manual.',
@@ -502,7 +504,8 @@ const TEXTS = {
       after: [
         '找出最弱的指标（留存、每位玩家的游玩次数、缩略图点击），先修复它再添加功能。',
         '每次只改一处，并比较前后变化。',
-        '更新时，Verse 持久类只能添加兼容的字段。',
+        '更新时，Verse 持久类只能添加兼容的字段。自 44.10 起，若存档数据加载失败，玩家将无法加入：请先在私有版本中用已有存档测试更新。',
+        '如果审核被拒，你可以在 Creator Portal 中评价说明是否有帮助。这不会改变审核结果。',
       ],
       credit: '缩略图标准和“发布之后”参考了 Nikola Adamovic (@celesticgames) 的指南《Fix your weakest metric — not your favorite feature》(UEFN Creator Guide to Data Driven Game Development)，设计 Nikita Kulchitskiy (@truekit3d)，Serbian Games Association 与 Epic Games。',
       manual: '详细内容见用户手册第 11 章。',

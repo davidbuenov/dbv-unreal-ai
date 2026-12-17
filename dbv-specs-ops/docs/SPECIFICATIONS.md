@@ -1539,6 +1539,17 @@ No hay ninguna herramienta que abra o lea el *Publishing Report*, lance el cálc
   - **Sin copiar a mano:** la lista de herramientas sale de las definiciones del código (`tool_specs`), generada por un script, para que no se quede vieja.
   - *Aceptación:* `--input version=produccion` compila con el apéndice y las ediciones «usuario» y «formador» no lo incluyen. La lista coincide con las herramientas que expone la app (test que compara el número).
 
+### 3.33. Novedades de UEFN 44.10 [v0.10.0]
+
+*Por qué (pedido por el usuario el 2026-12-17, «mejoramos todo»):* la 44.10 salió el día de cerrar la v0.10.0 y trae cambios que tocan la publicación y lo que sabe la IA. Se revisan con el protocolo de actualización (`docs/UPDATE_PROTOCOL.md`).
+
+- [ ] **REQ-160 · La app al día con UEFN 44.10:**
+  - **Tamaño subido:** la herramienta de tamaño del proyecto añade la fuente *Staged* (lo que ocupó la última subida preparada). La revisión de publicación la enseña junto al tamaño calculado si UEFN la da. El límite de subida pasa de 2 GB a 4 GB: la app lo lee de UEFN, sin cifras fijas.
+  - **Enséñamelo:** con la herramienta `ShowObject` del MCP, la vista de publicación ofrece llevar al editor el actor o el asset que más memoria ocupa. La IA también puede usarla. Si la versión de UEFN no la tiene, el botón no aparece.
+  - **Lo que sabe la IA:** `<predicts>` y la API Timeline (experimental) en las reglas de Verse; los datos persistentes que no cargan impiden entrar al jugador (reglas de publicación, ayuda y manual); la valoración de la explicación de un rechazo en el Creator Portal; Scene Graph antes que los dispositivos (ya era así).
+  - **Profiler:** se vuelve a probar la elección de fuente, porque la 44.10 deja de guardar fuentes vacías y clientes desconectados.
+  - *Aceptación:* Vitest de las reglas nuevas y del botón «Enséñamelo» (sin `ShowObject`, no se ve); Rust del tamaño subido con la respuesta grabada en la 44.10; en vivo, foto y comparación del MCP 44.00 → 44.10 sin nada crítico sin arreglar.
+
 ## 🏗️ 4. Propuesta de Solución Técnica (Resumen)
 
 - **Enfoque:** aplicación Tauri v2 (Rust + Vanilla JS sin bundler) que parte del código de **dbv-tauri-starter** (que ya incluye el subsistema de IA genérico extraído de dbv-typst-editor: `src/ai/*`, `src-tauri/src/ai/*`). Sobre esa base se añaden cuatro módulos:
