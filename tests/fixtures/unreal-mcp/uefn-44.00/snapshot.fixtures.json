@@ -1,0 +1,2348 @@
+{
+ "branch": {
+  "com.epicgames.unrealengine/instance": {
+   "engineBranch": "//Fortnite/Release-44.00",
+   "engineChangelist": 61384392,
+   "engineDirectory": "C:/Program Files/Epic Games/Fortnite/Engine/",
+   "engineVersion": "6.0.0-61384392",
+   "instanceId": "00000000-0000-0000-0000-000000000000",
+   "processId": 1,
+   "projectDirectory": "C:/Program Files/Epic Games/Fortnite/FortniteGame/",
+   "projectFile": "C:/Program Files/Epic Games/Fortnite/FortniteGame/FortniteGame.uproject",
+   "projectName": "FortniteGame"
+  }
+ },
+ "failures": {},
+ "metaTools": [
+  "call_tool",
+  "describe_tools",
+  "describe_toolsets",
+  "list_toolsets"
+ ],
+ "partial": true,
+ "protocolVersion": "2025-06-18",
+ "recordedAt": "fixtures",
+ "server": {
+  "name": "unreal-mcp",
+  "title": "",
+  "version": "6.0.0-61384392"
+ },
+ "toolsetNames": [
+  "PCGEditor.PCGEditorSubsystem",
+  "EntityEditor.SceneGraphEditorSubsystem",
+  "RigMapperEditor.RigMapperAuthoringSubsystem",
+  "RigMapperEditor.RigMapperGraphService",
+  "RigMapperEditor.RigMapperDefinitionService",
+  "RigMapperEditor.RigMapperAssetService",
+  "UMGEditor.UMGDebuggerSubsystem",
+  "UMGEditor.WidgetBlueprintEditorSubsystem",
+  "WidgetFinder.WidgetFinderSubsystem",
+  "VerseTagsEditor.VerseTagsEditorSubsystem",
+  "SequencerScripting.MovieSceneConditionExtensions",
+  "SequencerScripting.MovieSceneEventTrackExtensions",
+  "SequencerScripting.MovieSceneFolderExtensions",
+  "SequencerScripting.MovieSceneTrackExtensions",
+  "SequencerScripting.MovieScenePropertyTrackExtensions",
+  "SequencerScripting.MovieSceneBindingTagExtensions",
+  "SequencerScripting.MovieSceneSectionExtensions",
+  "SequencerScripting.MovieSceneSectionEasingExtensions",
+  "SequencerScripting.MovieSceneSequenceExtensions",
+  "SequencerScripting.MovieSceneBindingExtensions",
+  "SequencerScripting.MovieSceneFloatVectorTrackExtensions",
+  "SequencerScripting.MovieSceneDoubleVectorTrackExtensions",
+  "SequencerScriptingEditor.SequencerToolsFunctionLibrary",
+  "ValkyrieEditor.ValkyrieRevisionControl",
+  "CreativeDeviceTools.CreativeDeviceSubsystem",
+  "MaterialCostTools.MaterialCostToolset",
+  "ToolsetRegistry.AgentSkillToolset",
+  "AIAssistantEditor.AIAssistantToolset",
+  "SolarisEditor.VerseSourceEditorSubsystem",
+  "DoodleEditor.DoodleScriptSubsystem",
+  "DataflowEditor.DataflowScriptingSubsystem",
+  "MeshPartitionEditor.MeshPartitionToolsetSubsystem",
+  "ValkyrieEditor.ValkyrieProjectManager",
+  "ValkyrieEditor.ValkyrieProject",
+  "ValkyrieEditor.ValkyrieProjectSize",
+  "CanvasToolset.CanvasToolset",
+  "CanvasToolset.CanvasCardToolset",
+  "ControlRigEditor.ControlRigSequencerEditorLibrary",
+  "OptimusScripting.DeformerGraphScriptingSubsystem",
+  "Forge.ForgeToolset",
+  "BYOKGenericProvider.BYOKAuthoringLibrary",
+  "LevelSequenceEditor.LevelSequenceEditorBlueprintLibrary",
+  "LevelSequenceEditor.LevelSequenceEditorSubsystem",
+  "CaptureManagerToolset.CaptureManagerIngestTools",
+  "CaptureManagerToolset.CaptureManagerInspectionTools",
+  "CaptureManagerToolset.CaptureManagerDeviceTools",
+  "ConsoleToolset.LogsToolset",
+  "EditorToolset.ActorToolset",
+  "EditorToolset.AssetToolset",
+  "EditorToolset.CurveAtlasToolset",
+  "EditorToolset.CurveTableToolset",
+  "EditorToolset.DataTableToolset",
+  "EditorToolset.EditorAppToolset",
+  "EditorToolset.LevelToolset",
+  "EditorToolset.MaterialInstanceToolset",
+  "EditorToolset.MaterialToolset",
+  "EditorToolset.ObjectToolset",
+  "EditorToolset.PrimitiveToolset",
+  "EditorToolset.SkeletalMeshToolset",
+  "EditorToolset.SoundWaveToolset",
+  "EditorToolset.StaticMeshToolset",
+  "EditorToolset.TextureToolset",
+  "MetaHumanAnimatorToolset.MetaHumanAnimatorPerformanceTools",
+  "MetaHumanAnimatorToolset.MetaHumanAnimatorIdentityTools",
+  "MetaHumanAnimatorToolset.MetaHumanAnimatorExportTools",
+  "MetaHumanDepthGeneratorToolset.MetaHumanDepthGeneratorTools",
+  "MetaSoundToolset.MetaSoundAuthoringToolset",
+  "MetaHumanCalibrationProcessingToolset.MetaHumanCalibrationTools",
+  "GameplayTagsToolset.GameplayTagsToolset",
+  "MVVMToolset.MVVMToolset",
+  "PhysicsToolsets.PhysicsAssetToolset",
+  "PCGToolset.PCGToolset",
+  "PCGToolset.PCGSpatialToolset",
+  "SemanticSearchToolset.SemanticSearchToolset",
+  "SemanticSearchToolset.RenderToolset",
+  "VerseFieldsToolset.VerseFieldsToolset",
+  "NiagaraToolsets.NiagaraToolset_Info",
+  "NiagaraToolsets.NiagaraToolset_Component",
+  "NiagaraToolsets.NiagaraToolset_System",
+  "NiagaraToolsets.NiagaraToolset_Assets",
+  "SceneCaptureToolset.SceneCaptureToolset",
+  "CrashDiagnosticsToolset.CrashDiagnosticsToolset",
+  "ValkyrieFortniteToolset.MemoryCalculationToolset",
+  "ValkyrieToolset.ValkyriePythonToolset",
+  "ValkyrieFortniteToolset.SessionToolset",
+  "ValkyrieFortniteToolset.PlaysetEditorSubsystem",
+  "InputToolset.InputToolset",
+  "EmporiumToolset.FabLibraryToolset",
+  "SpatialProfilerToolset.ProfilerToolset",
+  "InsightsToolset.InsightsTargetToolset",
+  "InsightsToolset.TimingProfilerToolset",
+  "InsightsToolset.MemorySnapshotToolset",
+  "WidgetStaticAnalysisToolset.WidgetStaticAnalysisToolset",
+  "WidgetAnimationToolset.WidgetAnimationToolset",
+  "FortGameplayToolset.FortPlayerToolset"
+ ],
+ "toolsets": {
+  "CreativeDeviceTools.CreativeDeviceSubsystem": {
+   "description": "AI-callable tools for UEFN Creative devices -- classic Blueprint and Verse creative_device. Browse the\nproject's placeable device catalog, add or remove event bindings between placed devices, and read or write a\nclassic device's user options. A device from the catalog is placed with LevelToolset.AddToSceneFromAsset, given the\nAssetPath or ContentBrowserPath that ListDeviceAssets reports.\nSet classic options here rather than through raw property writes, which can store values the Details panel shows as Invalid.\nA Verse creative_device keeps its editable settings on its Script sub-object, which the generic object tools reach:\nObjectToolset.GetProperties(device, [\"Script\"]) gives that object's path to list, get or set the settings on, and\nObjectToolset.SetProperties(device, {\"Script\": {...}}) sets them through the device. A setting's declared bounds are\nenforced on write. A Script that reads back null means the project's Verse is not built; build it rather than create\na Script object.",
+   "tools": {
+    "AddEventBinding": {
+     "access": "write",
+     "description": "Bind a source device's event to a target device's function so the event triggers it (idempotent --\nre-binding the same pair is a no-op).",
+     "params": {
+      "sourceDevicePath": "object",
+      "sourceEvent": "string",
+      "targetDevicePath": "object",
+      "targetFunction": "string"
+     },
+     "required": [
+      "sourceDevicePath",
+      "sourceEvent",
+      "targetDevicePath",
+      "targetFunction"
+     ],
+     "returns": []
+    },
+    "GetBindingOptions": {
+     "access": "read",
+     "description": "Get the source events and target functions a device exposes for binding.",
+     "params": {
+      "devicePath": "object"
+     },
+     "required": [
+      "devicePath"
+     ],
+     "returns": [
+      "sourceEvents",
+      "targetFunctions"
+     ]
+    },
+    "GetClassicDeviceOptionValues": {
+     "access": "read",
+     "description": "List the values one user option of a placed classic device accepts, for an option whose values\nListClassicDeviceOptions left out because there are too many.",
+     "params": {
+      "devicePath": "object",
+      "labelFilter": "string",
+      "optionName": "string"
+     },
+     "required": [
+      "devicePath",
+      "optionName"
+     ],
+     "returns": []
+    },
+    "ListClassicDeviceOptions": {
+     "access": "read",
+     "description": "List a placed classic (Blueprint) device's user options (the settings its Details panel exposes)\nwith the values each one accepts. Options the panel always hides are not listed; options the device's\nother settings hide or disable are listed with bIsActive false. Event options are not listed either.\nBind those with AddEventBinding. A creator-facing term can span two options (e.g. \"Score to End\" is\nStatToEnd set to Score plus StatValueToEnd); filter on the word they share to see both.",
+     "params": {
+      "categoryFilter": "string",
+      "devicePath": "object",
+      "nameFilter": "string"
+     },
+     "required": [
+      "devicePath"
+     ],
+     "returns": []
+    },
+    "ListDeviceAssets": {
+     "access": "read",
+     "description": "List the project's placeable Creative devices -- classic (Blueprint) and Verse (creative_device).\nRaises while the asset registry is still discovering assets (right after the editor opens); retry once it finishes.",
+     "params": {
+      "nameFilter": "string"
+     },
+     "required": [],
+     "returns": []
+    },
+    "ListEventBindings": {
+     "access": "read",
+     "description": "List the event bindings currently wired into a device's target functions.",
+     "params": {
+      "devicePath": "object"
+     },
+     "required": [
+      "devicePath"
+     ],
+     "returns": []
+    },
+    "RemoveEventBinding": {
+     "access": "write",
+     "description": "Remove an event binding from a source device's event to a target device's function. Also removes a binding whose\nsource device has since been deleted.",
+     "params": {
+      "sourceDevicePath": "object",
+      "sourceEvent": "string",
+      "targetDevicePath": "object",
+      "targetFunction": "string"
+     },
+     "required": [
+      "sourceDevicePath",
+      "sourceEvent",
+      "targetDevicePath",
+      "targetFunction"
+     ],
+     "returns": []
+    },
+    "SetClassicDeviceOption": {
+     "access": "write",
+     "description": "Set one user option on a placed classic device, rejecting any value the option does not accept\nand any option that is not active. A creator-facing term can need two options set (see ListClassicDeviceOptions).",
+     "params": {
+      "devicePath": "object",
+      "optionName": "string",
+      "value": "string"
+     },
+     "required": [
+      "devicePath",
+      "optionName",
+      "value"
+     ],
+     "returns": []
+    }
+   },
+   "version": "1.0"
+  },
+  "EditorToolset.AssetToolset": {
+   "description": "Generic, type-agnostic operations on project assets: finding and loading them; managing the\nasset and folder lifecycle; inspecting class, tags, metadata, and dependencies; and running\ncontent validation.",
+   "tools": {
+    "AddUserAssetTags": {
+     "access": "write",
+     "description": "Adds the given User Asset Tags to an asset.\n\nPass tag names without the UAT. prefix; the prefix is added internally.",
+     "params": {
+      "assetPath": "string",
+      "tags": "array"
+     },
+     "required": [
+      "assetPath",
+      "tags"
+     ],
+     "returns": []
+    },
+    "CreateFolder": {
+     "access": "write",
+     "description": "Creates a folder at the specified path.",
+     "params": {
+      "path": "string"
+     },
+     "required": [
+      "path"
+     ],
+     "returns": []
+    },
+    "Delete": {
+     "access": "write",
+     "description": "Deletes an asset or folder.",
+     "params": {
+      "path": "string"
+     },
+     "required": [
+      "path"
+     ],
+     "returns": []
+    },
+    "Duplicate": {
+     "access": "write",
+     "description": "Makes a copy of a folder or asset.",
+     "params": {
+      "newPath": "string",
+      "path": "string"
+     },
+     "required": [
+      "newPath",
+      "path"
+     ],
+     "returns": []
+    },
+    "Exists": {
+     "access": "read",
+     "description": "Determines if a folder or asset exists.",
+     "params": {
+      "path": "string"
+     },
+     "required": [
+      "path"
+     ],
+     "returns": []
+    },
+    "FindAssets": {
+     "access": "read",
+     "description": "Searches the project for assets that match specific criteria. Only considers assets saved\nto disk; an asset that only exists in memory (e.g. newly created, not yet saved) is not\nfound.",
+     "params": {
+      "filter": "object"
+     },
+     "required": [],
+     "returns": []
+    },
+    "FixUpRedirectors": {
+     "access": "write",
+     "description": "Fixes up object redirectors at or under a path, rewiring the assets that reference them to\npoint at each redirector's target. A folder also fixes up every other redirector under it,\nincluding ones a rename did not create - pass the specific asset path instead when only\ncleaning up after a move or rename.",
+     "params": {
+      "bDeleteRedirectors": "boolean",
+      "path": "string"
+     },
+     "required": [
+      "path"
+     ],
+     "returns": []
+    },
+    "GetAssetClass": {
+     "access": "read",
+     "description": "Gets the class of an asset.",
+     "params": {
+      "assetPath": "string"
+     },
+     "required": [
+      "assetPath"
+     ],
+     "returns": []
+    },
+    "GetAssetContentRoots": {
+     "access": "read",
+     "description": "Returns the known content-browser roots in the current project.",
+     "params": {
+      "bWritable": "boolean",
+      "contains": "string"
+     },
+     "required": [],
+     "returns": []
+    },
+    "GetAssetTags": {
+     "access": "read",
+     "description": "Gets the asset registry tags for an asset.",
+     "params": {
+      "assetPath": "string"
+     },
+     "required": [
+      "assetPath"
+     ],
+     "returns": []
+    },
+    "GetDependencies": {
+     "access": "read",
+     "description": "Lists assets that the specified asset depends on.",
+     "params": {
+      "assetPath": "string"
+     },
+     "required": [
+      "assetPath"
+     ],
+     "returns": []
+    },
+    "GetMetadataTags": {
+     "access": "read",
+     "description": "Gets the metadata tags for an asset.",
+     "params": {
+      "assetPath": "string"
+     },
+     "required": [
+      "assetPath"
+     ],
+     "returns": []
+    },
+    "GetReferencers": {
+     "access": "read",
+     "description": "Lists assets that reference the specified asset.",
+     "params": {
+      "assetPath": "string"
+     },
+     "required": [
+      "assetPath"
+     ],
+     "returns": []
+    },
+    "GetUserAssetTags": {
+     "access": "read",
+     "description": "Gets the User Asset Tags on an asset.\n\nUser Asset Tags are user-authored labels stored in the asset's package metadata. They are\nsurfaced by the Manage Tags editor and the Tagged Asset Browser, and are distinct from asset\nregistry tags and metadata tags.",
+     "params": {
+      "assetPath": "string"
+     },
+     "required": [
+      "assetPath"
+     ],
+     "returns": []
+    },
+    "GetVirtualPaths": {
+     "access": "read",
+     "description": "Converts internal asset/folder paths to their Content Browser virtual path.\n\nIn most projects this is the same as the input. In UEFN/Valkyrie projects it can differ\n(e.g. an engine plugin's content grouped under a friendly display path) -- use this only to\npresent a path to the user in conversation. The result may not be a valid input to other\ntools; pass the original path (e.g. from FindAssets) to other tools instead.",
+     "params": {
+      "paths": "array"
+     },
+     "required": [
+      "paths"
+     ],
+     "returns": []
+    },
+    "IsDirty": {
+     "access": "read",
+     "description": "Checks whether an asset has unsaved changes.",
+     "params": {
+      "assetPath": "string"
+     },
+     "required": [
+      "assetPath"
+     ],
+     "returns": []
+    },
+    "ListFolders": {
+     "access": "read",
+     "description": "Lists the folders contained within a folder.",
+     "params": {
+      "bRecursive": "boolean",
+      "rootPath": "string"
+     },
+     "required": [
+      "rootPath"
+     ],
+     "returns": []
+    },
+    "LoadAsset": {
+     "access": "read",
+     "description": "Loads an asset from the project.",
+     "params": {
+      "assetPath": "string"
+     },
+     "required": [
+      "assetPath"
+     ],
+     "returns": [
+      "refPath"
+     ]
+    },
+    "Move": {
+     "access": "write",
+     "description": "Moves or renames an asset or folder.",
+     "params": {
+      "newPath": "string",
+      "path": "string"
+     },
+     "required": [
+      "newPath",
+      "path"
+     ],
+     "returns": []
+    },
+    "ReloadAsset": {
+     "access": "write",
+     "description": "Reloads an asset from disk, discarding any unsaved in-memory changes.",
+     "params": {
+      "assetPath": "string"
+     },
+     "required": [
+      "assetPath"
+     ],
+     "returns": [
+      "refPath"
+     ]
+    },
+    "RemoveUserAssetTags": {
+     "access": "write",
+     "description": "Removes the given User Asset Tags from an asset.\n\nPass tag names without the UAT. prefix.",
+     "params": {
+      "assetPath": "string",
+      "tags": "array"
+     },
+     "required": [
+      "assetPath",
+      "tags"
+     ],
+     "returns": []
+    },
+    "SaveAsset": {
+     "access": "write",
+     "description": "Saves an asset to disk.",
+     "params": {
+      "assetPath": "string"
+     },
+     "required": [
+      "assetPath"
+     ],
+     "returns": []
+    },
+    "UpdateMetadataTags": {
+     "access": "write",
+     "description": "Sets or removes metadata tags on an asset.",
+     "params": {
+      "assetPath": "string",
+      "removeTags": "array",
+      "setTags": "array"
+     },
+     "required": [
+      "assetPath"
+     ],
+     "returns": []
+    },
+    "ValidateAssets": {
+     "access": "read",
+     "description": "Validates the given assets and returns the errors and warnings found.",
+     "params": {
+      "assetPaths": "array"
+     },
+     "required": [
+      "assetPaths"
+     ],
+     "returns": [
+      "bAssetLimitReached",
+      "errors",
+      "numChecked",
+      "numInvalid",
+      "numSkipped",
+      "numValid",
+      "numWarnings",
+      "warnings"
+     ]
+    }
+   },
+   "version": "1.0"
+  },
+  "EntityEditor.SceneGraphEditorSubsystem": {
+   "description": "Editor subsystem that inspects and edits the Verse Scene Graph, both placed in the editor world and inside prefab assets.\n\nEvery tool takes handles. They come from ListEntities or DescribeWorld with MaxEntities 0 for what is placed in the level,\nfrom ListPrefabs and GetPrefab for prefab assets, and from the class lists for what can be created.\n\nA result that can miss part of its scope lists what it could not inspect in CoverageGaps; what a cap dropped shows in its counts.\n\nGiven entities from a prefab asset's contents, the entity tools edit the prefab rather than a placed hierarchy.\nThose edits reach placed instances only once ApplyPrefabEdits recompiles the prefab.\n\nTo show a mesh, attach the component class Verse generates for that mesh asset, not the bare mesh_component, which has no mesh.\nThat class is named after the asset (e.g. SM_Chair), so ListComponentClasses finds it by the asset's name.",
+   "tools": {
+    "AddComponent": {
+     "access": "write",
+     "description": "Attach a component to a Verse entity.",
+     "params": {
+      "componentClass": "object",
+      "entity": "object"
+     },
+     "required": [
+      "componentClass",
+      "entity"
+     ],
+     "returns": [
+      "component",
+      "componentClass",
+      "componentName"
+     ]
+    },
+    "ApplyPrefabEdits": {
+     "access": "write",
+     "description": "Recompile a prefab so that edits to its contents reach its already-placed instances.\nNot undoable, and does not save the asset.",
+     "params": {
+      "prefab": "object"
+     },
+     "required": [
+      "prefab"
+     ],
+     "returns": []
+    },
+    "BreakPrefabInstance": {
+     "access": "write",
+     "description": "Detach a placed prefab instance from its prefab, leaving a plain entity with the same contents.\nLater edits to the prefab no longer reach it.",
+     "params": {
+      "entity": "object"
+     },
+     "required": [
+      "entity"
+     ],
+     "returns": [
+      "displayName",
+      "entity",
+      "entityClass"
+     ]
+    },
+    "CreateEntity": {
+     "access": "write",
+     "description": "Create a Verse entity in the current editor scene.",
+     "params": {
+      "entityClass": "object",
+      "name": "string",
+      "parentEntity": "object",
+      "transform": "object"
+     },
+     "required": [
+      "entityClass",
+      "transform"
+     ],
+     "returns": [
+      "displayName",
+      "entity",
+      "entityClass"
+     ]
+    },
+    "CreatePrefab": {
+     "access": "write",
+     "description": "Create an empty Verse prefab asset.",
+     "params": {
+      "assetName": "string",
+      "folderPath": "string",
+      "parentClass": "object"
+     },
+     "required": [
+      "assetName",
+      "folderPath"
+     ],
+     "returns": [
+      "generatedClass",
+      "name",
+      "parentClass",
+      "prefab",
+      "rootEntity"
+     ]
+    },
+    "CreatePrefabFromEntities": {
+     "access": "write",
+     "description": "Create a Verse prefab asset out of entities already placed in the scene. The entities move into\nthe prefab and are replaced in the scene by an instance of it.",
+     "params": {
+      "assetName": "string",
+      "entities": "array",
+      "folderPath": "string"
+     },
+     "required": [
+      "assetName",
+      "entities",
+      "folderPath"
+     ],
+     "returns": [
+      "instance",
+      "prefab"
+     ]
+    },
+    "DeleteEntity": {
+     "access": "write",
+     "description": "Delete a Verse entity from the current editor scene. Also destroys its child entities and components.",
+     "params": {
+      "entity": "object"
+     },
+     "required": [
+      "entity"
+     ],
+     "returns": []
+    },
+    "DescribeArchetypeChain": {
+     "access": "read",
+     "description": "Follows one loaded object's archetype chain: the object, the template it was instanced from, that template's\narchetype, and so on to a class default object. Object inheritance, not the class hierarchy. Inspecting loads\nnothing, changes nothing and leaves override tracking as it is.",
+     "params": {
+      "bIncludeOverrides": "boolean",
+      "bIncludeProperties": "boolean",
+      "maxChainDepth": "integer",
+      "object": "object"
+     },
+     "required": [
+      "object"
+     ],
+     "returns": [
+      "bTruncated",
+      "coverageGaps",
+      "numEntitiesVisited",
+      "numIncompleteChains",
+      "objects",
+      "sources"
+     ]
+    },
+    "DescribeArchetypeGraph": {
+     "access": "read",
+     "description": "The archetype chains of every entity under a root, and of their components and owned subobjects when asked, with\neach template and class default object listed once however many chains reach it. Which placed entities share a\ntemplate, and which templates a prefab's contents inherit from, is read off the shared records.",
+     "params": {
+      "bIncludeComponents": "boolean",
+      "bIncludeOverrides": "boolean",
+      "bIncludeProperties": "boolean",
+      "bIncludeSubobjects": "boolean",
+      "maxChainDepth": "integer",
+      "maxEntities": "integer",
+      "maxObjects": "integer",
+      "rootEntity": "object"
+     },
+     "required": [],
+     "returns": [
+      "bTruncated",
+      "coverageGaps",
+      "numEntitiesVisited",
+      "numIncompleteChains",
+      "objects",
+      "sources"
+     ]
+    },
+    "DescribePrefab": {
+     "access": "read",
+     "description": "Describes a prefab asset: its inheritance chain, its entity tree with each entity's origin (authored here,\ninherited from a base prefab, or part of a nested prefab instance), the components on each entity, and the\nproperty overrides recorded against the archetypes.",
+     "params": {
+      "bDescendIntoNestedInstances": "boolean",
+      "bIncludeOverrides": "boolean",
+      "bIncludeProperties": "boolean",
+      "bIncludeSubobjects": "boolean",
+      "maxDepth": "integer",
+      "maxEntities": "integer",
+      "prefab": "object"
+     },
+     "required": [
+      "prefab"
+     ],
+     "returns": [
+      "accessSpecifier",
+      "bIsConcrete",
+      "bIsSimulationPrefab",
+      "bTruncated",
+      "bVerseAccessAuthored",
+      "bVerseDataFromLastSave",
+      "constructAccess",
+      "coverageGaps",
+      "entities",
+      "findings",
+      "numAuthoredHere",
+      "numEntitiesExpanded",
+      "numEntitiesInExternalPackages",
+      "numEntitiesReturned",
+      "numInheritedFromBase",
+      "numNestedPrefabInstanceRoots",
+      "numObjectsTotal",
+      "numOverriddenProperties",
+      "numWarnings",
+      "objectClassCounts",
+      "packageName",
+      "parentChain",
+      "prefab",
+      "readAccess",
+      "verseClassStub",
+      "versePath"
+     ]
+    },
+    "DescribePrefabPackingContext": {
+     "access": "read",
+     "description": "What depends on a prefab, as evidence for how to pack it: the prefabs deriving from it and the packages referencing\nit, read from the asset registry without loading them, and the entities placed in the loaded levels that are\ninstances of it or of a derived prefab, with their root override counts. States no verdict.",
+     "params": {
+      "maxResults": "integer",
+      "prefab": "object"
+     },
+     "required": [
+      "prefab"
+     ],
+     "returns": [
+      "accessSpecifier",
+      "coverageGaps",
+      "dependencyPackages",
+      "derivedPrefabs",
+      "loadedPlacements",
+      "numDependencyPackages",
+      "numDerivedPrefabs",
+      "numInferredGeneratedClassPaths",
+      "numLoadedPlacements",
+      "numPrefabsMissingParentTags",
+      "numReferencerPackages",
+      "package",
+      "prefab",
+      "referencerPackages"
+     ]
+    },
+    "DescribeWorld": {
+     "access": "read",
+     "description": "Walks the entities placed in the loaded levels, in the same entity encoding DescribePrefab uses. With overrides\nincluded, every entity's Overrides are the deltas the level records against the prefab archetype -- the per-instance\nchanges a prefab description cannot see.",
+     "params": {
+      "bDescendIntoNestedInstances": "boolean",
+      "bIncludeOverrides": "boolean",
+      "bIncludeProperties": "boolean",
+      "bIncludeSubobjects": "boolean",
+      "maxDepth": "integer",
+      "maxEntities": "integer",
+      "rootEntity": "object"
+     },
+     "required": [],
+     "returns": [
+      "bTruncated",
+      "coverageGaps",
+      "entities",
+      "levels",
+      "numAuthoredInLevel",
+      "numDistinctPrefabs",
+      "numEntitiesExpanded",
+      "numEntitiesInExternalPackages",
+      "numEntitiesReturned",
+      "numObjectsTotal",
+      "numOverriddenProperties",
+      "numPrefabInstanceRoots",
+      "objectClassCounts"
+     ]
+    },
+    "GetComponents": {
+     "access": "read",
+     "description": "List the components attached to a Verse entity.",
+     "params": {
+      "entity": "object"
+     },
+     "required": [
+      "entity"
+     ],
+     "returns": []
+    },
+    "GetEntityBounds": {
+     "access": "read",
+     "description": "Get the axis-aligned bounds of a Verse entity from every component of it that reports bounds, and from its descendants' when asked.",
+     "params": {
+      "bIncludeDescendants": "boolean",
+      "bIncludeTransformLocations": "boolean",
+      "entity": "object"
+     },
+     "required": [
+      "entity"
+     ],
+     "returns": [
+      "bHasBounds",
+      "center",
+      "extent",
+      "max",
+      "min"
+     ]
+    },
+    "GetEntityTransform": {
+     "access": "read",
+     "description": "Get a Verse entity's world transform.",
+     "params": {
+      "entity": "object"
+     },
+     "required": [
+      "entity"
+     ],
+     "returns": [
+      "rotation",
+      "scale3D",
+      "translation"
+     ]
+    },
+    "GetPrefab": {
+     "access": "read",
+     "description": "Read a prefab asset's handles, to edit its contents or place an instance of it.",
+     "params": {
+      "prefab": "object"
+     },
+     "required": [
+      "prefab"
+     ],
+     "returns": [
+      "generatedClass",
+      "name",
+      "parentClass",
+      "prefab",
+      "rootEntity"
+     ]
+    },
+    "GetPrefabForEntity": {
+     "access": "read",
+     "description": "Find the prefab an entity comes from. The entity can be a placed instance, an entity inherited\nfrom one, or part of a prefab's own contents. Nested prefabs resolve to the innermost one.",
+     "params": {
+      "entity": "object"
+     },
+     "required": [
+      "entity"
+     ],
+     "returns": [
+      "generatedClass",
+      "name",
+      "parentClass",
+      "prefab",
+      "rootEntity"
+     ]
+    },
+    "GetPrefabOverrides": {
+     "access": "read",
+     "description": "List a placed prefab instance's local changes: what differs between it and its prefab, as the details panel\nshows them. A change recorded on an outer prefab rather than on the instance itself is not reported, and\nneither is serialization bookkeeping (SubObjectsShadowing, Externalized). An entry names the changed property\nitself, a struct member by its own name rather than a dot path, and its DisplayName and TopLevel* fields describe\nthat property. The instance root's own transform is not a change, as the panel does not show it as one.",
+     "params": {
+      "entity": "object",
+      "maxResults": "integer"
+     },
+     "required": [
+      "entity"
+     ],
+     "returns": [
+      "numOverrides",
+      "overrides"
+     ]
+    },
+    "ListComponentClasses": {
+     "access": "read",
+     "description": "List the concrete Verse component classes that can be attached (verse::component subclasses),\noptionally filtered. Covers loaded classes (including a just-built, unsaved Verse class) and\nunloaded prefab classes. Loaded classes the editor does not offer are omitted.",
+     "params": {
+      "maxResults": "integer",
+      "nameFilter": "string"
+     },
+     "required": [],
+     "returns": [
+      "classes",
+      "coverageGaps",
+      "numMatchingClasses"
+     ]
+    },
+    "ListEntities": {
+     "access": "read",
+     "description": "List Verse entities in the current editor scene, optionally scoped and filtered.",
+     "params": {
+      "bRecursive": "boolean",
+      "instanceOfPrefabFilter": "object",
+      "maxResults": "integer",
+      "nameFilter": "string",
+      "rootEntity": "object"
+     },
+     "required": [],
+     "returns": [
+      "coverageGaps",
+      "entities",
+      "numMatchingEntities"
+     ]
+    },
+    "ListEntityClasses": {
+     "access": "read",
+     "description": "List the concrete Verse entity classes that can be instantiated (verse::entity subclasses),\noptionally filtered. Covers loaded classes (including a just-built, unsaved Verse class), unloaded\nprefab classes, and verse::entity itself. Loaded classes the editor does not offer are omitted.",
+     "params": {
+      "maxResults": "integer",
+      "nameFilter": "string"
+     },
+     "required": [],
+     "returns": [
+      "classes",
+      "coverageGaps",
+      "numMatchingClasses"
+     ]
+    },
+    "ListPrefabs": {
+     "access": "read",
+     "description": "Lists entity prefab assets known to the asset registry, without loading them.",
+     "params": {
+      "maxResults": "integer",
+      "nameFilter": "string"
+     },
+     "required": [],
+     "returns": [
+      "coverageGaps",
+      "numMatchingPrefabs",
+      "prefabs"
+     ]
+    },
+    "RemoveComponent": {
+     "access": "write",
+     "description": "Remove a component from a Verse entity.",
+     "params": {
+      "componentClass": "object",
+      "entity": "object"
+     },
+     "required": [
+      "componentClass",
+      "entity"
+     ],
+     "returns": []
+    },
+    "RenameEntity": {
+     "access": "write",
+     "description": "Rename a Verse entity, changing the label the outliner shows.",
+     "params": {
+      "entity": "object",
+      "newName": "string"
+     },
+     "required": [
+      "entity",
+      "newName"
+     ],
+     "returns": [
+      "displayName",
+      "entity",
+      "entityClass"
+     ]
+    },
+    "ReparentEntity": {
+     "access": "write",
+     "description": "Move a Verse entity under a different parent, keeping its identity and world transform.",
+     "params": {
+      "entity": "object",
+      "newParent": "object"
+     },
+     "required": [
+      "entity"
+     ],
+     "returns": [
+      "displayName",
+      "entity",
+      "entityClass"
+     ]
+    },
+    "ReplaceEntity": {
+     "access": "write",
+     "description": "Replace a placed entity with a fresh instance of another entity class or prefab under the same parent, keeping its world transform.\nA delete followed by an add: the replacement is a new entity with a new name, the old entity's children, components and\noverrides are discarded, and anything that referenced it, a derived prefab included, must be re-pointed at the replacement.",
+     "params": {
+      "entity": "object",
+      "newClass": "object"
+     },
+     "required": [
+      "entity",
+      "newClass"
+     ],
+     "returns": [
+      "displayName",
+      "entity",
+      "entityClass"
+     ]
+    },
+    "ResetPrefabInstance": {
+     "access": "write",
+     "description": "Discard a placed prefab instance's local changes, restoring it to the prefab's own layout. Entities\nand components added to the instance are removed, and ones removed from it come back.",
+     "params": {
+      "entity": "object"
+     },
+     "required": [
+      "entity"
+     ],
+     "returns": []
+    },
+    "SetEntityTransform": {
+     "access": "write",
+     "description": "Set a Verse entity's world transform (adds a transform component if it has none).",
+     "params": {
+      "entity": "object",
+      "transform": "object"
+     },
+     "required": [
+      "entity",
+      "transform"
+     ],
+     "returns": []
+    }
+   },
+   "version": "1.0"
+  },
+  "SceneCaptureToolset.SceneCaptureToolset": {
+   "description": "Captures what a world or viewport shows, as video or still images: records the Game/PIE viewport or any editor\nviewport to an MP4, takes viewport screenshots, and renders offscreen diagnostic views of a world.",
+   "tools": {
+    "Capture": {
+     "access": "read",
+     "description": "Renders offscreen from the given world and camera using the specified mode.\nUse ListModes for names available in this build and session; DescribeMode supplies interpretation\nand sub-modes. Unknown or unavailable modes raise a script error. Mode names are case-sensitive.\n\nAvailability does not validate scene content or every pass prerequisite.\nUses world post-process volumes, with no temporal history or camera-specific post-process overrides.\nThis is not a live viewport screenshot.\nPNG output is an opaque, display-encoded 8-bit visualization, not a raw or HDR buffer export.\nCapture timings are not representative game-frame timings.",
+     "params": {
+      "camera": "object",
+      "client_id": "string",
+      "mode": "string",
+      "options": "object",
+      "world": "object"
+     },
+     "required": [
+      "camera",
+      "mode",
+      "options",
+      "world"
+     ],
+     "returns": [
+      "annotations",
+      "height",
+      "image",
+      "metadata",
+      "warnings",
+      "width"
+     ]
+    },
+    "CaptureActiveEditorView": {
+     "access": "read",
+     "description": "Captures the active editor camera offscreen using the requested mode, without changing the viewport.\nRepeated calls follow viewport movement; use GetActiveEditorView plus Capture for a fixed camera.\nMode, Options, output format and rendering limits are the same as Capture.\nDoes not reproduce temporal history, editor overlays or camera-specific post-processing.\nThis is not a viewport screenshot. Use DescribeMode for diagnostic guidance.\nRaises a script error if no active editor level viewport is available.",
+     "params": {
+      "mode": "string",
+      "options": "object"
+     },
+     "required": [
+      "mode",
+      "options"
+     ],
+     "returns": [
+      "annotations",
+      "height",
+      "image",
+      "metadata",
+      "warnings",
+      "width"
+     ]
+    },
+    "CaptureEditorViewport": {
+     "access": "read",
+     "description": "Redraws and captures an editor viewport with its view and post-process state: a level viewport or an asset\neditor viewport such as the Static Mesh or Skeletal Mesh Editor's.\nRestores camera and show flags on return; temporal history may advance or be affected by camera overrides.\nAsymmetric projections return the image with a warning and no camera snapshot or image FOV.\nRaises a script error for an unavailable/unreadable viewport or unsupported HDR encoding.",
+     "params": {
+      "annotations": "object",
+      "bShowUI": "boolean",
+      "captureTransform": "object",
+      "viewportId": "string"
+     },
+     "required": [],
+     "returns": [
+      "annotations",
+      "height",
+      "image",
+      "metadata",
+      "warnings",
+      "width"
+     ]
+    },
+    "CaptureGameViewport": {
+     "access": "read",
+     "description": "Captures the current Game or PIE viewport as Slate draws it, with UMG and any other UI over the viewport, such as the recording border.\nIn PIE it redraws the window that holds the viewport; if that fails, the image shows the scene only, with a warning.\nMetadata records the world and request time, not the originating GPU frame, camera, mode or internal resolution.\nOutput is an opaque 8-bit PNG, not a raw or HDR buffer export.\nPQ/scRGB HDR uses the engine screenshot decoder and sRGB8 image conversion.\nConversion clips highlights and out-of-gamut channels without an additional tone curve.\nA warning identifies this conversion.\nOther HDR output encodings are rejected.\n\nRaises a script error if the host cannot render, or if no initialized, readable Game/PIE framebuffer is available.",
+     "params": {
+      "client_id": "string",
+      "maxResolution": "integer",
+      "world": "object"
+     },
+     "required": [],
+     "returns": [
+      "annotations",
+      "height",
+      "image",
+      "metadata",
+      "warnings",
+      "width"
+     ]
+    },
+    "DescribeMode": {
+     "access": "read",
+     "description": "Describes a mode's purpose, interpretation, limits, registered sub-modes and default.\nAccepts the same names and aliases as Capture. Unknown names raise a script error.\nAvailability covers capture-path and session prerequisites, not per-world content or pass activation.",
+     "params": {
+      "client_id": "string",
+      "mode": "string"
+     },
+     "required": [
+      "mode"
+     ],
+     "returns": [
+      "defaultSubMode",
+      "description",
+      "mode",
+      "subModes"
+     ]
+    },
+    "GetActiveEditorView": {
+     "access": "read",
+     "description": "Snapshots a level editor viewport's world, camera and clipping planes: ViewportId's, or the active one.\nAsset editor viewports are refused, since Capture cannot render their preview worlds.\nPass World and Camera to Capture. Match SourceDimensions' aspect ratio to retain framing;\nletterboxing is excluded. The snapshot does not follow viewport movement.\nRequires an interactive editor session and an active level viewport.\nRaises a script error if the viewport is unavailable, has zero size or uses an unsupported projection.",
+     "params": {
+      "viewportId": "string"
+     },
+     "required": [],
+     "returns": [
+      "camera",
+      "name",
+      "source",
+      "sourceActor",
+      "sourceDimensions",
+      "world"
+     ]
+    },
+    "ListEditorViewports": {
+     "access": "read",
+     "description": "Lists the open level and asset editor viewports, with ids to pass as Options.ViewportId or to\nCaptureEditorViewport. Only a viewport with bIsVisible set presents frames, so ask the user to bring any other\nto the front first.",
+     "params": {},
+     "required": [],
+     "returns": []
+    },
+    "ListModes": {
+     "access": "read",
+     "description": "Lists canonical names of modes that can capture in this build and session. Aliases are not listed separately.\nAvailability reflects capture-path, build, session and project prerequisites, not scene content.\nBuffer-visualization targets incompatible with the capture output format are omitted.",
+     "params": {
+      "bIncludeUnavailable": "boolean",
+      "client_id": "string"
+     },
+     "required": [],
+     "returns": []
+    },
+    "ListViewportRecordings": {
+     "access": "read",
+     "description": "Lists this session's viewport recordings, including the active one.",
+     "params": {},
+     "required": [],
+     "returns": []
+    },
+    "ListViews": {
+     "access": "read",
+     "description": "Snapshots actors with active camera components and player camera managers in the given world.\nPreserves custom perspective near planes and explicitly configured orthographic clip planes.\nA player view whose transform, active lens and clipping match a listed view marks that entry as a player view instead of adding one.\nLists player views first, then the remaining actor cameras.\nReturns empty when no views exist; an invalid world raises a script error.",
+     "params": {
+      "client_id": "string",
+      "world": "object"
+     },
+     "required": [
+      "world"
+     ],
+     "returns": []
+    },
+    "ListWorlds": {
+     "access": "read",
+     "description": "Lists Editor, PIE and Game worlds in the engine's world contexts, including non-renderable worlds.",
+     "params": {
+      "client_id": "string"
+     },
+     "required": [],
+     "returns": []
+    },
+    "RecordViewport": {
+     "access": "execute",
+     "description": "Records a viewport for DurationSeconds, then completes with the finalized file. Canceling the call stops the\nrecording early and keeps the file.",
+     "params": {
+      "durationSeconds": "number",
+      "options": "object"
+     },
+     "required": [
+      "durationSeconds",
+      "options"
+     ],
+     "returns": [
+      "achievedFrameRate",
+      "droppedFrameCount",
+      "durationSeconds",
+      "filePath",
+      "filesystemPath",
+      "frameCount",
+      "height",
+      "recordingId",
+      "stopReason",
+      "viewportName",
+      "warnings",
+      "width",
+      "world"
+     ]
+    },
+    "StartViewportRecording": {
+     "access": "execute",
+     "description": "Starts recording a viewport to an MP4 as the user sees it and returns at once; StopViewportRecording finishes\nit. One recording runs at a time, and it also ends on its own at MaxDurationSeconds or when the viewport goes\naway. The red border at the frame edges is the recording indicator, not scene content.",
+     "params": {
+      "options": "object"
+     },
+     "required": [
+      "options"
+     ],
+     "returns": [
+      "bActive",
+      "bFinalizing",
+      "elapsedSeconds",
+      "error",
+      "height",
+      "recordingId",
+      "result",
+      "source",
+      "stopReason",
+      "viewportName",
+      "width"
+     ]
+    },
+    "StopViewportRecording": {
+     "access": "execute",
+     "description": "Stops a recording and completes once its file is finalized. A recording that already ended returns its result.",
+     "params": {
+      "recordingId": "string"
+     },
+     "required": [
+      "recordingId"
+     ],
+     "returns": [
+      "achievedFrameRate",
+      "droppedFrameCount",
+      "durationSeconds",
+      "filePath",
+      "filesystemPath",
+      "frameCount",
+      "height",
+      "recordingId",
+      "stopReason",
+      "viewportName",
+      "warnings",
+      "width",
+      "world"
+     ]
+    }
+   },
+   "version": "1.0"
+  },
+  "SolarisEditor.VerseSourceEditorSubsystem": {
+   "description": "Reads, searches, edits, and compiles the Verse source of the open Verse Project. File tools act on .verse files\naddressed by their virtual Verse path (e.g. `/<project>/Sub/Foo.verse`). That root is project-specific (it is not\n`/Game`), so pass `\"\"` to address the root itself, and build paths from the ones GetProjectInfo, ListFiles and\nSearchFiles return. The packages the project depends on are mounted read-only under the paths GetWorkspaceFolders lists.",
+   "tools": {
+    "BuildAll": {
+     "access": "execute",
+     "description": "Compile the Verse code of the project. The build starts on a later tick and never waits on a dialog. From Python,\nawait the result; a busy wait on it blocks the tick the build runs on.",
+     "params": {},
+     "required": [],
+     "returns": []
+    },
+    "Copy": {
+     "access": "write",
+     "description": "Copy a .verse file, or a directory whose subtree contains only .verse files.",
+     "params": {
+      "bRecursive": "boolean",
+      "destinationPath": "string",
+      "sourcePath": "string"
+     },
+     "required": [
+      "bRecursive",
+      "destinationPath",
+      "sourcePath"
+     ],
+     "returns": []
+    },
+    "CreateDirectory": {
+     "access": "write",
+     "description": "Create a directory, including any missing parent directories.",
+     "params": {
+      "path": "string"
+     },
+     "required": [
+      "path"
+     ],
+     "returns": []
+    },
+    "Delete": {
+     "access": "write",
+     "description": "Delete a .verse file, or a directory whose subtree contains only .verse files.",
+     "params": {
+      "bRecursive": "boolean",
+      "path": "string"
+     },
+     "required": [
+      "bRecursive",
+      "path"
+     ],
+     "returns": []
+    },
+    "FileTree": {
+     "access": "read",
+     "description": "Render a directory's .verse files as a compact tree. Other files, and subdirectories with no .verse file\nanywhere beneath them, are omitted. Path's entries are unindented and their contents indented beneath them;\nfiles come before subdirectories, and a directory holding a single entry shares its line, joined by '/'.",
+     "params": {
+      "maxDepth": "integer",
+      "path": "string"
+     },
+     "required": [
+      "path"
+     ],
+     "returns": []
+    },
+    "GetLastBuildDiagnostics": {
+     "access": "read",
+     "description": "The diagnostics of the most recent Verse build, however it was started; empty before the first build.",
+     "params": {},
+     "required": [],
+     "returns": []
+    },
+    "GetProjectInfo": {
+     "access": "read",
+     "description": "Describe the active Verse project. Does not raise when none is active; check bIsActive.",
+     "params": {},
+     "required": [],
+     "returns": [
+      "bIsActive",
+      "contentDirectory",
+      "name",
+      "rootPath"
+     ]
+    },
+    "GetWorkspaceFolders": {
+     "access": "read",
+     "description": "List the mounts of the Verse workspace: the project's own package first, then the read-only folders it depends on\n(in UEFN the built-in digests share one, \"/Built-in Digests\"). Only the own package is listed until a build has run.",
+     "params": {},
+     "required": [],
+     "returns": []
+    },
+    "ListFiles": {
+     "access": "read",
+     "description": "List a directory's .verse files and subdirectories (other files are omitted).",
+     "params": {
+      "bRecursive": "boolean",
+      "path": "string"
+     },
+     "required": [
+      "bRecursive",
+      "path"
+     ],
+     "returns": []
+    },
+    "Move": {
+     "access": "write",
+     "description": "Move/rename a .verse file, or a directory whose subtree contains only .verse files.",
+     "params": {
+      "destinationPath": "string",
+      "sourcePath": "string"
+     },
+     "required": [
+      "destinationPath",
+      "sourcePath"
+     ],
+     "returns": []
+    },
+    "ReadFile": {
+     "access": "read",
+     "description": "Read a .verse file.",
+     "params": {
+      "path": "string",
+      "span": "object"
+     },
+     "required": [
+      "path"
+     ],
+     "returns": []
+    },
+    "Replace": {
+     "access": "write",
+     "description": "Replace OldString with NewString in a .verse file.",
+     "params": {
+      "bReplaceAll": "boolean",
+      "newString": "string",
+      "oldString": "string",
+      "path": "string"
+     },
+     "required": [
+      "newString",
+      "oldString",
+      "path"
+     ],
+     "returns": []
+    },
+    "SearchFiles": {
+     "access": "read",
+     "description": "Search .verse files for a pattern.",
+     "params": {
+      "bCaseSensitive": "boolean",
+      "bRegex": "boolean",
+      "maxResults": "integer",
+      "pathGlob": "string",
+      "pattern": "string"
+     },
+     "required": [
+      "bCaseSensitive",
+      "bRegex",
+      "pathGlob",
+      "pattern"
+     ],
+     "returns": []
+    },
+    "WriteFile": {
+     "access": "write",
+     "description": "Create, overwrite, or edit a region of a .verse file.",
+     "params": {
+      "bCreateIfMissing": "boolean",
+      "content": "string",
+      "path": "string",
+      "span": "object"
+     },
+     "required": [
+      "bCreateIfMissing",
+      "content",
+      "path"
+     ],
+     "returns": []
+    }
+   },
+   "version": "1.0"
+  },
+  "SpatialProfilerToolset.ProfilerToolset": {
+   "description": "Spatial Profiler toolset: per-location metric sampling of a session's client and server processes,\ncompared against per-metric budgets.\n\nTypical order: ListClients, AcquireSource, poll ListSources until NumAvailableQuantityMetrics is non-zero,\nSetEnabledMetrics, StartSampling, GetMetricStats, StopSampling.\n\nIf Monitor Performance is on, it must still be on when done, sampling the same metrics it had.",
+   "tools": {
+    "AcquireSource": {
+     "access": "execute",
+     "description": "Acquires one of the session's processes as a profiling source. Not allowed while sampling.\nProcesses report asynchronously, so the first call can fail and a retry succeed.",
+     "params": {
+      "instanceId": "string"
+     },
+     "required": [
+      "instanceId"
+     ],
+     "returns": [
+      "activeProfileName",
+      "bHasLocationData",
+      "bHasQuantityData",
+      "bHasSampledBounds",
+      "bHasValidSignature",
+      "bIsAlive",
+      "bIsReadyForSampling",
+      "bIsRemote",
+      "handle",
+      "label",
+      "locationCellSize",
+      "locationMetric",
+      "numAvailableQuantityMetrics",
+      "numEnabledQuantityMetrics",
+      "numLocationSamples",
+      "sampledBoundsMax",
+      "sampledBoundsMin",
+      "state"
+     ]
+    },
+    "ClearSamples": {
+     "access": "execute",
+     "description": "Discards the samples collected from every source, including any Monitor Performance or the\nprofiler panel collected.",
+     "params": {
+      "bDiscardData": "boolean"
+     },
+     "required": [
+      "bDiscardData"
+     ],
+     "returns": []
+    },
+    "GetMetricHotspots": {
+     "access": "read",
+     "description": "Returns the sampled cells where one metric is furthest from budget, worst first, one entry per\ncell. A server has no viewpoint, so all its samples land in one cell at the origin.",
+     "params": {
+      "maxResults": "integer",
+      "metric": "object",
+      "source": "object"
+     },
+     "required": [
+      "maxResults",
+      "metric",
+      "source"
+     ],
+     "returns": []
+    },
+    "GetMetricStats": {
+     "access": "read",
+     "description": "Returns the aggregated sample values for one metric on one source.",
+     "params": {
+      "metric": "object",
+      "source": "object"
+     },
+     "required": [
+      "metric",
+      "source"
+     ],
+     "returns": [
+      "bHasData",
+      "bHasThreshold",
+      "label",
+      "metric",
+      "normalizedValue",
+      "reducedValue",
+      "reductionMethod",
+      "stats",
+      "thresholdValue",
+      "unit"
+     ]
+    },
+    "GetMonitorPerformanceEnabled": {
+     "access": "read",
+     "description": "Whether Monitor Performance, the real-time out-of-budget warning, is on. Not needed to sample.",
+     "params": {},
+     "required": [],
+     "returns": []
+    },
+    "GetSamplingStatus": {
+     "access": "read",
+     "description": "Returns whether a session exists, whether it is sampling, and who started it. Creates nothing.",
+     "params": {},
+     "required": [],
+     "returns": [
+      "bHasRemoteSession",
+      "bIsSampling",
+      "numSessions",
+      "numSources",
+      "samplingInitiator"
+     ]
+    },
+    "ListClients": {
+     "access": "execute",
+     "description": "Lists the client and server processes the profiler has discovered, acquired or not. The first\ncall starts discovery, and processes report asynchronously, so retry once before concluding one\nis absent.",
+     "params": {},
+     "required": [],
+     "returns": []
+    },
+    "ListMetrics": {
+     "access": "read",
+     "description": "Lists the quantity metrics a source can report, with their budgets and whether each is enabled.\nReports no measurements; use GetMetricStats for values.",
+     "params": {
+      "source": "object"
+     },
+     "required": [
+      "source"
+     ],
+     "returns": []
+    },
+    "ListSources": {
+     "access": "read",
+     "description": "Lists every acquired source, with the handles the other tools take.",
+     "params": {},
+     "required": [],
+     "returns": []
+    },
+    "OpenProfiler": {
+     "access": "execute",
+     "description": "Opens the Spatial Profiler panel without changing its selection.",
+     "params": {},
+     "required": [],
+     "returns": []
+    },
+    "ReleaseSource": {
+     "access": "execute",
+     "description": "Releases a process's source, discarding its samples. Not allowed while sampling.",
+     "params": {
+      "bDiscardData": "boolean",
+      "instanceId": "string"
+     },
+     "required": [
+      "bDiscardData",
+      "instanceId"
+     ],
+     "returns": []
+    },
+    "RevealMetric": {
+     "access": "execute",
+     "description": "Opens the Spatial Profiler panel focused on one metric of one source.",
+     "params": {
+      "metric": "object",
+      "source": "object"
+     },
+     "required": [
+      "metric",
+      "source"
+     ],
+     "returns": []
+    },
+    "SetEnabledMetrics": {
+     "access": "write",
+     "description": "Sets which of a source's metrics get sampled. Metrics not in the list are disabled.",
+     "params": {
+      "metricIds": "array",
+      "source": "object"
+     },
+     "required": [
+      "metricIds",
+      "source"
+     ],
+     "returns": []
+    },
+    "StartSampling": {
+     "access": "execute",
+     "description": "Starts sampling the enabled metrics of every acquired source. If sampling is already running,\ncompletes at once without restarting it.\n\nFails when no source accepts the request or sampling has not begun within 30 seconds; after a\ntimeout it may still begin, so check GetSamplingStatus.",
+     "params": {},
+     "required": [],
+     "returns": [
+      "bHasRemoteSession",
+      "bIsSampling",
+      "numSessions",
+      "numSources",
+      "samplingInitiator"
+     ]
+    },
+    "StopSampling": {
+     "access": "execute",
+     "description": "Stops sampling, whoever started it. Collected samples are kept. Stopping Monitor Performance turns\nits budget warnings off until sampling is started again.",
+     "params": {},
+     "required": [],
+     "returns": [
+      "bHasRemoteSession",
+      "bIsSampling",
+      "numSessions",
+      "numSources",
+      "samplingInitiator"
+     ]
+    }
+   },
+   "version": "1.0"
+  },
+  "UMGEditor.WidgetBlueprintEditorSubsystem": {
+   "description": "Creates and edits UMG Widget Blueprints: builds and rearranges the widget tree,\nmanages named slots and UI components, wraps and replaces widgets, and compiles.\nLoad this when working with UMG / Widget Blueprint (UserWidget-based) UI assets.",
+   "tools": {
+    "AddUIComponent": {
+     "access": "write",
+     "description": "Adds a UI component of the given class to the named widget.",
+     "params": {
+      "componentClass": "object",
+      "widgetBlueprint": "object",
+      "widgetName": "string"
+     },
+     "required": [
+      "componentClass",
+      "widgetBlueprint",
+      "widgetName"
+     ],
+     "returns": [
+      "bInherited",
+      "bIsVariable",
+      "namedSlotHost",
+      "parent",
+      "slot",
+      "uIComponents",
+      "widget",
+      "widgetClassPath",
+      "widgetName"
+     ]
+    },
+    "CompileWidgetBlueprint": {
+     "access": "write",
+     "description": "Compiles a widget blueprint. Returns false with error details if compilation fails.\nErrors include missing BindWidget bindings, type mismatches, and graph errors.",
+     "params": {
+      "widgetBlueprint": "object"
+     },
+     "required": [
+      "widgetBlueprint"
+     ],
+     "returns": []
+    },
+    "CreateAndAddWidget": {
+     "access": "write",
+     "description": "Adds a widget to the tree at the specified position.\nWhen ParentWidget is null and no root exists, the new widget becomes the root of the tree.",
+     "params": {
+      "childIndex": "integer",
+      "parentWidget": "object",
+      "widgetBlueprint": "object",
+      "widgetClass": "object",
+      "widgetDisplayName": "string"
+     },
+     "required": [
+      "widgetBlueprint",
+      "widgetClass",
+      "widgetDisplayName"
+     ],
+     "returns": [
+      "bInherited",
+      "bIsVariable",
+      "namedSlotHost",
+      "parent",
+      "slot",
+      "uIComponents",
+      "widget",
+      "widgetClassPath",
+      "widgetName"
+     ]
+    },
+    "CreateWidgetBlueprint": {
+     "access": "write",
+     "description": "Creates a new Widget Blueprint asset. Returns the blueprint or nullptr on failure.",
+     "params": {
+      "assetName": "string",
+      "folderPath": "string",
+      "parentClass": "object"
+     },
+     "required": [
+      "assetName",
+      "folderPath",
+      "parentClass"
+     ],
+     "returns": [
+      "refPath"
+     ]
+    },
+    "GetContainerWidgetNavigationDoc": {
+     "access": "read",
+     "description": "Returns navigation/focus documentation for a container widget class - both layout panels\n(UScrollBox, UVerticalBox, ...) and list views (UListView, UTileView, ...). Reads from the class's\nNavigation* UCLASS meta and its ancestors', so it needs only a class, not a widget instance.",
+     "params": {
+      "widgetClass": "object"
+     },
+     "required": [
+      "widgetClass"
+     ],
+     "returns": [
+      "bDocumented",
+      "childFocusPolicy",
+      "notes",
+      "relatedProperties",
+      "widgetClass"
+     ]
+    },
+    "GetNamedSlots": {
+     "access": "read",
+     "description": "Returns available named slots and their content, if any (separate from tree hierarchy).",
+     "params": {
+      "widgetBlueprint": "object"
+     },
+     "required": [
+      "widgetBlueprint"
+     ],
+     "returns": []
+    },
+    "GetWidgetClassInfo": {
+     "access": "read",
+     "description": "Returns the Category, Description, and panel flag for a single widget class.\nReturns an empty entry if WidgetClass is null.",
+     "params": {
+      "widgetClass": "object"
+     },
+     "required": [
+      "widgetClass"
+     ],
+     "returns": [
+      "bIsPanel",
+      "category",
+      "description",
+      "widgetClass"
+     ]
+    },
+    "GetWidgets": {
+     "access": "read",
+     "description": "Returns blueprint info and all widgets in depth-first order.\nChildren within each parent are in their panel slot order - the hierarchy order shown in the designer.",
+     "params": {
+      "widgetBlueprint": "object"
+     },
+     "required": [
+      "widgetBlueprint"
+     ],
+     "returns": [
+      "info",
+      "widgets"
+     ]
+    },
+    "ListWidgetBlueprints": {
+     "access": "read",
+     "description": "Lists widget blueprints in a content folder.",
+     "params": {
+      "folderPath": "string"
+     },
+     "required": [
+      "folderPath"
+     ],
+     "returns": []
+    },
+    "ListWidgetClasses": {
+     "access": "read",
+     "description": "Lists available widget classes, optionally filtered by name substring.",
+     "params": {
+      "filter": "string"
+     },
+     "required": [],
+     "returns": []
+    },
+    "MoveUIComponent": {
+     "access": "write",
+     "description": "Moves a UI component before or after another component on the same widget.",
+     "params": {
+      "bMoveAfter": "boolean",
+      "componentClassToMove": "object",
+      "relativeToComponentClass": "object",
+      "widgetBlueprint": "object",
+      "widgetName": "string"
+     },
+     "required": [
+      "bMoveAfter",
+      "componentClassToMove",
+      "relativeToComponentClass",
+      "widgetBlueprint",
+      "widgetName"
+     ],
+     "returns": []
+    },
+    "MoveWidget": {
+     "access": "write",
+     "description": "Moves a widget to a new parent panel at the specified position, within one widget blueprint. Returns updated widget info with new Slot, or an empty info (with a script error) when the move is rejected.",
+     "params": {
+      "childIndex": "integer",
+      "newParent": "object",
+      "widget": "object",
+      "widgetBlueprint": "object"
+     },
+     "required": [
+      "newParent",
+      "widget",
+      "widgetBlueprint"
+     ],
+     "returns": [
+      "bInherited",
+      "bIsVariable",
+      "namedSlotHost",
+      "parent",
+      "slot",
+      "uIComponents",
+      "widget",
+      "widgetClassPath",
+      "widgetName"
+     ]
+    },
+    "RemoveUIComponent": {
+     "access": "write",
+     "description": "Removes a UI component of the given class from the named widget.",
+     "params": {
+      "componentClass": "object",
+      "widgetBlueprint": "object",
+      "widgetName": "string"
+     },
+     "required": [
+      "componentClass",
+      "widgetBlueprint",
+      "widgetName"
+     ],
+     "returns": []
+    },
+    "RemoveWidget": {
+     "access": "write",
+     "description": "Removes a widget and its children from the tree.",
+     "params": {
+      "widget": "object",
+      "widgetBlueprint": "object"
+     },
+     "required": [
+      "widget",
+      "widgetBlueprint"
+     ],
+     "returns": []
+    },
+    "RenameWidget": {
+     "access": "write",
+     "description": "Renames a widget and updates the references to it. Returns updated widget info, or an empty info (with a script error) when the name is rejected.\nReferences updated by the rename: widget animation bindings, property bindings, MVVM view bindings, Blueprint variable getters/setters, bound widget events\nand other variable references in this blueprint's graphs and in loaded dependent blueprints, the desired focus widget, navigation rules and UI Component targets.\nNot updated: references by name from C++ code, scripts or unloaded assets. Renaming a widget away from a parent class BindWidget property name drops that binding.\nRejected when the name is empty, too long, already used by another widget or object, or conflicts with an existing variable or function.\nA name matching a parent class BindWidget property is accepted only if the widget is of that property's type, and then binds the widget to it.\nVariables in child blueprints that collide with the new name are renamed. The blueprint is marked as structurally modified but is not compiled.",
+     "params": {
+      "newDisplayName": "string",
+      "widget": "object",
+      "widgetBlueprint": "object"
+     },
+     "required": [
+      "newDisplayName",
+      "widget",
+      "widgetBlueprint"
+     ],
+     "returns": [
+      "bInherited",
+      "bIsVariable",
+      "namedSlotHost",
+      "parent",
+      "slot",
+      "uIComponents",
+      "widget",
+      "widgetClassPath",
+      "widgetName"
+     ]
+    },
+    "ReplaceWidgetWithChild": {
+     "access": "write",
+     "description": "Replaces a panel widget with its first child, removing the panel from the tree.\nThe widget to replace must be a UPanelWidget with only one child.",
+     "params": {
+      "widgetBlueprint": "object",
+      "widgetToReplace": "object"
+     },
+     "required": [
+      "widgetBlueprint",
+      "widgetToReplace"
+     ],
+     "returns": []
+    },
+    "ReplaceWidgetWithNamedSlot": {
+     "access": "write",
+     "description": "Replaces a host widget with the content of one of its named slots. The host must implement\nINamedSlotInterface (e.g., a UUserWidget exposing named slots). The slot's content widget is\nmoved up to take the host's place in the tree.",
+     "params": {
+      "bWarnAndAskUser": "boolean",
+      "namedSlot": "string",
+      "widgetBlueprint": "object",
+      "widgetToReplace": "object"
+     },
+     "required": [
+      "namedSlot",
+      "widgetBlueprint",
+      "widgetToReplace"
+     ],
+     "returns": []
+    },
+    "ReplaceWidgetWithTemplate": {
+     "access": "write",
+     "description": "Replaces a widget instance in the blueprint's widget tree with a new instance created from a\ndifferent template widget class. Preserves references for members that exist on both classes\nwith a compatible type/signature: bindings, BP graph variable references, animation\nbindings, and delegate bindings. Members without a compatible counterpart on the new class\nare listed in the returned report; references to those members in the outer blueprint will\nbecome orphaned graph nodes / dangling bindings.",
+     "params": {
+      "templateClass": "object",
+      "widgetBlueprint": "object",
+      "widgetToReplace": "object"
+     },
+     "required": [
+      "templateClass",
+      "widgetBlueprint",
+      "widgetToReplace"
+     ],
+     "returns": [
+      "bSuccess",
+      "missingReferencesWarning",
+      "unmatchedFunctions",
+      "unmatchedProperties",
+      "unmatchedReferencedFunctions",
+      "unmatchedReferencedProperties"
+     ]
+    },
+    "SetNamedSlotContent": {
+     "access": "write",
+     "description": "Moves or adds content for a named slot. Use this to set new widget based on WidgetClass or attempt to find a widget in a tree by WidgetName.\nReturns full widget info including Slot pointer.\nThe named slot must already exist. For an inherited slot (HostWidget null) the\nslot must be declared by a parent class; otherwise the slot must be one the HostWidget exposes. Fails otherwise.",
+     "params": {
+      "hostWidget": "object",
+      "slotName": "string",
+      "widgetBlueprint": "object",
+      "widgetClass": "object",
+      "widgetName": "string"
+     },
+     "required": [
+      "slotName",
+      "widgetBlueprint",
+      "widgetClass",
+      "widgetName"
+     ],
+     "returns": [
+      "bInherited",
+      "bIsVariable",
+      "namedSlotHost",
+      "parent",
+      "slot",
+      "uIComponents",
+      "widget",
+      "widgetClassPath",
+      "widgetName"
+     ]
+    },
+    "WrapWidgets": {
+     "access": "write",
+     "description": "Wraps one or more widgets in a new panel widget of the specified class.\nOnly the root-most widgets in the selection are wrapped - children of other selected widgets\nare skipped because their parent will be wrapped. Returns info for each newly created wrapper.",
+     "params": {
+      "widgetBlueprint": "object",
+      "widgets": "array",
+      "wrapperClass": "object"
+     },
+     "required": [
+      "widgetBlueprint",
+      "widgets",
+      "wrapperClass"
+     ],
+     "returns": []
+    }
+   },
+   "version": "1.0"
+  },
+  "ValkyrieEditor.ValkyrieProjectSize": {
+   "description": "Calculates the upload and download size of the open UEFN project, and fetches the publishing limits those sizes\nare checked against.",
+   "tools": {
+    "FetchProjectLimits": {
+     "access": "read",
+     "description": "The publishing limits of the open project: the maximum download, upload and memory sizes, and file limits,\nthat the sizes from FetchProjectSizeStats must stay within. All sizes are in bytes except IndividualFileSizeKb.",
+     "params": {},
+     "required": [],
+     "returns": [
+      "fileCount",
+      "individualFileSizeKb",
+      "moduleUploadConcurrencyLimit",
+      "projectUploadSize",
+      "publishingDownloadSize",
+      "publishingMemorySize"
+     ]
+    },
+    "FetchProjectSizeStats": {
+     "access": "read",
+     "description": "The size of the open project, as shown in the Project Size tab: upload and download sizes of every module the\nproject owns or depends on, with a per-type and per-package cooked breakdown. Calculating it can take minutes,\nas modules may need to be cooked first; a size already calculated is returned at once. The project must have\nbeen uploaded at least once: bIsValid is false otherwise.",
+     "params": {
+      "bRefresh": "boolean"
+     },
+     "required": [],
+     "returns": [
+      "bEngineVersionMismatch",
+      "bHasBaseGameOnDemandSize",
+      "bIsValid",
+      "baseGameOnDemandDownloadSizeBytes",
+      "lastUploaded",
+      "moduleSizes",
+      "rootModuleVersion"
+     ]
+    }
+   },
+   "version": "1.0"
+  },
+  "ValkyrieFortniteToolset.MemoryCalculationToolset": {
+   "description": "Memory Calculation: the island's static memory at its worst sampling location against the project's publishing memory\nbudget, as shown in the Memory Calculation tab and as the Spatial Profiler's Map Memory Budget metric. Reads any\ncompleted calculation of the editor session, one per version: each map's samples ranked by memory, and the packages,\nasset types, cells and actors that make a sample expensive, so two versions can be compared.",
+   "tools": {
+    "FindSample": {
+     "access": "read",
+     "description": "Returns the world's sample whose location is nearest Location. The nearest sample approximates what loads there.",
+     "params": {
+      "location": "object",
+      "resultId": "integer",
+      "world": "integer"
+     },
+     "required": [
+      "location",
+      "resultId",
+      "world"
+     ],
+     "returns": [
+      "distance",
+      "sample"
+     ]
+    },
+    "GetPackageDetails": {
+     "access": "read",
+     "description": "Returns one package's dependencies, referencers, referencing cells and actors, and where it loads.",
+     "params": {
+      "maxResults": "integer",
+      "packageName": "string",
+      "resultId": "integer"
+     },
+     "required": [
+      "packageName",
+      "resultId"
+     ],
+     "returns": [
+      "bLoadedAtPeak",
+      "dependencies",
+      "numDependencies",
+      "numReferencers",
+      "numReferencingActors",
+      "numReferencingCells",
+      "numSamplesLoadedAt",
+      "package",
+      "referencers",
+      "referencingActors",
+      "referencingCells"
+     ]
+    },
+    "GetSummary": {
+     "access": "read",
+     "description": "Returns one completed calculation's verdict and its worlds.",
+     "params": {
+      "resultId": "integer"
+     },
+     "required": [],
+     "returns": [
+      "bIsRecalculating",
+      "bWithinBudget",
+      "peakBytes",
+      "resultId",
+      "resultTime",
+      "thresholdBytes",
+      "worlds"
+     ]
+    },
+    "ListPackageGroups": {
+     "access": "read",
+     "description": "Groups the packages a filter selects, largest first. With FilterBy and FilterGroupId, nests one grouping under\nanother, for example the asset types under one actor.",
+     "params": {
+      "filter": "object",
+      "groupBy": "string{AssetType,AssetClass,AssetCategory,Cell,Actor}",
+      "maxResults": "integer"
+     },
+     "required": [
+      "filter",
+      "groupBy"
+     ],
+     "returns": [
+      "groups",
+      "numGroups"
+     ]
+    },
+    "ListPackages": {
+     "access": "read",
+     "description": "Returns the packages a filter selects, largest first.",
+     "params": {
+      "filter": "object",
+      "maxResults": "integer"
+     },
+     "required": [
+      "filter"
+     ],
+     "returns": [
+      "numPackages",
+      "packages",
+      "totalBytes"
+     ]
+    },
+    "ListResults": {
+     "access": "read",
+     "description": "Returns every completed calculation of the editor session, one per version, newest request first.",
+     "params": {
+      "maxResults": "integer"
+     },
+     "required": [],
+     "returns": []
+    },
+    "ListSamples": {
+     "access": "read",
+     "description": "Returns a world's samples, worst first. The world's NumSamples is the total.",
+     "params": {
+      "maxResults": "integer",
+      "resultId": "integer",
+      "world": "integer"
+     },
+     "required": [
+      "resultId",
+      "world"
+     ],
+     "returns": []
+    }
+   },
+   "version": "1.0"
+  },
+  "ValkyrieFortniteToolset.PlaysetEditorSubsystem": {
+   "description": "Keeps UEFN Creative playsets in step with the playset levels they are built from. Use it to update a playset: a playset places the\nactors baked into its asset, not its level's current ones, so editing or saving its level with other tools leaves it stale.\nFindPlaysetItemsForActorClass turns a refused actor class into a playset item that places it.",
+   "tools": {
+    "FindPlaysetItemsForActorClass": {
+     "access": "read",
+     "description": "The playset items that place actors of a class, for when the class or its Blueprint is refused because the project hides them.\nPlacing one of the returned items places the actor. No result means this project cannot place that actor.",
+     "params": {
+      "actorClassPath": "string"
+     },
+     "required": [
+      "actorClassPath"
+     ],
+     "returns": []
+    },
+    "GeneratePlayset": {
+     "access": "write",
+     "description": "Save the playset level open in the editor and regenerate the playset built from it, creating the playset if\nthe level has none yet. Placing the playset (CreativeDeviceSubsystem PlaceDevice with the returned path) then spawns the\nlevel's current actors. File > Save in the editor (Ctrl+S, Save Level) regenerates the playset too; saving the\nlevel with other tools, including EditorLoadingAndSavingUtils, does not. Icons for newly added prop classes\nfinish on later ticks; until then, calling GeneratePlayset again raises an error.\n\nThe open level must be a playset level: its World Settings have bIsPlayset set.",
+     "params": {},
+     "required": [],
+     "returns": [
+      "refPath"
+     ]
+    },
+    "GetPlaysetActorCounts": {
+     "access": "read",
+     "description": "How many actors of each class a playset places, counted from its level when it was last generated. Use it after\nGeneratePlayset to confirm that actors added to or removed from its level are in the playset. Moving or editing\nactors does not change the counts; compare GetPlaysetFingerprint before and after instead.",
+     "params": {
+      "playset": "object"
+     },
+     "required": [
+      "playset"
+     ],
+     "returns": []
+    },
+    "GetPlaysetFingerprint": {
+     "access": "read",
+     "description": "A fingerprint of everything a playset places, as baked by its last generation: each actor's class, baked\nproperties, references to other placed actors (such as device bindings) and transform. Read it before changing\nthe playset level and again after GeneratePlayset: a different value means the playset now holds the change,\nincluding actors that were only moved or edited.\nTransforms are rounded: moves under 0.001 units, rotations under 0.001 degrees and scale changes under 0.0001\nmay not change the fingerprint. The value means nothing on its own; only compare it with another fingerprint\nof the same playset.",
+     "params": {
+      "playset": "object"
+     },
+     "required": [
+      "playset"
+     ],
+     "returns": []
+    }
+   },
+   "version": "1.0"
+  },
+  "ValkyrieFortniteToolset.SessionToolset": {
+   "description": "Drives the UEFN play-in-client play-test loop: start and stop a session, push content changes to the\nconnected server, and start, stop, and inspect the in-game match. Also reads the session's Verse output\n(Print() and Verse runtime errors, via GetVerseOutput) and the launched client's own log (client-side engine\nand gameplay warnings and errors, via GetClientLogEntries): the way to observe what the running game\nactually did. Also lists the connected game clients that tools with a client_id parameter can run on.",
+   "tools": {
+    "GetClientLogEntries": {
+     "access": "read",
+     "description": "Search the log of the launched play-in-client client for a pattern, case-insensitively, by regex. It\nholds client-side engine and gameplay output (warnings, errors, loading, networking). Verse Print()\noutput and Verse runtime errors run on the server and are NOT in this log; use GetVerseOutput for them.\nCall this when the user reports client-side problems.",
+     "params": {
+      "maxResults": "integer",
+      "pattern": "string",
+      "startLine": "integer"
+     },
+     "required": [
+      "pattern"
+     ],
+     "returns": [
+      "entries",
+      "lastEntryLine"
+     ]
+    },
+    "GetGameState": {
+     "access": "read",
+     "description": "Get the state of the in-game match on the connected server.",
+     "params": {},
+     "required": [],
+     "returns": []
+    },
+    "GetSessionStatus": {
+     "access": "read",
+     "description": "Get the connection status of the play-in-client session.",
+     "params": {},
+     "required": [],
+     "returns": []
+    },
+    "GetVerseOutput": {
+     "access": "read",
+     "description": "Read the Verse output of the play-in-client session, as reported by the server (local or remote): Print()\noutput, Verse log messages, and Verse runtime errors with their callstack. Call this after StartSession,\nPushChanges, or StartGame, and whenever the user reports unexpected runtime behavior, to check what the\nVerse code actually did. Output from earlier sessions in this editor run is kept (latest 2000 entries). The\nserver sends at most about 100 entries per second, then a \"Throttling replicated Verse log entries\" warning.",
+     "params": {
+      "cursor": "integer",
+      "maxResults": "integer",
+      "pattern": "string",
+      "runId": "string"
+     },
+     "required": [],
+     "returns": [
+      "bCursorReset",
+      "bEntriesDropped",
+      "bHasMore",
+      "entries",
+      "nextCursor",
+      "runId"
+     ]
+    },
+    "ListClients": {
+     "access": "read",
+     "description": "List the game clients connected to the session that tools with a client_id parameter can run on.",
+     "params": {
+      "toolName": "string"
+     },
+     "required": [],
+     "returns": []
+    },
+    "PushChanges": {
+     "access": "execute",
+     "description": "Re-send modified project data to the connected server.",
+     "params": {
+      "bVerseOnly": "boolean"
+     },
+     "required": [],
+     "returns": []
+    },
+    "StartGame": {
+     "access": "execute",
+     "description": "Start the in-game match on the connected server.",
+     "params": {},
+     "required": [],
+     "returns": []
+    },
+    "StartSession": {
+     "access": "execute",
+     "description": "Upload the open project and launch a play-in-client session.",
+     "params": {
+      "location": "object",
+      "rotation": "object"
+     },
+     "required": [],
+     "returns": []
+    },
+    "StopGame": {
+     "access": "execute",
+     "description": "Stop the running in-game match on the connected server.",
+     "params": {},
+     "required": [],
+     "returns": []
+    },
+    "StopSession": {
+     "access": "execute",
+     "description": "Disconnect from and tear down the active play-in-client session.",
+     "params": {},
+     "required": [],
+     "returns": []
+    }
+   },
+   "version": "1.0"
+  },
+  "ValkyrieToolset.ValkyriePythonToolset": {
+   "description": "Enables Python for the main UEFN project and reports Python content readiness for its editor session.\nEnabling also saves the local preference and allows project Python code to run without a consent prompt.",
+   "tools": {
+    "EnablePythonForMainProject": {
+     "access": "execute",
+     "description": "Enables the main UEFN project's Python setting and saves its local Python preference as enabled.\nAllows project Python code, including startup scripts, to run. No consent prompt is shown.\nCall only when the user has explicitly requested Python for this project and understands that its code\nwill run. If that intent or understanding is unclear, explain the effect and obtain confirmation first.\nContent initialization is deferred; returning does not mean Python is ready.",
+     "params": {},
+     "required": [],
+     "returns": []
+    },
+    "IsPythonReadyForMainProject": {
+     "access": "execute",
+     "description": "",
+     "params": {},
+     "required": [],
+     "returns": []
+    }
+   },
+   "version": "1.0"
+  }
+ }
+}
